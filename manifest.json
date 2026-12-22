@@ -1,0 +1,13 @@
+{
+  "name": "Flechas do Amanhecer",
+  "short_name": "Flechas",
+  "description": "Sobreviva à noite como Rowan, o último arqueiro guardião.",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#052e16",
+  "theme_color": "#052e16",
+  "icons": [
+    { "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏹</text></svg>", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
