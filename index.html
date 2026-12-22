@@ -658,6 +658,15 @@ function mostrarCartas(){
     b.onclick=()=>{carta.aplicar();escolhendo=false;$('levelUp').classList.add('oculto');atualizarHud();beep(1180,0.12,0.05);};
     caixa.appendChild(b);
   });
+  const linha=document.createElement('div');
+  linha.style.cssText='grid-column:1/-1;display:flex;gap:8px;justify-content:center;flex-wrap:wrap';
+  const trocar=document.createElement('button');trocar.className='sec';
+  trocar.textContent='🔀 Trocar cartas (30 ouro · você tem '+perfil.ouro+')';
+  trocar.onclick=()=>{if(perfil.ouro>=30){perfil.ouro-=30;salvarPerfil();mostrarCartas();}else trocar.textContent='🪙 Ouro insuficiente';};
+  const pular=document.createElement('button');pular.className='sec';
+  pular.textContent='❤️ Pular e curar 30';
+  pular.onclick=()=>{jogador.vida=Math.min(jogador.vidaMax,jogador.vida+30);escolhendo=false;$('levelUp').classList.add('oculto');atualizarHud();};
+  linha.appendChild(trocar);linha.appendChild(pular);caixa.appendChild(linha);
   $('levelUp').classList.remove('oculto');
 }
 
