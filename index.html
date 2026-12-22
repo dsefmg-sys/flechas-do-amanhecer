@@ -70,8 +70,12 @@
       <button class="sec" id="infinitoBtn">♾️ Noites Eternas</button>
       <button class="sec" id="coopBtn">👥 Coop 2 Arqueiros</button>
       <button class="sec" id="telaCheiaMenu">⛶ Tela cheia</button>
+      <button class="sec" id="maldicaoBtn">😈 Maldição: nenhuma</button>
+      <button class="sec" id="companheiroBtn">🐺 Companheiro: Fang</button>
+      <button class="sec" id="arcoBtn">🏹 Arco: Carvalho</button>
     </div>
     <p id="recordeMenu"></p>
+    <p id="statsMenu" style="font-size:13px"></p>
   </div>
 </div>
 
@@ -123,7 +127,7 @@ const barraXp=$('xp'),barraVida=$('vida');
 let jogando=false,pausado=false,escolhendo=false,som=true;
 let tempo=0,abates=0,ultimo=0,spawnTimer=0;
 let jogador,inimigos=[],flechas=[],sementes=[],particulas=[],textos=[],magias=[],bau=null,eliteTimer=110,fang=null,eventosFeitos={},chefeAtual=null;
-let tremida=0,aneis=[],coracoes=[],comboAbates=0,comboTimer=0,habilidadeRecarga=0,clima=null,climaTimer=0,proximoClima=100,missao=null,carregando=0,mouse={x:0,y:0,pressionado:false},ouroExtra=0,capitulo=1,modoInfinito=false,proximoChefeInfinito=900,cicloInfinito=0,modoCoop=false,jogador2=null;
+let tremida=0,aneis=[],qualidade=1,framesLentos=0,maldicao=0,companheiro=0,arco=0,coracoes=[],comboAbates=0,comboTimer=0,habilidadeRecarga=0,clima=null,climaTimer=0,proximoClima=100,missao=null,carregando=0,mouse={x:0,y:0,pressionado:false},ouroExtra=0,capitulo=1,modoInfinito=false,proximoChefeInfinito=900,cicloInfinito=0,modoCoop=false,jogador2=null;
 let teclas={},joystick=null;
 
 function recordeSegundos(){return Number(localStorage.getItem('flechasAmanhecerRecorde')||0);}
@@ -135,6 +139,20 @@ $('recordeMenu').textContent=recordeSegundos()?'🏆 Seu recorde: '+formatarTemp
 let perfil;
 try{perfil=JSON.parse(localStorage.getItem('flechasPerfil'))||null;}catch(e){perfil=null;}
 if(!perfil)perfil={ouro:0,melhorias:{dano:0,vida:0,velocidade:0,ima:0,reviver:0},arqueiro:'rowan',vitorias:0,abatesTotais:0,melhorTempo:0,diarioRecorde:{}};
+const CONQUISTAS=[
+  {id:'primeiraNoite',nome:'🌙 Primeira Noite',desc:'Sobreviva 1 minuto',ouro:30,teste:()=>perfil.melhorTempo>=60},
+  {id:'cacador',nome:'🏹 Caçador',desc:'500 abates no total',ouro:80,teste:()=>perfil.abatesTotais>=500},
+  {id:'lenda',nome:'👑 Lenda',desc:'Vença uma noite',ouro:200,teste:()=>perfil.vitorias>=1},
+  {id:'exterminador',nome:'💀 Exterminador',desc:'2000 abates no total',ouro:250,teste:()=>perfil.abatesTotais>=2000},
+  {id:'sobrevivente',nome:'🌅 Sobrevivente',desc:'Sobreviva 8 minutos',ouro:150,teste:()=>perfil.melhorTempo>=480}
+];
+function verificarConquistas(){
+  perfil.conquistas=perfil.conquistas||{};
+  for(const c of CONQUISTAS)if(!perfil.conquistas[c.id]&&c.teste()){
+    perfil.conquistas[c.id]=true;perfil.ouro+=c.ouro;
+    anunciar('🏅 Conquista: '+c.nome+' (+'+c.ouro+' ouro)','#fde047');somNivel();
+  }
+}
 function salvarPerfil(){localStorage.setItem('flechasPerfil',JSON.stringify(perfil));}
 const ARQUEIROS={
   rowan:{icone:'🏹',nome:'Rowan, o Guardião',arma:'certeira',desc:'Equilibrado. Começa com Flecha Certeira.',desbloqueio:()=>true,req:'Já liberado'},
@@ -155,6 +173,8 @@ function atualizarMenu(){
   const arq=ARQUEIROS[perfil.arqueiro];
   $('perfilMenu').innerHTML='🪙 <b>'+perfil.ouro+' de ouro</b> · '+arq.icone+' <b>'+arq.nome+'</b> · 🏆 '+perfil.vitorias+' vitória(s) · 💀 '+perfil.abatesTotais+' abates no total';
   const hoje=new Date().toISOString().slice(0,10);
+  const conquistasFeitas=Object.keys(perfil.conquistas||{}).length;
+  $('statsMenu').innerHTML='📊 Melhor tempo: <b>'+formatarTempo(perfil.melhorTempo)+'</b> · 🏅 Conquistas: <b>'+conquistasFeitas+'/5</b>'+(perfil.recordeInfinito?' · ♾️ Noites Eternas: <b>'+formatarTempo(perfil.recordeInfinito)+'</b>':'');
   $('diarioBtn').textContent='📅 Desafio Diário'+(perfil.diarioRecorde[hoje]?' (recorde '+formatarTempo(perfil.diarioRecorde[hoje])+')':'');
   if(capitulo===1)$('capituloBtn').textContent=perfil.melhorTempo>=450?'🌲 Capítulo 1: Clareira (toque p/ Cap. 2 e 3)':perfil.melhorTempo>=300?'🌲 Capítulo 1: Clareira (toque p/ Cap. 2)':'🌲 Capítulo 1: Clareira';
 }
@@ -310,13 +330,13 @@ function novoJogo(){
   const arq=ARQUEIROS[perfil.arqueiro];
   jogador.armas={};jogador.armas[arq.arma]=1;
   jogador.dano*=1+0.08*(perfil.melhorias.dano||0);
-  jogador.vidaMax+=15*(perfil.melhorias.vida||0);jogador.vida=jogador.vidaMax;
+  jogador.vidaMax+=15*(perfil.melhorias.vida||0);if(maldicao===2){jogador.vidaMax=Math.round(jogador.vidaMax*0.6);}jogador.dano*=ARCOS[arco].dano;jogador.flechasExtra+=ARCOS[arco].extra;if(companheiro===1)jogador.ima+=80;jogador.vida=jogador.vidaMax;
   jogador.velocidade*=1+0.05*(perfil.melhorias.velocidade||0);
   jogador.ima+=25*(perfil.melhorias.ima||0);
   jogador.reviver=(perfil.melhorias.reviver||0)>0;
-  if(perfil.arqueiro==='kael'){jogador.dano*=1.2;jogador.vidaMax-=20;jogador.vida=jogador.vidaMax;}
+  if(perfil.arqueiro==='kael'){jogador.dano*=1.2;jogador.vidaMax-=20;if(maldicao===2){jogador.vidaMax=Math.round(jogador.vidaMax*0.6);}jogador.dano*=ARCOS[arco].dano;jogador.flechasExtra+=ARCOS[arco].extra;if(companheiro===1)jogador.ima+=80;jogador.vida=jogador.vidaMax;}
   if(perfil.arqueiro==='lyra')jogador.velocidade*=1.15;
-  if(perfil.arqueiro==='thorne'){jogador.cadencia*=0.8;jogador.vidaMax-=15;jogador.vida=jogador.vidaMax;}
+  if(perfil.arqueiro==='thorne'){jogador.cadencia*=0.8;jogador.vidaMax-=15;if(maldicao===2){jogador.vidaMax=Math.round(jogador.vidaMax*0.6);}jogador.dano*=ARCOS[arco].dano;jogador.flechasExtra+=ARCOS[arco].extra;if(companheiro===1)jogador.ima+=80;jogador.vida=jogador.vidaMax;}
   if(modoDiario)setTimeout(()=>anunciar('📅 Desafio Diário: mesma noite para todos!','#7dd3fc'),400);
   if(modoInfinito)setTimeout(()=>anunciar('♾️ NOITES ETERNAS: o amanhecer nunca vem. Sobreviva!','#c084fc'),400);
   jogador2=modoCoop?{x:70,y:0,raio:18,vida:jogador.vidaMax,vidaMax:jogador.vidaMax,velocidade:jogador.velocidade,
@@ -329,6 +349,30 @@ function novoJogo(){
   atualizarHud();
 }
 $('comecar').onclick=()=>{modoDiario=false;modoInfinito=false;modoCoop=false;novoJogo();};$('deNovo').onclick=()=>{modoDiario=false;modoInfinito=false;modoCoop=false;novoJogo();};
+const MALDICOES=[
+  {nome:'nenhuma',ouro:1},
+  {nome:'💨 Horda Veloz (monstros +30% rápidos, ouro +50%)',ouro:1.5},
+  {nome:'🫧 Corpo de Vidro (-40% de vida, ouro +75%)',ouro:1.75},
+  {nome:'🚫 Sem Rolamento (ouro em dobro)',ouro:2}
+];
+$('maldicaoBtn').onclick=()=>{maldicao=(maldicao+1)%MALDICOES.length;$('maldicaoBtn').textContent='😈 Maldição: '+MALDICOES[maldicao].nome;};
+const COMPANHEIROS=[
+  {icone:'🐺',nome:'Fang',desc:'morde os monstros'},
+  {icone:'🦉',nome:'Mira',desc:'+80 de ímã de orbes'},
+  {icone:'🦊',nome:'Brasa',desc:'queima monstros ao redor'},
+  {icone:'🐢',nome:'Pedra',desc:'regenera vida devagar'}
+];
+$('companheiroBtn').onclick=()=>{companheiro=(companheiro+1)%COMPANHEIROS.length;const c=COMPANHEIROS[companheiro];$('companheiroBtn').textContent=c.icone+' Companheiro: '+c.nome+' ('+c.desc+')';};
+const ARCOS=[
+  {nome:'Carvalho',desc:'equilibrado',dano:1,extra:0},
+  {nome:'Gelo Eterno',desc:'+15% dano, flechas mais lentas e fortes',dano:1.15,extra:0},
+  {nome:'Aurora 🌅',desc:'+30% dano e +1 flecha (vença uma noite)',dano:1.3,extra:1}
+];
+$('arcoBtn').onclick=()=>{
+  const proximo=(arco+1)%ARCOS.length;
+  if(proximo===2&&perfil.vitorias<1){$('arcoBtn').textContent='🔒 Arco Aurora: vença uma noite';return;}
+  arco=proximo;$('arcoBtn').textContent='🏹 Arco: '+ARCOS[arco].nome+' ('+ARCOS[arco].desc+')';
+};
 $('coopBtn').onclick=()=>{modoCoop=true;modoDiario=false;modoInfinito=false;novoJogo();};
 $('voltarMenu').onclick=()=>{$('fim').classList.add('oculto');$('menu').classList.remove('oculto');atualizarMenu();};
 $('pausaBtn').onclick=()=>{if(jogando&&!escolhendo){pausado=!pausado;$('pausaBtn').textContent=pausado?'▶':'⏸';}};
@@ -384,7 +428,7 @@ function nascerInimigo(){
   inimigos.push({
     x:jogador.x+Math.cos(angulo)*distancia,y:jogador.y+Math.sin(angulo)*distancia,
     tipo:tipo,raio:base.raio,vida:base.vida*escala,vidaMax:base.vida*escala,
-    velocidade:base.vel+Math.random()*22,dano:base.dano,ataqueTimer:0,pisca:0,fase:Math.random()*10,
+    velocidade:(base.vel+Math.random()*22)*(maldicao===1?1.3:1),dano:base.dano,ataqueTimer:0,pisca:0,fase:Math.random()*10,
     lento:0,queimando:0,veneno:0,venenoDano:0,magiaTimer:2+Math.random()*2
   });
 }
@@ -426,6 +470,17 @@ function aplicarEfeito(f,e){
     for(let i=0;i<14;i++)particulas.push({x:e.x,y:e.y,vx:(Math.random()-0.5)*260,vy:(Math.random()-0.5)*260,vida:0.4,cor:'#fb923c'});
   }
   if(f.tipo==='gelo'){e.lento=1.2+f.nivel*0.25;}
+  // Fusões elementais (automáticas ao ter os dois elementos)
+  if(jogador.armas.fogo&&jogador.armas.raio&&(f.tipo==='fogo'||f.tipo==='raio')&&Math.random()<0.3){
+    textos.push({x:e.x,y:e.y-40,texto:'⚡🔥 PLASMA!',cor:'#f0abfc',vida:0.9,critico:true});
+    explodir(e.x,e.y,115,f.dano*1.1);
+  }
+  if(jogador.armas.gelo&&jogador.armas.veneno&&(f.tipo==='gelo'||f.tipo==='veneno')){
+    e.lento=Math.max(e.lento,2.4);e.veneno=Math.max(e.veneno,3.5);e.venenoDano=Math.max(e.venenoDano,f.dano*0.35);
+  }
+  if(jogador.armas.vento&&jogador.armas.fogo&&f.tipo==='vento'){
+    for(const outro of inimigos)if(Math.hypot(outro.x-e.x,outro.y-e.y)<140)outro.queimando=Math.max(outro.queimando,2.2);
+  }
   if(f.tipo==='veneno'){e.veneno=4;e.venenoDano=4+f.nivel*3;}
   if(f.tipo==='vento'){const m=Math.hypot(e.x-jogador.x,e.y-jogador.y)||1;e.x+=(e.x-jogador.x)/m*46;e.y+=(e.y-jogador.y)/m*46;}
   if(f.tipo==='raio'){
@@ -698,7 +753,10 @@ function atualizarLava(dt){
   }
 }
 function atualizar(dt){
-  tempo+=dt;if(comboOrbe>0&&Math.random()<dt*0.7)comboOrbe--;eventosDaNoite();atualizarClima(dt);atualizarArmadilhas(dt);atualizarLava(dt);
+  tempo+=dt;
+  if(companheiro===3&&jogador.vida>0)jogador.vida=Math.min(jogador.vidaMax,jogador.vida+dt*1.6);
+  if(companheiro===2)for(const e of inimigos)if(Math.hypot(e.x-jogador.x,e.y-jogador.y)<150)e.vida-=dt*22;
+  if(comboOrbe>0&&Math.random()<dt*0.7)comboOrbe--;eventosDaNoite();atualizarClima(dt);atualizarArmadilhas(dt);atualizarLava(dt);
   habilidadeRecarga-=dt;progredirMissao('tempo',dt);
   if(mouse.pressionado)carregando+=dt;
   const dir=direcaoMovimento();
@@ -908,7 +966,7 @@ function fimDeJogo(vitoria){
   $('fimTexto').innerHTML=(vitoria?(capitulo===4?'Você venceu no <b>Pico das Cinzas</b>, o capítulo final da campanha! A Árvore-Mãe floresce de novo e seu nome vira lenda. 👑<br>':'Você derrotou <b>Vharok, o Dragão das Cinzas</b> e salvou a Árvore-Mãe! 🏹<br>'):'')
     +'Você sobreviveu <b>'+formatarTempo(tempo)+'</b>, chegou ao nível <b>'+jogador.nivel+'</b> e derrotou <b>'+abates+' monstros</b>.'
     +(novo?'<br>🏆 Novo recorde!':'<br>🏆 Recorde: '+formatarTempo(recorde));
-  const ouroGanho=Math.floor((Math.floor(tempo/6)+abates+ouroExtra+(vitoria?300:0)+(modoDiario?50:0))*(capitulo===4?3:capitulo===3?2:capitulo===2?1.5:1));
+  const ouroGanho=Math.floor((Math.floor(tempo/6)+abates+ouroExtra+(vitoria?300:0)+(modoDiario?50:0))*(capitulo===4?3:capitulo===3?2:capitulo===2?1.5:1)*MALDICOES[maldicao].ouro);
   perfil.ouro+=ouroGanho;perfil.abatesTotais+=abates;
   perfil.melhorTempo=Math.max(perfil.melhorTempo,Math.floor(tempo));
   if(vitoria)perfil.vitorias++;
@@ -916,7 +974,7 @@ function fimDeJogo(vitoria){
     $('fimTexto').innerHTML+='<br>♾️ Recorde das Noites Eternas: <b>'+formatarTempo(perfil.recordeInfinito)+'</b>';}
   if(modoDiario){const hoje=new Date().toISOString().slice(0,10);
     perfil.diarioRecorde[hoje]=Math.max(perfil.diarioRecorde[hoje]||0,Math.floor(tempo));}
-  salvarPerfil();atualizarMenu();
+  verificarConquistas();salvarPerfil();atualizarMenu();
   $('fimTexto').innerHTML+='<br>🪙 Você ganhou <b>'+ouroGanho+' de ouro</b> para a Vila (total: '+perfil.ouro+').';
   modoDiario=false;modoInfinito=false;modoCoop=false;
   $('fim').classList.remove('oculto');
@@ -1005,7 +1063,7 @@ function desenharCenario(camX,camY){
     else desenharPedra(x,y,0.8);
   }
   // Vaga-lumes / brasas flutuando
-  for(let k=0;k<26;k++){
+  for(let k=0;k<Math.floor(26*qualidade);k++){
     const fx=((k*173+tempo*14)%(W+80))-40;
     const fy=((k*97+Math.sin(tempo*0.8+k)*22)%(H+40))-20;
     const brilho=0.35+0.65*Math.abs(Math.sin(tempo*1.7+k*1.3));
@@ -1063,7 +1121,7 @@ function desenhar(){
     ctx.globalAlpha=1;ctx.lineWidth=3;ctx.strokeStyle='#fffbeb';
     ctx.beginPath();ctx.moveTo(f.x-camX,f.y-camY);ctx.lineTo(f.x-camX-f.vx*0.028,f.y-camY-f.vy*0.028);ctx.stroke();
   }
-  if(fang){ctx.font=Math.round(36*(jogador.tamanho||1))+'px serif';ctx.fillText('🐺',fang.x-camX,fang.y-camY);}
+  if(fang){ctx.font=Math.round(36*(jogador.tamanho||1))+'px serif';ctx.fillText(COMPANHEIROS[companheiro].icone,fang.x-camX,fang.y-camY+Math.sin(tempo*10)*2);}
   for(const a of aneis){ctx.strokeStyle=a.cor+(a.vida*1.4)+')';ctx.lineWidth=5;ctx.beginPath();ctx.arc(a.x-camX,a.y-camY,a.raio,0,7);ctx.stroke();}
   for(const p of particulas){ctx.fillStyle=p.cor;ctx.beginPath();ctx.arc(p.x-camX,p.y-camY,3,0,7);ctx.fill();}
   // Rowan
@@ -1122,7 +1180,8 @@ function desenhar(){
 }
 
 function laco(agora){
-  const dt=Math.min(0.033,(agora-ultimo)/1000||0);ultimo=agora;
+  const dtBruto=(agora-ultimo)/1000||0;const dt=Math.min(0.033,dtBruto);ultimo=agora;
+  if(dtBruto>0.034){framesLentos++;if(framesLentos>90&&qualidade>0.4){qualidade=0.4;framesLentos=0;}}else framesLentos=Math.max(0,framesLentos-2);
   if(jogando&&!pausado&&!escolhendo)atualizar(dt);
   desenhar();
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&jogando&&!escolhendo)pausado=true;});
