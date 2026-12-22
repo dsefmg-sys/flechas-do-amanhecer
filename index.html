@@ -376,8 +376,9 @@ function somImpacto(tipo,critico){
 }
 function somNivel(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>setTimeout(()=>nota(f,0.7,0.06,'triangle'),i*95));}
 function somChefe(){nota(98,1.4,0.14,'sawtooth',null,65);nota(147,1.2,0.08,'square',null,98);ruido(0.8,0.06,400);}
-$('volMusica').oninput=e=>{iniciarAudio();if(musicaGain)musicaGain.gain.value=e.target.value/100;};
-$('volEfeitos').oninput=e=>{iniciarAudio();if(efeitoGain)efeitoGain.gain.value=e.target.value/100;};
+$('volMusica').oninput=e=>{perfil.volMusica=+e.target.value;salvarPerfil();volMusicaMudou(e);};
+function volMusicaMudou(e){iniciarAudio();if(musicaGain)musicaGain.gain.value=e.target.value/100;}
+$('volEfeitos').oninput=e=>{perfil.volEfeitos=+e.target.value;salvarPerfil();iniciarAudio();if(efeitoGain)efeitoGain.gain.value=e.target.value/100;};
 $('somBtn').onclick=e=>{som=!som;e.target.textContent=som?'🔊':'🔇';if(som)iniciarMusica();};
 
 
@@ -453,7 +454,7 @@ const SKINS=[
   {nome:'Gelo Eterno',capa:['#0c4a6e','#38bdf8'],capuz:['#0c4a6e','#bae6fd']},
   {nome:'Aurora Dourada',capa:['#713f12','#facc15'],capuz:['#713f12','#fde047']}
 ];
-$('skinBtn').onclick=()=>{skin=(skin+1)%SKINS.length;$('skinBtn').textContent='🎨 Visual: '+SKINS[skin].nome;};
+$('skinBtn').onclick=()=>{skin=(skin+1)%SKINS.length;perfil.skin=skin;salvarPerfil();$('skinBtn').textContent='🎨 Visual: '+SKINS[skin].nome;};
 $('coopBtn').onclick=()=>{modoCoop=true;modoDiario=false;modoInfinito=false;novoJogo();};
 $('compartilharBtn').onclick=async()=>{
   const texto='🏹 Flechas do Amanhecer: sobrevivi '+formatarTempo(tempo)+', nível '+jogador.nivel+', '+abates+' monstros derrotados! Jogue também: https://dsefmg-sys.github.io/flechas-do-amanhecer/';
@@ -1617,6 +1618,9 @@ function laco(agora){
 }
 // Estado inicial só para desenhar o fundo atrás do menu
 jogador={x:0,y:0,raio:18,vida:100,vidaMax:100,nivel:1,xp:0,xpProximo:9,rolarRecarga:0,invencivel:0};
+skin=perfil.skin||0;$('skinBtn').textContent='🎨 Visual: '+SKINS[skin].nome;
+if(perfil.volMusica!==undefined)$('volMusica').value=perfil.volMusica;
+if(perfil.volEfeitos!==undefined)$('volEfeitos').value=perfil.volEfeitos;
 recompensaDiaria();atualizarMenu();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&jogando&&!escolhendo)pausado=true;});
 requestAnimationFrame(laco);
