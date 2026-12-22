@@ -1121,6 +1121,74 @@ function desenharCenario(camX,camY){
   }
 }
 
+
+function desenharArqueiro3D(x,y,escala,tempoAnim,anguloMira,morto){
+  const bob=Math.sin(tempoAnim*11)*2.2*escala;
+  const passo=Math.sin(tempoAnim*13)*7*escala;
+  ctx.save();ctx.translate(x,y+bob);ctx.scale(escala,escala);
+  // Sombra no chão (profundidade)
+  ctx.fillStyle='rgba(0,0,0,.38)';ctx.beginPath();ctx.ellipse(0,30-bob/escala,20,7,0,0,7);ctx.fill();
+  // Pernas animadas (botas)
+  ctx.strokeStyle='#3f2d1d';ctx.lineWidth=7;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-4,8);ctx.lineTo(-6+passo,26);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(5,8);ctx.lineTo(7-passo,26);ctx.stroke();
+  ctx.fillStyle='#292017';
+  ctx.beginPath();ctx.ellipse(-6+passo,28,6,3.4,0,0,7);ctx.fill();
+  ctx.beginPath();ctx.ellipse(7-passo,28,6,3.4,0,0,7);ctx.fill();
+  // Capa atrás (volume)
+  const gradCapa=ctx.createLinearGradient(-14,0,14,0);
+  gradCapa.addColorStop(0,'#14532d');gradCapa.addColorStop(0.5,'#22c55e');gradCapa.addColorStop(1,'#14532d');
+  ctx.fillStyle=gradCapa;
+  ctx.beginPath();ctx.moveTo(-11,-16);ctx.quadraticCurveTo(-19,8,-13+Math.sin(tempoAnim*6)*2,22);
+  ctx.quadraticCurveTo(0,27,13+Math.cos(tempoAnim*6)*2,22);ctx.quadraticCurveTo(19,8,11,-16);
+  ctx.quadraticCurveTo(0,-21,-11,-16);ctx.fill();
+  // Torso com luz e sombra (cilindro)
+  const gradTorso=ctx.createLinearGradient(-10,0,10,0);
+  gradTorso.addColorStop(0,'#365314');gradTorso.addColorStop(0.35,'#65a30d');gradTorso.addColorStop(0.6,'#a3e635');gradTorso.addColorStop(1,'#365314');
+  ctx.fillStyle=gradTorso;
+  ctx.beginPath();ctx.ellipse(0,-4,11,15,0,0,7);ctx.fill();
+  // Cinto e fivela dourada
+  ctx.fillStyle='#78350f';ctx.fillRect(-10,5,20,5);
+  ctx.fillStyle='#facc15';ctx.fillRect(-3,5.5,6,4);
+  // Aljava nas costas com flechas
+  ctx.save();ctx.rotate(0.5);ctx.fillStyle='#92400e';ctx.fillRect(-16,-20,7,22);
+  ctx.strokeStyle='#d6d3d1';ctx.lineWidth=2;
+  for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(-14.5+i*2.6,-20);ctx.lineTo(-15.5+i*2.6,-29);ctx.stroke();
+    ctx.fillStyle='#f87171';ctx.beginPath();ctx.moveTo(-15.5+i*2.6,-29);ctx.lineTo(-18+i*2.6,-24);ctx.lineTo(-13+i*2.6,-24);ctx.fill();}
+  ctx.restore();
+  // Braço do arco apontando para o alvo
+  const mx=Math.cos(anguloMira),my=Math.sin(anguloMira);
+  ctx.strokeStyle='#a16207';ctx.lineWidth=6;
+  ctx.beginPath();ctx.moveTo(6,-10);ctx.lineTo(6+mx*17,-8+my*17);ctx.stroke();
+  // Arco curvo com corda
+  ctx.save();ctx.translate(6+mx*19,-8+my*19);ctx.rotate(anguloMira);
+  ctx.strokeStyle='#92400e';ctx.lineWidth=3.4;
+  ctx.beginPath();ctx.arc(0,0,19,-1.25,1.25);ctx.stroke();
+  ctx.strokeStyle='rgba(255,251,235,.9)';ctx.lineWidth=1.3;
+  const px1=Math.cos(-1.25)*19,py1=Math.sin(-1.25)*19,px2=Math.cos(1.25)*19,py2=Math.sin(1.25)*19;
+  ctx.beginPath();ctx.moveTo(px1,py1);ctx.lineTo(-4,0);ctx.lineTo(px2,py2);ctx.stroke();
+  // Flecha encaixada
+  ctx.strokeStyle='#e7e5e4';ctx.lineWidth=2.2;
+  ctx.beginPath();ctx.moveTo(-4,0);ctx.lineTo(17,0);ctx.stroke();
+  ctx.fillStyle='#facc15';ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(15,-3.4);ctx.lineTo(15,3.4);ctx.fill();
+  ctx.restore();
+  // Cabeça com capuz (esfera com luz)
+  const gradCabeca=ctx.createRadialGradient(-4,-27,2,0,-22,14);
+  gradCabeca.addColorStop(0,'#fde68a');gradCabeca.addColorStop(0.55,'#f59e0b');gradCabeca.addColorStop(1,'#92400e');
+  ctx.fillStyle=gradCabeca;ctx.beginPath();ctx.arc(0,-22,10.5,0,7);ctx.fill();
+  // Capuz verde por cima
+  const gradCapuz=ctx.createLinearGradient(-11,0,11,0);
+  gradCapuz.addColorStop(0,'#14532d');gradCapuz.addColorStop(0.5,'#4ade80');gradCapuz.addColorStop(1,'#14532d');
+  ctx.fillStyle=gradCapuz;
+  ctx.beginPath();ctx.arc(0,-24,11.5,Math.PI*0.95,Math.PI*2.05);ctx.quadraticCurveTo(0,-16,-11,-24);ctx.fill();
+  ctx.beginPath();ctx.moveTo(0,-36);ctx.quadraticCurveTo(9,-31,10,-24);ctx.quadraticCurveTo(3,-29,0,-36);ctx.fill();
+  // Olhos
+  ctx.fillStyle='#1c1917';
+  if(morto){ctx.font='bold 9px system-ui';ctx.fillText('× ×',0,-20);}
+  else{ctx.beginPath();ctx.arc(-3.6,-21,1.7,0,7);ctx.arc(3.6,-21,1.7,0,7);ctx.fill();}
+  ctx.restore();
+}
+
 function desenhar(){
   // Céu clareia conforme a noite avança (10 minutos = amanhecer)
   const progresso=Math.min(1,tempo/600);
@@ -1194,7 +1262,9 @@ function desenhar(){
   gradA.addColorStop(0,'rgba(250,204,21,.28)');gradA.addColorStop(1,'rgba(250,204,21,0)');
   ctx.fillStyle=gradA;ctx.beginPath();ctx.arc(px,py,auraR,0,7);ctx.fill();
   if(jogador.invencivel>0&&Math.floor(tempo*18)%2===0)ctx.globalAlpha=0.45;
-  ctx.font=Math.round(42*(jogador.tamanho||1))+'px serif';ctx.fillText(jogador.vida<=0?'😵':'🏹',px,py+Math.sin(tempo*11)*2.2);
+  const alvoMira=alvoMaisProximo();
+  const anguloMira=alvoMira?Math.atan2(alvoMira.y-jogador.y,alvoMira.x-jogador.x):0;
+  desenharArqueiro3D(px,py,jogador.tamanho||1,tempo,anguloMira,jogador.vida<=0);
   if(jogador2){ctx.font='42px serif';ctx.fillText(jogador2.caido?'😵':'🧝',jogador2.x-camX,jogador2.y-camY);
     ctx.font='bold 13px system-ui';ctx.fillStyle='#bae6fd';ctx.fillText('J2 ❤️'+Math.max(0,Math.ceil(jogador2.vida)),jogador2.x-camX,jogador2.y-camY-34);
     if(jogador2.caido)ctx.fillText('revivendo '+Math.round((jogador2.revivendo||0)/2.5*100)+'%',jogador2.x-camX,jogador2.y-camY+38);}
