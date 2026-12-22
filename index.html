@@ -139,7 +139,7 @@ const barraXp=$('xp'),barraVida=$('vida');
 let jogando=false,pausado=false,escolhendo=false,som=true;
 let tempo=0,abates=0,ultimo=0,spawnTimer=0;
 let jogador,inimigos=[],flechas=[],sementes=[],particulas=[],textos=[],magias=[],bau=null,eliteTimer=110,fang=null,eventosFeitos={},chefeAtual=null;
-let tremida=0,aneis=[],danoDirecao=null,camSuaveX=null,camSuaveY=null,cameraLenta=0,clarao=0,hitstop=0,qualidade=1,framesLentos=0,maldicao=0,companheiro=0,arco=0,coracoes=[],comboAbates=0,comboTimer=0,habilidadeRecarga=0,clima=null,climaTimer=0,proximoClima=100,missao=null,carregando=0,mouse={x:0,y:0,pressionado:false},ouroExtra=0,capitulo=1,modoInfinito=false,proximoChefeInfinito=900,cicloInfinito=0,modoCoop=false,jogador2=null;
+let tremida=0,aneis=[],cartaoChefe=null,danoDirecao=null,camSuaveX=null,camSuaveY=null,cameraLenta=0,clarao=0,hitstop=0,qualidade=1,framesLentos=0,maldicao=0,companheiro=0,arco=0,coracoes=[],comboAbates=0,comboTimer=0,habilidadeRecarga=0,clima=null,climaTimer=0,proximoClima=100,missao=null,carregando=0,mouse={x:0,y:0,pressionado:false},ouroExtra=0,capitulo=1,modoInfinito=false,proximoChefeInfinito=900,cicloInfinito=0,modoCoop=false,jogador2=null;
 let teclas={},joystick=null;
 
 function recordeSegundos(){return Number(localStorage.getItem('flechasAmanhecerRecorde')||0);}
@@ -478,6 +478,14 @@ function direcaoMovimento(){
     ctx.beginPath();ctx.arc(0,0,Math.min(W,H)*0.34,-0.55,0.55);ctx.stroke();
     ctx.restore();
   }
+  if(cartaoChefe&&cartaoChefe.vida>0){
+    cartaoChefe.vida-=0.016;
+    const a=Math.min(1,cartaoChefe.vida,2.6-cartaoChefe.vida+0.4);
+    ctx.fillStyle='rgba(0,0,0,'+(0.55*a)+')';ctx.fillRect(0,H*0.34,W,74);
+    ctx.fillStyle='rgba(239,68,68,'+a+')';ctx.fillRect(0,H*0.34,W,3);ctx.fillRect(0,H*0.34+71,W,3);
+    ctx.font='bold '+Math.round(Math.min(34,W/16))+'px Georgia,serif';
+    ctx.fillStyle='rgba(254,226,226,'+a+')';ctx.fillText(cartaoChefe.texto,W/2,H*0.34+38);
+  }
   // Indicadores de borda: chefe e baú fora da tela
   const indicadores=[];
   if(chefeAtual)indicadores.push({x:chefeAtual.x,y:chefeAtual.y,icone:'☠️',cor:'#ef4444'});
@@ -638,7 +646,9 @@ function anunciar(texto,cor){
   beep(240,0.35,0.06);
 }
 // ===== 6. CHEFES E EVENTOS DA NOITE =====
+const TITULOS_CHEFE={gorg:'🧌 GORG, O TROLL DA CLAREIRA',bruxa:'🧙‍♀️ MORWEN, A BRUXA DA NÉVOA',cavaleiro:'🎃 O CAVALEIRO SEM CABEÇA',vharok:'🐉 VHAROK, O DRAGÃO DAS CINZAS'};
 function nascerChefe(tipo){
+  cartaoChefe={texto:TITULOS_CHEFE[tipo]||'☠️ CHEFE',vida:2.6};
   const a=Math.random()*Math.PI*2,d=Math.max(W,H)/2+80;
   const base=tipo==='gorg'
     ?{nome:'🧌 GORG, O TROLL',raio:44,vida:3800,vel:62,dano:30}
@@ -1104,7 +1114,8 @@ function fimDeJogo(vitoria){
   $('fimTitulo').textContent=vitoria?(capitulo===4?'👑 LENDA DO AMANHECER!':'🌅 O AMANHECER CHEGOU!'):'🌅 A noite venceu…';
   $('fimTexto').innerHTML=(vitoria?(capitulo===4?'Você venceu no <b>Pico das Cinzas</b>, o capítulo final da campanha! A Árvore-Mãe floresce de novo e seu nome vira lenda. 👑<br>':'Você derrotou <b>Vharok, o Dragão das Cinzas</b> e salvou a Árvore-Mãe! 🏹<br>'):'')
     +'Você sobreviveu <b>'+formatarTempo(tempo)+'</b>, chegou ao nível <b>'+jogador.nivel+'</b> e derrotou <b>'+abates+' monstros</b>.'
-    +(novo?'<br>🏆 Novo recorde!':'<br>🏆 Recorde: '+formatarTempo(recorde));
+    +(novo?'<br>🏆 Novo recorde!':'<br>🏆 Recorde: '+formatarTempo(recorde))
+    +'<br><span style="font-size:14px">Sua build: '+Object.entries(jogador.armas).map(([t,n])=>ARMAS[t].icone+' nv '+n).join(' · ')+'</span>';
   const ouroGanho=Math.floor((Math.floor(tempo/6)+abates+ouroExtra+(vitoria?300:0)+(modoDiario?50:0))*(capitulo===4?3:capitulo===3?2:capitulo===2?1.5:1)*MALDICOES[maldicao].ouro);
   perfil.ouro+=ouroGanho;perfil.abatesTotais+=abates;
   perfil.melhorTempo=Math.max(perfil.melhorTempo,Math.floor(tempo));
@@ -1120,6 +1131,9 @@ function fimDeJogo(vitoria){
     perfil.rankingDiario=perfil.rankingDiario.slice(0,5);
     $('rankingDiario').innerHTML='🏆 <b>Seus melhores Desafios Diários</b><br>'+perfil.rankingDiario.map((r,i)=>(i+1)+'º '+formatarTempo(r.tempo)+' · '+r.abates+' abates · '+r.data).join('<br>');
   }else $('rankingDiario').innerHTML='';
+  perfil.telemetria=perfil.telemetria||{partidas:0,mortesPorMinuto:{}};
+  perfil.telemetria.partidas++;
+  if(!vitoria){const m=Math.min(10,Math.floor(tempo/60));perfil.telemetria.mortesPorMinuto[m]=(perfil.telemetria.mortesPorMinuto[m]||0)+1;}
   verificarConquistas();salvarPerfil();atualizarMenu();
   $('fimTexto').innerHTML+='<br>🪙 Você ganhou <b>'+ouroGanho+' de ouro</b> para a Vila (total: '+perfil.ouro+').';
   modoDiario=false;modoInfinito=false;modoCoop=false;
@@ -1508,6 +1522,14 @@ function desenhar(){
     ctx.beginPath();ctx.arc(0,0,Math.min(W,H)*0.34,-0.55,0.55);ctx.stroke();
     ctx.restore();
   }
+  if(cartaoChefe&&cartaoChefe.vida>0){
+    cartaoChefe.vida-=0.016;
+    const a=Math.min(1,cartaoChefe.vida,2.6-cartaoChefe.vida+0.4);
+    ctx.fillStyle='rgba(0,0,0,'+(0.55*a)+')';ctx.fillRect(0,H*0.34,W,74);
+    ctx.fillStyle='rgba(239,68,68,'+a+')';ctx.fillRect(0,H*0.34,W,3);ctx.fillRect(0,H*0.34+71,W,3);
+    ctx.font='bold '+Math.round(Math.min(34,W/16))+'px Georgia,serif';
+    ctx.fillStyle='rgba(254,226,226,'+a+')';ctx.fillText(cartaoChefe.texto,W/2,H*0.34+38);
+  }
   // Indicadores de borda: chefe e baú fora da tela
   const indicadores=[];
   if(chefeAtual)indicadores.push({x:chefeAtual.x,y:chefeAtual.y,icone:'☠️',cor:'#ef4444'});
@@ -1533,7 +1555,16 @@ function desenhar(){
     ctx.globalAlpha=0.85;ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(joystick.x0+Math.cos(ja)*jm,joystick.y0+Math.sin(ja)*jm,24,0,7);ctx.fill();
     ctx.globalAlpha=1;
   }
-  if(pausado){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.font='bold 36px system-ui';ctx.fillText('⏸ Pausado',W/2,H/2);}
+  if(pausado){
+    ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#fff';ctx.font='bold 36px system-ui';ctx.fillText('⏸ Pausado',W/2,H/2-52);
+    ctx.font='18px system-ui';ctx.fillStyle='#fde68a';
+    ctx.fillText('Nível '+jogador.nivel+' · '+formatarTempo(tempo)+' · '+abates+' abates',W/2,H/2-14);
+    ctx.fillStyle='#e7e5e4';ctx.font='17px system-ui';
+    ctx.fillText(Object.entries(jogador.armas).map(([t,n])=>ARMAS[t].icone+' '+ARMAS[t].nome+' nv '+n).join('   '),W/2,H/2+18);
+    ctx.fillStyle='#a8a29e';ctx.font='14px system-ui';
+    ctx.fillText('A partida salva sozinha — pode fechar e continuar depois',W/2,H/2+52);
+  }
 }
 
 function laco(agora){
