@@ -129,7 +129,7 @@ const barraXp=$('xp'),barraVida=$('vida');
 let jogando=false,pausado=false,escolhendo=false,som=true;
 let tempo=0,abates=0,ultimo=0,spawnTimer=0;
 let jogador,inimigos=[],flechas=[],sementes=[],particulas=[],textos=[],magias=[],bau=null,eliteTimer=110,fang=null,eventosFeitos={},chefeAtual=null;
-let tremida=0,aneis=[],cameraLenta=0,clarao=0,qualidade=1,framesLentos=0,maldicao=0,companheiro=0,arco=0,coracoes=[],comboAbates=0,comboTimer=0,habilidadeRecarga=0,clima=null,climaTimer=0,proximoClima=100,missao=null,carregando=0,mouse={x:0,y:0,pressionado:false},ouroExtra=0,capitulo=1,modoInfinito=false,proximoChefeInfinito=900,cicloInfinito=0,modoCoop=false,jogador2=null;
+let tremida=0,aneis=[],cameraLenta=0,clarao=0,hitstop=0,qualidade=1,framesLentos=0,maldicao=0,companheiro=0,arco=0,coracoes=[],comboAbates=0,comboTimer=0,habilidadeRecarga=0,clima=null,climaTimer=0,proximoClima=100,missao=null,carregando=0,mouse={x:0,y:0,pressionado:false},ouroExtra=0,capitulo=1,modoInfinito=false,proximoChefeInfinito=900,cicloInfinito=0,modoCoop=false,jogador2=null;
 let teclas={},joystick=null;
 
 function recordeSegundos(){return Number(localStorage.getItem('flechasAmanhecerRecorde')||0);}
@@ -498,7 +498,7 @@ function aplicarEfeito(f,e){
   const critico=Math.random()<0.12;
   const danoFinal=(e.tipo==='cavaleiro'&&!f.perfurante?f.dano*0.35:f.dano)*(critico?2.2:1);
   e.vida-=danoFinal;e.pisca=0.1;somImpacto(f.tipo,critico);
-  if(critico){clarao=Math.max(clarao,0.16);tremida=Math.max(tremida,4);nota(1318,0.18,0.05,'triangle');}
+  if(critico){hitstop=Math.max(hitstop,0.045);clarao=Math.max(clarao,0.16);tremida=Math.max(tremida,4);nota(1318,0.18,0.05,'triangle');}
   if(e.tipo==='cavaleiro'&&!f.perfurante&&Math.random()<0.12)textos.push({x:e.x,y:e.y-44,texto:'🛡️ Armadura! Use tiro carregado',cor:'#fca5a5',vida:1.2});
   textos.push({x:e.x+(Math.random()-0.5)*22,y:e.y-18,texto:(critico?'💥':'')+Math.round(danoFinal),cor:critico?'#fde047':ARMAS[f.tipo].cor,vida:0.7,critico});
   if(f.tipo==='fogo'){
@@ -922,7 +922,8 @@ function atualizar(dt){
     for(let i=0;i<qtdPart;i++){const a=Math.random()*Math.PI*2,v=60+Math.random()*(e.chefe?420:220);
       particulas.push({x:e.x,y:e.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-70,vida:0.5+Math.random()*0.7,cor:coresConfete[i%coresConfete.length],gravidade:520,tamanho:2+Math.random()*3.5});}
     particulas.push({x:e.x,y:e.y-8,vx:(Math.random()-0.5)*36,vy:-120-Math.random()*60,vida:1.15,cor:'#bae6fd',tamanho:4.6});
-    if(e.chefe){cameraLenta=1.1;clarao=0.55;tremida=Math.max(tremida,10);aneis.push({x:e.x,y:e.y,raio:16,max:320,cor:'rgba(253,224,71,',vida:0.9});}
+    if(e.tipo==='elite')hitstop=Math.max(hitstop,0.07);
+    if(e.chefe){hitstop=Math.max(hitstop,0.12);cameraLenta=1.1;clarao=0.55;tremida=Math.max(tremida,10);aneis.push({x:e.x,y:e.y,raio:16,max:320,cor:'rgba(253,224,71,',vida:0.9});}
     comboAbates++;comboTimer=3;
     if(comboAbates===10)anunciar('🔥 Sequência de 10!','#fdba74');
     if(comboAbates===25){anunciar('🔥🔥 IMPARÁVEL x25!','#fb923c');clarao=Math.max(clarao,0.25);}
@@ -1192,6 +1193,70 @@ function desenharArqueiro3D(x,y,escala,tempoAnim,anguloMira,morto){
   ctx.restore();
 }
 
+
+function desenharMonstro(e,x,y){
+  const r=e.raio,bob=Math.sin(tempo*9+e.x*0.05)*2.4;
+  const cores={goblin:['#84cc16','#3f6212'],orc:['#65a30d','#1a2e05'],morcego:['#7e57c2','#311b92'],xama:['#a855f7','#581c87'],barril:['#b45309','#451a03'],elite:['#facc15','#854d0e'],copia:['#c084fc','#581c87'],dragaozinho:['#f97316','#7c2d12']};
+  const cor=cores[e.tipo]||cores.goblin;
+  ctx.save();ctx.translate(x,y+bob);
+  if(e.tipo==='morcego'){
+    const asa=Math.sin(tempo*22+e.x)*0.7;
+    ctx.fillStyle=cor[1];
+    for(const lado of[-1,1]){ctx.save();ctx.scale(lado,1);ctx.rotate(-asa*0.5);
+      ctx.beginPath();ctx.moveTo(4,-2);ctx.quadraticCurveTo(r*1.5,-r*0.9,r*1.7,r*0.1);
+      ctx.quadraticCurveTo(r*1.1,r*0.1,r*0.9,r*0.55);ctx.quadraticCurveTo(r*0.5,r*0.2,4,r*0.4);ctx.fill();ctx.restore();}
+  }
+  // Corpo com volume (esfera iluminada)
+  const grad=ctx.createRadialGradient(-r*0.35,-r*0.45,r*0.15,0,0,r*1.15);
+  grad.addColorStop(0,cor[0]);grad.addColorStop(1,cor[1]);
+  ctx.fillStyle=grad;ctx.beginPath();ctx.ellipse(0,0,r*0.92,r,0,0,7);ctx.fill();
+  if(e.tipo==='goblin'||e.tipo==='orc'||e.tipo==='elite'){
+    // Orelhas pontudas
+    ctx.fillStyle=cor[1];
+    for(const lado of[-1,1]){ctx.beginPath();ctx.moveTo(lado*r*0.7,-r*0.55);ctx.lineTo(lado*r*1.45,-r*0.95);ctx.lineTo(lado*r*0.85,-r*0.1);ctx.fill();}
+  }
+  if(e.tipo==='orc'||e.tipo==='elite'){
+    // Presas e ombreiras
+    ctx.fillStyle='#e7e5e4';
+    for(const lado of[-1,1]){ctx.beginPath();ctx.moveTo(lado*r*0.42,r*0.42);ctx.lineTo(lado*r*0.55,r*0.05);ctx.lineTo(lado*r*0.2,r*0.42);ctx.fill();}
+    ctx.fillStyle='#57534e';
+    for(const lado of[-1,1]){ctx.beginPath();ctx.arc(lado*r*0.95,-r*0.25,r*0.42,Math.PI,0);ctx.fill();}
+  }
+  if(e.tipo==='xama'||e.tipo==='copia'){
+    // Chapéu de mago
+    ctx.fillStyle=cor[1];ctx.beginPath();ctx.ellipse(0,-r*0.72,r*1.05,r*0.3,0,0,7);ctx.fill();
+    ctx.beginPath();ctx.moveTo(-r*0.62,-r*0.78);ctx.quadraticCurveTo(0,-r*2.05,r*0.72,-r*1.55);ctx.quadraticCurveTo(r*0.3,-r*0.95,r*0.62,-r*0.78);ctx.fill();
+    ctx.fillStyle='#fde047';ctx.beginPath();ctx.arc(r*0.68,-r*1.58,r*0.14,0,7);ctx.fill();
+  }
+  if(e.tipo==='barril'){
+    ctx.strokeStyle='#451a03';ctx.lineWidth=3;
+    for(const dy of[-0.55,0,0.55]){ctx.beginPath();ctx.moveTo(-r*0.9,dy*r);ctx.lineTo(r*0.9,dy*r);ctx.stroke();}
+    ctx.fillStyle='#facc15';ctx.font='bold '+Math.round(r*0.9)+'px system-ui';ctx.fillText('!',0,r*0.32);
+    // Pavio aceso
+    ctx.strokeStyle='#78350f';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(0,-r);ctx.quadraticCurveTo(4,-r-8,9,-r-9);ctx.stroke();
+    ctx.fillStyle=Math.sin(tempo*30)>0?'#fde047':'#fb923c';ctx.beginPath();ctx.arc(10,-r-9,3.6,0,7);ctx.fill();
+  }
+  if(e.tipo==='dragaozinho'){
+    ctx.fillStyle=cor[1];
+    for(const lado of[-1,1]){ctx.beginPath();ctx.moveTo(lado*r*0.5,-r*0.8);ctx.lineTo(lado*r*0.95,-r*1.5);ctx.lineTo(lado*r*0.95,-r*0.6);ctx.fill();}
+  }
+  // Olhos vermelhos brilhantes
+  if(e.tipo!=='barril'){
+    ctx.fillStyle='#ef4444';ctx.shadowColor='#ef4444';ctx.shadowBlur=7;
+    ctx.beginPath();ctx.arc(-r*0.34,-r*0.18,Math.max(2.2,r*0.13),0,7);ctx.arc(r*0.34,-r*0.18,Math.max(2.2,r*0.13),0,7);ctx.fill();
+    ctx.shadowBlur=0;
+    // Boca com dentes
+    ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=2.4;
+    ctx.beginPath();ctx.arc(0,r*0.22,r*0.42,0.25,Math.PI-0.25);ctx.stroke();
+    ctx.fillStyle='#fff';
+    for(const dx of[-0.3,-0.1,0.1,0.3]){ctx.beginPath();ctx.moveTo(dx*r-2.4,r*0.42);ctx.lineTo(dx*r,r*0.62);ctx.lineTo(dx*r+2.4,r*0.42);ctx.fill();}
+  }
+  if(e.tipo==='elite'){
+    ctx.font=Math.round(r*1.15)+'px serif';ctx.fillText('👑',0,-r*1.35+Math.sin(tempo*6)*2);
+  }
+  ctx.restore();
+}
+
 function desenhar(){
   // Céu clareia conforme a noite avança (10 minutos = amanhecer)
   const progresso=Math.min(1,tempo/600);
@@ -1233,9 +1298,11 @@ function desenhar(){
   }
   for(const e of inimigos){
     ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(e.x-camX,e.y-camY+e.raio*0.75,e.raio*0.85,e.raio*0.32,0,0,7);ctx.fill();
-    ctx.font=(e.raio*2)+'px serif';
-    if(e.pisca>0){ctx.fillStyle='rgba(255,255,255,.65)';ctx.beginPath();ctx.arc(e.x-camX,e.y-camY,e.raio+4,0,7);ctx.fill();}
-    ctx.fillText({copia:'🧙‍♀️',dragaozinho:'🐲',morcego:'🦇',goblin:'👺',orc:'🛡️',xama:'🧙',barril:'💣',elite:'⭐',gorg:'🧌',bruxa:'🧙‍♀️',cavaleiro:'🎃',vharok:'🐉'}[e.tipo]||'👺',e.x-camX,e.y-camY+Math.sin(tempo*9+e.x*0.05)*2.4);
+    if(e.chefe){
+      ctx.font=(e.raio*2)+'px serif';
+      ctx.fillText({gorg:'🧌',bruxa:'🧙‍♀️',cavaleiro:'🎃',vharok:'🐉'}[e.tipo]||'👺',e.x-camX,e.y-camY+Math.sin(tempo*9+e.x*0.05)*2.4);
+    }else desenharMonstro(e,e.x-camX,e.y-camY);
+    if(e.pisca>0){ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.arc(e.x-camX,e.y-camY,e.raio+4,0,7);ctx.fill();}
     if(e.vida<e.vidaMax){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(e.x-camX-16,e.y-camY-e.raio-10,32,5);ctx.fillStyle='#ef4444';ctx.fillRect(e.x-camX-16,e.y-camY-e.raio-10,32*Math.max(0,e.vida/e.vidaMax),5);}
   }
   if(capitulo===3)for(const a of armadilhasPerto(jogador.x,jogador.y)){
@@ -1322,7 +1389,7 @@ function desenhar(){
 }
 
 function laco(agora){
-  const dtBruto=(agora-ultimo)/1000||0;cameraLenta=Math.max(0,cameraLenta-dtBruto);const dt=Math.min(0.033,dtBruto)*(cameraLenta>0?0.32:1);ultimo=agora;
+  const dtBruto=(agora-ultimo)/1000||0;cameraLenta=Math.max(0,cameraLenta-dtBruto);hitstop=Math.max(0,hitstop-dtBruto);const dt=Math.min(0.033,dtBruto)*(hitstop>0?0.06:cameraLenta>0?0.32:1);ultimo=agora;
   if(dtBruto>0.034){framesLentos++;if(framesLentos>90&&qualidade>0.4){qualidade=0.4;framesLentos=0;}}else framesLentos=Math.max(0,framesLentos-2);
   if(jogando&&!pausado&&!escolhendo)atualizar(dt);
   desenhar();
