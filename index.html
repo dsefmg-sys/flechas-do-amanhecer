@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#052e16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Flechas do Amanhecer 🏹</title>
 <style>
@@ -62,7 +65,9 @@
     <h1>🏹 Flechas do Amanhecer</h1>
     <p>Você é <b>Rowan</b>, o último arqueiro guardião da Árvore-Mãe. Sobreviva aos <b>10 minutos da noite</b>: Gorg, o Troll, vem aos 5:00 e Vharok, o Dragão, aos 10:00. Colete os <b>Orbes de Luz</b> dourados, suba de nível e escolha suas bênçãos.</p>
     <p><b>PC:</b> WASD/setas para mover · Espaço para rolar<br><b>Celular:</b> arraste o dedo para mover · botão 💨 para rolar<br>Seu arco atira sozinho. No PC, <b>segure o mouse</b> para um tiro carregado perfurante e aperte <b>Q</b> para a Chuva de Flechas. Suba de nível para ganhar flechas de fogo, gelo, raio e mais — e o lobo Fang 🐺 luta ao seu lado.</p>
+    <p id="historiaCapitulo" style="font-style:italic;color:#fde68a"></p>
     <button class="principal" id="comecar">▶ Começar a noite</button>
+    <button class="principal oculto" id="continuarBtn" style="background:linear-gradient(180deg,#38bdf8,#0369a1)">⏵ Continuar a noite salva</button>
     <p id="perfilMenu"></p>
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
       <button class="sec" id="abrirVila">🏡 Vila</button>
@@ -114,7 +119,9 @@
     <h1 id="fimTitulo">🌅 A noite venceu…</h1>
     <p id="fimTexto"></p>
     <button class="principal" id="deNovo">↻ Tentar outra noite</button>
-    <p><button class="sec" id="voltarMenu">🏡 Voltar à Vila / Menu</button></p>
+    <p><button class="sec" id="compartilharBtn">📤 Compartilhar resultado</button>
+    <button class="sec" id="voltarMenu">🏡 Voltar à Vila / Menu</button></p>
+    <p id="rankingDiario" style="font-size:13px"></p>
   </div>
 </div>
 
@@ -128,6 +135,7 @@ const $=id=>document.getElementById(id);
 const hudNivel=$('nivel'),hudTempo=$('tempo'),hudAbates=$('abates'),hudRecorde=$('recorde');
 const barraXp=$('xp'),barraVida=$('vida');
 
+// ===== 1. ESTADO E PERFIL =====
 let jogando=false,pausado=false,escolhendo=false,som=true;
 let tempo=0,abates=0,ultimo=0,spawnTimer=0;
 let jogador,inimigos=[],flechas=[],sementes=[],particulas=[],textos=[],magias=[],bau=null,eliteTimer=110,fang=null,eventosFeitos={},chefeAtual=null;
@@ -172,8 +180,18 @@ const MELHORIAS_VILA=[
   {id:'ima',icone:'🧲',nome:'Amuleto de sementes',desc:'+25 de ímã por nível'},
   {id:'reviver',icone:'🌅',nome:'Bênção do Amanhecer',desc:'Revive 1x por noite com metade da vida (nível 1 basta)'}
 ];
-function precoMelhoria(id){return 50*Math.pow(2,perfil.melhorias[id]||0);}
+function precoMelhoria(id){return Math.round(40*Math.pow(1.8,perfil.melhorias[id]||0));}
+const HISTORIAS={
+  1:'🌲 Capítulo 1 — Clareira: a Árvore-Mãe adoeceu e a noite ficou longa demais. Rowan acende a última fogueira e espera a horda.',
+  2:'🌫️ Capítulo 2 — Floresta Sussurrante: Morwen, a Bruxa da Névoa, roubou os nomes das árvores. Sem nomes, a floresta não sabe quem proteger.',
+  3:'🏰 Capítulo 3 — Ruínas do Reino: sob as pedras dorme o Cavaleiro Sem Cabeça, guardião do arco Aurora. Ele só entrega a quem sobreviver.',
+  4:'🌋 Capítulo 4 — Pico das Cinzas: Vharok fez ninho no coração da montanha. Se o sol nascer aqui, nasce para sempre.'
+};
 function atualizarMenu(){
+  $('historiaCapitulo').textContent=HISTORIAS[capitulo];
+  const salvo=localStorage.getItem('flechasPartidaSalva');
+  $('continuarBtn').classList.toggle('oculto',!salvo);
+  if(salvo){try{const d=JSON.parse(salvo);$('continuarBtn').textContent='⏵ Continuar noite salva ('+formatarTempo(d.tempo)+', nível '+d.jogador.nivel+')';}catch(e){}}
   const arq=ARQUEIROS[perfil.arqueiro];
   $('perfilMenu').innerHTML='🪙 <b>'+perfil.ouro+' de ouro</b> · '+arq.icone+' <b>'+arq.nome+'</b> · 🏆 '+perfil.vitorias+' vitória(s) · 💀 '+perfil.abatesTotais+' abates no total';
   const hoje=new Date().toISOString().slice(0,10);
@@ -233,8 +251,10 @@ $('capituloBtn').onclick=()=>{
 
 
 // ===== Áudio de qualidade: música procedural + efeitos sintetizados =====
+// ===== 2. ÁUDIO (motor, música e efeitos) =====
 let audio,mestre,musicaGain,efeitoGain,ruidoBuffer,musicaTimer=null,passoMusica=0,comboOrbe=0;
 function iniciarAudio(){
+  if(audio&&audio.state==='suspended')audio.resume();
   if(audio){if(audio.state==='suspended')audio.resume();return true;}
   try{
     audio=new(window.AudioContext||window.webkitAudioContext)();
@@ -358,6 +378,7 @@ function telaCheia(){
 }
 $('telaCheiaBtn').onclick=telaCheia;
 $('telaCheiaMenu').onclick=telaCheia;
+// ===== 3. INÍCIO DE PARTIDA E CONTROLES =====
 function novoJogo(){
   if(!document.fullscreenElement&&document.documentElement&&document.documentElement.requestFullscreen){
     try{document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}
@@ -388,6 +409,7 @@ function novoJogo(){
   $('menu').classList.add('oculto');$('fim').classList.add('oculto');$('levelUp').classList.add('oculto');
   atualizarHud();
 }
+$('continuarBtn').onclick=()=>continuarPartida();
 $('comecar').onclick=()=>{modoDiario=false;modoInfinito=false;modoCoop=false;novoJogo();};$('deNovo').onclick=()=>{modoDiario=false;modoInfinito=false;modoCoop=false;novoJogo();};
 const MALDICOES=[
   {nome:'nenhuma',ouro:1},
@@ -414,6 +436,11 @@ $('arcoBtn').onclick=()=>{
   arco=proximo;$('arcoBtn').textContent='🏹 Arco: '+ARCOS[arco].nome+' ('+ARCOS[arco].desc+')';
 };
 $('coopBtn').onclick=()=>{modoCoop=true;modoDiario=false;modoInfinito=false;novoJogo();};
+$('compartilharBtn').onclick=async()=>{
+  const texto='🏹 Flechas do Amanhecer: sobrevivi '+formatarTempo(tempo)+', nível '+jogador.nivel+', '+abates+' monstros derrotados! Jogue também: https://dsefmg-sys.github.io/flechas-do-amanhecer/';
+  try{if(navigator.share)await navigator.share({title:'Flechas do Amanhecer',text:texto});
+  else{await navigator.clipboard.writeText(texto);$('compartilharBtn').textContent='✅ Copiado! Cole onde quiser';}}catch(e){}
+};
 $('voltarMenu').onclick=()=>{$('fim').classList.add('oculto');$('menu').classList.remove('oculto');atualizarMenu();};
 $('pausaBtn').onclick=()=>{if(jogando&&!escolhendo){pausado=!pausado;$('pausaBtn').textContent=pausado?'▶':'⏸';}};
 
@@ -489,7 +516,7 @@ function nascerInimigo(){
   else if(tempo>45&&sorte<0.58)tipo='morcego';
   const base={goblin:{raio:17,vida:14,vel:78,dano:9},morcego:{raio:13,vida:7,vel:165,dano:7},
     orc:{raio:26,vida:230,vel:48,dano:20},xama:{raio:18,vida:55,vel:62,dano:10},barril:{raio:16,vida:22,vel:118,dano:30},dragaozinho:{raio:22,vida:150,vel:96,dano:18}}[tipo];
-  const escala=(1+tempo/60*0.18)*(modoInfinito&&tempo>600?1+(tempo-600)/240:1);
+  const escala=(1+tempo/60*0.16)*(modoInfinito&&tempo>600?1+(tempo-600)/240:1);
   inimigos.push({
     x:jogador.x+Math.cos(angulo)*distancia,y:jogador.y+Math.sin(angulo)*distancia,
     tipo:tipo,raio:base.raio,vida:base.vida*escala,vidaMax:base.vida*escala,
@@ -498,6 +525,7 @@ function nascerInimigo(){
   });
 }
 
+// ===== 4. COMBATE (armas, tiros, efeitos, fusões) =====
 const ARMAS={
   certeira:{icone:'🏹',nome:'Flecha Certeira',cadencia:0.45,cor:'#fde68a'},
   fogo:{icone:'🔥',nome:'Flecha de Fogo',cadencia:0.9,cor:'#fb923c'},
@@ -561,6 +589,7 @@ function aplicarEfeito(f,e){
   }
 }
 
+// ===== 5. PROGRESSÃO (XP, cartas, missões) =====
 function ganharXp(valor){
   jogador.xp+=valor;
   if(jogador.xp>=jogador.xpProximo&&!escolhendo){
@@ -608,6 +637,7 @@ function anunciar(texto,cor){
   textos.push({x:jogador.x,y:jogador.y-90,texto:texto,cor:cor||'#fde047',vida:3.2,grande:true});
   beep(240,0.35,0.06);
 }
+// ===== 6. CHEFES E EVENTOS DA NOITE =====
 function nascerChefe(tipo){
   const a=Math.random()*Math.PI*2,d=Math.max(W,H)/2+80;
   const base=tipo==='gorg'
@@ -821,8 +851,14 @@ function atualizarLava(dt){
     if(r<largura&&!e.chefe)e.vida-=26*dt;
   }
 }
+// ===== 7. ATUALIZAÇÃO DO MUNDO =====
 function atualizar(dt){
   tempo+=dt;
+  if(Math.floor(tempo/5)!==Math.floor((tempo-dt)/5))salvarPartida();
+  // Sons ambientes da floresta
+  if(Math.random()<dt*0.5)nota(4200+Math.random()*600,0.09,0.006,'sine'); // grilo
+  if(Math.random()<dt*0.14)ruidoVarredura(1.6,0.016,300,650,'bandpass'); // vento nas folhas
+  if(Math.random()<dt*0.05)nota(2400+Math.random()*800,0.35,0.01,'sine',null,1800); // coruja distante
   if(jogador.vida>0&&jogador.vida<jogador.vidaMax*0.3&&Math.floor(tempo*1.6)!==Math.floor((tempo-dt)*1.6)){nota(55,0.16,0.11,'sine',null,40);if(typeof navigator!=='undefined'&&navigator.vibrate)navigator.vibrate(25);}
   if(comboAbates>=15&&Math.random()<dt*36)particulas.push({x:jogador.x+(Math.random()-0.5)*24,y:jogador.y+14,vx:(Math.random()-0.5)*50,vy:-90-Math.random()*70,vida:0.45,cor:comboAbates>=40?'#f0abfc':'#fb923c',tamanho:3.2});
   if(companheiro===3&&jogador.vida>0)jogador.vida=Math.min(jogador.vidaMax,jogador.vida+dt*1.6);
@@ -1039,7 +1075,27 @@ function tentarReviver(){
     anunciar('🌅 A Bênção do Amanhecer te reviveu!','#fde047');beep(1180,0.3,0.07);return true;}
   return false;
 }
+function salvarPartida(){
+  if(!jogando||modoCoop)return;
+  try{localStorage.setItem('flechasPartidaSalva',JSON.stringify({
+    tempo,abates,capitulo,modoDiario,modoInfinito,maldicao,companheiro,arco,ouroExtra,
+    jogador:{x:jogador.x,y:jogador.y,vida:jogador.vida,vidaMax:jogador.vidaMax,nivel:jogador.nivel,xp:jogador.xp,xpProximo:jogador.xpProximo,dano:jogador.dano,velocidade:jogador.velocidade,ima:jogador.ima,flechasExtra:jogador.flechasExtra,armas:jogador.armas,tamanho:jogador.tamanho},
+    eventosFeitos
+  }));}catch(e){}
+}
+function continuarPartida(){
+  try{
+    const d=JSON.parse(localStorage.getItem('flechasPartidaSalva'));
+    if(!d)return;
+    capitulo=d.capitulo;modoDiario=d.modoDiario;modoInfinito=d.modoInfinito;maldicao=d.maldicao;companheiro=d.companheiro;arco=d.arco;
+    novoJogo();
+    tempo=d.tempo;abates=d.abates;ouroExtra=d.ouroExtra;eventosFeitos=d.eventosFeitos||{};
+    Object.assign(jogador,d.jogador);
+    anunciar('⏵ Noite retomada em '+formatarTempo(tempo),'#7dd3fc');
+  }catch(e){}
+}
 function fimDeJogo(vitoria){
+  localStorage.removeItem('flechasPartidaSalva');
   if(!vitoria&&tentarReviver())return;
   jogando=false;beep(140,0.4,0.07);
   const recorde=recordeSegundos(),novo=tempo>recorde;
@@ -1057,6 +1113,13 @@ function fimDeJogo(vitoria){
     $('fimTexto').innerHTML+='<br>♾️ Recorde das Noites Eternas: <b>'+formatarTempo(perfil.recordeInfinito)+'</b>';}
   if(modoDiario){const hoje=new Date().toISOString().slice(0,10);
     perfil.diarioRecorde[hoje]=Math.max(perfil.diarioRecorde[hoje]||0,Math.floor(tempo));}
+  if(modoDiario){
+    perfil.rankingDiario=perfil.rankingDiario||[];
+    perfil.rankingDiario.push({data:new Date().toISOString().slice(0,10),tempo:Math.floor(tempo),abates});
+    perfil.rankingDiario.sort((a,b)=>b.tempo-a.tempo);
+    perfil.rankingDiario=perfil.rankingDiario.slice(0,5);
+    $('rankingDiario').innerHTML='🏆 <b>Seus melhores Desafios Diários</b><br>'+perfil.rankingDiario.map((r,i)=>(i+1)+'º '+formatarTempo(r.tempo)+' · '+r.abates+' abates · '+r.data).join('<br>');
+  }else $('rankingDiario').innerHTML='';
   verificarConquistas();salvarPerfil();atualizarMenu();
   $('fimTexto').innerHTML+='<br>🪙 Você ganhou <b>'+ouroGanho+' de ouro</b> para a Vila (total: '+perfil.ouro+').';
   modoDiario=false;modoInfinito=false;modoCoop=false;
@@ -1100,6 +1163,7 @@ function desenharArbusto(x,y,escala){
   ctx.fillStyle='#fda4af';
   for(const [dx,dy] of [[-10,-8],[6,-14],[13,-2]]) {ctx.beginPath();ctx.arc(x+dx*escala,y+dy*escala,2.4*escala,0,7);ctx.fill();}
 }
+// ===== 8. DESENHO (cenário, personagens, efeitos) =====
 function desenharCenario(camX,camY){
   // Gradiente de profundidade do chão
   const gradChao=ctx.createLinearGradient(0,0,0,H);
