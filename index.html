@@ -533,6 +533,7 @@ function direcaoMovimento(){
 }
 
 function nascerInimigo(){
+  if(inimigos.length>140)return;
   const angulo=aleatorio()*Math.PI*2;
   const distancia=Math.max(W,H)/2+60;
   const sorte=aleatorio();
@@ -893,6 +894,9 @@ function atualizarLava(dt){
 }
 // ===== 7. ATUALIZAÇÃO DO MUNDO =====
 function atualizar(dt){
+  if(particulas.length>420)particulas.splice(0,particulas.length-420);
+  if(textos.length>60)textos.splice(0,textos.length-60);
+  if(flechas.length>300)flechas.splice(0,flechas.length-300);
   tempo+=dt;
   if(Math.floor(tempo/5)!==Math.floor((tempo-dt)/5))salvarPartida();
   // Sons ambientes da floresta
@@ -1247,7 +1251,7 @@ function desenharCenario(camX,camY){
   }
   // Decorações com profundidade (ordenadas por Y, desenhadas atrás dos personagens)
   decoracoes.sort((a,b)=>a.y-b.y);
-  for(const d of decoracoes){
+  for(let di=0;di<decoracoes.length;di++){const d=decoracoes[di];if(qualidade<0.6&&di%2)continue;
     const x=d.x-camX,y=d.y-camY;
     if(capitulo===4){if(d.p>0.8)desenharPedra(x,y,0.9);else{ctx.fillStyle='rgba(249,115,22,.75)';ctx.beginPath();ctx.arc(x,y,3.5,0,7);ctx.fill();}}
     else if(capitulo===3){if(d.p>0.78)desenharPedra(x,y,1);else desenharArbusto(x,y,0.75);}
@@ -1611,7 +1615,7 @@ function desenhar(){
 
 function laco(agora){
   const dtBruto=(agora-ultimo)/1000||0;cameraLenta=Math.max(0,cameraLenta-dtBruto);hitstop=Math.max(0,hitstop-dtBruto);const dt=Math.min(0.033,dtBruto)*(hitstop>0?0.06:cameraLenta>0?0.32:1);ultimo=agora;
-  if(dtBruto>0.034){framesLentos++;if(framesLentos>90&&qualidade>0.4){qualidade=0.4;framesLentos=0;}}else framesLentos=Math.max(0,framesLentos-2);
+  if(dtBruto>0.03){framesLentos++;if(framesLentos>45&&qualidade>0.25){qualidade=Math.max(0.25,qualidade-0.25);framesLentos=0;}}else framesLentos=Math.max(0,framesLentos-2);
   if(jogando&&!pausado&&!escolhendo)atualizar(dt);
   desenhar();
   requestAnimationFrame(laco);
