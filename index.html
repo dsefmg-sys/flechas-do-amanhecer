@@ -58,7 +58,7 @@
 <div class="painel" id="menu">
   <div class="caixa">
     <h1>🏹 Flechas do Amanhecer</h1>
-    <p>Você é <b>Rowan</b>, o último arqueiro guardião da Árvore-Mãe. Sobreviva aos <b>10 minutos da noite</b>: Gorg, o Troll, vem aos 5:00 e Vharok, o Dragão, aos 10:00. Colete as <b>Sementes de Luz 🌱</b>, suba de nível e escolha suas bênçãos.</p>
+    <p>Você é <b>Rowan</b>, o último arqueiro guardião da Árvore-Mãe. Sobreviva aos <b>10 minutos da noite</b>: Gorg, o Troll, vem aos 5:00 e Vharok, o Dragão, aos 10:00. Colete os <b>Orbes de Luz</b> dourados, suba de nível e escolha suas bênçãos.</p>
     <p><b>PC:</b> WASD/setas para mover · Espaço para rolar<br><b>Celular:</b> arraste o dedo para mover · botão 💨 para rolar<br>Seu arco atira sozinho. No PC, <b>segure o mouse</b> para um tiro carregado perfurante e aperte <b>Q</b> para a Chuva de Flechas. Suba de nível para ganhar flechas de fogo, gelo, raio e mais — e o lobo Fang 🐺 luta ao seu lado.</p>
     <button class="principal" id="comecar">▶ Começar a noite</button>
     <p id="perfilMenu"></p>
@@ -222,7 +222,7 @@ function novoJogo(){
   if(!document.fullscreenElement&&document.documentElement&&document.documentElement.requestFullscreen){
     try{document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}
   }
-  jogador={x:0,y:0,raio:18,vida:100,vidaMax:100,velocidade:225,dano:12,cadencia:0.45,tiroTimer:0,ima:95,rolando:0,rolarRecarga:0,invencivel:0,nivel:1,xp:0,xpProximo:9,dirX:1,dirY:0,flechasExtra:0,armas:{certeira:1},timers:{}};
+  jogador={x:0,y:0,raio:18,tamanho:1,vida:100,vidaMax:100,velocidade:225,dano:12,cadencia:0.45,tiroTimer:0,ima:95,rolando:0,rolarRecarga:0,invencivel:0,nivel:1,xp:0,xpProximo:9,dirX:1,dirY:0,flechasExtra:0,armas:{certeira:1},timers:{}};
   fang={x:-50,y:30,mordidaTimer:0,dano:perfil.arqueiro==='sylas'?32:16};bau=null;eliteTimer=110;magias=[];eventosFeitos={};chefeAtual=null;$('chefeHud').classList.add('oculto');habilidadeRecarga=0;clima=null;climaTimer=0;proximoClima=100;ouroExtra=0;carregando=0;proximoChefeInfinito=900;cicloInfinito=0;novaMissao();
   inimigos=[];flechas=[];sementes=[];particulas=[];textos=[];
   tempo=0;abates=0;spawnTimer=0;jogando=true;pausado=false;escolhendo=false;
@@ -362,7 +362,7 @@ function aplicarEfeito(f,e){
 function ganharXp(valor){
   jogador.xp+=valor;
   if(jogador.xp>=jogador.xpProximo&&!escolhendo){
-    jogador.xp-=jogador.xpProximo;jogador.nivel++;
+    jogador.xp-=jogador.xpProximo;jogador.nivel++;jogador.tamanho=1+Math.min(1,(jogador.nivel-1)*0.07);jogador.raio=18*jogador.tamanho;anunciar('✨ Você cresceu! Nível '+jogador.nivel,'#fde68a');
     jogador.xpProximo=Math.floor(5+jogador.nivel*4);
     mostrarCartas();
   }
@@ -842,16 +842,23 @@ function desenhar(){
   if(!jogador)return;
   const centroX=jogador2?(jogador.x+jogador2.x)/2:jogador.x,centroY=jogador2?(jogador.y+jogador2.y)/2:jogador.y;
   const camX=centroX-W/2,camY=centroY-H/2;
-  // Grade da clareira
-  ctx.strokeStyle='rgba(74,222,128,0.13)';ctx.lineWidth=1;
-  const passo=64;
-  for(let x=-(camX%passo);x<W;x+=passo){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
-  for(let y=-(camY%passo);y<H;y+=passo){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
-  // Árvores decorativas fixas no mundo
-  ctx.font='34px serif';ctx.textAlign='center';ctx.textBaseline='middle';
-  for(let i=-2;i<14;i++)for(let j=-2;j<12;j++){
-    const wx=Math.floor(camX/320)*320+i*320+((i*73+j*37)%140),wy=Math.floor(camY/320)*320+j*320+((i*41+j*89)%140);
-    ctx.fillText('🌲',wx-camX,wy-camY);
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  // Chão vivo: manchas de terra/grama, tufinhos e flores fixos no mundo (sem árvores decorativas)
+  const cel=180;
+  const coresChao=capitulo===4?['rgba(120,53,15,.35)','rgba(69,26,3,.4)']:capitulo===3?['rgba(87,83,78,.35)','rgba(41,37,36,.4)']:['rgba(20,83,45,.45)','rgba(5,46,22,.5)'];
+  for(let i=-1;i<W/cel+2;i++)for(let j=-1;j<H/cel+2;j++){
+    const gx=Math.floor(camX/cel)+i,gy=Math.floor(camY/cel)+j;
+    const pseudo=Math.abs(Math.sin(gx*127.1+gy*311.7)*43758.5453)%1;
+    const wx=gx*cel+pseudo*120,wy=gy*cel+((pseudo*7)%1)*120;
+    ctx.fillStyle=coresChao[(gx+gy)%2===0?0:1];
+    ctx.beginPath();ctx.ellipse(wx-camX,wy-camY,55+pseudo*45,26+pseudo*20,pseudo*3,0,7);ctx.fill();
+    // tufinhos de grama / pedrinhas
+    ctx.strokeStyle=capitulo>=3?'rgba(168,162,158,.5)':'rgba(74,222,128,.55)';ctx.lineWidth=2;
+    for(let k=0;k<3;k++){
+      const tx=wx+((pseudo*100+k*37)%90)-45,ty=wy+((pseudo*60+k*23)%60)-30;
+      ctx.beginPath();ctx.moveTo(tx-camX,ty-camY);ctx.lineTo(tx-camX-3,ty-camY-9);ctx.moveTo(tx-camX,ty-camY);ctx.lineTo(tx-camX+3,ty-camY-10);ctx.stroke();
+    }
+    if(pseudo>0.72&&capitulo<3){ctx.fillStyle=pseudo>0.86?'#f9a8d4':'#fde68a';ctx.beginPath();ctx.arc(wx-camX+20,wy-camY-14,3,0,7);ctx.fill();}
   }
   if(capitulo===4){
     const faixa=520,largura=110;
@@ -863,7 +870,13 @@ function desenhar(){
       ctx.font='30px serif';for(let x=40;x<W;x+=210)ctx.fillText('🌋',x,y-camY+largura/2);
     }
   }
-  for(const s of sementes)ctx.fillText('🌱',s.x-camX,s.y-camY);
+  for(const s of sementes){
+    const pulso=1+Math.sin(tempo*6+s.x)*0.18;
+    const gradS=ctx.createRadialGradient(s.x-camX,s.y-camY,1,s.x-camX,s.y-camY,20*pulso);
+    gradS.addColorStop(0,'rgba(254,249,195,1)');gradS.addColorStop(0.35,'rgba(250,204,21,.95)');gradS.addColorStop(1,'rgba(250,204,21,0)');
+    ctx.fillStyle=gradS;ctx.beginPath();ctx.arc(s.x-camX,s.y-camY,20*pulso,0,7);ctx.fill();
+    ctx.fillStyle='#fffbeb';ctx.beginPath();ctx.arc(s.x-camX,s.y-camY,5.5*pulso,0,7);ctx.fill();
+  }
   for(const e of inimigos){
     ctx.font=(e.raio*2)+'px serif';
     if(e.pisca>0){ctx.fillStyle='rgba(255,255,255,.65)';ctx.beginPath();ctx.arc(e.x-camX,e.y-camY,e.raio+4,0,7);ctx.fill();}
@@ -879,12 +892,17 @@ function desenhar(){
   ctx.font='24px serif';for(const mg of magias)ctx.fillText(mg.icone||'🔮',mg.x-camX,mg.y-camY);
   ctx.lineWidth=3;
   for(const f of flechas){ctx.strokeStyle=ARMAS[f.tipo].cor;ctx.beginPath();ctx.moveTo(f.x-camX,f.y-camY);ctx.lineTo(f.x-camX-f.vx*0.035,f.y-camY-f.vy*0.035);ctx.stroke();}
-  if(fang){ctx.font='36px serif';ctx.fillText('🐺',fang.x-camX,fang.y-camY);}
+  if(fang){ctx.font=Math.round(36*(jogador.tamanho||1))+'px serif';ctx.fillText('🐺',fang.x-camX,fang.y-camY);}
   for(const p of particulas){ctx.fillStyle=p.cor;ctx.beginPath();ctx.arc(p.x-camX,p.y-camY,3,0,7);ctx.fill();}
   // Rowan
   const px=jogador.x-camX,py=jogador.y-camY;
+  // Aura de luz que cresce com o nível
+  const auraR=52*(jogador.tamanho||1);
+  const gradA=ctx.createRadialGradient(px,py,4,px,py,auraR);
+  gradA.addColorStop(0,'rgba(250,204,21,.28)');gradA.addColorStop(1,'rgba(250,204,21,0)');
+  ctx.fillStyle=gradA;ctx.beginPath();ctx.arc(px,py,auraR,0,7);ctx.fill();
   if(jogador.invencivel>0&&Math.floor(tempo*18)%2===0)ctx.globalAlpha=0.45;
-  ctx.font='42px serif';ctx.fillText(jogador.vida<=0?'😵':'🏹',px,py);
+  ctx.font=Math.round(42*(jogador.tamanho||1))+'px serif';ctx.fillText(jogador.vida<=0?'😵':'🏹',px,py);
   if(jogador2){ctx.font='42px serif';ctx.fillText(jogador2.caido?'😵':'🧝',jogador2.x-camX,jogador2.y-camY);
     ctx.font='bold 13px system-ui';ctx.fillStyle='#bae6fd';ctx.fillText('J2 ❤️'+Math.max(0,Math.ceil(jogador2.vida)),jogador2.x-camX,jogador2.y-camY-34);
     if(jogador2.caido)ctx.fillText('revivendo '+Math.round((jogador2.revivendo||0)/2.5*100)+'%',jogador2.x-camX,jogador2.y-camY+38);}
@@ -897,7 +915,10 @@ function desenhar(){
   for(const t of textos){ctx.fillStyle=t.cor;ctx.font=t.grande?'bold 27px system-ui':'bold 15px system-ui';ctx.fillText(t.texto,t.x-camX,t.y-camY);}
   if(capitulo>=2){
     ctx.font='52px serif';
-    for(const o of obstaculosPerto(jogador.x,jogador.y))ctx.fillText(capitulo===3?'🏛️':'🌲',o.x-camX,o.y-camY);
+    for(const o of obstaculosPerto(jogador.x,jogador.y)){
+      ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(o.x-camX,o.y-camY+20,30,11,0,0,7);ctx.fill();
+      ctx.fillText(capitulo===3?'🏛️':'🌲',o.x-camX,o.y-camY);
+    }
     const grad=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.22,W/2,H/2,Math.min(W,H)*0.62);
     grad.addColorStop(0,'rgba(180,200,190,0)');grad.addColorStop(1,capitulo===3?'rgba(120,105,80,0.55)':'rgba(160,185,175,0.88)');
     ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
