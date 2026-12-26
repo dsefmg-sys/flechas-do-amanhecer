@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>🎉 Party Games — Não Pode!</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0b0618;color:#fff;min-height:100dvh;padding:18px;text-align:center}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#3b1d6e,#0b0618 60%);color:#fff;min-height:100dvh;padding:18px;text-align:center}
 h1{font-family:Georgia,serif;background:linear-gradient(180deg,#fef9c3,#facc15,#b45309);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:34px}
-.cartao{background:rgba(255,255,255,.07);border:1px solid rgba(250,204,21,.4);border-radius:22px;padding:22px;max-width:520px;margin:14px auto;box-shadow:0 20px 60px rgba(0,0,0,.55)}
+.cartao{background:rgba(255,255,255,.07);backdrop-filter:blur(8px);animation:entra .35s ease;border:1px solid rgba(250,204,21,.4);border-radius:22px;padding:22px;max-width:520px;margin:14px auto;box-shadow:0 20px 60px rgba(0,0,0,.55)}
 .palavra{font-size:44px;font-weight:900;margin:8px 0}
 .proibidas{color:#fca5a5;font-size:20px;line-height:1.7}
 button{cursor:pointer;border:0;border-radius:14px;padding:15px 22px;font-size:17px;font-weight:800;margin:6px}
@@ -16,6 +16,8 @@ input{font-size:20px;padding:13px;border-radius:12px;border:1px solid #555;backg
 #qr{background:#fff;padding:12px;border-radius:16px;width:240px;height:240px}
 .placar{display:flex;gap:12px;justify-content:center;font-size:20px;font-weight:800}
 .oculto{display:none}
+@keyframes entra{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+button{transition:transform .1s ease}button:active{transform:scale(.95)}
 </style></head><body>
 <h1>🎉 Party Games</h1>
 <div id="inicio" class="cartao">
@@ -27,6 +29,8 @@ input{font-size:20px;padding:13px;border-radius:12px;border:1px solid #555;backg
 <button class="sec" id="jogoProvavel">👉 Mais Provável?</button>
 <button class="sec" id="jogoImpostor">🕵️ Impostor</button>
 <button class="sec" id="jogoIto">🔢 Ito</button>
+<button class="sec" id="jogoArtista">🎨 Artista Falso</button>
+<button class="sec" id="jogoInsider">🔍 Insider</button>
 </div>
 <div style="font-size:52px" id="iconeJogo">🚫</div>
  <h2 id="nomeJogo">Não Pode!</h2>
@@ -50,7 +54,12 @@ input{font-size:20px;padding:13px;border-radius:12px;border:1px solid #555;backg
  <img id="qr" alt="QR code da sala">
  <p id="linkSala" style="word-break:break-all;font-size:13px;color:#c4b5fd"></p>
  <p>Você é o <b id="papel"></b>. Quem cria a sala dá as dicas primeiro.</p>
- <button class="principal" id="comecar">▶ Começar rodada (60s)</button>
+ <div id="mesa" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"></div>
+ <div id="registro" style="text-align:left;font-size:13px;color:#c4b5fd;max-height:90px;overflow-y:auto;margin-top:10px"></div>
+ <p>Trocar de jogo sem sair da sala:</p>
+ <div id="trocaJogo" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"></div>
+ <p id="manual" style="text-align:left;font-size:15px;color:#e9d5ff"></p>
+ <button class="principal" id="comecar">▶ Começar</button>
 </div>
 <div id="jogo" class="cartao oculto">
  <div class="placar"><span>🔵 Azul: <span id="pontosAzul">0</span></span><span>🔴 Vermelho: <span id="pontosVermelho">0</span></span></div>
@@ -95,6 +104,7 @@ input{font-size:20px;padding:13px;border-radius:12px;border:1px solid #555;backg
  <p>Dê uma dica que combine com seu número.<br>Depois o grupo ordena as dicas da menor pra maior e revela!</p>
  <button class="principal" id="revelarIto">👀 Revelar meu número</button>
  <button class="sec" id="novoIto">↻ Nova rodada</button>
+ <button class="sec" id="desafioIto">🔥 Desafio: 2 números</button>
  <p><button class="sec" id="voltarIto">← Voltar à sala</button></p>
 </div>
 <div id="fim" class="cartao oculto">
@@ -149,7 +159,29 @@ function bip(f){try{audio=audio||new(window.AudioContext||window.webkitAudioCont
  const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=f;
  g.gain.setValueAtTime(.2,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.25);
  o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.27);}catch(e){}}
+function registrar(texto){const r=$('registro');if(r)r.innerHTML='• '+texto+'<br>'+r.innerHTML;}
 function mostrar(id){for(const x of['inicio','sala','jogo','fim','fluxo','generico','ito'])$(x).classList.toggle('oculto',x!==id);}
+const MANUAIS={
+ naopode:'📖 <b>Não Pode!</b> 👥 4+ · ⏱️ 15 min · 🎂 8+ · Mecânicas: comunicação limitada, times. 60s por rodada. Dê dicas sem falar a palavra nem as proibidas. Times alternam; 15 pontos vence.',
+ fluxo:'📖 <b>Segue o Fluxo</b> 👥 3+ · ⏱️ 10 min · 🎂 8+ · Mecânicas: improvisação, eliminação. Continue a história sem travar nem repetir. 5s por vez, 3 vidas.',
+ ito:'📖 <b>Ito</b> 👥 2-8 · ⏱️ 15 min · 🎂 8+ · Mecânicas: cooperativo, comunicação limitada, ordenação. Número secreto de 1 a 100, dica dentro do tema, grupo ordena e revela. Acertou a ordem, todos vencem!',
+ quem:'📖 <b>Quem Sou Eu?</b> 👥 3+ · ⏱️ 10 min · 🎂 6+ · Mecânicas: dedução, sim/não. Celular na testa, perguntas de sim/não até adivinhar.',
+ mimica:'📖 <b>Mímica</b> 👥 4+ · ⏱️ 15 min · 🎂 6+ · Mecânicas: atuação, times. Imite sem falar; o grupo adivinha contra o relógio.',
+ provavel:'📖 <b>Mais Provável?</b> 👥 3+ · ⏱️ 10 min · 🎂 12+ · Mecânicas: votação, conhecimento do grupo. Todos apontam ao mesmo tempo; mais votos, mais risada.',
+ impostor:'📖 <b>Impostor</b> 👥 4+ · ⏱️ 10 min · 🎂 8+ · Mecânicas: blefe, dedução social. Um recebe palavra parecida e blefa; conversem e votem.',
+ artista:'📖 <b>Artista Falso</b> 👥 5-11 · ⏱️ 20 min · 🎂 8+ · Mecânicas: desenho, blefe. Um traço por vez no desenho; descubram quem não sabe a palavra.',
+ insider:'📖 <b>Insider</b> 👥 4-8 · ⏱️ 15 min · 🎂 9+ · Mecânicas: dedução, papel secreto. Um guia as perguntas em segredo; adivinhem a palavra e o Insider.'
+};
+function montarTroca(){
+  const nomes={naopode:'🚫 Não Pode',fluxo:'🌊 Fluxo',ito:'🔢 Ito',quem:'🎭 Quem Sou Eu',mimica:'🤐 Mímica',provavel:'👉 Provável',impostor:'🕵️ Impostor',artista:'🎨 Artista Falso',insider:'🔍 Insider'};
+  $('trocaJogo').innerHTML='';
+  for(const id of Object.keys(nomes)){
+    const b=document.createElement('button');b.className='sec';b.textContent=nomes[id];
+    b.onclick=()=>{jogoEscolhido=id;$('manual').innerHTML=MANUAIS[id];registrar('Jogo trocado para '+nomes[id]);bip(660);};
+    $('trocaJogo').appendChild(b);
+  }
+  $('manual').innerHTML=MANUAIS[jogoEscolhido]||'';
+}
 function abrirSala(codigo,dicas){
   sala=codigo;souDicas=dicas;
   $('codigoSala').textContent=sala;
@@ -157,6 +189,11 @@ function abrirSala(codigo,dicas){
   const link=location.origin+location.pathname+'?sala='+sala;
   $('linkSala').textContent=link;
   $('qr').src='https://api.qrserver.com/v1/create-qr-code/?size=480x480&data='+encodeURIComponent(link);
+  montarTroca();
+  const cores=['#3b82f6','#ef4444','#22c55e','#f59e0b','#a855f7','#ec4899'];
+  const meuNome=($('nome').value||'Você').trim()||'Você';
+  $('mesa').innerHTML='<span style="background:'+cores[0]+';padding:8px 14px;border-radius:999px;font-weight:800">🟢 '+meuNome+(dicas?' 👑':'')+'</span><span style="background:rgba(255,255,255,.12);padding:8px 14px;border-radius:999px">⏳ esperando jogadores pelo QR…</span>';
+  registrar('Mesa '+sala+' criada · aguardando jogadores');
   mostrar('sala');
 }
 $('criar').onclick=()=>{
@@ -195,7 +232,8 @@ function comecarRodada(){
       const hist=JSON.parse(localStorage.getItem('partyHistorico')||'[]');
       hist.unshift('Não Pode · 🔵 '+placar.azul+' x '+placar.vermelho+' 🔴');
       localStorage.setItem('partyHistorico',JSON.stringify(hist.slice(0,5)));
-      $('historico').innerHTML='🏁 Últimas partidas:<br>'+hist.slice(0,5).join('<br>');
+      const vitorias={};for(const h of hist){const m=h.match(/🔵 (\d+) x (\d+) 🔴/);if(m){const v=+m[1]>+m[2]?'🔵 Azul':+m[2]>+m[1]?'🔴 Vermelho':null;if(v)vitorias[v]=(vitorias[v]||0)+1;}}
+      $('historico').innerHTML='🏆 Ranking da noite: '+Object.entries(vitorias).map(([k,v])=>k+' '+v+' vitória(s)').join(' · ')+'<br>🏁 Últimas partidas:<br>'+hist.slice(0,5).join('<br>');
       mostrar('fim');}
   },200);
 }
@@ -232,6 +270,8 @@ const GENERICOS={
  quem:{icone:'🎭',nome:'Quem Sou Eu?',desc:'Segure o celular na testa! O grupo vê quem você é e responde só sim ou não.',acao:'✅ Acertei!',itens:['Super-Homem','Papai Noel','Mickey','Shrek','Homem-Aranha','Cinderela','Batman','Bob Esponja','Harry Potter','Mulher-Maravilha','Sonic','Elsa','Hulk','Pikachu','Barbie'],conta:'Perguntas'},
  mimica:{icone:'🤐',nome:'Mímica Relâmpago',desc:'Imite sem falar nem fazer som. O grupo adivinha contra o relógio!',acao:'✅ Acertaram!',itens:['Escovar os dentes','Dirigir um carro','Pescar','Dançar balé','Comer espaguete','Andar de bicicleta','Tomar banho de chuva','Jogar futebol','Tocar bateria','Cortar cabelo','Nadar','Voar de avião','Plantar uma árvore','Jogar videogame','Fazer bolo'],conta:'Acertos'},
  provavel:{icone:'👉',nome:'Quem É Mais Provável?',desc:'Leia a pergunta e todos apontam pra alguém ao mesmo tempo. Quem receber mais votos perde... ou ganha!',acao:'➡️ Próxima',itens:['Quem é mais provável de esquecer o aniversário da mãe?','Quem dormiria numa festa?','Quem viraria milionário primeiro?','Quem choraria num filme de desenho?','Quem comeria a última fatia sem perguntar?','Quem se perderia no próprio bairro?','Quem falaria com plantas?','Quem dançaria na rua sem música?','Quem esqueceria onde estacionou?','Quem adotaria dez gatos?','Quem riria na hora errada?','Quem viraria meme?'],conta:'Rodadas'},
+ artista:{icone:'🎨',nome:'Artista Falso',desc:'Todos sabem a palavra, menos um artista falso. Cada um desenha um traço por vez no papel e o grupo descobre quem está blefando!',acao:'🗳️ Votar',itens:['Casa','Gato','Navio','Árvore','Bicicleta','Peixe','Castelo','Avião','Flor','Robô','Praia','Dragão'],conta:'Rodadas'},
+ insider:{icone:'🔍',nome:'Insider',desc:'Um jogador sabe a palavra secreta e guia as perguntas sem se entregar. O grupo adivinha a palavra e depois descobre quem era o Insider!',acao:'🗳️ Votar',itens:['Chocolate','Futebol','Praia','Celular','Escola','Cachorro','Pizza','Avião','Música','Floresta','Relógio','Banana'],conta:'Rodadas'},
  impostor:{icone:'🕵️',nome:'Impostor',desc:'Todos recebem a mesma palavra, menos um impostor com palavra parecida. Conversem e descubram quem blefa!',acao:'🗳️ Votar',itens:['Praia / Piscina','Café / Chá','Futebol / Futsal','Cinema / Teatro','Cachorro / Lobo','Pizza / Lasanha','Avião / Helicóptero','Escola / Faculdade','Neve / Gelo','Violão / Guitarra','Rei / Príncipe','Rio / Lago'],conta:'Rodadas'}
 };
 for(const id of Object.keys(GENERICOS)){
@@ -262,14 +302,15 @@ $('genPular').onclick=()=>proximoGenerico(false);
 $('genVoltar').onclick=()=>mostrar('sala');
 $('jogoIto').onclick=()=>{jogoEscolhido='ito';$('iconeJogo').textContent='🔢';$('nomeJogo').textContent='Ito';$('descJogo').textContent='Cada um recebe um número secreto de 1 a 100, dá uma dica, e o grupo ordena as dicas sem revelar os números!';};
 const TEMAS_ITO=['Coisas gostosas de comer','Coisas assustadoras','Tamanhos de animais','Coisas quentes','Filmes bons','Coisas barulhentas','Lugares pra viajar','Coisas pesadas','Superpoderes úteis','Coisas fofas','Cheiros bons','Coisas rápidas'];
-let meuNumero=0;
+let meuNumero=0,meuNumero2=0,itoDesafio=false;
 function comecarIto(){
   $('temaIto').textContent=TEMAS_ITO[Math.floor(Math.random()*TEMAS_ITO.length)];
-  meuNumero=1+Math.floor(Math.random()*100);
+  meuNumero=1+Math.floor(Math.random()*100);meuNumero2=1+Math.floor(Math.random()*100);
   $('numeroIto').textContent='🙈';
   mostrar('ito');
 }
-$('revelarIto').onclick=()=>{$('numeroIto').textContent=$('numeroIto').textContent==='🙈'?meuNumero:'🙈';bip(770);};
+$('revelarIto').onclick=()=>{$('numeroIto').textContent=$('numeroIto').textContent==='🙈'?(itoDesafio?meuNumero+' · '+meuNumero2:meuNumero):'🙈';bip(770);};
+$('desafioIto').onclick=()=>{itoDesafio=!itoDesafio;$('desafioIto').textContent=itoDesafio?'🔥 Desafio ligado (2 números)':'🔥 Desafio: 2 números';comecarIto();};
 $('novoIto').onclick=comecarIto;
 $('voltarIto').onclick=()=>mostrar('sala');
 $('comecar').onclick=()=>jogoEscolhido==='fluxo'?comecarFluxo():jogoEscolhido==='ito'?comecarIto():GENERICOS[jogoEscolhido]?comecarGenerico():comecarRodada();
