@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>🎉 Party Games — Não Pode!</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0b0618;color:#fff;min-height:100dvh;padding:18px;text-align:center}
+h1{font-family:Georgia,serif;background:linear-gradient(180deg,#fef9c3,#facc15,#b45309);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:34px}
+.cartao{background:rgba(255,255,255,.07);border:1px solid rgba(250,204,21,.4);border-radius:22px;padding:22px;max-width:520px;margin:14px auto;box-shadow:0 20px 60px rgba(0,0,0,.55)}
+.palavra{font-size:44px;font-weight:900;margin:8px 0}
+.proibidas{color:#fca5a5;font-size:20px;line-height:1.7}
+button{cursor:pointer;border:0;border-radius:14px;padding:15px 22px;font-size:17px;font-weight:800;margin:6px}
+.principal{background:linear-gradient(180deg,#fde047,#f59e0b);color:#422006}
+.sec{background:rgba(255,255,255,.12);color:#fff}
+.tempo{font-size:56px;font-weight:900}
+input{font-size:20px;padding:13px;border-radius:12px;border:1px solid #555;background:#17102b;color:#fff;text-align:center;width:min(320px,90%)}
+#qr{background:#fff;padding:12px;border-radius:16px;width:240px;height:240px}
+.placar{display:flex;gap:12px;justify-content:center;font-size:20px;font-weight:800}
+.oculto{display:none}
+</style></head><body>
+<h1>🎉 Party Games</h1>
+<div id="inicio" class="cartao">
+ <div style="font-size:52px">🚫</div>
+ <h2>Não Pode!</h2>
+ <p>Um jogador dá as dicas sem falar a palavra nem as proibidas. O time tenta adivinhar antes do tempo acabar!</p>
+ <p><input id="nome" placeholder="Seu nome"></p>
+ <button class="principal" id="criar">Criar sala</button>
+ <p>ou entre com o código da sala:</p>
+ <p><input id="codigo" placeholder="CÓDIGO" style="text-transform:uppercase"></p>
+ <button class="sec" id="entrar">Entrar na sala</button>
+ <p><a href="index.html" style="color:#fde68a">🏹 Voltar ao Flechas do Amanhecer</a></p>
+</div>
+<div id="sala" class="cartao oculto">
+ <h2>Sala <span id="codigoSala"></span></h2>
+ <p>Mostre o QR pra todo mundo entrar na mesma sala:</p>
+ <img id="qr" alt="QR code da sala">
+ <p id="linkSala" style="word-break:break-all;font-size:13px;color:#c4b5fd"></p>
+ <p>Você é o <b id="papel"></b>. Quem cria a sala dá as dicas primeiro.</p>
+ <button class="principal" id="comecar">▶ Começar rodada (60s)</button>
+</div>
+<div id="jogo" class="cartao oculto">
+ <div class="placar"><span>🔵 Azul: <span id="pontosAzul">0</span></span><span>🔴 Vermelho: <span id="pontosVermelho">0</span></span></div>
+ <p id="vezDe" style="font-size:19px;font-weight:800"></p>
+ <div class="placar"><span>⭐ Rodada: <span id="pontos">0</span></span><span>⏭️ Puladas: <span id="puladas">0</span></span></div>
+ <div class="tempo" id="tempo">60</div>
+ <div id="visaoDicas">
+   <div class="palavra" id="palavra"></div>
+   <div class="proibidas" id="proibidas"></div>
+   <button class="principal" id="acertou">✅ Acertaram!</button>
+   <button class="sec" id="pular">⏭️ Pular</button>
+ </div>
+ <div id="visaoTime" class="oculto">
+   <div style="font-size:64px">🤔</div>
+   <p style="font-size:20px">Ouça as dicas e grite o palpite!<br>A palavra está só na tela de quem dá as dicas.</p>
+ </div>
+</div>
+<div id="fim" class="cartao oculto">
+ <h2>⏰ Tempo!</h2>
+ <p style="font-size:22px">Pontos da rodada: <b id="pontosFim"></b></p>
+ <button class="principal" id="deNovo">↻ Nova rodada</button>
+ <button class="sec" id="trocarPapel">🔄 Trocar quem dá dicas</button>
+</div>
+<script>
+const CARTAS=[
+['PRAIA',['mar','areia','sol','banho']],['FUTEBOL',['bola','gol','campo','chute']],
+['PIZZA',['queijo','forno','mussarela','delivery']],['CACHORRO',['latir','coleira','osso','pet']],
+['CELULAR',['tela','ligação','aplicativo','bateria']],['ESCOLA',['professor','aluno','aula','caderno']],
+['CHUVA',['água','nuvem','guarda-chuva','molhar']],['BICICLETA',['pedal','roda','guidão','andar']],
+['CHOCOLATE',['doce','cacau','bombom','Páscoa']],['AVIÃO',['voar','asa','piloto','aeroporto']],
+['DENTISTA',['dente','boca','consultório','dor']],['CARNAVAL',['fantasia','samba','bloco','confete']],
+['GELADEIRA',['frio','cozinha','comida','gelo']],['MÚSICA',['som','cantar','instrumento','ouvido']],
+['FLORESTA',['árvore','mato','natureza','verde']],['RELÓGIO',['hora','tempo','ponteiro','pulso']],
+['BANANA',['fruta','macaco','amarela','casca']],['CASTELO',['rei','princesa','torre','medieval']],
+['FOGUETE',['espaço','lua','astronauta','lançamento']],['PIPOCA',['milho','cinema','estourar','manteiga']],
+['ÓCULOS',['olho','lente','enxergar','armação']],['NEVE',['frio','branco','inverno','boneco']],
+['TARTARUGA',['casco','lenta','mar','réptil']],['VIOLÃO',['corda','tocar','música','dedo']],
+['SORVETE',['gelado','casquinha','sabor','derreter']],['BOMBEIRO',['fogo','água','caminhão','resgate']],
+['PIRATA',['navio','tesouro','capitão','mar']],['ROBÔ',['máquina','metal','futuro','programa']],
+['ARCO-ÍRIS',['cor','chuva','céu','sete']],['ABACAXI',['fruta','coroa','espinho','suco']],
+['TEATRO',['palco','ator','peça','cortina']],['MONTANHA',['alto','pico','subir','neve']],
+['CORUJA',['noite','olho','ave','piar']],['TESOURA',['cortar','papel','lâmina','cabelo']],
+['FANTASMA',['medo','branco','assombrar','lençol']],['SEREIA',['mar','cauda','cantar','peixe']],
+['CHAVE',['porta','fechadura','abrir','metal']],['BALÃO',['festa','ar','estourar','colorido']],
+['DRAGÃO',['fogo','asa','caverna','tesouro']],['CINEMA',['filme','pipoca','tela','sessão']],
+['JARDIM',['flor','planta','terra','regar']],['TREM',['trilho','estação','vagão','viagem']],
+['ESPELHO',['reflexo','vidro','olhar','banheiro']],['PINGUIM',['gelo','ave','preto','Antártida']],
+['BOLO',['aniversário','vela','fatia','doce']],['MAPA',['tesouro','caminho','país','orientação']],
+['GUITARRA',['corda','rock','elétrica','tocar']],['ILHA',['mar','areia','isolada','palmeira']],
+['VAMPIRO',['sangue','dente','noite','morcego']],['BIBLIOTECA',['livro','ler','silêncio','estante']],
+['FAROL',['luz','mar','navio','torre']],['CANGURU',['bolsa','pular','Austrália','filhote']],
+['PIANO',['tecla','tocar','clássico','preto']],['DESERTO',['areia','calor','camelo','seco']],
+['SUPER-HERÓI',['capa','poder','salvar','máscara']],['CIRCO',['palhaço','picadeiro','mágica','lona']],
+['VULCÃO',['lava','erupção','montanha','fogo']],['ABRAÇO',['carinho','braço','apertar','amizade']],
+['SONHO',['dormir','cama','imaginar','noite']],['ESTRELA',['céu','brilhar','noite','cinco pontas']]
+];
+let sala='',souDicas=false,ordem=[],indice=0,pontos=0,puladas=0,fimEm=0,timer=null,timeDaVez='azul',placar={azul:0,vermelho:0},audio=null;
+const $=id=>document.getElementById(id);
+function embaralhar(semente){
+  let s=semente;const rnd=()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648;};
+  const a=CARTAS.map((_,i)=>i);
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function sementeDe(codigo){let h=7;for(const c of codigo)h=(h*31+c.charCodeAt(0))%2147483647;return h;}
+function bip(f){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();
+ const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=f;
+ g.gain.setValueAtTime(.2,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.25);
+ o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.27);}catch(e){}}
+function mostrar(id){for(const x of['inicio','sala','jogo','fim'])$(x).classList.toggle('oculto',x!==id);}
+function abrirSala(codigo,dicas){
+  sala=codigo;souDicas=dicas;
+  $('codigoSala').textContent=sala;
+  $('papel').textContent=souDicas?'jogador das dicas 🎤':'time que adivinha 🤔';
+  const link=location.origin+location.pathname+'?sala='+sala;
+  $('linkSala').textContent=link;
+  $('qr').src='https://api.qrserver.com/v1/create-qr-code/?size=480x480&data='+encodeURIComponent(link);
+  mostrar('sala');
+}
+$('criar').onclick=()=>{
+  const codigo=Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
+  abrirSala(codigo,true);
+};
+$('entrar').onclick=()=>{
+  const codigo=$('codigo').value.trim().toUpperCase();
+  if(codigo.length<4){alert('Digite o código da sala');return;}
+  abrirSala(codigo,false);
+};
+const params=new URLSearchParams(location.search);
+if(params.get('sala'))abrirSala(params.get('sala').toUpperCase(),false);
+function cartaAtual(){
+  const carta=CARTAS[ordem[indice%ordem.length]];
+  $('palavra').textContent=carta[0];
+  $('proibidas').innerHTML='🚫 '+carta[1].join('<br>🚫 ');
+}
+function comecarRodada(){
+  ordem=embaralhar(sementeDe(sala)+Math.floor(Date.now()/60000));
+  indice=0;pontos=0;puladas=0;
+  $('pontos').textContent=0;$('puladas').textContent=0;$('vezDe').textContent=timeDaVez==='azul'?'🔵 Vez do time Azul':'🔴 Vez do time Vermelho';
+  $('visaoDicas').classList.toggle('oculto',!souDicas);
+  $('visaoTime').classList.toggle('oculto',souDicas);
+  cartaAtual();mostrar('jogo');
+  fimEm=Date.now()+60000;
+  clearInterval(timer);
+  timer=setInterval(()=>{
+    const resta=Math.max(0,Math.ceil((fimEm-Date.now())/1000));
+    $('tempo').textContent=resta;
+    $('tempo').style.color=resta<=10?'#f87171':'#fff';
+    if(resta<=0){clearInterval(timer);placar[timeDaVez]+=pontos;
+      $('pontosAzul').textContent=placar.azul;$('pontosVermelho').textContent=placar.vermelho;
+      $('pontosFim').textContent=pontos+' · Placar: 🔵 '+placar.azul+' x '+placar.vermelho+' 🔴'+(Math.max(placar.azul,placar.vermelho)>=15?' · 🏆 '+(placar.azul>placar.vermelho?'Azul':'Vermelho')+' venceu a partida!':'');
+      timeDaVez=timeDaVez==='azul'?'vermelho':'azul';bip(660);mostrar('fim');}
+  },200);
+}
+$('comecar').onclick=comecarRodada;
+$('deNovo').onclick=comecarRodada;
+$('trocarPapel').onclick=()=>{souDicas=!souDicas;$('papel').textContent=souDicas?'jogador das dicas 🎤':'time que adivinha 🤔';mostrar('sala');};
+$('acertou').onclick=()=>{pontos++;indice++;$('pontos').textContent=pontos;bip(880);cartaAtual();};
+$('pular').onclick=()=>{puladas++;indice++;$('puladas').textContent=puladas;bip(330);cartaAtual();};
+</script></body></html>
