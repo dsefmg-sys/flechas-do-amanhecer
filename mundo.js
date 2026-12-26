@@ -52,11 +52,11 @@ function gerarMundo(semente){
   mundo={
     semente:semente,
     bioma:bioma,
-    raioArena:1500+Math.floor(rng()*900),
     densidade:0.7+rng()*0.8,
     modificadores:mods,
     assinatura:ASSINATURAS[Math.floor(rng()*ASSINATURAS.length)]
   };
+  regioesVisitadas=new Set(['0,0']);poisColetados=new Set();regiaoAtual='0,0';
   return mundo;
 }
 function anunciarMundo(){
@@ -77,33 +77,92 @@ function aplicarModificadorProcedural(e){
   if(mod.raio)e.raio*=mod.raio;
   return e;
 }
-function limitarAoMundo(entidade){
+// Mapa exploravel estilo PoE: regioes por semente mudam ao andar,
+// sem circulo limitando o heroi. Trilhas, biomas e pontos de interesse.
+const TAM_REGIAO=1100;
+let regioesVisitadas=new Set(['0,0']),poisColetados=new Set(),regiaoAtual='0,0';
+function hashRegiao(rx,ry,sal){
+  let h=(mundo?mundo.semente:1)^Math.imul(rx+0x9e37,0x85ebca6b)^Math.imul(ry+0x27d4,0xc2b2ae35)^Math.imul(sal||0,0x165667b1);
+  h=Math.imul(h^(h>>>13),0x5bd1e995);return ((h^(h>>>15))>>>0)/4294967296;
+}
+function biomaDaRegiao(rx,ry){
+  if(!mundo)return BIOMAS[0];
+  if(rx===0&&ry===0)return mundo.bioma;
+  return BIOMAS[Math.floor(hashRegiao(rx,ry,1)*BIOMAS.length)];
+}
+function biomaNoPonto(x,y){return biomaDaRegiao(Math.floor(x/TAM_REGIAO),Math.floor(y/TAM_REGIAO));}
+const POIS=[
+  {id:'santuario',icone:'⛩️',nome:'Santuário de Evolução'},
+  {id:'bau',icone:'🎁',nome:'Baú Escondido'},
+  {id:'fonte',icone:'💧',nome:'Fonte da Vida'},
+  {id:'ruina',icone:'🏛️',nome:'Ruína Dourada'}
+];
+function poiDaRegiao(rx,ry){
+  if((rx===0&&ry===0)||hashRegiao(rx,ry,2)>0.5)return null;
+  const tipo=POIS[Math.floor(hashRegiao(rx,ry,3)*POIS.length)];
+  return {tipo:tipo,chave:rx+','+ry,
+    x:rx*TAM_REGIAO+180+hashRegiao(rx,ry,4)*(TAM_REGIAO-360),
+    y:ry*TAM_REGIAO+180+hashRegiao(rx,ry,5)*(TAM_REGIAO-360)};
+}
+function resumoExploracao(){return {regioes:regioesVisitadas.size,pois:poisColetados.size,regiaoAtual:regiaoAtual};}
+function moverHeroiTeste(x,y){jogador.x=x;jogador.y=y;camSuaveX=null;camSuaveY=null;}
+function posicaoHeroiTeste(){return {x:jogador.x,y:jogador.y};}
+function listarRegioes(){return [...regioesVisitadas];}
+function restaurarRegioes(lista,pois){
+  if(Array.isArray(lista))regioesVisitadas=new Set(lista.slice(0,400));
+  if(Array.isArray(pois))poisColetados=new Set(pois.slice(0,400));
+}
+function atualizarExploracao(entidade){
   if(!mundo||!entidade)return;
-  const distancia=Math.hypot(entidade.x,entidade.y);
-  if(distancia>mundo.raioArena){
-    entidade.x*=mundo.raioArena/distancia;
-    entidade.y*=mundo.raioArena/distancia;
+  const rx=Math.floor(entidade.x/TAM_REGIAO),ry=Math.floor(entidade.y/TAM_REGIAO);
+  const chave=rx+','+ry;
+  if(chave!==regiaoAtual){
+    regiaoAtual=chave;
+    if(!regioesVisitadas.has(chave)){
+      regioesVisitadas.add(chave);
+      const bioma=biomaDaRegiao(rx,ry);
+      ouroExtra+=12;
+      anunciar('🗺️ Nova região: '+bioma.icone+' '+bioma.nome+' · +12 ouro ('+regioesVisitadas.size+' regiões)',bioma.cor);
+    }
+  }
+  const poi=poiDaRegiao(rx,ry);
+  if(poi&&!poisColetados.has(poi.chave)&&Math.hypot(entidade.x-poi.x,entidade.y-poi.y)<74){
+    poisColetados.add(poi.chave);
+    if(poi.tipo.id==='santuario'&&typeof evoluirAutomaticamente==='function')evoluirAutomaticamente('fonte');
+    else if(poi.tipo.id==='bau'){ouroExtra+=60;if(typeof evoluirAutomaticamente==='function')evoluirAutomaticamente('bau');}
+    else if(poi.tipo.id==='fonte'){entidade.vida=Math.min(entidade.vidaMax,entidade.vida+Math.round(entidade.vidaMax*0.4));frascoCargas=Math.min(3,frascoCargas+1);atualizarBotaoFrasco();}
+    else{ouroExtra+=90;tentarLoot({x:poi.x,y:poi.y,tipo:'elite'});}
+    anunciar(poi.tipo.icone+' '+poi.tipo.nome+' descoberto explorando!','#fde68a');
+    aneis.push({x:poi.x,y:poi.y,raio:16,max:170,cor:'rgba(253,224,71,',vida:0.8});
   }
 }
-function desenharLimiteMundo(camX,camY){
+function desenharMapaExploravel(camX,camY){
   if(!mundo)return;
-  const x=-camX,y=-camY;
-  ctx.strokeStyle=mundo.bioma.cor;ctx.lineWidth=5;ctx.globalAlpha=0.65;
-  ctx.beginPath();ctx.arc(x,y,mundo.raioArena,0,7);ctx.stroke();
-  ctx.lineWidth=2;ctx.globalAlpha=0.35;
-  ctx.beginPath();ctx.arc(x,y,mundo.raioArena-16,0,7);ctx.stroke();
-  ctx.globalAlpha=1;
-  for(let i=0;i<24;i++){
-    const a=i/24*Math.PI*2+tempo*0.05;
-    ctx.fillStyle=mundo.bioma.cor;
-    ctx.beginPath();
-    ctx.arc(x+Math.cos(a)*mundo.raioArena,y+Math.sin(a)*mundo.raioArena,5,0,7);
-    ctx.fill();
+  const rx0=Math.floor(camX/TAM_REGIAO)-1,rx1=Math.floor((camX+W/Math.max(zoom,0.4))/TAM_REGIAO)+1;
+  const ry0=Math.floor(camY/TAM_REGIAO)-1,ry1=Math.floor((camY+H/Math.max(zoom,0.4))/TAM_REGIAO)+1;
+  // trilhas de terra ligando o centro das regioes (leitura de caminho, sem parede)
+  ctx.strokeStyle='rgba(180,140,90,.16)';ctx.lineWidth=52;ctx.lineCap='round';
+  for(let rx=rx0;rx<=rx1;rx++)for(let ry=ry0;ry<=ry1;ry++){
+    const cx=rx*TAM_REGIAO+TAM_REGIAO/2+(hashRegiao(rx,ry,6)-0.5)*260;
+    const cy=ry*TAM_REGIAO+TAM_REGIAO/2+(hashRegiao(rx,ry,7)-0.5)*260;
+    ctx.beginPath();ctx.moveTo(cx-TAM_REGIAO/2-camX,cy-camY);ctx.lineTo(cx+TAM_REGIAO/2-camX,cy-camY);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx-camX,cy-TAM_REGIAO/2-camY);ctx.lineTo(cx-camX,cy+TAM_REGIAO/2-camY);ctx.stroke();
+  }
+  for(let rx=rx0;rx<=rx1;rx++)for(let ry=ry0;ry<=ry1;ry++){
+    const poi=poiDaRegiao(rx,ry);
+    if(!poi||poisColetados.has(poi.chave))continue;
+    const x=poi.x-camX,y=poi.y-camY;
+    ctx.strokeStyle='rgba(253,224,71,'+(0.5+0.3*Math.sin(tempo*4))+')';ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(x,y,38+Math.sin(tempo*4)*4,0,7);ctx.stroke();
+    ctx.font='40px serif';ctx.fillText(poi.tipo.icone,x,y);
+    ctx.font='bold 12px system-ui';ctx.fillStyle='#fde68a';
+    ctx.fillText(poi.tipo.nome,x,y+34);
   }
 }
-function desenharDecoracaoProcedural(x,y,p){
-  const tipo=mundo?mundo.bioma.decoracao:'pinheiro';
-  const cor=mundo?mundo.bioma.cor:'#4ade80';
+function desenharDecoracaoProcedural(x,y,p,bioma){
+  const b=bioma||(mundo?mundo.bioma:null);
+  const tipo=b?b.decoracao:'pinheiro';
+  const cor=b?b.cor:'#4ade80';
   if(tipo==='cristal'){
     ctx.fillStyle=cor;ctx.globalAlpha=0.85;
     ctx.beginPath();ctx.moveTo(x,y-34);ctx.lineTo(x+13,y+8);ctx.lineTo(x-13,y+8);ctx.fill();

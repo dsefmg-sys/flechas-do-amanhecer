@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Flechas do Amanhecer 🏹</title>
-<link rel="stylesheet" href="estilo.css?v=104">
+<link rel="stylesheet" href="estilo.css?v=105">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -64,7 +64,7 @@
       🔊 Efeitos <input type="range" id="volEfeitos" min="0" max="100" value="90" style="width:110px;vertical-align:middle"></p>
     </div>
     <p id="recordeMenu"></p>
-    <p id="statsMenu" style="font-size:13px"></p><p id="versaoMenu" style="font-size:11px;opacity:.6">v10.4 · E3 suportes: duração, execução, roubo de vida e eco de projétil</p>
+    <p id="statsMenu" style="font-size:13px"></p><p id="versaoMenu" style="font-size:11px;opacity:.6">v10.5 · mapa explorável: regiões novas ao andar, trilhas e pontos de interesse</p>
   </div>
 </div>
 
@@ -105,9 +105,9 @@
   </div>
 </div>
 
-<script src="mundo.js?v=104"></script>
-<script src="atributos.js?v=104"></script>
-<script src="combinacoes.js?v=104"></script>
+<script src="mundo.js?v=105"></script>
+<script src="atributos.js?v=105"></script>
+<script src="combinacoes.js?v=105"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -1693,13 +1693,12 @@ function atualizarClima(dt){
              '🍃 Vento Favorável! Flechas mais rápidas','#bae6fd');
   }
 }
-function obstaculosPerto(x,y){
-  if(capitulo<2)return [];
+function obstaculosPerto(x,y){ // mapa exploravel: obstaculos em toda regiao
   const lista=[];const celula=340;
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
     const gx=Math.floor(x/celula)+i,gy=Math.floor(y/celula)+j;
     const h=Math.abs(Math.sin(gx*127.1+gy*311.7)*43758.5453)%1;
-    if(h<0.72)lista.push({x:gx*celula+80+h*180,y:gy*celula+80+((h*7)%1)*180,raio:30});
+    if(h<(capitulo<2?0.42:0.72))lista.push({x:gx*celula+80+h*180,y:gy*celula+80+((h*7)%1)*180,raio:30});
   }
   return lista;
 }
@@ -1857,7 +1856,7 @@ function atualizar(dt){
   if(dir.x||dir.y){jogador.dirX=dir.x;jogador.dirY=dir.y;}
   jogador.teia=Math.max(0,(jogador.teia||0)-dt);
   const velocidade=jogador.velocidade*(efeitosItem.velocidade>0?1.35:1)*(jogador.vida<jogador.vidaMax*0.25?1.15:1)*(jogador.rolando>0?3:1)*(carregando>0.1?0.45:1)*(jogador.teia>0&&jogador.rolando<=0?0.55:1);
-  jogador.x+=dir.x*velocidade*dt;jogador.y+=dir.y*velocidade*dt;colidirObstaculos(jogador);limitarAoMundo(jogador);
+  jogador.x+=dir.x*velocidade*dt;jogador.y+=dir.y*velocidade*dt;colidirObstaculos(jogador);if(typeof atualizarExploracao==='function')atualizarExploracao(jogador);
   jogador.rolando-=dt;jogador.rolarRecarga-=dt;jogador.invencivel-=dt;
 
   spawnTimer-=dt;
@@ -2046,7 +2045,7 @@ function tentarReviver(){
 function salvarPartida(){
   if(!jogando||modoCoop)return;
   try{localStorage.setItem('flechasPartidaSalva',JSON.stringify({
-    tempo,abates,capitulo,modoDiario,modoInfinito,maldicao,companheiro,arco,armaMao,ouroExtra,reliquias,critBonus,maiorCombo,pactoXp,pactoCura,mutacoes,combinacoesAtivas,formaLendaria,orbeDano,armadura,atributos,sementeMundo:mundo?mundo.semente:0,
+    tempo,abates,capitulo,modoDiario,modoInfinito,maldicao,companheiro,arco,armaMao,ouroExtra,reliquias,critBonus,maiorCombo,pactoXp,pactoCura,mutacoes,combinacoesAtivas,formaLendaria,orbeDano,armadura,atributos,sementeMundo:mundo?mundo.semente:0,regioes:typeof listarRegioes==='function'?listarRegioes():[],pois:typeof poisColetados!=='undefined'?[...poisColetados]:[],
     jogador:{x:jogador.x,y:jogador.y,vida:jogador.vida,vidaMax:jogador.vidaMax,nivel:jogador.nivel,xp:jogador.xp,xpProximo:jogador.xpProximo,dano:jogador.dano,velocidade:jogador.velocidade,ima:jogador.ima,flechasExtra:jogador.flechasExtra,armas:jogador.armas,tamanho:jogador.tamanho,tempoRecargaRolar:jogador.tempoRecargaRolar},
     eventosFeitos
   }));}catch(e){}
@@ -2062,7 +2061,7 @@ function continuarPartida(){
     if(!isFinite(jogador.x))jogador.x=0;if(!isFinite(jogador.y))jogador.y=0;if(!isFinite(tempo))tempo=0;camSuaveX=null;camSuaveY=null;
     if(!jogador.vida||jogador.vida<=0)jogador.vida=Math.ceil(jogador.vidaMax/2);
     jogador.timers=jogador.timers||{};jogador.rolando=0;jogador.invencivel=2;
-    reliquias=Array.isArray(d.reliquias)?d.reliquias:[];critBonus=d.critBonus||0;maiorCombo=d.maiorCombo||0;pactoXp=d.pactoXp||1;pactoCura=d.pactoCura||1;mutacoes=d.mutacoes||{};combinacoesAtivas=d.combinacoesAtivas||[];orbeDano=d.orbeDano||1;armadura=d.armadura||0;atributos=d.atributos||{forca:0,vitalidade:0,agilidade:0,precisao:0,arcano:0,sorte:0};formaLendaria=d.formaLendaria||null;gerarMundo(d.sementeMundo||Math.floor(Math.random()*1e9));verificarCombinacoes();
+    reliquias=Array.isArray(d.reliquias)?d.reliquias:[];critBonus=d.critBonus||0;maiorCombo=d.maiorCombo||0;pactoXp=d.pactoXp||1;pactoCura=d.pactoCura||1;mutacoes=d.mutacoes||{};combinacoesAtivas=d.combinacoesAtivas||[];orbeDano=d.orbeDano||1;armadura=d.armadura||0;atributos=d.atributos||{forca:0,vitalidade:0,agilidade:0,precisao:0,arcano:0,sorte:0};formaLendaria=d.formaLendaria||null;gerarMundo(d.sementeMundo||Math.floor(Math.random()*1e9));if(typeof restaurarRegioes==='function')restaurarRegioes(d.regioes,d.pois);verificarCombinacoes();
     fang=null;armaMao=Number.isInteger(d.armaMao)?Math.abs(d.armaMao)%ARMAS_MAO.length:0;atualizarBotaoArma();
     armadura=Math.min(5,Math.floor((jogador.nivel-1)/3));jogador.tamanho=1;jogador.raio=18;desbloquearEspeciaisDaNoite();
     inimigos=[];flechas=[];magias=[];chefeAtual=null;spawnTimer=0.5;novaMissao();atualizarBotoesEspeciais();atualizarHud();
@@ -2198,13 +2197,14 @@ function desenharCenario(camX,camY){
   else{const ceu=mundo?mundo.bioma.ceu:['rgba(20,83,45,.5)','rgba(2,20,10,.45)'];gradChao.addColorStop(0,ceu[0]);gradChao.addColorStop(1,ceu[1]);}
   ctx.fillStyle=gradChao;ctx.fillRect(-W,-H,W*3,H*3);
   const cel=190;
-  const coresChao=capitulo===4?['rgba(154,52,18,.28)','rgba(41,15,2,.4)']:capitulo===3?['rgba(120,113,108,.28)','rgba(28,25,23,.42)']:(mundo?mundo.bioma.chao:['rgba(34,197,94,.14)','rgba(4,47,26,.5)']);
+  const coresChao=capitulo===4?['rgba(154,52,18,.28)','rgba(41,15,2,.4)']:capitulo===3?['rgba(120,113,108,.28)','rgba(28,25,23,.42)']:null; // mapa exploravel: chao pelo bioma da regiao
   const decoracoes=[];
   for(let i=-1;i<W/(zoom*cel)+2;i++)for(let j=-1;j<H/(zoom*cel)+2;j++){
     const gx=Math.floor(camX/cel)+i,gy=Math.floor(camY/cel)+j;
     const p=pseudoAleatorio(gx,gy),p2=pseudoAleatorio(gy,gx+7);
     const wx=gx*cel+p*130,wy=gy*cel+p2*130;
-    ctx.fillStyle=coresChao[(gx+gy)%2===0?0:1];
+    const biomaCel=(capitulo<3&&typeof biomaNoPonto==='function')?biomaNoPonto(wx,wy):null;
+    ctx.fillStyle=(coresChao||(biomaCel?biomaCel.chao:['rgba(34,197,94,.14)','rgba(4,47,26,.5)']))[(gx+gy)%2===0?0:1];
     ctx.beginPath();ctx.ellipse(wx-camX,wy-camY,70+p*55,32+p2*26,p*3,0,7);ctx.fill();
     ctx.fillStyle=capitulo>=3?'rgba(214,211,209,.16)':'rgba(134,239,172,.2)';
     for(let k=0;k<7;k++){
@@ -2220,14 +2220,14 @@ function desenharCenario(camX,camY){
       ctx.moveTo(tx-camX,ty-camY);ctx.quadraticCurveTo(tx-camX+4,ty-camY-8,tx-camX+8,ty-camY-12);
       ctx.stroke();
     }
-    if(p>0.66)decoracoes.push({x:wx+40,y:wy+30,p});
+    if(p>0.66)decoracoes.push({x:wx+40,y:wy+30,p,bioma:biomaCel});
   }
   decoracoes.sort((a,b)=>a.y-b.y);
   for(let di=0;di<decoracoes.length;di++){const d=decoracoes[di];if(qualidade<0.6&&di%2)continue;
     const x=d.x-camX,y=d.y-camY;
     if(capitulo===4){if(d.p>0.8)desenharPedra(x,y,0.9);else{ctx.fillStyle='rgba(249,115,22,.75)';ctx.beginPath();ctx.arc(x,y,3.5,0,7);ctx.fill();}}
     else if(capitulo===3){if(d.p>0.78)desenharPedra(x,y,1);else desenharArbusto(x,y,0.75);}
-    else if(d.p>0.88)desenharDecoracaoProcedural(x,y,d.p);
+    else if(d.p>0.88)desenharDecoracaoProcedural(x,y,d.p,d.bioma);
     else if(d.p>0.78)desenharArbusto(x,y,0.95);
     else desenharPedra(x,y,0.8);
   }
@@ -2414,7 +2414,7 @@ function desenhar(){
   const camY=camSuaveY-(H/zoom)/2+(Math.random()-0.5)*tremor;
   ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.save();ctx.translate(W/2,H/2);ctx.scale(zoom,zoom);ctx.translate(-W/(2*zoom),-H/(2*zoom));
-  desenharCenario(camX,camY);desenharLimiteMundo(camX,camY);
+  desenharCenario(camX,camY);if(typeof desenharMapaExploravel==='function')desenharMapaExploravel(camX,camY);
   if(jogando&&tempo<520){
     for(let faixa=0;faixa<3;faixa++){
       ctx.beginPath();
@@ -2492,7 +2492,7 @@ function desenhar(){
   if(carregando>0.1){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(px-30,py-42,60,8);ctx.fillStyle=carregando>0.95?'#ef4444':'#facc15';ctx.fillRect(px-30,py-42,60*Math.min(1,carregando/1.1),8);}
   ctx.font='bold 15px system-ui';
   for(const t of textos){ctx.fillStyle=t.cor;ctx.font=t.grande?'bold 16px system-ui':t.critico?'bold 16px system-ui':'bold 12px system-ui';ctx.strokeStyle='rgba(0,0,0,.65)';ctx.lineWidth=3;ctx.strokeText(t.texto,t.x-camX,t.y-camY);ctx.fillText(t.texto,t.x-camX,t.y-camY);}
-  if(capitulo>=2){
+  { // obstaculos do mapa exploravel desenhados em todo capitulo
     ctx.font='52px serif';
     for(const o of obstaculosPerto(jogador.x,jogador.y)){
       if(capitulo===3){
@@ -2505,9 +2505,9 @@ function desenhar(){
         for(const dx of [-8,0,8]){ctx.beginPath();ctx.moveTo(o.x-camX+dx,o.y-camY-48);ctx.lineTo(o.x-camX+dx,o.y-camY+16);ctx.stroke();}
       }else desenharPinheiro(o.x-camX,o.y-camY+18,1.45,'#15803d','#166534');
     }
-    const grad=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.22,W/2,H/2,Math.min(W,H)*0.62);
+    if(capitulo>=2){const grad=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.22,W/2,H/2,Math.min(W,H)*0.62);
     grad.addColorStop(0,'rgba(180,200,190,0)');grad.addColorStop(1,capitulo===3?'rgba(120,105,80,0.55)':'rgba(160,185,175,0.88)');
-    ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+    ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);}
   }
   ctx.restore();
   if(tempo>540&&jogando){
