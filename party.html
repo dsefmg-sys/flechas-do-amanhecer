@@ -17,6 +17,14 @@ input{font-size:20px;padding:13px;border-radius:12px;border:1px solid #555;backg
 #qr{background:#fff;padding:12px;border-radius:16px;width:240px;height:240px}
 .placar{display:flex;gap:12px;justify-content:center;font-size:20px;font-weight:800}
 .oculto{display:none}
+#genModulo{margin:10px 0}
+.tecla{min-height:44px;min-width:40px;padding:8px 4px;margin:3px;font-size:16px;border-radius:10px;background:rgba(255,255,255,.16);color:#fff}
+.tecla:disabled{opacity:.28}
+.tecla.boa{background:#166534}.tecla.ruim{background:#7f1d1d}
+.campoAdedanha{display:block;margin:7px auto;width:min(320px,92%);text-align:left;font-size:14px;color:#fde68a}
+.campoAdedanha input{width:100%;margin-top:3px;font-size:17px;padding:10px;text-align:left}
+#quadroDesenho{background:#fff;border-radius:16px;touch-action:none;max-width:92vw;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.segredoCaixa{background:rgba(0,0,0,.35);border:1px dashed rgba(250,204,21,.6);border-radius:16px;padding:16px;margin:8px 0}
 @keyframes entra{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
 button{min-height:52px;touch-action:manipulation;transition:transform .1s ease}button:active{transform:scale(.95)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -25,7 +33,7 @@ h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:te
 </style></head><body>
 <nav id="navFixa" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px"><button class="sec" id="navInicio">🏠 Início</button><button class="sec" id="navSala">🚪 Minha sala</button><a href="jogos.html" style="text-decoration:none"><button class="sec" type="button">🎮 Hub</button></a></nav>
 <h1>🎉 Party Games</h1>
-<p style="margin:-6px 0 10px;color:#fde68a;font-weight:700;letter-spacing:2px;font-size:13px">50 JOGOS · 1 SALA · MUITA RISADA · v5 lobby</p>
+<p style="margin:-6px 0 10px;color:#fde68a;font-weight:700;letter-spacing:2px;font-size:13px">50 JOGOS · 1 SALA · MUITA RISADA · v10.6 módulos jogáveis</p>
 <div id="inicio" class="cartao">
  <h2 style="margin:4px 0">🚪 Sala</h2>
  <p><button class="sec" id="avatarBtn" type="button" title="Trocar avatar">🦊</button> <input id="nomeTopo" placeholder="Seu nome" maxlength="18" autocomplete="nickname"></p>
@@ -122,6 +130,7 @@ h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:te
  <p id="genTexto" style="font-size:18px"></p>
  <div class="tempo" id="genTempo"></div>
  <p id="genContador" style="font-size:20px;font-weight:800"></p>
+ <div id="genModulo"></div>
  <p id="dedos" style="font-size:34px"></p><p id="iaFala" style="font-size:18px;color:#a5f3fc;min-height:24px"></p><button class="sec" id="iaBtn">🤖 IA joga comigo</button>
  <button class="principal" id="genAcao">✅</button>
  <button class="sec" id="genPular">⏭️ Pular</button>
@@ -518,6 +527,140 @@ document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{
   });
   bip(660);
 });
+
+// ===== Módulos reutilizáveis do Party (v10.6) =====
+// Um módulo serve vários jogos: segredo passa-e-joga (Impostor/Insider/
+// Artista Falso/Palavra Oculta), teclado (Forca), formulário com pontos
+// (Adedanha), desenho na tela (Desenha/Telefone) e resposta escondida (Quiz).
+let modEstado=null;
+function semAcento(t){return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();}
+function limparModulo(){$('genModulo').innerHTML='';modEstado=null;}
+function montarModulo(){
+  limparModulo();
+  const id=jogoEscolhido,item=GENERICOS[id].itens[genIndice];
+  if(id==='forca')montarForca(item);
+  else if(id==='adedanha')montarAdedanha(item);
+  else if(id==='desenha'||id==='telefone')montarDesenho();
+  else if(['impostor','insider','artista','palavraoculta'].includes(id))montarSegredo(item);
+  else if(id==='quiz')montarQuiz(item);
+}
+function montarQuiz(item){
+  const m=item.match(/^(.*)\s*\(([^)]+)\)\s*$/);
+  if(!m)return;
+  $('genPalavra').textContent=m[1];
+  const b=document.createElement('button');b.className='sec';b.textContent='👀 Revelar resposta';
+  b.onclick=()=>{b.textContent='✅ '+m[2];b.disabled=true;bip(880);};
+  $('genModulo').appendChild(b);
+}
+function montarForca(palavra){
+  const letras=[...palavra],usadas=new Set();let erros=0;
+  modEstado={tipo:'forca',palavra,erros:0};
+  const boneco=document.createElement('div');boneco.style.fontSize='44px';
+  const teclado=document.createElement('div');
+  const aviso=document.createElement('p');aviso.style.fontWeight='800';
+  const caras=['😀','😐','😟','😨','😱','💀','☠️'];
+  function desenhar(){
+    $('genPalavra').textContent=letras.map(l=>l===' '||l==='-'?' ':usadas.has(semAcento(l))?l:'_').join(' ');
+    boneco.textContent=caras[Math.min(erros,6)]+' '+'❌'.repeat(erros);
+    const venceu=letras.every(l=>l===' '||l==='-'||usadas.has(semAcento(l)));
+    if(venceu){aviso.textContent='🎉 Vocês salvaram o boneco!';confete();}
+    else if(erros>=6){aviso.textContent='☠️ Era: '+palavra;bip(220);}
+    modEstado.erros=erros;modEstado.venceu=venceu;
+  }
+  for(const letra of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){
+    const b=document.createElement('button');b.className='tecla';b.textContent=letra;
+    b.onclick=()=>{if(b.disabled)return;b.disabled=true;usadas.add(letra);
+      const boa=letras.some(l=>semAcento(l)===letra);
+      b.classList.add(boa?'boa':'ruim');if(!boa)erros++;bip(boa?880:300);desenhar();};
+    teclado.appendChild(b);
+  }
+  $('genModulo').append(boneco,teclado,aviso);desenhar();
+}
+function montarAdedanha(item){
+  const letra=semAcento(item.replace('Letra:','').trim());
+  const categorias=['Nome','Cidade','Animal','Comida','Objeto','Profissão'];
+  const campos=categorias.map(cat=>{
+    const rotulo=document.createElement('label');rotulo.className='campoAdedanha';rotulo.textContent=cat+' com '+letra;
+    const inp=document.createElement('input');inp.autocomplete='off';inp.placeholder=cat+'...';
+    rotulo.appendChild(inp);$('genModulo').appendChild(rotulo);return inp;
+  });
+  const resultado=document.createElement('p');resultado.style.fontWeight='800';
+  const stop=document.createElement('button');stop.className='principal';stop.textContent='🛑 STOP! Conferir pontos';
+  stop.onclick=()=>{
+    let pontos=0;const detalhes=[];
+    campos.forEach((inp,i)=>{const v=inp.value.trim();const vale=v.length>1&&semAcento(v).startsWith(letra);
+      if(vale)pontos+=10;detalhes.push(categorias[i]+': '+(vale?'✅ +10':'❌ 0'));inp.disabled=true;});
+    resultado.innerHTML=detalhes.join(' · ')+'<br>🏆 Total: '+pontos+' pontos (resposta repetida com amigo vale 5 — confiram juntos!)';
+    modEstado={tipo:'adedanha',pontos};stop.disabled=true;if(pontos>=40)confete();bip(990);
+  };
+  $('genModulo').append(stop,resultado);
+}
+function montarDesenho(){
+  const tela=document.createElement('canvas');tela.id='quadroDesenho';tela.width=320;tela.height=300;
+  const ctx=tela.getContext('2d');ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=5;
+  const cores=['#111827','#dc2626','#2563eb','#16a34a','#f59e0b','#9333ea'];let cor=0,desenhando=false;
+  ctx.strokeStyle=cores[0];
+  const pos=e=>{const r=tela.getBoundingClientRect();return[(e.clientX-r.left)*320/r.width,(e.clientY-r.top)*300/r.height];};
+  tela.onpointerdown=e=>{desenhando=true;tela.setPointerCapture(e.pointerId);const[x,y]=pos(e);ctx.beginPath();ctx.moveTo(x,y);};
+  tela.onpointermove=e=>{if(!desenhando)return;const[x,y]=pos(e);ctx.lineTo(x,y);ctx.stroke();};
+  tela.onpointerup=tela.onpointercancel=()=>{desenhando=false;};
+  const barra=document.createElement('p');
+  const btnCor=document.createElement('button');btnCor.className='sec';btnCor.textContent='🎨 Trocar cor';
+  btnCor.onclick=()=>{cor=(cor+1)%cores.length;ctx.strokeStyle=cores[cor];bip(660);};
+  const btnLimpar=document.createElement('button');btnLimpar.className='sec';btnLimpar.textContent='🧽 Limpar';
+  btnLimpar.onclick=()=>ctx.clearRect(0,0,320,300);
+  barra.append(btnCor,btnLimpar);
+  $('genModulo').append(tela,barra);
+  modEstado={tipo:'desenho'};
+}
+function montarSegredo(item){
+  const id=jogoEscolhido;
+  $('genPalavra').textContent='🙈 Segredo no celular';
+  let jogadores=4;
+  const caixa=document.createElement('div');caixa.className='segredoCaixa';
+  const texto=document.createElement('p');texto.style.fontSize='19px';texto.style.fontWeight='800';
+  const botoes=document.createElement('p');
+  caixa.append(texto,botoes);$('genModulo').appendChild(caixa);
+  function botao(rotulo,fn,principal){const b=document.createElement('button');b.className=principal?'principal':'sec';b.textContent=rotulo;b.onclick=fn;botoes.appendChild(b);return b;}
+  function inicio(){
+    texto.textContent='Passa-e-joga: quantos jogadores? ('+jogadores+')';botoes.innerHTML='';
+    botao('➖',()=>{jogadores=Math.max(3,jogadores-1);inicio();});
+    botao('➕',()=>{jogadores=Math.min(10,jogadores+1);inicio();});
+    botao('▶ Começar segredos',comecar,true);
+  }
+  function papelDe(i,especial){
+    const partes=item.split('/').map(s=>s.trim());
+    if(id==='impostor')return i===especial?'🕵️ Você é o IMPOSTOR! Sua palavra é: '+partes[1]+'. Blefe sem se entregar!':'Sua palavra é: '+partes[0]+'. Um de vocês tem outra palavra...';
+    if(id==='insider')return i===especial?'🔍 Você é o INSIDER! A palavra é: '+item+'. Guie as perguntas sem se entregar!':'Adivinhem a palavra com perguntas de sim/não. Um de vocês já sabe a resposta...';
+    if(id==='artista')return i===especial?'🎨 Você é o ARTISTA FALSO! Você NÃO sabe a palavra. Desenhe um traço por vez e blefe!':'A palavra é: '+item+'. Cada um desenha um traço por vez no papel.';
+    return i===especial?'🫥 Sua missão secreta: esconda a palavra "'+item+'" na conversa sem ninguém perceber!':'Conversem normalmente... alguém tem uma palavra escondida na conversa!';
+  }
+  function comecar(){
+    const especial=Math.floor(Math.random()*jogadores);let vez=0;
+    modEstado={tipo:'segredo',jogadores,especial};
+    function passar(){
+      if(vez>=jogadores)return votar(especial);
+      texto.textContent='📱 Passe o celular pro Jogador '+(vez+1)+' (ninguém mais olhando!)';botoes.innerHTML='';
+      botao('👀 Sou o Jogador '+(vez+1)+', mostrar meu segredo',()=>{
+        texto.textContent=papelDe(vez,especial);botoes.innerHTML='';
+        botao('🙈 Esconder e passar',()=>{vez++;passar();},true);
+      },true);
+    }
+    function votar(especial){
+      texto.textContent=id==='palavraoculta'?'🗳️ Quem estava escondendo a palavra?':'🗳️ Conversem, depois votem: quem é o '+(id==='impostor'?'impostor':id==='insider'?'Insider':'artista falso')+'?';
+      botoes.innerHTML='';
+      for(let i=0;i<jogadores;i++)botao('Jogador '+(i+1),()=>{
+        const acertou=i===especial;
+        texto.textContent=(acertou?'🎉 Acertaram! ':'😱 Erraram! ')+'Era o Jogador '+(especial+1)+'.';
+        botoes.innerHTML='';botao('↻ Jogar de novo',inicio,true);
+        if(acertou)confete();bip(acertou?990:220);
+      });
+    }
+    passar();
+  }
+  inicio();
+}
+
 let genIndice=0,genConta=0,genOrdem=[],genPos=0,genVolta=0,genTimer=null;
 let dedosRestam=5;
 function mostrarDedos(){$('dedos').textContent=jogoEscolhido==='eununca'?'🖐️'.repeat(Math.max(0,dedosRestam))+(dedosRestam<=0?' 💀 Você saiu!':''):'';}
@@ -530,7 +673,7 @@ function comecarGenerico(){
   $('genPalavra').textContent=g.itens[genIndice];
   $('genTexto').textContent=g.desc;
   $('genAcao').textContent=g.acao;
-  $('genContador').textContent=g.conta+': 0 · carta 1 da sala';mostrarDedos();
+  $('genContador').textContent=g.conta+': 0 · carta 1 da sala';mostrarDedos();montarModulo();
   clearInterval(genTimer);
   if(contraRelogio){
     let restaGen=30;$('genTempo').textContent=restaGen;
@@ -547,11 +690,11 @@ function proximoGenerico(contar){
   if(genOrdem){genPos++;if(genPos>=genOrdem.length){genVolta++;genPos=0;genOrdem=sequenciaDaSala(jogoEscolhido,g.itens.length,genVolta);}genIndice=genOrdem[genPos];}
   else genIndice=(genIndice+1+Math.floor(Math.random()*3))%g.itens.length;
   $('genPalavra').textContent=g.itens[genIndice];
-  $('genContador').textContent=g.conta+': '+genConta+' · carta '+(genPos+1)+' da sala';
+  $('genContador').textContent=g.conta+': '+genConta+' · carta '+(genPos+1)+' da sala';montarModulo();
 }
 $('genAcao').onclick=()=>proximoGenerico(true);
 $('genPular').onclick=()=>proximoGenerico(false);
-$('genVoltar').onclick=()=>{clearInterval(genTimer);mostrar('sala');};
+$('genVoltar').onclick=()=>{clearInterval(genTimer);limparModulo();mostrar('sala');};
 let iaLigada=false,iaPontos=0;
 const IA_FALAS=['🤖 Zeca IA: acertei essa!','🤖 Zeca IA: quase! Minha vez de novo.','🤖 Zeca IA: boa! Você é rápido.','🤖 Zeca IA: hmm, essa foi difícil.','🤖 Zeca IA: ponto pra mim!','🤖 Zeca IA: vamos, próxima!','🦉 Lina IA: eu também quero!','🦉 Lina IA: essa eu sabia!'];
 $('iaBtn').onclick=()=>{iaLigada=!iaLigada;$('iaBtn').textContent=iaLigada?'🤖 IA ligada (toque pra desligar)':'🤖 IA joga comigo';$('iaFala').textContent=iaLigada?'🤖 Zeca IA entrou! Joga que eu acompanho e pontuo.':'';};
