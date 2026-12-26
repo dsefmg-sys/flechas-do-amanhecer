@@ -434,7 +434,14 @@ function comecarGenerico(){
   $('genTexto').textContent=g.desc;
   $('genAcao').textContent=g.acao;
   $('genContador').textContent=g.conta+': 0';mostrarDedos();
-  $('genTempo').textContent='';
+  let genTimer=null;
+  clearInterval(genTimer);
+  if(contraRelogio){
+    let restaGen=30;$('genTempo').textContent=restaGen;
+    genTimer=setInterval(()=>{restaGen--;$('genTempo').textContent=Math.max(0,restaGen);
+      if(restaGen<=5)bip(990);
+      if(restaGen<=0){clearInterval(genTimer);bip(220);confete();}},1000);
+  }else $('genTempo').textContent='🧘';
   mostrar('generico');
 }
 function proximoGenerico(contar){
