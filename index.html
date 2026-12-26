@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Flechas do Amanhecer 🏹</title>
-<link rel="stylesheet" href="estilo.css?v=101">
+<link rel="stylesheet" href="estilo.css?v=103">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -64,7 +64,7 @@
       🔊 Efeitos <input type="range" id="volEfeitos" min="0" max="100" value="90" style="width:110px;vertical-align:middle"></p>
     </div>
     <p id="recordeMenu"></p>
-    <p id="statsMenu" style="font-size:13px"></p><p id="versaoMenu" style="font-size:11px;opacity:.6">v10.2 · Party sincronizado: mesma carta e tema em todos os celulares</p>
+    <p id="statsMenu" style="font-size:13px"></p><p id="versaoMenu" style="font-size:11px;opacity:.6">v10.3 · P3 inimigos vivos: olhos que te encaram, corpo em dois tons e desenho leve</p>
   </div>
 </div>
 
@@ -105,9 +105,9 @@
   </div>
 </div>
 
-<script src="mundo.js?v=101"></script>
-<script src="atributos.js?v=101"></script>
-<script src="combinacoes.js?v=101"></script>
+<script src="mundo.js?v=103"></script>
+<script src="atributos.js?v=103"></script>
+<script src="combinacoes.js?v=103"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -2314,10 +2314,17 @@ function desenharMonstro(e,x,y){
       ctx.beginPath();ctx.moveTo(4,-2);ctx.quadraticCurveTo(r*1.5,-r*0.9,r*1.7,r*0.1);
       ctx.quadraticCurveTo(r*1.1,r*0.1,r*0.9,r*0.55);ctx.quadraticCurveTo(r*0.5,r*0.2,4,r*0.4);ctx.fill();ctx.restore();}
   }
-  const grad=ctx.createRadialGradient(-r*0.35,-r*0.45,r*0.15,0,0,r*1.15);
-  grad.addColorStop(0,cor[0]);grad.addColorStop(1,cor[1]);
-  ctx.fillStyle=grad;ctx.beginPath();ctx.ellipse(0,0,r*0.92,r,0,0,7);ctx.fill();
-  ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=2.4;ctx.stroke();
+  // P3: corpo em dois tons (sem gradiente por inimigo = mais leve) + barriga clara
+  if(e.tipo!=='morcego'&&e.tipo!=='aranha'){ctx.fillStyle=cor[1];
+    for(const lado of[-1,1]){const passo=Math.sin(fase+(lado>0?3.14:0))*r*0.22;
+      ctx.beginPath();ctx.ellipse(lado*r*0.42+passo,r*0.98,r*0.3,r*0.17,0,0,7);ctx.fill();}}
+  ctx.fillStyle=cor[1];ctx.beginPath();ctx.ellipse(0,r*0.1,r*0.95,r*0.98,0,0,7);ctx.fill();
+  ctx.fillStyle=cor[0];ctx.beginPath();ctx.ellipse(-r*0.08,-r*0.12,r*0.84,r*0.86,0,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.28)';ctx.beginPath();ctx.ellipse(0,r*0.42,r*0.46,r*0.4,0,0,7);ctx.fill();
+  ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=2.4;
+  ctx.beginPath();ctx.ellipse(0,0,r*0.92,r,0,0,7);ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.ellipse(0,0,r*0.88,r*0.96,0,Math.PI*1.05,Math.PI*1.65);ctx.stroke();
   if(e.tipo==='goblin'||e.tipo==='orc'||e.tipo==='elite'||e.tipo==='xama'){
     ctx.strokeStyle=cor[1];ctx.lineWidth=r*0.3;ctx.lineCap='round';
     for(const lado of[-1,1]){const bal=Math.sin(fase+(lado>0?3.14:0))*r*0.35;
@@ -2368,9 +2375,13 @@ function desenharMonstro(e,x,y){
   if(piscando){ctx.strokeStyle='#1c1917';ctx.lineWidth=2.4;
     for(const lado of[-1,1]){ctx.beginPath();ctx.moveTo(lado*r*0.42-r*0.14,-r*0.18);ctx.lineTo(lado*r*0.42+r*0.14,-r*0.18);ctx.stroke();}}
   if(e.tipo!=='barril'){
-    ctx.fillStyle='#ef4444';ctx.shadowColor='#ef4444';ctx.shadowBlur=7;
-    ctx.beginPath();ctx.arc(-r*0.34,-r*0.18,Math.max(2.2,r*0.13),0,7);ctx.arc(r*0.34,-r*0.18,Math.max(2.2,r*0.13),0,7);ctx.fill();
-    ctx.shadowBlur=0;
+    const olhar=jogador?Math.atan2(jogador.y-e.y,jogador.x-e.x):0,ox=Math.cos(olhar)*r*0.07,oy=Math.sin(olhar)*r*0.05;
+    ctx.fillStyle='rgba(239,68,68,.3)';
+    ctx.beginPath();ctx.arc(-r*0.34,-r*0.18,r*0.24,0,7);ctx.arc(r*0.34,-r*0.18,r*0.24,0,7);ctx.fill();
+    ctx.fillStyle='#ef4444';
+    ctx.beginPath();ctx.arc(-r*0.34+ox,-r*0.18+oy,Math.max(2.2,r*0.13),0,7);ctx.arc(r*0.34+ox,-r*0.18+oy,Math.max(2.2,r*0.13),0,7);ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,.65)';ctx.lineWidth=Math.max(2,r*0.11);ctx.lineCap='round';
+    for(const lado of[-1,1]){ctx.beginPath();ctx.moveTo(lado*r*0.55,-r*0.42);ctx.lineTo(lado*r*0.16,-r*0.3);ctx.stroke();}
     // Boca com dentes
     ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=2.4;
     ctx.beginPath();ctx.arc(0,r*0.22,r*0.42,0.25,Math.PI-0.25);ctx.stroke();
@@ -2429,6 +2440,7 @@ function desenhar(){
   }
   desenharZonas(camX,camY);
   for(const e of inimigos){
+    if(e.x-camX<-90||e.x-camX>W+90||e.y-camY<-90||e.y-camY>H+90)continue; // fora da tela: nao desenha
     ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(e.x-camX,e.y-camY+e.raio*0.75,e.raio*0.85,e.raio*0.32,0,0,7);ctx.fill();
     desenharMonstro(e,e.x-camX,e.y-camY);
     if(e.chefe){
