@@ -30,73 +30,82 @@ button{min-height:52px;touch-action:manipulation;transition:transform .1s ease}b
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px rgba(245,158,11,.45))}/*tituloBrilho*/
 .caixa,.cartao{box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14)}/*bordaViva*/
+.topo{display:flex;align-items:center;justify-content:center;gap:12px}.topo h1{margin:6px 0}
+.hubLink{color:#fde68a;font-weight:800;text-decoration:none}
+.slogan{margin:-2px 0 10px;color:#fde68a;font-weight:700;letter-spacing:2px;font-size:13px}
+#navJogo{display:flex;gap:8px;justify-content:center;margin-bottom:6px}
+.linhaNome,.linhaCodigo,.linhaBusca{display:flex;gap:8px;justify-content:center;align-items:center}
+.linhaNome input,.linhaBusca input{flex:1;min-width:0}
+.linhaCodigo input{width:150px;text-transform:uppercase;letter-spacing:3px;font-weight:900}
+.principal.largo{width:min(340px,92%)}
+.divisor{color:#c4b5fd;font-size:14px;margin:14px 0 6px}
+.atalhos{margin:14px 0 2px}.linkBtn{background:none;box-shadow:none;color:#fde68a;font-size:16px;padding:10px 6px;margin:0;min-height:44px}
+.linkBtn.perigo{color:#fca5a5}.aviso{color:#a5f3fc;font-weight:700;min-height:20px}
+.erro{color:#fca5a5;font-weight:800;min-height:20px}
+.cabSala{display:flex;align-items:center;gap:8px}.cabSala h2{flex:1;margin:4px 0}
+#convite{margin:8px 0}#convite summary{cursor:pointer;font-weight:800;color:#fde68a;padding:10px;min-height:44px}
+.linkSala{word-break:break-all;font-size:13px;color:#c4b5fd}
+.mesa{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.registro{text-align:left;font-size:13px;color:#c4b5fd;max-height:90px;overflow-y:auto;margin-top:10px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;min-height:44px;padding:8px 14px;margin:0;border-radius:999px;font-size:15px;background:rgba(255,255,255,.10);color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:none}
+.chip[aria-pressed="true"]{background:linear-gradient(180deg,#fde047,#f59e0b);color:#422006;border-color:transparent}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 12px}
+.jogoCard{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;padding:14px 8px;font-size:16px;background:rgba(255,255,255,.10);color:#fff;border:2px solid transparent;box-shadow:none}
+.jogoCard .ic{font-size:30px}.jogoCard .fav{color:#fde047;font-size:14px;min-height:18px}
+.jogoCard[aria-pressed="true"]{border-color:#facc15;background:rgba(250,204,21,.16)}
+.manual{text-align:left;font-size:15px;color:#e9d5ff}
+#detalheJogo summary{cursor:pointer;font-weight:800;color:#fde68a;padding:10px;min-height:44px}
+.barraJogar{position:sticky;bottom:max(8px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;background:rgba(23,16,43,.92);backdrop-filter:blur(8px);border:1px solid rgba(250,204,21,.45);border-radius:16px;padding:8px 10px}
+.barraJogar #iconeJogo{font-size:28px}.barraJogar #nomeJogo{flex:1;text-align:left}
+.barraJogar .principal{margin:0;flex:0 0 auto}
+@media (max-width:360px){.grade{grid-template-columns:1fr 1fr}.jogoCard{font-size:15px}}
 </style></head><body>
-<nav id="navFixa" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px"><button class="sec" id="navInicio">🏠 Início</button><button class="sec" id="navSala">🚪 Minha sala</button><a href="jogos.html" style="text-decoration:none"><button class="sec" type="button">🎮 Hub</button></a></nav>
-<h1>🎉 Party Games</h1>
-<p style="margin:-6px 0 10px;color:#fde68a;font-weight:700;letter-spacing:2px;font-size:13px">50 JOGOS · 1 SALA · MUITA RISADA · v10.6 módulos jogáveis</p>
+<header class="topo"><h1>🎉 Party Games</h1><a class="hubLink" href="jogos.html">🎮 Hub</a></header>
+<p class="slogan">1 SALA · MUITA RISADA · <span id="versaoParty">v11.2 · Party fluxo limpo</span></p>
+<nav id="navJogo" class="oculto"><button class="sec" id="navSala">← Sala</button><a href="jogos.html" style="text-decoration:none"><button class="sec" type="button">🎮 Hub</button></a></nav>
+
 <div id="inicio" class="cartao">
- <h2 style="margin:4px 0">🚪 Sala</h2>
- <p><button class="sec" id="avatarBtn" type="button" title="Trocar avatar">🦊</button> <input id="nomeTopo" placeholder="Seu nome" maxlength="18" autocomplete="nickname"></p>
- <p id="avisoSala" style="color:#fde68a;font-weight:700;min-height:20px"></p>
- <p id="erroSala" style="color:#fca5a5;font-weight:800;min-height:20px" role="alert"></p>
- <button class="principal" id="criarTopo">➕ Criar nova sala</button>
- <p><input id="codigoTopo" placeholder="CÓDIGO DA SALA" maxlength="7" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:3px;font-weight:900"></p>
- <button class="sec" id="entrarTopo">🚪 Entrar numa sala</button>
- <h2 style="margin:16px 0 4px">🎲 Categorias e jogos</h2><p><button class="principal" id="sortearTopo">🎲 Sortear um jogo</button></p>
- <p><input id="buscaJogo" placeholder="🔎 Buscar jogo..."></p>
-<p>
-<button class="sec" data-cat="todos">🎉 Todos</button>
-<button class="sec" data-cat="palavras">💬 Palavras</button>
-<button class="sec" data-cat="blefe">🕵️ Blefe</button>
-<button class="sec" data-cat="risada">😂 Risada</button>
-</p>
-<p><button class="sec" id="soFavoritos">⭐ Só favoritos</button> <button class="sec" id="favoritarAtual">☆ Favoritar jogo atual</button> <button class="principal" id="surpreenda">🎲 Surpreenda-me!</button></p>
-<div id="gradeJogos" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-<button class="sec" id="jogoNaoPode">🚫 Não Pode!</button>
-<button class="sec" id="jogoFluxo">🌊 Segue o Fluxo</button>
-<button class="sec" id="jogoQuem">🎭 Quem Sou Eu?</button>
-<button class="sec" id="jogoMimica">🤐 Mímica</button>
-<button class="sec" id="jogoProvavel">👉 Mais Provável?</button>
-<button class="sec" id="jogoImpostor">🕵️ Impostor</button>
-<button class="sec" id="jogoIto">🔢 Ito</button>
-<button class="sec" id="jogoArtista">🎨 Artista Falso</button>
-<button class="sec" id="jogoInsider">🔍 Insider</button>
-<a href="index.html" style="text-decoration:none"><button class="sec" type="button">🏹 Flechas do Amanhecer</button></a>
-<div id="extrasBotoes" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px"></div>
+ <div class="linhaNome"><button class="sec" id="avatarBtn" type="button" title="Trocar avatar" aria-label="Trocar avatar">🦊</button><input id="nomeTopo" placeholder="Seu nome" maxlength="18" autocomplete="nickname"></div>
+ <p id="avisoSala" class="aviso"></p>
+ <p id="erroSala" class="erro" role="alert"></p>
+ <button class="principal largo" id="criarTopo">➕ Criar sala</button>
+ <p class="divisor">já tem código?</p>
+ <div class="linhaCodigo"><input id="codigoTopo" placeholder="CÓDIGO" maxlength="5" autocapitalize="characters" autocomplete="off"><button class="sec" id="entrarTopo">Entrar</button></div>
+ <p class="atalhos"><button class="linkBtn" id="sortearTopo">🎲 Sortear um jogo</button> · <button class="linkBtn" id="verJogos">👀 Ver os jogos</button></p>
 </div>
-<div style="font-size:52px" id="iconeJogo">🚫</div>
- <h2 id="nomeJogo">Não Pode!</h2>
- <p id="descJogo">Um jogador dá as dicas sem falar a palavra nem as proibidas. O time tenta adivinhar antes do tempo acabar!</p>
- <p style="display:none"><input id="nome" placeholder="Seu nome"></p>
- <p>
- <button class="sec" id="modoRelogio">⏱️ Contra o relógio</button>
- <button class="sec" id="modoCalmo">🧘 Sem pressa</button>
- </p>
- <p id="modoAtual" style="color:#c4b5fd"></p>
- <button class="principal" id="criar" style="display:none">Criar sala</button>
- 
- <p style="display:none"><input id="codigo" placeholder="CÓDIGO"></p>
- <button class="sec" id="entrar" style="display:none">Entrar na sala</button>
- <p id="historico" style="font-size:14px;color:#c4b5fd"></p>
- <p><a href="index.html" style="color:#fde68a">🏹 Flechas</a> · <a href="jogos.html" style="color:#fde68a">🎮 Todos os jogos</a></p>
-</div>
-<div id="sala" class="cartao oculto">
- <h2>Sala <span id="codigoSala"></span></h2>
- <p>Mostre o QR pra todo mundo entrar na mesma sala:</p>
- <img id="qr" alt="QR code da sala">
- <p id="linkSala" style="word-break:break-all;font-size:13px;color:#c4b5fd"></p>
- <button class="sec" id="compartilharSala">📤 Compartilhar sala</button>
- <button class="sec" id="copiarCodigo">📋 Copiar código</button>
- <p id="estadoLobby" style="color:#a5f3fc;font-weight:800"></p>
- <p>Você é o <b id="papel"></b>. Quem cria a sala dá as dicas primeiro.</p>
- <div id="mesa" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"></div>
- <div id="registro" style="text-align:left;font-size:13px;color:#c4b5fd;max-height:90px;overflow-y:auto;margin-top:10px"></div>
- <p>Trocar de jogo sem sair da sala:</p>
- <div id="trocaJogo" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"></div>
- <p id="manual" style="text-align:left;font-size:15px;color:#e9d5ff"></p>
- <button class="sec" id="prontoBtn">✋ Estou pronto</button>
- <button class="principal" id="comecar">▶ Começar</button>
- <p><button class="sec" id="sairSala" style="color:#fca5a5">🚪 Sair da sala</button></p>
+
+<div id="escolher" class="cartao oculto">
+ <div class="cabSala"><button class="linkBtn" id="voltarInicio">← Início</button><h2 id="tituloEscolher">Escolha o jogo</h2></div>
+ <details id="convite" class="oculto">
+  <summary>📤 Convidar a turma · sala <b id="codigoSala"></b></summary>
+  <img id="qr" alt="QR code da sala">
+  <p id="linkSala" class="linkSala"></p>
+  <p><button class="sec" id="compartilharSala">📤 Compartilhar</button> <button class="sec" id="copiarCodigo">📋 Copiar código</button></p>
+  <p id="estadoLobby" class="aviso"></p>
+  <p>Você é o <b id="papel"></b>.</p>
+  <div id="mesa" class="mesa"></div>
+  <div id="registro" class="registro"></div>
+  <p><button class="sec" id="prontoBtn">✋ Estou pronto</button> <button class="linkBtn perigo" id="sairSala">Sair da sala</button></p>
+ </details>
+ <div class="linhaBusca"><input id="buscaJogo" type="search" placeholder="🔎 Buscar jogo…" aria-label="Buscar jogo"><button class="sec" id="sortearJogo" title="Sortear dentro do filtro atual">🎲</button></div>
+ <div id="chipsCat" class="chips" role="group" aria-label="Categorias"></div>
+ <div id="gradeJogos" class="grade"></div>
+ <p id="gradeVazia" class="oculto">Nada por aqui 😅 <button class="linkBtn" id="limparFiltro">Limpar busca e filtros</button></p>
+ <details id="detalheJogo">
+  <summary>📖 Como jogar</summary>
+  <p id="descJogo"></p>
+  <p id="manual" class="manual"></p>
+  <p><button class="sec" id="modoRelogio">⏱️ Contra o relógio</button> <button class="sec" id="modoCalmo">🧘 Sem pressa</button></p>
+  <p id="modoAtual" class="aviso"></p>
+ </details>
+ <div class="barraJogar">
+  <span id="iconeJogo">🚫</span>
+  <b id="nomeJogo">Não Pode!</b>
+  <button class="linkBtn" id="favoritarAtual" aria-label="Favoritar jogo escolhido">☆</button>
+  <button class="principal" id="comecar">▶ Jogar</button>
+ </div>
 </div>
 <div id="jogo" class="cartao oculto">
  <div class="placar"><span>🔵 Azul: <span id="pontosAzul">0</span></span><span>🔴 Vermelho: <span id="pontosVermelho">0</span></span></div>
@@ -134,7 +143,6 @@ h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:te
  <p id="dedos" style="font-size:34px"></p><p id="iaFala" style="font-size:18px;color:#a5f3fc;min-height:24px"></p><button class="sec" id="iaBtn">🤖 IA joga comigo</button>
  <button class="principal" id="genAcao">✅</button>
  <button class="sec" id="genPular">⏭️ Pular</button>
- <p><button class="sec" id="genVoltar">← Voltar à sala</button></p>
 </div>
 <div id="ito" class="cartao oculto">
  <p style="font-size:15px;color:#c4b5fd">🔢 Tema (1 = menor · 100 = maior)</p>
@@ -145,11 +153,11 @@ h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:te
  <button class="principal" id="revelarIto">👀 Revelar meu número</button>
  <button class="sec" id="novoIto">↻ Nova rodada</button>
  <button class="sec" id="desafioIto">🔥 Desafio: 2 números</button>
- <p><button class="sec" id="voltarIto">← Voltar à sala</button></p>
 </div>
 <div id="fim" class="cartao oculto">
  <h2>⏰ Tempo!</h2>
  <p style="font-size:22px">Pontos da rodada: <b id="pontosFim"></b></p>
+ <p id="historico" style="font-size:14px;color:#c4b5fd"></p>
  <button class="principal" id="deNovo">↻ Nova rodada</button>
  <button class="sec" id="trocarPapel">🔄 Trocar quem dá dicas</button>
 </div>
@@ -213,7 +221,7 @@ function escapar(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function normalizarCodigo(c){return String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');}
 function codigoValido(c){return /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{5}$/.test(c);}
 function erroSala(msg){const e=$('erroSala');if(e)e.textContent=msg||'';if(msg)bip(220);}
-function meuNomeSala(){return (($('nomeTopo')&&$('nomeTopo').value)||($('nome')&&$('nome').value)||'').trim().slice(0,18);}
+function meuNomeSala(){return (($('nomeTopo')&&$('nomeTopo').value)||'').trim().slice(0,18);}
 function salvarEstadoSala(){try{localStorage.setItem('partySala',sala);localStorage.setItem('partyEstado',JSON.stringify({codigo:sala,host:souHost,dicas:souDicas,pronto:estouPronto,rodada:rodadaSala,nome:meuNomeSala(),avatar:avatarSala,jogo:jogoEscolhido}));localStorage.setItem('partyNome',meuNomeSala());localStorage.setItem('partyAvatar',avatarSala);}catch(e){}}
 function lerEstadoSala(){try{return JSON.parse(localStorage.getItem('partyEstado')||'null');}catch(e){return null;}}
 function sairDaSala(silencioso){
@@ -229,13 +237,10 @@ window.addEventListener('load',()=>{
   try{$('nomeTopo').value=localStorage.getItem('partyNome')||'';avatarSala=localStorage.getItem('partyAvatar')||'🦊';}catch(e){}
   $('avatarBtn').textContent=avatarSala;
   $('avatarBtn').onclick=()=>{const av=['🦊','🐼','🦉','🐸','🦁','🐙','🦄','🐺'];avatarSala=av[(av.indexOf(avatarSala)+1)%av.length];$('avatarBtn').textContent=avatarSala;try{localStorage.setItem('partyAvatar',avatarSala);}catch(e){}bip(880);};
-  const ni=$('navInicio'),ns=$('navSala');
-  if(ni)ni.onclick=()=>mostrar('inicio');
-  if(ns)ns.onclick=()=>{const est=lerEstadoSala();if(sala)mostrar('sala');else if(est&&codigoValido(est.codigo))abrirSala(est.codigo,!!est.dicas,est);else{mostrar('inicio');erroSala('Você ainda não está numa sala. Crie ou entre numa!');}};
-  const ct=$('criarTopo'),et=$('entrarTopo');
-  if(ct)ct.onclick=()=>{$('nome').value=$('nomeTopo').value;$('criar').click();};
-  const st=$('sortearTopo');if(st)st.onclick=()=>$('surpreenda').click();
-  if(et)et.onclick=()=>{$('nome').value=$('nomeTopo').value;$('codigo').value=$('codigoTopo').value;$('entrar').click();};
+  $('navSala').onclick=voltarParaSala;
+  $('sortearTopo').onclick=()=>{filtroCat='todos';filtroBusca='';$('buscaJogo').value='';renderChips();renderGrade();sortearJogo();atualizarEscolher();mostrar('escolher');};
+  $('verJogos').onclick=()=>{atualizarEscolher();mostrar('escolher');};
+  $('voltarInicio').onclick=()=>{mostrar('inicio');if(sala){$('avisoSala').innerHTML='Você está na sala <b>'+escapar(sala)+'</b>. <button class="sec" id="voltarSalaBtn" type="button">Voltar pra sala</button>';$('voltarSalaBtn').onclick=()=>{atualizarEscolher();mostrar('escolher');};}};
   $('codigoTopo').addEventListener('input',e=>{e.target.value=normalizarCodigo(e.target.value);erroSala('');});
   $('codigoTopo').addEventListener('keydown',e=>{if(e.key==='Enter')$('entrarTopo').click();});
   $('nomeTopo').addEventListener('keydown',e=>{if(e.key==='Enter')($('codigoTopo').value?$('entrarTopo'):$('criarTopo')).click();});
@@ -288,7 +293,7 @@ $('compartilharSala').onclick=async()=>{
   }catch(e){}
 };
 function registrar(texto){const r=$('registro');if(r)r.innerHTML='• '+texto+'<br>'+r.innerHTML;}
-function mostrar(id){for(const x of['inicio','sala','jogo','fim','fluxo','generico','ito'])$(x).classList.toggle('oculto',x!==id);}
+function mostrar(id){for(const x of['inicio','escolher','jogo','fim','fluxo','generico','ito'])$(x).classList.toggle('oculto',x!==id);$('navJogo').classList.toggle('oculto',id==='inicio'||id==='escolher');$('navSala').textContent='← Sala '+(sala||'');window.scrollTo(0,0);}
 const MANUAIS={
  naopode:'📖 <b>Não Pode!</b> 👥 4+ · ⏱️ 15 min · 🎂 8+ · Mecânicas: comunicação limitada, times. 60s por rodada. Dê dicas sem falar a palavra nem as proibidas. Times alternam; 15 pontos vence.',
  fluxo:'📖 <b>Segue o Fluxo</b> 👥 3+ · ⏱️ 10 min · 🎂 8+ · Mecânicas: improvisação, eliminação. Continue a história sem travar nem repetir. 5s por vez, 3 vidas.',
@@ -300,17 +305,6 @@ const MANUAIS={
  artista:'📖 <b>Artista Falso</b> 👥 5-11 · ⏱️ 20 min · 🎂 8+ · Mecânicas: desenho, blefe. Um traço por vez no desenho; descubram quem não sabe a palavra.',
  insider:'📖 <b>Insider</b> 👥 4-8 · ⏱️ 15 min · 🎂 9+ · Mecânicas: dedução, papel secreto. Um guia as perguntas em segredo; adivinhem a palavra e o Insider.'
 };
-function montarTroca(){
-  const nomes={naopode:'🚫 Não Pode',fluxo:'🌊 Fluxo',ito:'🔢 Ito',quem:'🎭 Quem Sou Eu',mimica:'🤐 Mímica',provavel:'👉 Provável',impostor:'🕵️ Impostor',artista:'🎨 Artista Falso',insider:'🔍 Insider'};
-  $('trocaJogo').innerHTML='';
-  for(const id of Object.keys(GENERICOS))nomes[id]=GENERICOS[id].icone+' '+GENERICOS[id].nome;
-  for(const id of Object.keys(nomes)){
-    const b=document.createElement('button');b.className='sec';b.textContent=nomes[id];
-    b.onclick=()=>{jogoEscolhido=id;$('manual').innerHTML=MANUAIS[id]||('📖 <b>'+nomes[id]+'</b> '+(GENERICOS[id]?GENERICOS[id].desc:''));registrar('Jogo trocado para '+nomes[id]);bip(660);};
-    $('trocaJogo').appendChild(b);
-  }
-  $('manual').innerHTML=MANUAIS[jogoEscolhido]||'';
-}
 function desenharMesa(){
   const nome=meuNomeSala()||'Você';
   $('mesa').innerHTML='<span style="background:#2563eb;padding:8px 14px;border-radius:999px;font-weight:800">🟢 '+escapar(avatarSala)+' '+escapar(nome)+(souHost?' 👑 anfitrião':'')+(estouPronto?' · ✅ pronto':' · ⏳ aguardando')+'</span><span style="background:rgba(255,255,255,.12);padding:8px 14px;border-radius:999px">📱 amigos entram pelo QR/código</span>';
@@ -320,7 +314,7 @@ function desenharMesa(){
 function abrirSala(codigo,dicas,estado){
   sala=codigo;souDicas=dicas;souHost=estado?!!estado.host:dicas;
   estouPronto=estado?!!estado.pronto:false;rodadaSala=estado&&estado.rodada?estado.rodada:1;
-  if(estado&&estado.nome&&!meuNomeSala()){$('nomeTopo').value=estado.nome;$('nome').value=estado.nome;}
+  if(estado&&estado.nome&&!meuNomeSala())$('nomeTopo').value=estado.nome;
   if(estado&&estado.avatar)avatarSala=estado.avatar;
   erroSala('');salvarEstadoSala();
   $('codigoSala').textContent=sala;
@@ -328,9 +322,9 @@ function abrirSala(codigo,dicas,estado){
   const link=location.origin+location.pathname+'?sala='+sala;
   $('linkSala').textContent=link;
   $('qr').src='https://api.qrserver.com/v1/create-qr-code/?size=480x480&data='+encodeURIComponent(link);
-  montarTroca();desenharMesa();
+  desenharMesa();atualizarEscolher();selecionarJogo(estado&&estado.jogo&&CATALOGO[estado.jogo]?estado.jogo:jogoEscolhido);$('convite').open=!!souHost;
   registrar((estado?'Reconectado à':'Entrou na')+' sala '+sala+(souHost?' como anfitrião':''));
-  mostrar('sala');bip(784);
+  mostrar('escolher');bip(784);
 }
 $('prontoBtn').onclick=()=>{estouPronto=!estouPronto;salvarEstadoSala();desenharMesa();registrar(estouPronto?'Você ficou pronto ✅':'Você voltou a aguardar ⏳');bip(estouPronto?990:440);};
 $('sairSala').onclick=()=>sairDaSala(false);
@@ -340,17 +334,17 @@ function exigirNome(){
   erroSala('Digite seu nome primeiro — é assim que a turma te reconhece na sala.');
   mostrar('inicio');$('nomeTopo').focus();return false;
 }
-$('criar').onclick=()=>{
+$('criarTopo').onclick=()=>{
   if(!exigirNome())return;
   if(sala&&!confirm('Você já está na sala '+sala+'. Criar outra e sair dela?'))return;
   const codigo=Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
   rodadaSala=1;abrirSala(codigo,true);
 };
-$('entrar').onclick=()=>{
+$('entrarTopo').onclick=()=>{
   if(!exigirNome())return;
-  const codigo=normalizarCodigo($('codigo').value);
+  const codigo=normalizarCodigo($('codigoTopo').value);
   if(!codigoValido(codigo)){erroSala('Código inválido: são 5 letras/números, sem 0, 1, I, L ou O. Confira e tente de novo.');mostrar('inicio');$('codigoTopo').focus();return;}
-  if(sala===codigo){mostrar('sala');return;}
+  if(sala===codigo){atualizarEscolher();mostrar('escolher');return;}
   if(sala&&!confirm('Você já está na sala '+sala+'. Sair dela e entrar na '+codigo+'?'))return;
   rodadaSala=1;abrirSala(codigo,false);
 };
@@ -389,8 +383,6 @@ function atualizarModo(){$('modoAtual').textContent=contraRelogio?'Modo: ⏱️ 
 $('modoRelogio').onclick=()=>{contraRelogio=true;atualizarModo();};
 $('modoCalmo').onclick=()=>{contraRelogio=false;atualizarModo();};
 atualizarModo();
-$('jogoNaoPode').onclick=()=>{jogoEscolhido='naopode';$('iconeJogo').textContent='🚫';$('nomeJogo').textContent='Não Pode!';$('descJogo').textContent='Um jogador dá as dicas sem falar a palavra nem as proibidas. O time tenta adivinhar antes do tempo acabar!';};
-$('jogoFluxo').onclick=()=>{jogoEscolhido='fluxo';$('iconeJogo').textContent='🌊';$('nomeJogo').textContent='Segue o Fluxo';$('descJogo').textContent='Um tema aparece e cada jogador continua a história sem travar nem repetir. Hesitou, perdeu vida!';};
 const TEMAS=['Era uma vez um dragão que tinha medo de...','No meio da festa, de repente...','O cachorro pegou a chave e...','Quando abri a geladeira, encontrei...','O astronauta pousou e viu...','Minha avó ganhou na loteria e...','O pirata abriu o baú e dentro tinha...','À meia-noite, o relógio começou a...','O robô aprendeu a dançar e...','Na ilha deserta, só tinha...','O mágico errou o truque e...','Quando a chuva parou, apareceu...'];
 let vidas=3,timerFluxo=null;
 function comecarFluxo(){
@@ -408,7 +400,7 @@ function reiniciarTimerFluxo(){
 function travarFluxo(){
   vidas--;bip(220);
   $('vidasFluxo').textContent='❤️'.repeat(Math.max(0,vidas))||'💀 Fim de jogo!';
-  if(vidas<=0){clearInterval(timerFluxo);setTimeout(()=>mostrar('sala'),1600);}
+  if(vidas<=0){clearInterval(timerFluxo);setTimeout(voltarParaSala,1600);}
   else reiniciarTimerFluxo();
 }
 $('passeiFluxo').onclick=()=>{bip(880);reiniciarTimerFluxo();};
@@ -470,63 +462,95 @@ const EXTRAS2={
 };
 Object.assign(GENERICOS,EXTRAS2);
 
-for(const id of Object.keys(GENERICOS)){
-  const btn=$('jogo'+id.charAt(0).toUpperCase()+id.slice(1));
-  if(btn)btn.onclick=()=>{jogoEscolhido=id;$('iconeJogo').textContent=GENERICOS[id].icone;$('nomeJogo').textContent=GENERICOS[id].nome;$('descJogo').textContent=GENERICOS[id].desc;};
-}
-for(const id of Object.keys({...EXTRAS,...EXTRAS2})){
-  const b=document.createElement('button');b.className='sec';b.textContent=GENERICOS[id].icone+' '+GENERICOS[id].nome;
-  b.onclick=()=>{jogoEscolhido=id;$('iconeJogo').textContent=GENERICOS[id].icone;$('nomeJogo').textContent=GENERICOS[id].nome;$('descJogo').textContent=GENERICOS[id].desc;};
-  $('extrasBotoes').appendChild(b);
-}
-$('buscaJogo').oninput=()=>{
-  const q=$('buscaJogo').value.toLowerCase();
-  document.querySelectorAll('#gradeJogos button, #extrasBotoes button').forEach(b=>{
-    b.style.display=b.textContent.toLowerCase().includes(q)?'':'none';
-  });
+/* ===== Seletor único de jogos (v11.2 fluxo limpo) =====
+   Um catálogo só: 3 especiais + GENERICOS. Categorias são partição:
+   cada jogo em exatamente 1 — contagens somam o total, nada some no filtro. */
+const ESPECIAIS={
+ naopode:{icone:'🚫',nome:'Não Pode!',desc:'Um jogador dá as dicas sem falar a palavra nem as proibidas. O time tenta adivinhar antes do tempo acabar!'},
+ fluxo:{icone:'🌊',nome:'Segue o Fluxo',desc:'Um tema aparece e cada jogador continua a história sem travar nem repetir. Hesitou, perdeu vida!'},
+ ito:{icone:'🔢',nome:'Ito',desc:'Cada um recebe um número secreto de 1 a 100, dá uma dica, e o grupo ordena as dicas sem revelar os números!'}
 };
-let favoritos=JSON.parse(localStorage.getItem('partyFavoritos')||'[]'),filtrandoFav=false;
+const CATALOGO={...ESPECIAIS,...GENERICOS};
+const CATEGORIAS=[
+ {id:'todos',rotulo:'🎉 Todos',jogos:Object.keys(CATALOGO)},
+ {id:'palavras',rotulo:'💬 Palavras',jogos:['naopode','adedanha','rimas','umapalavra','soletrando','categoria','relampago','quemdise','forca','trava','sinomimo','antonimo']},
+ {id:'adivinhar',rotulo:'🎭 Adivinhar',jogos:['quem','mimica','descreva','desenha','som','musica','bandeira','emoji','animal','profissao','lugar','objeto','numero','quiz']},
+ {id:'blefe',rotulo:'🕵️ Blefe',jogos:['impostor','artista','insider','verdades','palavraoculta']},
+ {id:'risada',rotulo:'😂 Risada',jogos:['provavel','eununca','verdade','pose','olhares','espelho','telefone','estatua','mestremandou','sombra','contagem']},
+ {id:'emroda',rotulo:'🔄 Em roda',jogos:['fluxo','ito','mimidupla','memoria','ritmo','simnao']},
+ {id:'favoritos',rotulo:'⭐ Favoritos',jogos:null} /* dinâmico */
+];
+let favoritos=[];try{favoritos=JSON.parse(localStorage.getItem('partyFavoritos')||'[]');}catch(e){}
+let filtroCat='todos',filtroBusca='';
+function jogosDaCategoria(id){return id==='favoritos'?favoritos.filter(f=>CATALOGO[f]):CATEGORIAS.find(c=>c.id===id).jogos;}
+function jogosVisiveis(){
+ const q=semAcento(filtroBusca.trim());
+ return jogosDaCategoria(filtroCat).filter(id=>!q||semAcento(CATALOGO[id].nome).includes(q));
+}
+function renderChips(){
+ $('chipsCat').innerHTML='';
+ for(const c of CATEGORIAS){
+  const b=document.createElement('button');b.className='chip';b.dataset.cat=c.id;
+  b.textContent=c.rotulo+' · '+jogosDaCategoria(c.id).length;
+  b.setAttribute('aria-pressed',String(filtroCat===c.id));
+  b.onclick=()=>{filtroCat=c.id;renderChips();renderGrade();bip(660);};
+  $('chipsCat').appendChild(b);
+ }
+}
+function renderGrade(){
+ const vis=jogosVisiveis();$('gradeJogos').innerHTML='';
+ $('gradeVazia').classList.toggle('oculto',vis.length>0);
+ for(const id of vis){
+  const g=CATALOGO[id],b=document.createElement('button');
+  b.className='jogoCard';b.dataset.id=id;b.setAttribute('aria-pressed',String(jogoEscolhido===id));
+  b.innerHTML='<span class="ic">'+g.icone+'</span>'+escapar(g.nome)+'<span class="fav">'+(favoritos.includes(id)?'⭐':'')+'</span>';
+  b.onclick=()=>selecionarJogo(id);
+  $('gradeJogos').appendChild(b);
+ }
+}
+function selecionarJogo(id){
+ jogoEscolhido=id;const g=CATALOGO[id];
+ $('iconeJogo').textContent=g.icone;$('nomeJogo').textContent=g.nome;$('descJogo').textContent=g.desc;
+ $('manual').innerHTML=MANUAIS[id]||('📖 <b>'+escapar(g.nome)+'</b> '+escapar(g.desc));
+ $('favoritarAtual').textContent=favoritos.includes(id)?'⭐':'☆';
+ document.querySelectorAll('.jogoCard').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===id)));
+ if(sala)salvarEstadoSala(); /* sem sala, salvar apagaria a sala lembrada (reconectar) */
+ bip(660);
+}
+function sortearJogo(){
+ const vis=jogosVisiveis();if(!vis.length){bip(220);return;}
+ selecionarJogo(vis[Math.floor(Math.random()*vis.length)]);
+ bip(770);setTimeout(()=>bip(990),120);
+}
+$('buscaJogo').oninput=()=>{filtroBusca=$('buscaJogo').value;renderGrade();};
+$('sortearJogo').onclick=sortearJogo;
+$('limparFiltro').onclick=()=>{filtroCat='todos';filtroBusca='';$('buscaJogo').value='';renderChips();renderGrade();};
 $('favoritarAtual').onclick=()=>{
-  if(favoritos.includes(jogoEscolhido))favoritos=favoritos.filter(f=>f!==jogoEscolhido);
-  else favoritos.push(jogoEscolhido);
-  localStorage.setItem('partyFavoritos',JSON.stringify(favoritos));
-  $('favoritarAtual').textContent=favoritos.includes(jogoEscolhido)?'⭐ Favoritado':'☆ Favoritar jogo atual';
-  bip(990);
+ favoritos=favoritos.includes(jogoEscolhido)?favoritos.filter(f=>f!==jogoEscolhido):[...favoritos,jogoEscolhido];
+ try{localStorage.setItem('partyFavoritos',JSON.stringify(favoritos));}catch(e){}
+ selecionarJogo(jogoEscolhido);renderChips();renderGrade();
 };
-$('soFavoritos').onclick=()=>{
-  filtrandoFav=!filtrandoFav;
-  $('soFavoritos').textContent=filtrandoFav?'⭐ Mostrando favoritos':'⭐ Só favoritos';
-  document.querySelectorAll('#gradeJogos button, #extrasBotoes button').forEach(b=>{
-    if(!filtrandoFav){b.style.display='';return;}
-    const nome=b.textContent.toLowerCase();
-    const ehFav=favoritos.some(f=>{const g=GENERICOS[f];return g&&nome.includes(g.nome.toLowerCase());});
-    b.style.display=ehFav?'':'none';
-  });
-};
-$('surpreenda').onclick=()=>{
-  const ids=Object.keys(GENERICOS);
-  const id=ids[Math.floor(Math.random()*ids.length)];
-  jogoEscolhido=id;
-  $('iconeJogo').textContent=GENERICOS[id].icone;
-  $('nomeJogo').textContent=GENERICOS[id].nome;
-  $('descJogo').textContent=GENERICOS[id].desc;
-  bip(770);setTimeout(()=>bip(990),120);
-};
-const CATEGORIAS={
- palavras:['naopode','fluxo','ito','adedanha','rimas','umapalavra','soletrando','categoria','relampago','quemdise'],
- blefe:['impostor','artista','insider','verdades'],
- risada:['quem','mimica','provavel','mimidupla','descreva','eununca','verdade','mestremandou','estatua','telefone','som','musica','desenha','pose','olhares','contagem']
-};
-document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{
-  const cat=b.dataset.cat;
-  document.querySelectorAll('#gradeJogos button, #extrasBotoes button').forEach(btn=>{
-    if(cat==='todos'){btn.style.display='';return;}
-    const nome=btn.textContent.toLowerCase();
-    const dentro=CATEGORIAS[cat].some(id=>GENERICOS[id]&&nome.includes(GENERICOS[id].nome.toLowerCase()));
-    btn.style.display=dentro?'':'none';
-  });
-  bip(660);
-});
+function atualizarEscolher(){ /* cabeçalho/CTA conforme tem sala ou não */
+ $('tituloEscolher').textContent=sala?'Sala '+sala+' · escolha o jogo':'Escolha o jogo';
+ $('convite').classList.toggle('oculto',!sala);
+ $('comecar').textContent=sala?'▶ Jogar':'▶ Criar sala e jogar';
+}
+function jogarEscolhido(){
+ if(!sala){
+  if(!exigirNome())return;
+  const codigo=Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
+  rodadaSala=1;abrirSala(codigo,true);
+ }
+ if(jogoEscolhido==='fluxo')comecarFluxo();
+ else if(jogoEscolhido==='ito')comecarIto();
+ else if(GENERICOS[jogoEscolhido])comecarGenerico();
+ else comecarRodada();
+}
+function voltarParaSala(){ /* nav contextual: para TODOS os timers */
+ clearInterval(timer);clearInterval(timerFluxo);clearInterval(genTimer);limparModulo();
+ atualizarEscolher();renderGrade();mostrar('escolher');
+}
+renderChips();renderGrade();selecionarJogo(jogoEscolhido);
 
 // ===== Módulos reutilizáveis do Party (v10.6) =====
 // Um módulo serve vários jogos: segredo passa-e-joga (Impostor/Insider/
@@ -694,12 +718,10 @@ function proximoGenerico(contar){
 }
 $('genAcao').onclick=()=>proximoGenerico(true);
 $('genPular').onclick=()=>proximoGenerico(false);
-$('genVoltar').onclick=()=>{clearInterval(genTimer);limparModulo();mostrar('sala');};
 let iaLigada=false,iaPontos=0;
 const IA_FALAS=['🤖 Zeca IA: acertei essa!','🤖 Zeca IA: quase! Minha vez de novo.','🤖 Zeca IA: boa! Você é rápido.','🤖 Zeca IA: hmm, essa foi difícil.','🤖 Zeca IA: ponto pra mim!','🤖 Zeca IA: vamos, próxima!','🦉 Lina IA: eu também quero!','🦉 Lina IA: essa eu sabia!'];
 $('iaBtn').onclick=()=>{iaLigada=!iaLigada;$('iaBtn').textContent=iaLigada?'🤖 IA ligada (toque pra desligar)':'🤖 IA joga comigo';$('iaFala').textContent=iaLigada?'🤖 Zeca IA entrou! Joga que eu acompanho e pontuo.':'';};
 setInterval(()=>{if(iaLigada&&!$('generico').classList.contains('oculto')&&Math.random()<(iaPontos>genConta?0.35:0.65)){iaPontos++;$('iaFala').textContent=IA_FALAS[Math.floor(Math.random()*IA_FALAS.length)]+' (IA: '+iaPontos+' pts)';bip(660);}},6000);
-$('jogoIto').onclick=()=>{jogoEscolhido='ito';$('iconeJogo').textContent='🔢';$('nomeJogo').textContent='Ito';$('descJogo').textContent='Cada um recebe um número secreto de 1 a 100, dá uma dica, e o grupo ordena as dicas sem revelar os números!';};
 const TEMAS_ITO=['Coisas gostosas de comer','Coisas assustadoras','Tamanhos de animais','Coisas quentes','Filmes bons','Coisas barulhentas','Lugares pra viajar','Coisas pesadas','Superpoderes úteis','Coisas fofas','Cheiros bons','Coisas rápidas','Comidas de festa','Animais fofos','Coisas que dão medo','Profissões legais','Lugares bonitos','Coisas caras','Brinquedos','Coisas geladas','Músicas animadas','Coisas úteis em casa'];
 let meuNumero=0,meuNumero2=0,itoDesafio=false;
 function comecarIto(){
@@ -711,10 +733,9 @@ function comecarIto(){
 $('revelarIto').onclick=()=>{$('numeroIto').textContent=$('numeroIto').textContent==='🙈'?(itoDesafio?meuNumero+' · '+meuNumero2:meuNumero):'🙈';bip(770);};
 $('desafioIto').onclick=()=>{itoDesafio=!itoDesafio;$('desafioIto').textContent=itoDesafio?'🔥 Desafio ligado (2 números)':'🔥 Desafio: 2 números';comecarIto();};
 $('novoIto').onclick=comecarIto;
-$('voltarIto').onclick=()=>mostrar('sala');
-$('comecar').onclick=()=>jogoEscolhido==='fluxo'?comecarFluxo():jogoEscolhido==='ito'?comecarIto():GENERICOS[jogoEscolhido]?comecarGenerico():comecarRodada();
+$('comecar').onclick=jogarEscolhido;
 $('deNovo').onclick=comecarRodada;
-$('trocarPapel').onclick=()=>{souDicas=!souDicas;$('papel').textContent=souDicas?'jogador das dicas 🎤':'time que adivinha 🤔';mostrar('sala');};
+$('trocarPapel').onclick=()=>{souDicas=!souDicas;$('papel').textContent=souDicas?'jogador das dicas 🎤':'time que adivinha 🤔';atualizarEscolher();mostrar('escolher');};
 $('acertou').onclick=()=>{pontos++;indice++;$('pontos').textContent=pontos;bip(880);cartaAtual();};
 $('buzina').onclick=()=>{pontos=Math.max(0,pontos-1);indice++;$('pontos').textContent=pontos;bip(180);if(navigator.vibrate)navigator.vibrate(120);cartaAtual();};
 $('pular').onclick=()=>{puladas++;indice++;$('puladas').textContent=puladas;bip(330);cartaAtual();};
