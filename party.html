@@ -104,6 +104,7 @@ button{transition:transform .1s ease}button:active{transform:scale(.95)}
  <p id="genTexto" style="font-size:18px"></p>
  <div class="tempo" id="genTempo"></div>
  <p id="genContador" style="font-size:20px;font-weight:800"></p>
+ <p id="dedos" style="font-size:34px"></p>
  <button class="principal" id="genAcao">✅</button>
  <button class="sec" id="genPular">⏭️ Pular</button>
  <p><button class="sec" id="genVoltar">← Voltar à sala</button></p>
@@ -422,18 +423,22 @@ document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{
   bip(660);
 });
 let genIndice=0,genConta=0;
+let dedosRestam=5;
+function mostrarDedos(){$('dedos').textContent=jogoEscolhido==='eununca'?'🖐️'.repeat(Math.max(0,dedosRestam))+(dedosRestam<=0?' 💀 Você saiu!':''):'';}
 function comecarGenerico(){
+  dedosRestam=5;
   const g=GENERICOS[jogoEscolhido];
   genIndice=Math.floor(Math.random()*g.itens.length);genConta=0;
   $('genIcone').textContent=g.icone;
   $('genPalavra').textContent=g.itens[genIndice];
   $('genTexto').textContent=g.desc;
   $('genAcao').textContent=g.acao;
-  $('genContador').textContent=g.conta+': 0';
+  $('genContador').textContent=g.conta+': 0';mostrarDedos();
   $('genTempo').textContent='';
   mostrar('generico');
 }
 function proximoGenerico(contar){
+  if(jogoEscolhido==='eununca'&&contar){dedosRestam--;mostrarDedos();}
   const g=GENERICOS[jogoEscolhido];
   if(contar){genConta++;bip(880);}else bip(330);
   genIndice=(genIndice+1+Math.floor(Math.random()*3))%g.itens.length;
