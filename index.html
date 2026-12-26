@@ -46,6 +46,26 @@
     width:72px;height:72px;border-radius:14px;border:2px solid #facc15;background:rgba(20,83,45,.88);color:#fff;font-size:30px;cursor:pointer}
   @media(max-width:560px){#especiais{grid-template-columns:repeat(5,50px)}.efeitoBtn{width:50px;height:50px;min-height:50px;font-size:22px}
     .efeitoBtn .iconeEfeito{line-height:46px}#rolar{width:62px;height:62px}}
+  /* Paisagem: barra dupla vertical na direita, sob o polegar, centro livre */
+  @media(orientation:landscape){
+    #botoes{left:auto;right:max(8px,env(safe-area-inset-right));bottom:auto;top:50%;
+      transform:translateY(-50%);padding:6px;background:rgba(4,18,10,.55)}
+    #especiais{grid-template-columns:repeat(2,52px);gap:6px}
+    .efeitoBtn{width:52px;height:52px;min-height:52px;font-size:23px}
+    .efeitoBtn .iconeEfeito{line-height:48px}
+    #rolar{right:max(14px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));
+      width:64px;height:64px;background:rgba(20,83,45,.78)}
+    #hud{right:132px;opacity:.88}
+    #missaoHud{max-width:62vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #topoBotoes{top:34px;right:132px;opacity:.72}
+    #topoBotoes button{min-height:40px;padding:4px 8px;font-size:13px}
+  }
+  @media(orientation:landscape) and (max-height:430px){
+    #especiais{grid-template-columns:repeat(2,46px);gap:5px}
+    .efeitoBtn{width:46px;height:46px;min-height:46px;font-size:20px}
+    .efeitoBtn .iconeEfeito{line-height:42px}
+    #rolar{width:56px;height:56px}
+  }
   #topoBotoes{position:fixed;right:8px;top:40px;display:flex;gap:6px;z-index:4;opacity:.85}
   #topoBotoes button{padding:6px 10px;font-size:14px}
   .oculto{display:none!important}
@@ -109,7 +129,7 @@ button{min-height:52px;touch-action:manipulation}/*botao52*/
       🔊 Efeitos <input type="range" id="volEfeitos" min="0" max="100" value="90" style="width:110px;vertical-align:middle"></p>
     </div>
     <p id="recordeMenu"></p>
-    <p id="statsMenu" style="font-size:13px"></p><p id="versaoMenu" style="font-size:11px;opacity:.6">v8.2 · C8 três ingredientes</p>
+    <p id="statsMenu" style="font-size:13px"></p><p id="versaoMenu" style="font-size:11px;opacity:.6">v8.3 · paisagem no polegar</p>
   </div>
 </div>
 
