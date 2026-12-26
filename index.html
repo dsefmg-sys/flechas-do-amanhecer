@@ -98,7 +98,7 @@
       🔊 Efeitos <input type="range" id="volEfeitos" min="0" max="100" value="90" style="width:110px;vertical-align:middle"></p>
     </div>
     <p id="recordeMenu"></p>
-    <p id="statsMenu" style="font-size:13px"></p><p id="versaoMenu" style="font-size:11px;opacity:.6">v5.1 · tela inicial nova</p>
+    <p id="statsMenu" style="font-size:13px"></p><p id="versaoMenu" style="font-size:11px;opacity:.6">v5.2 · anti-travamento</p>
   </div>
 </div>
 
@@ -1769,6 +1769,7 @@ function desenhar(){
 function laco(agora){
   const dtBruto=(agora-ultimo)/1000||0;cameraLenta=Math.max(0,cameraLenta-dtBruto);hitstop=Math.max(0,hitstop-dtBruto);const dt=Math.min(0.033,dtBruto)*(hitstop>0?0.06:cameraLenta>0?0.32:1);ultimo=agora;
   if(dtBruto>0.03){framesLentos++;if(framesLentos>45&&qualidade>0.25){qualidade=Math.max(0.25,qualidade-0.25);framesLentos=0;}}else framesLentos=Math.max(0,framesLentos-2);
+  if(escolhendo&&$('levelUp').classList.contains('oculto'))escolhendo=false;
   if(jogando&&!pausado&&!escolhendo)atualizar(dt);
   desenhar();
   requestAnimationFrame(laco);
@@ -1781,7 +1782,7 @@ if(perfil.volMusica!==undefined)$('volMusica').value=perfil.volMusica;
 if(perfil.volEfeitos!==undefined)$('volEfeitos').value=perfil.volEfeitos;
 recompensaDiaria();atualizarMenu();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&jogando&&!escolhendo){pausado=true;$('pausaBtn').textContent='▶';joystick=null;teclas={};}});
-canvas.addEventListener('pointerdown',()=>{if(pausado&&jogando){pausado=false;$('pausaBtn').textContent='⏸';}});
+document.addEventListener('pointerdown',()=>{if(pausado&&jogando){pausado=false;$('pausaBtn').textContent='⏸';}},true);
 requestAnimationFrame(laco);
 </script>
 </body>
