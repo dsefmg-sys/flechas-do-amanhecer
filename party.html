@@ -25,12 +25,14 @@ h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:te
 </style></head><body>
 <nav id="navFixa" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px"><button class="sec" id="navInicio">🏠 Início</button><button class="sec" id="navSala">🚪 Minha sala</button><a href="jogos.html" style="text-decoration:none"><button class="sec" type="button">🎮 Hub</button></a></nav>
 <h1>🎉 Party Games</h1>
-<p style="margin:-6px 0 10px;color:#fde68a;font-weight:700;letter-spacing:2px;font-size:13px">50 JOGOS · 1 SALA · MUITA RISADA · v4</p>
+<p style="margin:-6px 0 10px;color:#fde68a;font-weight:700;letter-spacing:2px;font-size:13px">50 JOGOS · 1 SALA · MUITA RISADA · v5 lobby</p>
 <div id="inicio" class="cartao">
  <h2 style="margin:4px 0">🚪 Sala</h2>
- <p><input id="nomeTopo" placeholder="Seu nome"></p>
+ <p><button class="sec" id="avatarBtn" type="button" title="Trocar avatar">🦊</button> <input id="nomeTopo" placeholder="Seu nome" maxlength="18" autocomplete="nickname"></p>
+ <p id="avisoSala" style="color:#fde68a;font-weight:700;min-height:20px"></p>
+ <p id="erroSala" style="color:#fca5a5;font-weight:800;min-height:20px" role="alert"></p>
  <button class="principal" id="criarTopo">➕ Criar nova sala</button>
- <p><input id="codigoTopo" placeholder="CÓDIGO DA SALA" style="text-transform:uppercase"></p>
+ <p><input id="codigoTopo" placeholder="CÓDIGO DA SALA" maxlength="7" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:3px;font-weight:900"></p>
  <button class="sec" id="entrarTopo">🚪 Entrar numa sala</button>
  <h2 style="margin:16px 0 4px">🎲 Categorias e jogos</h2><p><button class="principal" id="sortearTopo">🎲 Sortear um jogo</button></p>
  <p><input id="buscaJogo" placeholder="🔎 Buscar jogo..."></p>
@@ -76,13 +78,17 @@ h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:te
  <img id="qr" alt="QR code da sala">
  <p id="linkSala" style="word-break:break-all;font-size:13px;color:#c4b5fd"></p>
  <button class="sec" id="compartilharSala">📤 Compartilhar sala</button>
+ <button class="sec" id="copiarCodigo">📋 Copiar código</button>
+ <p id="estadoLobby" style="color:#a5f3fc;font-weight:800"></p>
  <p>Você é o <b id="papel"></b>. Quem cria a sala dá as dicas primeiro.</p>
  <div id="mesa" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"></div>
  <div id="registro" style="text-align:left;font-size:13px;color:#c4b5fd;max-height:90px;overflow-y:auto;margin-top:10px"></div>
  <p>Trocar de jogo sem sair da sala:</p>
  <div id="trocaJogo" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"></div>
  <p id="manual" style="text-align:left;font-size:15px;color:#e9d5ff"></p>
+ <button class="sec" id="prontoBtn">✋ Estou pronto</button>
  <button class="principal" id="comecar">▶ Começar</button>
+ <p><button class="sec" id="sairSala" style="color:#fca5a5">🚪 Sair da sala</button></p>
 </div>
 <div id="jogo" class="cartao oculto">
  <div class="placar"><span>🔵 Azul: <span id="pontosAzul">0</span></span><span>🔴 Vermelho: <span id="pontosVermelho">0</span></span></div>
@@ -192,9 +198,49 @@ const CARTAS=[
 ['VIAGEM',['mala','estrada','hotel','férias']],['ANIVERSÁRIO',['bolo','vela','parabéns','presente']],
 ['FUTEBOL DE BOTÃO',['mesa','botão','jogar','gol']],['CASA NA ÁRVORE',['madeira','subir','criança','galho']]
 ];
-let sala='',souDicas=false,ordem=[],indice=0,pontos=0,puladas=0,fimEm=0,timer=null,timeDaVez='azul',placar={azul:0,vermelho:0},audio=null;
+let sala='',souDicas=false,souHost=false,estouPronto=false,rodadaSala=1,avatarSala='🦊',ordem=[],indice=0,pontos=0,puladas=0,fimEm=0,timer=null,timeDaVez='azul',placar={azul:0,vermelho:0},audio=null;
 const $=id=>document.getElementById(id);
-window.addEventListener('load',()=>{const ni=$('navInicio'),ns=$('navSala');if(ni)ni.onclick=()=>mostrar('inicio');if(ns)ns.onclick=()=>{if(!sala){try{sala=localStorage.getItem('partySala')||'';}catch(e){}}if(sala)mostrar('sala');else{mostrar('inicio');alert('Você ainda não está numa sala. Crie ou entre numa!');}};const ct=$('criarTopo'),et=$('entrarTopo');if(ct)ct.onclick=()=>{$('nome').value=$('nomeTopo').value;$('criar').click();};const st=$('sortearTopo');if(st)st.onclick=()=>$('surpreenda').click();if(et)et.onclick=()=>{$('nome').value=$('nomeTopo').value;$('codigo').value=$('codigoTopo').value;$('entrar').click();};});
+function escapar(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function normalizarCodigo(c){return String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');}
+function codigoValido(c){return /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{5}$/.test(c);}
+function erroSala(msg){const e=$('erroSala');if(e)e.textContent=msg||'';if(msg)bip(220);}
+function meuNomeSala(){return (($('nomeTopo')&&$('nomeTopo').value)||($('nome')&&$('nome').value)||'').trim().slice(0,18);}
+function salvarEstadoSala(){try{localStorage.setItem('partySala',sala);localStorage.setItem('partyEstado',JSON.stringify({codigo:sala,host:souHost,dicas:souDicas,pronto:estouPronto,rodada:rodadaSala,nome:meuNomeSala(),avatar:avatarSala,jogo:jogoEscolhido}));localStorage.setItem('partyNome',meuNomeSala());localStorage.setItem('partyAvatar',avatarSala);}catch(e){}}
+function lerEstadoSala(){try{return JSON.parse(localStorage.getItem('partyEstado')||'null');}catch(e){return null;}}
+function sairDaSala(silencioso){
+  if(!sala)return;
+  if(!silencioso&&!confirm('Sair da sala '+sala+'? Você pode voltar com o código ou o QR.'))return;
+  const antiga=sala;sala='';souHost=false;estouPronto=false;rodadaSala=1;
+  try{localStorage.removeItem('partySala');localStorage.removeItem('partyEstado');}catch(e){}
+  try{history.replaceState(null,'',location.pathname);}catch(e){}
+  erroSala('');$('avisoSala').textContent='Você saiu da sala '+antiga+'. Crie outra ou entre com um código.';
+  mostrar('inicio');bip(440);
+}
+window.addEventListener('load',()=>{
+  try{$('nomeTopo').value=localStorage.getItem('partyNome')||'';avatarSala=localStorage.getItem('partyAvatar')||'🦊';}catch(e){}
+  $('avatarBtn').textContent=avatarSala;
+  $('avatarBtn').onclick=()=>{const av=['🦊','🐼','🦉','🐸','🦁','🐙','🦄','🐺'];avatarSala=av[(av.indexOf(avatarSala)+1)%av.length];$('avatarBtn').textContent=avatarSala;try{localStorage.setItem('partyAvatar',avatarSala);}catch(e){}bip(880);};
+  const ni=$('navInicio'),ns=$('navSala');
+  if(ni)ni.onclick=()=>mostrar('inicio');
+  if(ns)ns.onclick=()=>{const est=lerEstadoSala();if(sala)mostrar('sala');else if(est&&codigoValido(est.codigo))abrirSala(est.codigo,!!est.dicas,est);else{mostrar('inicio');erroSala('Você ainda não está numa sala. Crie ou entre numa!');}};
+  const ct=$('criarTopo'),et=$('entrarTopo');
+  if(ct)ct.onclick=()=>{$('nome').value=$('nomeTopo').value;$('criar').click();};
+  const st=$('sortearTopo');if(st)st.onclick=()=>$('surpreenda').click();
+  if(et)et.onclick=()=>{$('nome').value=$('nomeTopo').value;$('codigo').value=$('codigoTopo').value;$('entrar').click();};
+  $('codigoTopo').addEventListener('input',e=>{e.target.value=normalizarCodigo(e.target.value);erroSala('');});
+  $('codigoTopo').addEventListener('keydown',e=>{if(e.key==='Enter')$('entrarTopo').click();});
+  $('nomeTopo').addEventListener('keydown',e=>{if(e.key==='Enter')($('codigoTopo').value?$('entrarTopo'):$('criarTopo')).click();});
+  const convite=normalizarCodigo(new URLSearchParams(location.search).get('sala'));
+  const est=lerEstadoSala();
+  if(convite&&codigoValido(convite)&&(!est||est.codigo!==convite)){
+    $('codigoTopo').value=convite;
+    $('avisoSala').textContent='🎉 Você foi convidado pra sala '+convite+'! Digite seu nome e toque em Entrar.';
+    if(!$('nomeTopo').value)$('nomeTopo').focus();
+  }else if(est&&codigoValido(est.codigo)){
+    $('avisoSala').innerHTML='↩️ Você estava na sala <b>'+escapar(est.codigo)+'</b>. <button class="sec" id="reconectarBtn" type="button">Reconectar</button>';
+    $('reconectarBtn').onclick=()=>abrirSala(est.codigo,!!est.dicas,est);
+  }
+});
 function embaralhar(semente){
   let s=semente;const rnd=()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648;};
   const a=CARTAS.map((_,i)=>i);
@@ -202,6 +248,14 @@ function embaralhar(semente){
   return a;
 }
 function sementeDe(codigo){let h=7;for(const c of codigo)h=(h*31+c.charCodeAt(0))%2147483647;return h;}
+/* v10.2: mesma sequencia de cartas/temas em todos os aparelhos da sala (semente = sala+jogo+rodada), sem servidor */
+function sequenciaDaSala(chave,tamanho,volta){
+  let sd=sementeDe((sala||'solo')+':'+chave+':'+rodadaSala+':'+(volta||0));
+  const rnd=()=>{sd=(sd*1103515245+12345)%2147483648;return sd/2147483648;};
+  const a=Array.from({length:tamanho},(_,i)=>i);
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
 function confete(){
   const cores=['#facc15','#ef4444','#3b82f6','#22c55e','#a855f7','#ec4899'];
   for(let i=0;i<50;i++){
@@ -248,38 +302,56 @@ function montarTroca(){
   }
   $('manual').innerHTML=MANUAIS[jogoEscolhido]||'';
 }
-function abrirSala(codigo,dicas){
-  sala=codigo;souDicas=dicas;try{localStorage.setItem('partySala',sala);}catch(e){}
+function desenharMesa(){
+  const nome=meuNomeSala()||'Você';
+  $('mesa').innerHTML='<span style="background:#2563eb;padding:8px 14px;border-radius:999px;font-weight:800">🟢 '+escapar(avatarSala)+' '+escapar(nome)+(souHost?' 👑 anfitrião':'')+(estouPronto?' · ✅ pronto':' · ⏳ aguardando')+'</span><span style="background:rgba(255,255,255,.12);padding:8px 14px;border-radius:999px">📱 amigos entram pelo QR/código</span>';
+  $('estadoLobby').textContent=estouPronto?'✅ Você está pronto! O anfitrião pode começar.':'⏳ Lobby da sala '+sala+' · rodada '+rodadaSala+' · toque em “Estou pronto” quando todos entrarem.';
+  $('prontoBtn').textContent=estouPronto?'↩️ Não estou pronto':'✋ Estou pronto';
+}
+function abrirSala(codigo,dicas,estado){
+  sala=codigo;souDicas=dicas;souHost=estado?!!estado.host:dicas;
+  estouPronto=estado?!!estado.pronto:false;rodadaSala=estado&&estado.rodada?estado.rodada:1;
+  if(estado&&estado.nome&&!meuNomeSala()){$('nomeTopo').value=estado.nome;$('nome').value=estado.nome;}
+  if(estado&&estado.avatar)avatarSala=estado.avatar;
+  erroSala('');salvarEstadoSala();
   $('codigoSala').textContent=sala;
-  $('papel').textContent=souDicas?'jogador das dicas 🎤':'time que adivinha 🤔';
+  $('papel').textContent=(souHost?'anfitrião 👑 · ':'')+(souDicas?'jogador das dicas 🎤':'time que adivinha 🤔');
   const link=location.origin+location.pathname+'?sala='+sala;
   $('linkSala').textContent=link;
   $('qr').src='https://api.qrserver.com/v1/create-qr-code/?size=480x480&data='+encodeURIComponent(link);
-  montarTroca();
-  const cores=['#3b82f6','#ef4444','#22c55e','#f59e0b','#a855f7','#ec4899'];
-  const meuNome=($('nome').value||'Você').trim()||'Você';
-  $('mesa').innerHTML='<span style="background:'+cores[0]+';padding:8px 14px;border-radius:999px;font-weight:800">🟢 '+meuNome+(dicas?' 👑':'')+'</span><span style="background:rgba(255,255,255,.12);padding:8px 14px;border-radius:999px">⏳ esperando jogadores pelo QR…</span>';
-  registrar('Mesa '+sala+' criada · aguardando jogadores');
-  mostrar('sala');
+  montarTroca();desenharMesa();
+  registrar((estado?'Reconectado à':'Entrou na')+' sala '+sala+(souHost?' como anfitrião':''));
+  mostrar('sala');bip(784);
+}
+$('prontoBtn').onclick=()=>{estouPronto=!estouPronto;salvarEstadoSala();desenharMesa();registrar(estouPronto?'Você ficou pronto ✅':'Você voltou a aguardar ⏳');bip(estouPronto?990:440);};
+$('sairSala').onclick=()=>sairDaSala(false);
+$('copiarCodigo').onclick=async()=>{try{await navigator.clipboard.writeText(sala);registrar('Código '+sala+' copiado 📋');bip(990);}catch(e){registrar('Código da sala: '+sala);}};
+function exigirNome(){
+  if(meuNomeSala())return true;
+  erroSala('Digite seu nome primeiro — é assim que a turma te reconhece na sala.');
+  mostrar('inicio');$('nomeTopo').focus();return false;
 }
 $('criar').onclick=()=>{
+  if(!exigirNome())return;
+  if(sala&&!confirm('Você já está na sala '+sala+'. Criar outra e sair dela?'))return;
   const codigo=Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
-  abrirSala(codigo,true);
+  rodadaSala=1;abrirSala(codigo,true);
 };
 $('entrar').onclick=()=>{
-  const codigo=$('codigo').value.trim().toUpperCase();
-  if(codigo.length<4){alert('Digite o código da sala');return;}
-  abrirSala(codigo,false);
+  if(!exigirNome())return;
+  const codigo=normalizarCodigo($('codigo').value);
+  if(!codigoValido(codigo)){erroSala('Código inválido: são 5 letras/números, sem 0, 1, I, L ou O. Confira e tente de novo.');mostrar('inicio');$('codigoTopo').focus();return;}
+  if(sala===codigo){mostrar('sala');return;}
+  if(sala&&!confirm('Você já está na sala '+sala+'. Sair dela e entrar na '+codigo+'?'))return;
+  rodadaSala=1;abrirSala(codigo,false);
 };
-const params=new URLSearchParams(location.search);
-if(params.get('sala'))abrirSala(params.get('sala').toUpperCase(),false);
 function cartaAtual(){
   const carta=CARTAS[ordem[indice%ordem.length]];
   $('palavra').textContent=carta[0];
   $('proibidas').innerHTML='🚫 '+carta[1].join('<br>🚫 ');
 }
 function comecarRodada(){
-  ordem=embaralhar(sementeDe(sala)+Math.floor(Date.now()/60000));
+  ordem=embaralhar(sementeDe(sala)+rodadaSala*7919);/* mesma ordem em todos os aparelhos da sala */
   indice=0;pontos=0;puladas=0;
   $('pontos').textContent=0;$('puladas').textContent=0;$('vezDe').textContent=timeDaVez==='azul'?'🔵 Vez do time Azul':'🔴 Vez do time Vermelho';
   $('visaoDicas').classList.toggle('oculto',!souDicas);
@@ -294,7 +366,7 @@ function comecarRodada(){
     if(resta<=0){clearInterval(timer);placar[timeDaVez]+=pontos;
       $('pontosAzul').textContent=placar.azul;$('pontosVermelho').textContent=placar.vermelho;
       $('pontosFim').textContent=pontos+' · Placar: 🔵 '+placar.azul+' x '+placar.vermelho+' 🔴'+(Math.max(placar.azul,placar.vermelho)>=15?' · 🏆 '+(placar.azul>placar.vermelho?'Azul':'Vermelho')+' venceu a partida!':'');
-      timeDaVez=timeDaVez==='azul'?'vermelho':'azul';bip(660);confete();
+      timeDaVez=timeDaVez==='azul'?'vermelho':'azul';rodadaSala++;salvarEstadoSala();bip(660);confete();
       const hist=JSON.parse(localStorage.getItem('partyHistorico')||'[]');
       hist.unshift('Não Pode · 🔵 '+placar.azul+' x '+placar.vermelho+' 🔴');
       localStorage.setItem('partyHistorico',JSON.stringify(hist.slice(0,5)));
@@ -314,7 +386,7 @@ const TEMAS=['Era uma vez um dragão que tinha medo de...','No meio da festa, de
 let vidas=3,timerFluxo=null;
 function comecarFluxo(){
   vidas=3;
-  $('temaFluxo').textContent=TEMAS[Math.floor(Math.random()*TEMAS.length)];
+  $('temaFluxo').textContent=TEMAS[sala?sequenciaDaSala('fluxo',TEMAS.length)[0]:Math.floor(Math.random()*TEMAS.length)];
   $('vidasFluxo').textContent='❤️❤️❤️';
   mostrar('fluxo');reiniciarTimerFluxo();
 }
@@ -446,19 +518,19 @@ document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{
   });
   bip(660);
 });
-let genIndice=0,genConta=0;
+let genIndice=0,genConta=0,genOrdem=[],genPos=0,genVolta=0,genTimer=null;
 let dedosRestam=5;
 function mostrarDedos(){$('dedos').textContent=jogoEscolhido==='eununca'?'🖐️'.repeat(Math.max(0,dedosRestam))+(dedosRestam<=0?' 💀 Você saiu!':''):'';}
 function comecarGenerico(){
   dedosRestam=5;
   const g=GENERICOS[jogoEscolhido];
-  genIndice=Math.floor(Math.random()*g.itens.length);genConta=0;
+  genVolta=0;genPos=0;genOrdem=sala?sequenciaDaSala(jogoEscolhido,g.itens.length,0):null;
+  genIndice=genOrdem?genOrdem[0]:Math.floor(Math.random()*g.itens.length);genConta=0;
   $('genIcone').textContent=g.icone;
   $('genPalavra').textContent=g.itens[genIndice];
   $('genTexto').textContent=g.desc;
   $('genAcao').textContent=g.acao;
-  $('genContador').textContent=g.conta+': 0';mostrarDedos();
-  let genTimer=null;
+  $('genContador').textContent=g.conta+': 0 · carta 1 da sala';mostrarDedos();
   clearInterval(genTimer);
   if(contraRelogio){
     let restaGen=30;$('genTempo').textContent=restaGen;
@@ -472,13 +544,14 @@ function proximoGenerico(contar){
   if(jogoEscolhido==='eununca'&&contar){dedosRestam--;mostrarDedos();}
   const g=GENERICOS[jogoEscolhido];
   if(contar){genConta++;bip(880);}else bip(330);
-  genIndice=(genIndice+1+Math.floor(Math.random()*3))%g.itens.length;
+  if(genOrdem){genPos++;if(genPos>=genOrdem.length){genVolta++;genPos=0;genOrdem=sequenciaDaSala(jogoEscolhido,g.itens.length,genVolta);}genIndice=genOrdem[genPos];}
+  else genIndice=(genIndice+1+Math.floor(Math.random()*3))%g.itens.length;
   $('genPalavra').textContent=g.itens[genIndice];
-  $('genContador').textContent=g.conta+': '+genConta;
+  $('genContador').textContent=g.conta+': '+genConta+' · carta '+(genPos+1)+' da sala';
 }
 $('genAcao').onclick=()=>proximoGenerico(true);
 $('genPular').onclick=()=>proximoGenerico(false);
-$('genVoltar').onclick=()=>mostrar('sala');
+$('genVoltar').onclick=()=>{clearInterval(genTimer);mostrar('sala');};
 let iaLigada=false,iaPontos=0;
 const IA_FALAS=['🤖 Zeca IA: acertei essa!','🤖 Zeca IA: quase! Minha vez de novo.','🤖 Zeca IA: boa! Você é rápido.','🤖 Zeca IA: hmm, essa foi difícil.','🤖 Zeca IA: ponto pra mim!','🤖 Zeca IA: vamos, próxima!','🦉 Lina IA: eu também quero!','🦉 Lina IA: essa eu sabia!'];
 $('iaBtn').onclick=()=>{iaLigada=!iaLigada;$('iaBtn').textContent=iaLigada?'🤖 IA ligada (toque pra desligar)':'🤖 IA joga comigo';$('iaFala').textContent=iaLigada?'🤖 Zeca IA entrou! Joga que eu acompanho e pontuo.':'';};
@@ -487,7 +560,7 @@ $('jogoIto').onclick=()=>{jogoEscolhido='ito';$('iconeJogo').textContent='🔢';
 const TEMAS_ITO=['Coisas gostosas de comer','Coisas assustadoras','Tamanhos de animais','Coisas quentes','Filmes bons','Coisas barulhentas','Lugares pra viajar','Coisas pesadas','Superpoderes úteis','Coisas fofas','Cheiros bons','Coisas rápidas','Comidas de festa','Animais fofos','Coisas que dão medo','Profissões legais','Lugares bonitos','Coisas caras','Brinquedos','Coisas geladas','Músicas animadas','Coisas úteis em casa'];
 let meuNumero=0,meuNumero2=0,itoDesafio=false;
 function comecarIto(){
-  $('temaIto').textContent=TEMAS_ITO[Math.floor(Math.random()*TEMAS_ITO.length)];
+  $('temaIto').textContent=TEMAS_ITO[sala?sequenciaDaSala('ito',TEMAS_ITO.length)[0]:Math.floor(Math.random()*TEMAS_ITO.length)];
   meuNumero=1+Math.floor(Math.random()*100);meuNumero2=1+Math.floor(Math.random()*100);
   $('numeroIto').textContent='🙈';
   mostrar('ito');
