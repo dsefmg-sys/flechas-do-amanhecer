@@ -115,7 +115,7 @@ function verificarCombinacoes(){
       explosaoDeRecompensa(jogador.x,jogador.y,combinacao.cor,56);
       aneis.push({x:jogador.x,y:jogador.y,raio:16,max:240,cor:'rgba(240,171,252,',vida:0.9});
       nota(659,0.32,0.055,'triangle');nota(988,0.36,0.05,'sine');nota(1319,0.42,0.045,'sine');
-      if(typeof navigator!=='undefined'&&navigator.vibrate)navigator.vibrate([25,40,25]);
+      
     }
   }
   verificarFormaLendaria();
@@ -152,7 +152,7 @@ function verificarFormaLendaria(){
   clarao=1;tremida=1;
   nota(392,0.5,0.06,'triangle');nota(587,0.5,0.055,'sine');
   nota(784,0.6,0.05,'sine');nota(1175,0.7,0.045,'triangle');
-  if(typeof navigator!=='undefined'&&navigator.vibrate)navigator.vibrate([60,50,60,50,120]);
+  if(typeof navigator!=='undefined'&&navigator.vibrate)navigator.vibrate(25);
 }
 
 function atualizarFormaLendaria(dt){
@@ -512,7 +512,7 @@ function desenharFantasma(){
   ctx.quadraticCurveTo(9,7,12,10);ctx.quadraticCurveTo(4,12,-2,10);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.fillStyle='#4c1d95';ctx.beginPath();ctx.arc(4,-3,1.9,0,7);ctx.arc(4,3,1.9,0,7);ctx.fill();
 }
-function resumoItens(){return{total:itens.length,vida:itens.filter(i=>i.tipo==='vida').length};}
+function resumoItens(){return{total:itens.length,vida:itens.filter(i=>i.tipo==='vida').length,ouro:itens.filter(i=>i.tipo==='ouro').length};}
 
 function desenharItens(camX,camY){
   for(const item of itens){
