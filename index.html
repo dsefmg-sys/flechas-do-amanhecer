@@ -9,30 +9,19 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Flechas do Amanhecer 🏹</title>
-<link rel="stylesheet" href="estilo.css?v=107">
+<link rel="stylesheet" href="estilo.css?v=108">
 </head>
 <body>
 <canvas id="tela"></canvas>
 
 <div id="zonaTopo"><div id="hud">
-  <div id="barrasLinha"><span class="rotuloBarra">❤️</span><div id="barraVida"><div id="vida"></div></div><span class="rotuloBarra">✨</span><div id="barraXp"><div id="xp"></div></div></div>
-  <div id="linha">
-    <span>🏹 Nv. <b id="nivel">1</b></span>
-    <span>🌙 <b id="tempo">00:00</b></span>
-    <span>💀 <b id="abates">0</b></span>
-    <span id="comboHud"></span>
-    <span class="soPausa">🏆 <b id="recorde">00:00</b></span>
-  </div>
-  <div id="missaoHud" style="margin-top:3px;font-size:11px;font-weight:600;color:rgba(186,230,253,.85)"></div>
-  <div id="chefeHud" class="oculto" style="margin-top:4px;text-align:center">
-    <div id="chefeNome" style="font-size:12px;font-weight:800;color:#fca5a5;text-shadow:0 1px 3px #000"></div>
-    <div style="height:9px;background:rgba(255,255,255,.15);border:1px solid #ef4444;border-radius:999px;overflow:hidden;max-width:620px;margin:4px auto 0"><div id="chefeVida" style="height:100%;width:100%;background:#dc2626;transition:width .15s"></div></div>
-  </div>
+  <div id="barrasLinha"><span class="rotuloBarra">❤️</span><div id="barraVida"><div id="vida"></div></div><span class="rotuloBarra">✨</span><div id="barraXp"><div id="xp"></div></div><span class="infoFina">🏹<b id="nivel">1</b></span><span class="infoFina">🌙<b id="tempo">00:00</b></span><span class="infoFina someEstreito">💀<b id="abates">0</b></span><span id="comboHud"></span><span id="missaoHud"></span><span class="soPausa">🏆<b id="recorde">00:00</b></span></div>
+  <div id="chefeHud" class="oculto"><span id="chefeNome"></span><div id="chefeBarra"><div id="chefeVida"></div></div></div>
 </div>
 <div id="topoBotoes">
+  <button class="sec" id="rotacionarBtn" aria-label="Rotacionar tela">🔄</button><button class="sec" id="pausaBtn" aria-label="Pausar">⏸</button>
+  <button class="sec" id="casaBtn" aria-label="Tela inicial">🏠</button><button class="sec" id="somBtn" aria-label="Som">🔊</button>
   <button class="sec" id="telaCheiaBtn" aria-label="Tela cheia">⛶</button>
-  <button class="sec" id="casaBtn" aria-label="Tela inicial">🏠</button><button class="sec" id="pausaBtn">⏸</button>
-  <button class="sec" id="somBtn">🔊</button>
 </div></div>
 <div id="zonaBaixo"><div id="colunaEsquerda"><button id="armaBtn" aria-label="Trocar arma (tecla T)">🏹<small>Arco</small></button><button id="frascoBtn" aria-label="Frasco de vida">🧪 2</button><button id="rolar" aria-label="Rolar">💨</button></div><div id="botoes"><div id="especiais"></div></div></div>
 <div class="painel" id="menu" style="background:linear-gradient(rgba(3,10,6,.55),rgba(3,10,6,.82)),url(capa.webp) center/cover no-repeat">
@@ -64,7 +53,7 @@
       🔊 Efeitos <input type="range" id="volEfeitos" min="0" max="100" value="90" style="width:110px;vertical-align:middle"></p>
     </div>
     <p id="recordeMenu"></p>
-    <p id="statsMenu" style="font-size:13px"></p><p id="versaoMenu" style="font-size:11px;opacity:.6">v10.7 · fantasma sem crash e menos corações</p>
+    <p id="statsMenu" style="font-size:13px"></p><p id="versaoMenu" style="font-size:11px;opacity:.6">v10.8 · linha fina no topo e rotacionar</p>
   </div>
 </div>
 
@@ -105,9 +94,9 @@
   </div>
 </div>
 
-<script src="mundo.js?v=107"></script>
-<script src="atributos.js?v=107"></script>
-<script src="combinacoes.js?v=107"></script>
+<script src="mundo.js?v=108"></script>
+<script src="atributos.js?v=108"></script>
+<script src="combinacoes.js?v=108"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -370,6 +359,13 @@ function telaCheia(){
     else if(document.documentElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();
   }catch(e){}
 }
+async function rotacionarTela(){ // v10.8: alterna retrato/paisagem (precisa de tela cheia no Android)
+  try{
+    if(!document.fullscreenElement&&document.documentElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();
+    await screen.orientation.lock(innerWidth>innerHeight?'portrait':'landscape');
+  }catch(e){anunciar('📱 Gire o aparelho para rotacionar a tela');}
+}
+$('rotacionarBtn').onclick=rotacionarTela;
 $('telaCheiaBtn').onclick=telaCheia;
 $('telaCheiaMenu').onclick=telaCheia;
 function novoJogo(semBonus){

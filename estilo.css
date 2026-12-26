@@ -216,3 +216,28 @@ button{min-height:52px;touch-action:manipulation}/*botao52*/
     .efeitoBtn{width:42px;height:42px;min-height:42px}.efeitoBtn .iconeEfeito{line-height:38px}
     #hud{max-width:520px}
   }
+
+  /* v10.8 linhaFinaTopo: vida/XP/infos/missao numa linha fina so, sem caixa; rotacionar ao lado do pausar */
+  #hud{border-radius:999px;padding:3px 10px}
+  #barrasLinha{gap:5px;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;color:#e7f5ec}
+  #barraVida{flex:1.5 1 30px;height:7px;min-width:30px}
+  #barraXp{flex:1 1 24px;height:7px;min-width:24px}
+  .infoFina{white-space:nowrap}
+  #comboHud{white-space:nowrap;color:#fde68a}
+  #comboHud:empty{display:none}
+  #missaoHud{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    font-size:10.5px;font-weight:600;color:rgba(186,230,253,.9);padding:0;margin:0!important}
+  #chefeHud{display:flex;align-items:center;gap:6px;margin-top:3px}
+  #chefeHud.oculto{display:none}
+  #chefeNome{font-size:10.5px;font-weight:800;color:#fca5a5;text-shadow:0 1px 3px #000;white-space:nowrap}
+  #chefeBarra{flex:1;height:6px;background:rgba(255,255,255,.15);border:1px solid #ef4444;border-radius:999px;overflow:hidden}
+  #chefeVida{height:100%;width:100%;transition:width .15s}
+  #topoBotoes{grid-template-columns:repeat(2,38px)}
+  #rotacionarBtn{border-radius:12px!important;background:linear-gradient(160deg,rgba(20,60,36,.85),rgba(6,30,18,.85))!important;
+    border:1px solid rgba(253,224,71,.45)!important;color:#fde68a}
+  @media(max-width:560px){.someEstreito{display:none}}
+  @media(max-width:380px){#topoBotoes{grid-template-columns:repeat(2,34px)}}
+  @media(orientation:landscape){
+    #hud{max-width:none}
+    #topoBotoes{grid-template-columns:repeat(2,34px)}
+  }
