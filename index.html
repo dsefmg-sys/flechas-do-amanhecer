@@ -103,7 +103,7 @@ button{min-height:52px;touch-action:manipulation}/*botao52*/
       🔊 Efeitos <input type="range" id="volEfeitos" min="0" max="100" value="90" style="width:110px;vertical-align:middle"></p>
     </div>
     <p id="recordeMenu"></p>
-    <p id="statsMenu" style="font-size:13px"></p><p id="versaoMenu" style="font-size:11px;opacity:.6">v7.2 · orbes arcanos e armadura viva</p>
+    <p id="statsMenu" style="font-size:13px"></p><p id="versaoMenu" style="font-size:11px;opacity:.6">v7.3 · C2 elemento e forma</p>
   </div>
 </div>
 
@@ -560,7 +560,7 @@ function atualizarOrbes(dt){
   }
   orbeTimer-=dt;
   if(orbeTimer>0)return;
-  orbeTimer=1.05;
+  orbeTimer=temCombinacao('orbesElementais')?0.68:1.05;
   const alvo=alvoMaisProximo();
   if(!alvo)return;
   const total=2+nivelMutacao('orbes');
@@ -681,13 +681,13 @@ function atirarTipo(tipo,nivelArma){
   const alvo=alvoMaisProximo();if(!alvo)return;
   const base=Math.atan2(alvo.y-jogador.y,alvo.x-jogador.x);
   const bifurcacao=nivelMutacao('bifurcacao');
-  const total=(tipo==='vento'?2+nivelArma:1+jogador.flechasExtra)+bifurcacao;
+  const total=(tipo==='vento'?2+nivelArma:1+jogador.flechasExtra)+bifurcacao+(tipo==='fogo'&&temCombinacao('lequeChamas')?2:0);
   const danoBase=danoAtual()*(0.8+nivelArma*0.45)*(tipo==='fogo'?1.3:tipo==='raio'?1.2:1)
     *Math.pow(0.84,bifurcacao);
   const velFlecha=(clima==='vento'?920:640)*Math.pow(1.18,nivelMutacao('veloz'));
   somTiro(tipo);
   for(let i=0;i<total;i++){
-    const angulo=base+(i-(total-1)/2)*(tipo==='vento'?0.16:0.12);
+    const angulo=base+(i-(total-1)/2)*(tipo==='vento'?0.16:tipo==='fogo'&&temCombinacao('lequeChamas')?0.22:0.12);
     criarProjetil(jogador.x,jogador.y,angulo,velFlecha,
       danoBase*(clima==='chuva'&&tipo==='raio'?1.5:clima==='chuva'&&tipo==='fogo'?0.7:1),tipo,nivelArma);
   }
@@ -718,7 +718,9 @@ function aplicarEfeito(f,e){
     for(const outro of inimigos)if(outro!==e&&Math.hypot(outro.x-e.x,outro.y-e.y)<85+nivelMutacao('area')*28){outro.vida-=f.dano*0.5;outro.queimando=3;}
     for(let i=0;i<14;i++)particulas.push({x:e.x,y:e.y,vx:(Math.random()-0.5)*260,vy:(Math.random()-0.5)*260,vida:0.4,cor:'#fb923c'});
   }
-  if(f.tipo==='gelo'){e.lento=1.2+f.nivel*0.25;}
+  if(f.tipo==='gelo'){e.lento=1.2+f.nivel*0.25;
+    if(temCombinacao('redemoinhoCongelante'))for(const outro of inimigos)if(outro!==e&&Math.hypot(outro.x-e.x,outro.y-e.y)<115){outro.lento=Math.max(outro.lento,1.6);outro.vida-=f.dano*0.25;}
+  }
   // Fusões elementais (automáticas ao ter os dois elementos)
   if(jogador.armas.fogo&&jogador.armas.raio&&(f.tipo==='fogo'||f.tipo==='raio')&&Math.random()<0.3){
     textos.push({x:e.x,y:e.y-40,texto:'⚡🔥 PLASMA!',cor:'#f0abfc',vida:0.9,critico:true});
@@ -1173,7 +1175,19 @@ const COMBINACOES=[
   {id:'cadeiaVeloz',icone:'⛓️💨',nome:'Cadeia Veloz',cor:'#fde047',desc:'raios em cadeia mantêm quase toda a força',
     tem:()=>nivelMutacao('cadeia')&&nivelMutacao('veloz')},
   {id:'elementalCompleto',icone:'🌈',nome:'Elemental Completo',cor:'#f0abfc',desc:'quatro elementos disparam uma aurora de flechas',
-    tem:()=>['fogo','gelo','raio','veneno'].filter(tipo=>jogador.armas[tipo]).length>=4}
+    tem:()=>['fogo','gelo','raio','veneno'].filter(tipo=>jogador.armas[tipo]).length>=4},
+  {id:'lequeChamas',icone:'🔥🔱',nome:'Leque de Chamas',cor:'#fb923c',desc:'fogo abre em leque largo e incendeia a área',
+    tem:()=>jogador.armas.fogo&&nivelMutacao('bifurcacao')},
+  {id:'redemoinhoCongelante',icone:'❄️🌀',nome:'Redemoinho Congelante',cor:'#7dd3fc',desc:'gelo curva forte e congela ao redor do impacto',
+    tem:()=>jogador.armas.gelo&&nivelMutacao('espiral')},
+  {id:'arcoEletrico',icone:'⚡🌙',nome:'Arco Elétrico',cor:'#fde047',desc:'raio que volta solta descargas pelo caminho',
+    tem:()=>jogador.armas.raio&&nivelMutacao('bumerangue')},
+  {id:'anelToxico',icone:'☠️🪐',nome:'Anel Tóxico',cor:'#4ade80',desc:'lâminas orbitais envenenam tudo que tocam',
+    tem:()=>jogador.armas.veneno&&nivelMutacao('orbital')},
+  {id:'laminasVento',icone:'🌪️🪃',nome:'Lâminas de Vento',cor:'#e2e8f0',desc:'ricochetes de vento empurram a horda',
+    tem:()=>jogador.armas.vento&&nivelMutacao('ricochete')},
+  {id:'orbesElementais',icone:'🔮🌈',nome:'Orbes Elementais',cor:'#c084fc',desc:'orbes atiram mais rápido com os elementos da build',
+    tem:()=>nivelMutacao('orbes')&&['fogo','gelo','raio','veneno','vento'].filter(tipo=>jogador.armas[tipo]).length>=2}
 ];
 function temCombinacao(id){return combinacoesAtivas.includes(id);}
 function verificarCombinacoes(){
@@ -1253,6 +1267,7 @@ function atualizarEvolucoes(dt){
       for(const e of inimigos){
         if(e.vida>0&&Math.hypot(e.x-x,e.y-y)<e.raio+24&&(!e.orbitalTimer||e.orbitalTimer<=0)){
           e.orbitalTimer=0.45;e.vida-=danoAtual()*0.85;e.pisca=0.1;
+          if(temCombinacao('anelToxico')){e.veneno=Math.max(e.veneno,3.5);e.venenoDano=Math.max(e.venenoDano,danoAtual()*0.32);}
           if(temCombinacao('novaOrbital')&&Math.random()<0.28){
             explosaoVisual(e.x,e.y,'#facc15',22,280);
             for(const outro of inimigos)if(outro!==e&&outro.vida>0&&Math.hypot(outro.x-e.x,outro.y-e.y)<105){outro.vida-=danoAtual()*0.6;outro.pisca=0.1;}
@@ -1303,7 +1318,7 @@ function atualizarProjeteis(dt){
     const espiral=nivelMutacao('espiral');
     if(espiral&&f.tipo!=='fantasma'){
       const velocidade=Math.hypot(f.vx,f.vy)||1;
-      const curva=Math.sin(f.idade*10+(f.fase||0))*espiral*1.35*dt;
+      const curva=Math.sin(f.idade*10+(f.fase||0))*espiral*1.35*dt*(f.tipo==='gelo'&&temCombinacao('redemoinhoCongelante')?1.9:1);
       const angulo=Math.atan2(f.vy,f.vx)+curva;
       f.vx=Math.cos(angulo)*velocidade;f.vy=Math.sin(angulo)*velocidade;
     }
@@ -1314,6 +1329,15 @@ function atualizarProjeteis(dt){
       const a=Math.atan2(jogador.y-f.y,jogador.x-f.x);
       const velocidade=Math.hypot(f.vx,f.vy)||640;
       f.vx=Math.cos(a)*velocidade;f.vy=Math.sin(a)*velocidade;
+      if(f.tipo==='raio'&&temCombinacao('arcoEletrico')){
+        f.descargaTimer=(f.descargaTimer||0)-dt;
+        if(f.descargaTimer<=0){
+          f.descargaTimer=0.24;
+          let perto=null,menor=230;
+          for(const outro of inimigos){if(outro.vida>0){const d=Math.hypot(outro.x-f.x,outro.y-f.y);if(d<menor){menor=d;perto=outro;}}}
+          if(perto){perto.vida-=f.dano*0.55;perto.pisca=0.12;particulas.push({x:perto.x,y:perto.y,vx:0,vy:-70,vida:0.3,cor:'#fde047',tamanho:3.4});}
+        }
+      }
       if(temCombinacao('bumerangueEspiral')){
         f.ecoTimer=(f.ecoTimer||0)-dt;
         if(f.ecoTimer<=0){
@@ -1703,6 +1727,15 @@ function atualizarLava(dt){
   }
 }
 // ===== 7. ATUALIZAÇÃO DO MUNDO =====
+function atualizarElite(dt){
+  eliteTimer-=dt;
+  if(eliteTimer>0)return;
+  eliteTimer=110;
+  const a=Math.random()*Math.PI*2,d=Math.max(W,H)/2+60;
+  inimigos.push({x:jogador.x+Math.cos(a)*d,y:jogador.y+Math.sin(a)*d,tipo:'elite',raio:34,vida:850*(1+tempo/300),vidaMax:850*(1+tempo/300),velocidade:66,dano:26,ataqueTimer:0,pisca:0,fase:0,lento:0,queimando:0,veneno:0,venenoDano:0,magiaTimer:0});
+  textos.push({x:jogador.x,y:jogador.y-70,texto:'⭐ ELITE se aproxima!',cor:'#facc15',vida:2});
+  beep(220,0.3,0.06);
+}
 function atualizar(dt){
   if(particulas.length>420)particulas.splice(0,particulas.length-420);
   if(textos.length>60)textos.splice(0,textos.length-60);
@@ -1736,15 +1769,7 @@ function atualizar(dt){
     jogador.timers[tipo]=(jogador.timers[tipo]||0)-dt;
     if(jogador.timers[tipo]<=0){atirarTipo(tipo,jogador.armas[tipo]);jogador.timers[tipo]=ARMAS[tipo].cadencia*(jogador.cadencia/0.45);}
   }
-  // Elite a cada ~110s, derruba baú com bênção grátis
-  eliteTimer-=dt;
-  if(eliteTimer<=0){
-    eliteTimer=110;
-    const a=Math.random()*Math.PI*2,d=Math.max(W,H)/2+60;
-    inimigos.push({x:jogador.x+Math.cos(a)*d,y:jogador.y+Math.sin(a)*d,tipo:'elite',raio:34,vida:850*(1+tempo/300),vidaMax:850*(1+tempo/300),velocidade:66,dano:26,ataqueTimer:0,pisca:0,fase:0,lento:0,queimando:0,veneno:0,venenoDano:0,magiaTimer:0});
-    textos.push({x:jogador.x,y:jogador.y-70,texto:'⭐ ELITE se aproxima!',cor:'#facc15',vida:2});
-    beep(220,0.3,0.06);
-  }
+  atualizarElite(dt);
   if(jogador2){
     jogador2.rolando-=dt;jogador2.rolarRecarga-=dt;jogador2.invencivel-=dt;
     if(!jogador2.caido){
@@ -1842,6 +1867,11 @@ function atualizar(dt){
             f.vx=Math.cos(a)*velocidade;f.vy=Math.sin(a)*velocidade;
             f.dano*=temCombinacao('ricochetePerfurante')?1:0.75;f.vida=Math.max(f.vida,0.55);
             textos.push({x:f.x,y:f.y-24,texto:'🪃',cor:'#7dd3fc',vida:0.55});
+            if(f.tipo==='vento'&&temCombinacao('laminasVento')){
+              const empurrao=Math.atan2(e.y-jogador.y,e.x-jogador.x);
+              e.x+=Math.cos(empurrao)*72;e.y+=Math.sin(empurrao)*72;
+              f.vx*=1.18;f.vy*=1.18;
+            }
           }else f.vida=0;
         }else f.vida=0;
         break;
