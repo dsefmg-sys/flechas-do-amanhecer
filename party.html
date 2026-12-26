@@ -169,7 +169,17 @@ function embaralhar(semente){
   return a;
 }
 function sementeDe(codigo){let h=7;for(const c of codigo)h=(h*31+c.charCodeAt(0))%2147483647;return h;}
-function bip(f){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();
+function confete(){
+  const cores=['#facc15','#ef4444','#3b82f6','#22c55e','#a855f7','#ec4899'];
+  for(let i=0;i<50;i++){
+    const d=document.createElement('div');
+    d.textContent='🎉';d.style.cssText='position:fixed;top:-40px;left:'+(Math.random()*100)+'vw;font-size:'+(16+Math.random()*22)+'px;z-index:99;pointer-events:none;transition:transform '+(1.6+Math.random())+'s ease-in,opacity 2s';
+    document.body.appendChild(d);
+    requestAnimationFrame(()=>{d.style.transform='translateY(110vh) rotate('+(Math.random()*720-360)+'deg)';d.style.opacity='0';});
+    setTimeout(()=>d.remove(),2800);
+  }
+}
+function bip(f){try{if(navigator.vibrate)navigator.vibrate(15);}catch(e){}try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();
  const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=f;
  g.gain.setValueAtTime(.2,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.25);
  o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.27);}catch(e){}}
@@ -243,7 +253,7 @@ function comecarRodada(){
     if(resta<=0){clearInterval(timer);placar[timeDaVez]+=pontos;
       $('pontosAzul').textContent=placar.azul;$('pontosVermelho').textContent=placar.vermelho;
       $('pontosFim').textContent=pontos+' · Placar: 🔵 '+placar.azul+' x '+placar.vermelho+' 🔴'+(Math.max(placar.azul,placar.vermelho)>=15?' · 🏆 '+(placar.azul>placar.vermelho?'Azul':'Vermelho')+' venceu a partida!':'');
-      timeDaVez=timeDaVez==='azul'?'vermelho':'azul';bip(660);
+      timeDaVez=timeDaVez==='azul'?'vermelho':'azul';bip(660);confete();
       const hist=JSON.parse(localStorage.getItem('partyHistorico')||'[]');
       hist.unshift('Não Pode · 🔵 '+placar.azul+' x '+placar.vermelho+' 🔴');
       localStorage.setItem('partyHistorico',JSON.stringify(hist.slice(0,5)));
