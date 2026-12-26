@@ -12,7 +12,7 @@
 <style>
   *{box-sizing:border-box} html,body{margin:0;height:100%;overflow:hidden;background:#07130c;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#e7f5ec}
   #tela{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-  #hud{position:fixed;top:0;left:0;right:0;padding:6px 8px;pointer-events:none;text-shadow:0 1px 3px #000;opacity:.92}
+  #hud{position:fixed;top:env(safe-area-inset-top);left:0;right:0;padding:6px 8px;pointer-events:none;text-shadow:0 1px 3px #000;opacity:.92}
   #barraXp{height:6px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.25)}
   #xp{height:100%;width:0%;background:#facc15;transition:width .15s}
   #linha{display:flex;justify-content:flex-start;gap:12px;margin-top:4px;font-weight:700;font-size:12px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
@@ -29,7 +29,7 @@
   @media(max-width:560px){#cartas{grid-template-columns:1fr}h1{font-size:26px}.caixa{padding:14px}.caixa p{font-size:14px;line-height:1.4;margin:8px 0}button.sec{padding:10px 8px;font-size:14px}}
   .carta{background:#122f1d;border:2px solid #22c55e;border-radius:18px;padding:18px 14px;cursor:pointer;color:#e7f5ec;text-align:center}
   .carta:hover{background:#1a4229;transform:translateY(-2px)} .carta .icone{font-size:38px} .carta b{display:block;margin:8px 0 4px;font-size:17px} .carta span{color:#b7d8c2;font-size:14px;line-height:1.4}
-  #botoes{position:fixed;right:14px;bottom:18px;display:flex;gap:10px;z-index:4}
+  #botoes{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:10px;z-index:4}
   #rolar{width:76px;height:76px;border-radius:50%;border:2px solid #facc15;background:rgba(20,83,45,.85);color:#fff;font-size:30px;cursor:pointer}
   #topoBotoes{position:fixed;right:8px;top:40px;display:flex;gap:6px;z-index:4;opacity:.85}
   #topoBotoes button{padding:6px 10px;font-size:14px}
