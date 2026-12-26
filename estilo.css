@@ -103,3 +103,56 @@ button{min-height:52px;touch-action:manipulation}/*botao52*/
   #chefeVida{background:linear-gradient(90deg,#7f1d1d,#dc2626,#fb923c)!important}
   @media(max-width:400px){.caixa{padding:12px;border-radius:18px}button.sec{font-size:13px;padding:10px 6px}h1{font-size:23px}}
   @media(orientation:landscape) and (max-height:430px){.caixa{padding:12px 16px}h1{font-size:24px;margin-bottom:4px}.caixa p{margin:6px 0}}
+
+  /* faxina2 zonasSeguras v9.6: cada controle com area reservada, zero sobreposicao */
+  #zonaTopo{position:fixed;top:max(6px,env(safe-area-inset-top));left:max(6px,env(safe-area-inset-left));
+    right:max(6px,env(safe-area-inset-right));display:flex;align-items:flex-start;gap:6px;z-index:4;pointer-events:none}
+  #hud{position:static;flex:1 1 auto;min-width:0;padding:5px 8px}
+  #linha{gap:7px;font-size:11px;margin-top:3px}
+  #barraXp{height:5px}#barraVida{height:6px;max-width:180px;margin-top:3px}
+  #missaoHud{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #missaoHud:empty{display:none}
+  #topoBotoes{position:static;display:grid;grid-template-columns:repeat(3,38px);gap:4px;opacity:.92;pointer-events:auto}
+  #topoBotoes button{width:38px;height:38px;min-height:38px;padding:0;font-size:13px;border-radius:10px;
+    background:rgba(6,40,24,.72);backdrop-filter:blur(6px)}
+  #zonaBaixo{position:fixed;left:max(6px,env(safe-area-inset-left));right:max(6px,env(safe-area-inset-right));
+    bottom:max(8px,env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between;
+    gap:6px;z-index:4;pointer-events:none}
+  #zonaBaixo>*{pointer-events:auto}
+  #botoes{position:static;transform:none;padding:5px}
+  #especiais{grid-template-columns:repeat(5,44px);gap:4px}
+  .efeitoBtn{width:44px;height:44px;min-height:44px;font-size:20px}
+  .efeitoBtn .iconeEfeito{line-height:40px}
+  #frascoBtn{position:static;width:50px;height:50px;font-size:15px;opacity:.92}
+  #rolar{position:static;width:56px;height:56px;font-size:26px;opacity:.95}
+  @media(max-width:560px){#linha span:last-child{display:none}}
+  @media(max-width:380px){
+    #especiais{grid-template-columns:repeat(5,40px)}
+    .efeitoBtn{width:40px;height:40px;min-height:40px;font-size:18px}
+    .efeitoBtn .iconeEfeito{line-height:36px}
+    #frascoBtn{width:46px;height:46px}#rolar{width:52px;height:52px}
+    #topoBotoes{grid-template-columns:repeat(3,34px)}
+    #topoBotoes button{width:34px;height:34px;min-height:34px}
+  }
+  @media(orientation:landscape){
+    #zonaTopo{right:112px}
+    #hud{right:auto}
+    #topoBotoes{grid-template-columns:repeat(3,34px);top:auto;right:auto;opacity:.92}
+    #topoBotoes button{width:34px;height:34px;min-height:34px;padding:0;font-size:12px}
+    #zonaBaixo{display:contents}
+    #botoes{position:fixed;left:auto;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));
+      bottom:auto;transform:none;padding:5px;background:rgba(4,18,10,.55)}
+    #especiais{grid-template-columns:repeat(2,44px);gap:4px}
+    .efeitoBtn{width:44px;height:44px;min-height:44px;font-size:20px}
+    .efeitoBtn .iconeEfeito{line-height:40px}
+    #rolar{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));
+      width:54px;height:54px}
+    #frascoBtn{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));
+      width:46px;height:46px;font-size:14px}
+  }
+  @media(orientation:landscape) and (max-height:340px){
+    #especiais{grid-template-columns:repeat(2,38px)}
+    .efeitoBtn{width:38px;height:38px;min-height:38px;font-size:17px}
+    .efeitoBtn .iconeEfeito{line-height:34px}
+    #rolar{width:48px;height:48px}
+  }
