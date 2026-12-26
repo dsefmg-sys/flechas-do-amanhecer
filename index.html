@@ -100,6 +100,7 @@ button{min-height:52px;touch-action:manipulation}/*botao52*/
       <button class="sec" id="telaCheiaMenu">⛶ Tela cheia</button>
       <button class="sec" id="maldicaoBtn">😈 Maldição: nenhuma</button>
       <button class="sec" id="companheiroBtn">🔮 Orbe: Arcano</button>
+      <button class="sec" id="estiloBtn">⚖️ Upgrade: Equilibrado</button>
       <button class="sec" id="arcoBtn">🏹 Arco: Carvalho</button>
       <a href="party.html" style="text-decoration:none"><button class="sec" type="button">🎉 Party Games</button></a><a href="jogos.html" style="text-decoration:none"><button class="sec" type="button">🎮 Todos os jogos</button></a>
       <button class="sec" id="skinBtn">🎨 Visual: Guardião Verde</button>
@@ -108,7 +109,7 @@ button{min-height:52px;touch-action:manipulation}/*botao52*/
       🔊 Efeitos <input type="range" id="volEfeitos" min="0" max="100" value="90" style="width:110px;vertical-align:middle"></p>
     </div>
     <p id="recordeMenu"></p>
-    <p id="statsMenu" style="font-size:13px"></p><p id="versaoMenu" style="font-size:11px;opacity:.6">v7.9 · barra dupla de efeitos</p>
+    <p id="statsMenu" style="font-size:13px"></p><p id="versaoMenu" style="font-size:11px;opacity:.6">v8.0 · atributos e estilos</p>
   </div>
 </div>
 
@@ -157,7 +158,7 @@ const barraXp=$('xp'),barraVida=$('vida');
 let jogando=false,pausado=false,escolhendo=false,som=true;
 let tempo=0,abates=0,ultimo=0,spawnTimer=0;
 let jogador,inimigos=[],flechas=[],sementes=[],particulas=[],textos=[],magias=[],bau=null,eliteTimer=110,fang=null,eventosFeitos={},chefeAtual=null;
-let tremida=0,aneis=[],conforto=0,especiaisEquipados=['chuva','meteoro','tornado'],especiaisColetados=['chuva','meteoro','tornado'],recargasEspeciais={},skin=0,cartaoChefe=null,danoDirecao=null,camSuaveX=null,camSuaveY=null,cameraLenta=0,clarao=0,hitstop=0,qualidade=1,framesLentos=0,maldicao=0,companheiro=0,arco=0,itens=[],itemMundoTimer=16,efeitosItem={velocidade:0,furia:0,ima:0},comboAbates=0,comboTimer=0,comboOuroFracao=0,eventoNoite=null,eventoTimer=55,desafio=null,desafioTimer=90,reliquias=[],critBonus=0,maiorCombo=0,sequenciaNoites=0,bonusProximaNoite=0,santuario=null,santuarioTimer=135,pactoXp=1,pactoCura=1,mutacoes={},chuvaPassivaTimer=6,orbitalAngulo=0,combinacoesAtivas=[],auroraTimer=9,zonas=[],zonaTimer=0,orbeAngulo=0,orbeTimer=0.8,orbeDano=1,invisivel=0,invisivelRecarga=0,escudo=0,escudoRecarga=0,armadura=0,habilidadeRecarga=0,clima=null,climaTimer=0,proximoClima=100,missao=null,carregando=0,mouse={x:0,y:0,pressionado:false},ouroExtra=0,capitulo=1,modoInfinito=false,proximoChefeInfinito=900,cicloInfinito=0,modoCoop=false,jogador2=null;
+let tremida=0,aneis=[],conforto=0,especiaisEquipados=['chuva','meteoro','tornado'],especiaisColetados=['chuva','meteoro','tornado'],recargasEspeciais={},skin=0,cartaoChefe=null,danoDirecao=null,camSuaveX=null,camSuaveY=null,cameraLenta=0,clarao=0,hitstop=0,qualidade=1,framesLentos=0,maldicao=0,companheiro=0,arco=0,itens=[],itemMundoTimer=16,efeitosItem={velocidade:0,furia:0,ima:0},comboAbates=0,comboTimer=0,comboOuroFracao=0,eventoNoite=null,eventoTimer=55,desafio=null,desafioTimer=90,reliquias=[],critBonus=0,maiorCombo=0,sequenciaNoites=0,bonusProximaNoite=0,santuario=null,santuarioTimer=135,pactoXp=1,pactoCura=1,mutacoes={},chuvaPassivaTimer=6,orbitalAngulo=0,combinacoesAtivas=[],auroraTimer=9,zonas=[],zonaTimer=0,orbeAngulo=0,orbeTimer=0.8,orbeDano=1,invisivel=0,invisivelRecarga=0,escudo=0,escudoRecarga=0,armadura=0,atributos={forca:0,vitalidade:0,agilidade:0,precisao:0,arcano:0,sorte:0},habilidadeRecarga=0,clima=null,climaTimer=0,proximoClima=100,missao=null,carregando=0,mouse={x:0,y:0,pressionado:false},ouroExtra=0,capitulo=1,modoInfinito=false,proximoChefeInfinito=900,cicloInfinito=0,modoCoop=false,jogador2=null;
 let teclas={},joystick=null;
 
 function recordeSegundos(){return Number(localStorage.getItem('flechasAmanhecerRecorde')||0);}
@@ -413,7 +414,7 @@ function novoJogo(semBonus){
   }
   jogador={x:0,y:0,raio:18,tamanho:1,vida:100,vidaMax:100,velocidade:225,dano:12,cadencia:0.45,tiroTimer:0,ima:95,rolando:0,rolarRecarga:0,tempoRecargaRolar:2.2,invencivel:0,nivel:1,xp:0,xpProximo:9,dirX:1,dirY:0,flechasExtra:0,armas:{certeira:1},timers:{}};
   fang=null;bau=null;eliteTimer=110;magias=[];eventosFeitos={};chefeAtual=null;$('chefeHud').classList.add('oculto');habilidadeRecarga=0;clima=null;climaTimer=0;proximoClima=100;ouroExtra=0;carregando=0;proximoChefeInfinito=900;cicloInfinito=0;novaMissao();
-  inimigos=[];flechas=[];sementes=[];particulas=[];textos=[];itens=[];itemMundoTimer=16;efeitosItem={velocidade:0,furia:0,ima:0};comboAbates=0;comboTimer=0;comboOuroFracao=0;eventoNoite=null;eventoTimer=55;desafio=null;desafioTimer=90;reliquias=[];critBonus=0;maiorCombo=0;santuario=null;santuarioTimer=135;pactoXp=1;pactoCura=1;mutacoes={};chuvaPassivaTimer=6;orbitalAngulo=0;combinacoesAtivas=[];auroraTimer=9;zonas=[];zonaTimer=0;orbeAngulo=0;orbeTimer=0.8;orbeDano=1;invisivel=0;invisivelRecarga=0;escudo=0;escudoRecarga=0;armadura=0;
+  inimigos=[];flechas=[];sementes=[];particulas=[];textos=[];itens=[];itemMundoTimer=16;efeitosItem={velocidade:0,furia:0,ima:0};comboAbates=0;comboTimer=0;comboOuroFracao=0;eventoNoite=null;eventoTimer=55;desafio=null;desafioTimer=90;reliquias=[];critBonus=0;maiorCombo=0;santuario=null;santuarioTimer=135;pactoXp=1;pactoCura=1;mutacoes={};chuvaPassivaTimer=6;orbitalAngulo=0;combinacoesAtivas=[];auroraTimer=9;zonas=[];zonaTimer=0;atributos={forca:0,vitalidade:0,agilidade:0,precisao:0,arcano:0,sorte:0};orbeAngulo=0;orbeTimer=0.8;orbeDano=1;invisivel=0;invisivelRecarga=0;escudo=0;escudoRecarga=0;armadura=0;
   tempo=0;abates=0;spawnTimer=0;jogando=true;camSuaveX=null;camSuaveY=null;try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{});}catch(e){}recargasEspeciais={};atualizarBotoesEspeciais();
   if(!perfil.jaJogou){perfil.jaJogou=true;salvarPerfil();
     setTimeout(()=>anunciar('👆 Arraste o dedo para andar','#bae6fd'),700);
@@ -469,6 +470,61 @@ const COMPANHEIROS=[
   {icone:'🔥',nome:'Brasa',desc:'orbes de fogo queimam ao redor'},
   {icone:'🛡️',nome:'Pedra',desc:'regenera vida e fortalece o escudo'}
 ];
+
+const ATRIBUTOS={
+  forca:{icone:'💪',nome:'Força',cor:'#f87171'},
+  vitalidade:{icone:'❤️',nome:'Vitalidade',cor:'#4ade80'},
+  agilidade:{icone:'💨',nome:'Agilidade',cor:'#7dd3fc'},
+  precisao:{icone:'🎯',nome:'Precisão',cor:'#fde047'},
+  arcano:{icone:'🔮',nome:'Arcano',cor:'#c084fc'},
+  sorte:{icone:'🍀',nome:'Sorte',cor:'#a3e635'}
+};
+const ESTILOS_UPGRADE=[
+  {id:'equilibrado',icone:'⚖️',nome:'Equilibrado',desc:'tudo um pouco',
+   pesos:{forca:2,vitalidade:2,agilidade:2,precisao:2,arcano:2,sorte:2}},
+  {id:'agressivo',icone:'⚔️',nome:'Agressivo',desc:'força e precisão',
+   pesos:{forca:6,vitalidade:1,agilidade:2,precisao:5,arcano:2,sorte:1}},
+  {id:'defensivo',icone:'🛡️',nome:'Defensivo',desc:'vida, escudo e fuga',
+   pesos:{forca:1,vitalidade:6,agilidade:3,precisao:1,arcano:4,sorte:1}},
+  {id:'arcano',icone:'🔮',nome:'Arcano',desc:'orbes e magias',
+   pesos:{forca:1,vitalidade:2,agilidade:2,precisao:2,arcano:7,sorte:2}},
+  {id:'veloz',icone:'💨',nome:'Veloz',desc:'velocidade e rolamento',
+   pesos:{forca:2,vitalidade:2,agilidade:7,precisao:3,arcano:1,sorte:2}},
+  {id:'sortudo',icone:'🍀',nome:'Sortudo',desc:'ouro, itens e críticos',
+   pesos:{forca:2,vitalidade:2,agilidade:2,precisao:3,arcano:2,sorte:7}}
+];
+function estiloAtual(){
+  return ESTILOS_UPGRADE.find(e=>e.id===perfil.estiloUpgrade)||ESTILOS_UPGRADE[0];
+}
+function atualizarBotaoEstilo(){
+  const estilo=estiloAtual();
+  $('estiloBtn').textContent=estilo.icone+' Upgrade: '+estilo.nome+' ('+estilo.desc+')';
+}
+$('estiloBtn').onclick=()=>{
+  const atual=ESTILOS_UPGRADE.findIndex(e=>e.id===perfil.estiloUpgrade);
+  perfil.estiloUpgrade=ESTILOS_UPGRADE[(atual+1)%ESTILOS_UPGRADE.length].id;
+  salvarPerfil();atualizarBotaoEstilo();
+};
+function ganharAtributo(){
+  const pesos=estiloAtual().pesos;
+  let sorteio=Math.random()*Object.values(pesos).reduce((a,b)=>a+b,0);
+  let id='forca';
+  for(const chave of Object.keys(pesos)){sorteio-=pesos[chave];if(sorteio<=0){id=chave;break;}}
+  atributos[id]++;
+  if(id==='forca')jogador.dano*=1.045;
+  if(id==='vitalidade'){jogador.vidaMax+=7;jogador.vida=Math.min(jogador.vidaMax,jogador.vida+7);}
+  if(id==='agilidade'){jogador.velocidade*=1.022;jogador.tempoRecargaRolar*=0.975;}
+  if(id==='precisao')critBonus+=0.016;
+  if(id==='arcano'){orbeDano*=1.07;escudo=Math.max(escudo,nivelMutacao('escudo')*28);}
+  if(id==='sorte'){ouroExtra+=3;critBonus+=0.004;}
+  const atributo=ATRIBUTOS[id];
+  textos.push({x:jogador.x,y:jogador.y-66,texto:atributo.icone+' '+atributo.nome+' '+atributos[id],
+    cor:atributo.cor,vida:1.25,grande:true});
+  return id;
+}
+function resumoAtributos(){
+  return Object.keys(ATRIBUTOS).map(id=>ATRIBUTOS[id].icone+atributos[id]).join(' ');
+}
 $('companheiroBtn').onclick=()=>{companheiro=(companheiro+1)%COMPANHEIROS.length;const c=COMPANHEIROS[companheiro];$('companheiroBtn').textContent=c.icone+' Orbe: '+c.nome+' ('+c.desc+')';};
 const ARCOS=[
   {nome:'Carvalho',desc:'equilibrado',dano:1,extra:0},
@@ -1158,7 +1214,7 @@ function evoluirAutomaticamente(origem){
   let sorte=Math.random()*opcoes.reduce((soma,opcao)=>soma+opcao.peso,0);
   let escolhida=opcoes[opcoes.length-1];
   for(const opcao of opcoes){sorte-=opcao.peso;if(sorte<=0){escolhida=opcao;break;}}
-  escolhida.aplicar();verificarCombinacoes();
+  escolhida.aplicar();ganharAtributo();verificarCombinacoes();
   anunciar('🧬 EVOLUÇÃO: '+escolhida.icone+' '+escolhida.nome+' — '+escolhida.desc,escolhida.cor);
   explosaoDeRecompensa(jogador.x,jogador.y,escolhida.cor,42);
   aneis.push({x:jogador.x,y:jogador.y,raio:14,max:190,cor:'rgba(240,171,252,',vida:0.8});
@@ -1974,6 +2030,7 @@ function atualizarHud(){
     +(reliquias.length?' · 🏺 '+reliquias.map(id=>RELIQUIAS[id].icone).join(''):'')
     +(Object.keys(mutacoes).length?' · 🧬 '+Object.keys(mutacoes).map(id=>MUTACOES[id].icone+mutacoes[id]).join(' '):'')
     +(combinacoesAtivas.length?' · ✨ '+combinacoesAtivas.map(id=>COMBINACOES.find(c=>c.id===id).icone).join(' '):'')
+    +' · '+resumoAtributos()
     +' · ✨ '+especiaisColetados.length+'/9 especiais';
 }
 
@@ -1985,7 +2042,7 @@ function tentarReviver(){
 function salvarPartida(){
   if(!jogando||modoCoop)return;
   try{localStorage.setItem('flechasPartidaSalva',JSON.stringify({
-    tempo,abates,capitulo,modoDiario,modoInfinito,maldicao,companheiro,arco,ouroExtra,reliquias,critBonus,maiorCombo,pactoXp,pactoCura,mutacoes,combinacoesAtivas,orbeDano,armadura,
+    tempo,abates,capitulo,modoDiario,modoInfinito,maldicao,companheiro,arco,ouroExtra,reliquias,critBonus,maiorCombo,pactoXp,pactoCura,mutacoes,combinacoesAtivas,orbeDano,armadura,atributos,
     jogador:{x:jogador.x,y:jogador.y,vida:jogador.vida,vidaMax:jogador.vidaMax,nivel:jogador.nivel,xp:jogador.xp,xpProximo:jogador.xpProximo,dano:jogador.dano,velocidade:jogador.velocidade,ima:jogador.ima,flechasExtra:jogador.flechasExtra,armas:jogador.armas,tamanho:jogador.tamanho,tempoRecargaRolar:jogador.tempoRecargaRolar},
     eventosFeitos
   }));}catch(e){}
@@ -2001,7 +2058,7 @@ function continuarPartida(){
     if(!isFinite(jogador.x))jogador.x=0;if(!isFinite(jogador.y))jogador.y=0;if(!isFinite(tempo))tempo=0;camSuaveX=null;camSuaveY=null;
     if(!jogador.vida||jogador.vida<=0)jogador.vida=Math.ceil(jogador.vidaMax/2);
     jogador.timers=jogador.timers||{};jogador.rolando=0;jogador.invencivel=2;
-    reliquias=Array.isArray(d.reliquias)?d.reliquias:[];critBonus=d.critBonus||0;maiorCombo=d.maiorCombo||0;pactoXp=d.pactoXp||1;pactoCura=d.pactoCura||1;mutacoes=d.mutacoes||{};combinacoesAtivas=d.combinacoesAtivas||[];orbeDano=d.orbeDano||1;armadura=d.armadura||0;verificarCombinacoes();
+    reliquias=Array.isArray(d.reliquias)?d.reliquias:[];critBonus=d.critBonus||0;maiorCombo=d.maiorCombo||0;pactoXp=d.pactoXp||1;pactoCura=d.pactoCura||1;mutacoes=d.mutacoes||{};combinacoesAtivas=d.combinacoesAtivas||[];orbeDano=d.orbeDano||1;armadura=d.armadura||0;atributos=d.atributos||{forca:0,vitalidade:0,agilidade:0,precisao:0,arcano:0,sorte:0};verificarCombinacoes();
     fang=null;orbeDano*=Math.pow(1.35,reliquias.filter(id=>id==='presa').length);
     armadura=Math.min(5,Math.floor((jogador.nivel-1)/3));jogador.tamanho=1;jogador.raio=18;
     inimigos=[];flechas=[];magias=[];chefeAtual=null;spawnTimer=0.5;novaMissao();atualizarBotoesEspeciais();atualizarHud();
@@ -2023,6 +2080,7 @@ function fimDeJogo(vitoria){
   $('fimTexto').innerHTML=(vitoria?(capitulo===4?'Você venceu no <b>Pico das Cinzas</b>, o capítulo final da campanha! A Árvore-Mãe floresce de novo e seu nome vira lenda. 👑<br>':'Você derrotou <b>Vharok, o Dragão das Cinzas</b> e salvou a Árvore-Mãe! 🏹<br>'):'')
     +'Você sobreviveu <b>'+formatarTempo(tempo)+'</b>, chegou ao nível <b>'+jogador.nivel+'</b> e derrotou <b>'+abates+' monstros</b>.'
     +(novo?'<br>🏆 Novo recorde!':'<br>🏆 Recorde: '+formatarTempo(recorde))
+    +'<br><span style="font-size:14px">Atributos ('+estiloAtual().icone+' '+estiloAtual().nome+'): '+resumoAtributos()+'</span>'
     +'<br><span style="font-size:14px">Sua build: '+Object.entries(jogador.armas).map(([t,n])=>ARMAS[t].icone+' nv '+n).join(' · ')+'</span>'
     +'<br><span style="font-size:14px">🔥 Maior combo: <b>x'+maiorCombo+'</b>'+(reliquias.length?' · 🏺 Relíquias: '+reliquias.map(id=>RELIQUIAS[id].icone+' '+RELIQUIAS[id].nome).join(' · '):'')+'</span>';
   if(combinacoesAtivas.length)$('fimTexto').innerHTML+='<br>✨ Combinações despertadas: <b>'+combinacoesAtivas.map(id=>{const c=COMBINACOES.find(x=>x.id===id);return c.icone+' '+c.nome;}).join(' · ')+'</b>';
@@ -2539,7 +2597,7 @@ function laco(agora){
 jogador={x:0,y:0,raio:18,vida:100,vidaMax:100,nivel:1,xp:0,xpProximo:9,rolarRecarga:0,invencivel:0};
 let economia=!!perfil.economia;if(economia)qualidade=0.4;$('bateriaBtn').textContent='🔋 Economia: '+(economia?'ligada':'desligada');$('bateriaBtn').onclick=()=>{economia=!economia;perfil.economia=economia;salvarPerfil();qualidade=economia?0.4:1;$('bateriaBtn').textContent='🔋 Economia: '+(economia?'ligada':'desligada');};
 conforto=perfil.conforto||0;$('acessBtn').textContent='♿ Conforto: '+CONFORTOS[conforto];if(conforto===3)document.body.style.fontSize='19px';
-skin=perfil.skin||0;$('skinBtn').textContent='🎨 Visual: '+SKINS[skin].nome;
+skin=perfil.skin||0;$('skinBtn').textContent='🎨 Visual: '+SKINS[skin].nome;atualizarBotaoEstilo();
 if(perfil.volMusica!==undefined)$('volMusica').value=perfil.volMusica;
 if(perfil.volEfeitos!==undefined)$('volEfeitos').value=perfil.volEfeitos;
 recompensaDiaria();atualizarMenu();
