@@ -182,7 +182,9 @@ function verificarConquistas(){
     anunciar('🏅 Conquista: '+c.nome+' (+'+c.ouro+' ouro)','#fde047');somNivel();
   }
 }
-function salvarPerfil(){localStorage.setItem('flechasPerfil',JSON.stringify(perfil));}
+function salvarPerfil(){perfil.especiaisColetados=especiaisColetados;perfil.especiaisEquipados=especiaisEquipados;localStorage.setItem('flechasPerfil',JSON.stringify(perfil));}
+if(Array.isArray(perfil.especiaisColetados)&&perfil.especiaisColetados.length)especiaisColetados=perfil.especiaisColetados;
+if(Array.isArray(perfil.especiaisEquipados)&&perfil.especiaisEquipados.length===3)especiaisEquipados=perfil.especiaisEquipados;
 const ARQUEIROS={
   rowan:{icone:'🏹',nome:'Rowan, o Guardião',arma:'certeira',desc:'Equilibrado. Começa com Flecha Certeira.',desbloqueio:()=>true,req:'Já liberado'},
   kael:{icone:'🔥',nome:'Kael, o Brasa',arma:'fogo',desc:'Começa com Fogo. +20% dano, -20 vida.',desbloqueio:()=>perfil.melhorTempo>=300,req:'Sobreviva 5 minutos'},
@@ -908,7 +910,7 @@ function coletarEspecial(){
   const faltam=Object.keys(ESPECIAIS).filter(id=>!especiaisColetados.includes(id));
   if(!faltam.length)return;
   const id=faltam[Math.floor(Math.random()*faltam.length)];
-  especiaisColetados.push(id);
+  especiaisColetados.push(id);salvarPerfil();
   anunciar('✨ NOVO ESPECIAL: '+ESPECIAIS[id].icone+' '+ESPECIAIS[id].nome+' (segure um botão pra equipar)',ESPECIAIS[id].cor);
   clarao=0.8;beep(1180,0.5,0.09);
 }
