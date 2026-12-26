@@ -169,16 +169,16 @@ function atualizarFormaLendaria(dt){
 function desenharAuraLendaria(px,py){
   if(formaLendaria){
     const forma=FORMAS_LENDARIAS[formaLendaria];
-    const raioL=74+Math.sin(tempo*5)*6;
-    ctx.strokeStyle=forma.cor;ctx.lineWidth=4;ctx.globalAlpha=0.75;
+    const raioL=56+Math.sin(tempo*5)*4;
+    ctx.strokeStyle=forma.cor;ctx.lineWidth=2.6;ctx.globalAlpha=0.55;
     ctx.beginPath();ctx.arc(px,py,raioL,0,7);ctx.stroke();
-    ctx.lineWidth=6;
-    for(let i=0;i<12;i++){
-      const inicio=-tempo*1.8+i*Math.PI/6;
+    ctx.lineWidth=4;
+    for(let i=0;i<8;i++){
+      const inicio=-tempo*1.8+i*Math.PI/4;
       ctx.beginPath();ctx.arc(px,py,raioL+10,inicio,inicio+0.3);ctx.stroke();
     }
     ctx.globalAlpha=1;
-    ctx.font='26px serif';ctx.fillText(forma.icone,px,py-58+Math.sin(tempo*4)*3);
+    ctx.font='20px serif';ctx.fillText(forma.icone,px,py-46+Math.sin(tempo*4)*3);
   }
 }
 

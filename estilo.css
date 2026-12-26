@@ -41,15 +41,16 @@
   @media(orientation:landscape){
     #botoes{left:auto;right:max(8px,env(safe-area-inset-right));bottom:auto;top:50%;
       transform:translateY(-50%);padding:6px;background:rgba(4,18,10,.55)}
-    #especiais{grid-template-columns:repeat(2,52px);gap:6px}
-    .efeitoBtn{width:52px;height:52px;min-height:52px;font-size:23px}
-    .efeitoBtn .iconeEfeito{line-height:48px}
+    #especiais{grid-template-columns:repeat(2,48px);gap:5px}
+    .efeitoBtn{width:48px;height:48px;min-height:48px;font-size:21px}
+    .efeitoBtn .iconeEfeito{line-height:44px}
     #rolar{right:max(14px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));
       width:64px;height:64px;background:rgba(20,83,45,.78)}
-    #hud{right:132px;opacity:.88}
+    #hud{right:124px;opacity:.88}
     #missaoHud{max-width:62vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    #topoBotoes{top:34px;right:132px;opacity:.72}
-    #topoBotoes button{min-height:40px;padding:4px 8px;font-size:13px}
+    #topoBotoes{top:34px;right:124px;opacity:.55}
+    #topoBotoes button{min-height:34px;padding:3px 7px;font-size:12px}
+    #frascoBtn{width:50px;height:50px;font-size:16px;opacity:.85}
   }
   @media(orientation:landscape) and (max-height:430px){
     #especiais{grid-template-columns:repeat(2,46px);gap:5px}
@@ -83,3 +84,6 @@ button{min-height:52px;touch-action:manipulation}/*botao52*/
   #chefeVidaPreenchimento{background:linear-gradient(90deg,#7f1d1d,#dc2626,#fb923c)}
   .caixa{box-shadow:0 18px 50px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.2)}
   .especialBtn{box-shadow:0 4px 12px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+
+  /* faxina v9.3: menos poluicao */
+  #missaoHud{font-size:11px;opacity:.9}
