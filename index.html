@@ -9,71 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Flechas do Amanhecer 🏹</title>
-<style>
-  *{box-sizing:border-box} html,body{margin:0;height:100%;overflow:hidden;background:#07130c;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#e7f5ec}
-  #tela{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-  #hud{position:fixed;top:env(safe-area-inset-top);left:0;right:0;padding:6px 8px;pointer-events:none;text-shadow:0 1px 3px #000;opacity:.92}
-  #barraXp{height:6px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.25)}
-  #xp{height:100%;width:0%;background:linear-gradient(90deg,#f59e0b,#fde047,#fff7cc);box-shadow:0 0 12px rgba(250,204,21,.85);transition:width .15s}
-  #comboHud{display:inline-block;color:#fdba74;transition:transform .12s ease;text-shadow:0 0 10px rgba(249,115,22,.8)}
-  #linha{display:flex;justify-content:flex-start;gap:12px;margin-top:4px;font-weight:700;font-size:12px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
-  #barraVida{height:8px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.25);margin-top:4px;max-width:220px}
-  #vida{height:100%;width:100%;background:#22c55e;transition:width .15s}
-  .painel{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;background:rgba(3,10,6,.72);padding:10px;z-index:5;overflow-y:auto;-webkit-overflow-scrolling:touch}
-  .caixa{width:min(560px,100%);margin:auto;background:rgba(8,30,18,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(250,204,21,.35);border-radius:22px;padding:18px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
-  h1{margin:0 0 8px;font-size:34px;font-family:Georgia,serif;letter-spacing:.5px;background:linear-gradient(180deg,#fef9c3,#facc15 55%,#b45309);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px rgba(250,204,21,.35))} p{color:#b7d8c2;line-height:1.55}
-  button.principal{background:linear-gradient(180deg,#fde047,#f59e0b);color:#422006;border:0;border-radius:14px;padding:15px 26px;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 6px 24px rgba(245,158,11,.45),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .12s ease,box-shadow .12s ease;animation:pulsoBotao 2.2s ease-in-out infinite}
-  button.principal:active{transform:scale(.96)}
-  @keyframes pulsoBotao{0%,100%{box-shadow:0 6px 24px rgba(245,158,11,.4)}50%{box-shadow:0 6px 36px rgba(245,158,11,.75)}}
-  button.sec{background:#14532d;color:#e7f5ec;border:1px solid #22c55e;border-radius:12px;padding:11px 16px;font-weight:800;cursor:pointer}
-  @media(max-width:560px){h1{font-size:26px}.caixa{padding:14px}.caixa p{font-size:14px;line-height:1.4;margin:8px 0}button.sec{padding:10px 8px;font-size:14px}}
-  .carta{background:#122f1d;border:2px solid #22c55e;border-radius:18px;padding:18px 14px;cursor:pointer;color:#e7f5ec;text-align:center}
-  .carta:hover{background:#1a4229;transform:translateY(-2px)} .carta .icone{font-size:38px} .carta b{display:block;margin:8px 0 4px;font-size:17px} .carta span{color:#b7d8c2;font-size:14px;line-height:1.4}
-  #botoes{position:fixed;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));z-index:4;
-    background:rgba(4,18,10,.72);border:1px solid rgba(250,204,21,.35);border-radius:16px;padding:7px;backdrop-filter:blur(8px)}
-  #especiais{display:grid;grid-template-columns:repeat(5,56px);gap:6px;justify-content:center}
-  .efeitoBtn{position:relative;width:56px;height:56px;min-height:56px;border-radius:10px;border:2px solid #555;
-    background:#111;color:#fff;font-size:25px;cursor:pointer;overflow:hidden;padding:0;touch-action:manipulation}
-  .efeitoBtn .preenche{position:absolute;left:0;right:0;bottom:0;height:100%;opacity:.38;pointer-events:none}
-  .efeitoBtn .iconeEfeito{position:relative;z-index:2;display:block;line-height:52px}
-  .efeitoBtn .recargaNum{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;
-    font-size:19px;font-weight:900;color:#fff;text-shadow:0 1px 4px #000;pointer-events:none}
-  .efeitoBtn .tecla{position:absolute;top:2px;left:5px;z-index:3;font-size:10px;font-weight:900;color:#fde68a;text-shadow:0 1px 3px #000}
-  .efeitoBtn.recargando .iconeEfeito{filter:grayscale(1) brightness(.55)}
-  .efeitoBtn.pronto{box-shadow:0 0 14px currentColor;animation:pulsoEfeito 1.1s ease-in-out infinite}
-  @keyframes pulsoEfeito{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
-  #rolar{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:4;
-    width:72px;height:72px;border-radius:14px;border:2px solid #facc15;background:rgba(20,83,45,.88);color:#fff;font-size:30px;cursor:pointer}
-  @media(max-width:560px){#especiais{grid-template-columns:repeat(5,50px)}.efeitoBtn{width:50px;height:50px;min-height:50px;font-size:22px}
-    .efeitoBtn .iconeEfeito{line-height:46px}#rolar{width:62px;height:62px}}
-  /* Paisagem: barra dupla vertical na direita, sob o polegar, centro livre */
-  @media(orientation:landscape){
-    #botoes{left:auto;right:max(8px,env(safe-area-inset-right));bottom:auto;top:50%;
-      transform:translateY(-50%);padding:6px;background:rgba(4,18,10,.55)}
-    #especiais{grid-template-columns:repeat(2,52px);gap:6px}
-    .efeitoBtn{width:52px;height:52px;min-height:52px;font-size:23px}
-    .efeitoBtn .iconeEfeito{line-height:48px}
-    #rolar{right:max(14px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));
-      width:64px;height:64px;background:rgba(20,83,45,.78)}
-    #hud{right:132px;opacity:.88}
-    #missaoHud{max-width:62vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    #topoBotoes{top:34px;right:132px;opacity:.72}
-    #topoBotoes button{min-height:40px;padding:4px 8px;font-size:13px}
-  }
-  @media(orientation:landscape) and (max-height:430px){
-    #especiais{grid-template-columns:repeat(2,46px);gap:5px}
-    .efeitoBtn{width:46px;height:46px;min-height:46px;font-size:20px}
-    .efeitoBtn .iconeEfeito{line-height:42px}
-    #rolar{width:56px;height:56px}
-  }
-  #topoBotoes{position:fixed;right:8px;top:40px;display:flex;gap:6px;z-index:4;opacity:.85}
-  #topoBotoes button{padding:6px 10px;font-size:14px}
-  .oculto{display:none!important}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-button.sec{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 14px rgba(0,0,0,.35)}/*brilhoBotao*/
-.caixa,.cartao{box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14)}/*bordaViva*/
-button{min-height:52px;touch-action:manipulation}/*botao52*/
-</style>
+<link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -100,7 +36,7 @@ button{min-height:52px;touch-action:manipulation}/*botao52*/
   <button class="sec" id="casaBtn" aria-label="Tela inicial">🏠</button><button class="sec" id="pausaBtn">⏸</button>
   <button class="sec" id="somBtn">🔊</button>
 </div>
-<div id="botoes"><div id="especiais"></div></div><button id="rolar" aria-label="Rolar">💨</button>
+<div id="botoes"><div id="especiais"></div></div><button id="frascoBtn" aria-label="Frasco de vida">🧪 2</button><button id="rolar" aria-label="Rolar">💨</button>
 <div class="painel" id="menu" style="background:linear-gradient(rgba(3,10,6,.55),rgba(3,10,6,.82)),url(capa.webp) center/cover no-repeat">
   <div class="caixa">
     <h1>🏹 Flechas do Amanhecer</h1>
@@ -112,6 +48,7 @@ button{min-height:52px;touch-action:manipulation}/*botao52*/
     <p id="perfilMenu"></p>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
       <button class="sec" id="abrirVila">🏡 Vila</button>
+      <button class="sec" id="colecaoBtn">📖 Coleção</button>
       <button class="sec" id="abrirArqueiros">🏹 Arqueiros</button>
       <button class="sec" id="diarioBtn">📅 Desafio Diário</button>
       <button class="sec" id="capituloBtn">🌲 Capítulo 1: Clareira</button>
@@ -129,10 +66,18 @@ button{min-height:52px;touch-action:manipulation}/*botao52*/
       🔊 Efeitos <input type="range" id="volEfeitos" min="0" max="100" value="90" style="width:110px;vertical-align:middle"></p>
     </div>
     <p id="recordeMenu"></p>
-    <p id="statsMenu" style="font-size:13px"></p><p id="versaoMenu" style="font-size:11px;opacity:.6">v8.3 · paisagem no polegar</p>
+    <p id="statsMenu" style="font-size:13px"></p><p id="versaoMenu" style="font-size:11px;opacity:.6">v9.1 · correção invisibilidade</p>
   </div>
 </div>
 
+<div class="painel oculto" id="colecao">
+  <div class="caixa">
+    <h1>📖 Coleção de Combinações</h1>
+    <p id="colecaoResumo"></p>
+    <div id="colecaoItens" style="display:grid;gap:8px;text-align:left"></div>
+    <p><button class="sec" id="fecharColecao">← Voltar</button></p>
+  </div>
+</div>
 <div class="painel oculto" id="vila">
   <div class="caixa">
     <h1>🏡 Vila do Reino</h1>
@@ -162,6 +107,7 @@ button{min-height:52px;touch-action:manipulation}/*botao52*/
   </div>
 </div>
 
+<script src="mundo.js"></script>
 <script src="atributos.js"></script>
 <script src="combinacoes.js"></script>
 <script>
@@ -179,7 +125,7 @@ const barraXp=$('xp'),barraVida=$('vida');
 let jogando=false,pausado=false,escolhendo=false,som=true;
 let tempo=0,abates=0,ultimo=0,spawnTimer=0;
 let jogador,inimigos=[],flechas=[],sementes=[],particulas=[],textos=[],magias=[],bau=null,eliteTimer=110,fang=null,eventosFeitos={},chefeAtual=null;
-let tremida=0,aneis=[],conforto=0,especiaisEquipados=['chuva','meteoro','tornado'],especiaisColetados=['chuva','meteoro','tornado'],recargasEspeciais={},skin=0,cartaoChefe=null,danoDirecao=null,camSuaveX=null,camSuaveY=null,zoom=1,zoomAlvo=1,pincaDistancia=0,cameraLenta=0,clarao=0,hitstop=0,qualidade=1,framesLentos=0,maldicao=0,companheiro=0,arco=0,itens=[],itemMundoTimer=16,efeitosItem={velocidade:0,furia:0,ima:0},comboAbates=0,comboTimer=0,comboOuroFracao=0,eventoNoite=null,eventoTimer=55,desafio=null,desafioTimer=90,reliquias=[],critBonus=0,maiorCombo=0,sequenciaNoites=0,bonusProximaNoite=0,santuario=null,santuarioTimer=135,pactoXp=1,pactoCura=1,mutacoes={},chuvaPassivaTimer=6,orbitalAngulo=0,combinacoesAtivas=[],auroraTimer=9,zonas=[],zonaTimer=0,orbeAngulo=0,orbeTimer=0.8,orbeDano=1,invisivel=0,invisivelRecarga=0,escudo=0,escudoRecarga=0,armadura=0,atributos={forca:0,vitalidade:0,agilidade:0,precisao:0,arcano:0,sorte:0},habilidadeRecarga=0,clima=null,climaTimer=0,proximoClima=100,missao=null,carregando=0,mouse={x:0,y:0,pressionado:false},ouroExtra=0,capitulo=1,modoInfinito=false,proximoChefeInfinito=900,cicloInfinito=0,modoCoop=false,jogador2=null;
+let tremida=0,aneis=[],conforto=0,especiaisEquipados=['chuva','meteoro','tornado'],especiaisColetados=['chuva','meteoro','tornado'],recargasEspeciais={},skin=0,cartaoChefe=null,danoDirecao=null,camSuaveX=null,camSuaveY=null,zoom=1,zoomAlvo=1,pincaDistancia=0,cameraLenta=0,clarao=0,hitstop=0,qualidade=1,framesLentos=0,maldicao=0,companheiro=0,arco=0,itens=[],itemMundoTimer=16,efeitosItem={velocidade:0,furia:0,ima:0},comboAbates=0,comboTimer=0,comboOuroFracao=0,eventoNoite=null,eventoTimer=55,desafio=null,desafioTimer=90,reliquias=[],critBonus=0,maiorCombo=0,sequenciaNoites=0,bonusProximaNoite=0,santuario=null,santuarioTimer=135,pactoXp=1,pactoCura=1,mutacoes={},chuvaPassivaTimer=6,orbitalAngulo=0,combinacoesAtivas=[],formaLendaria=null,formaTimer=0,auroraTimer=9,zonas=[],zonaTimer=0,orbeAngulo=0,orbeTimer=0.8,orbeDano=1,invisivel=0,invisivelRecarga=0,escudo=0,escudoRecarga=0,armadura=0,atributos={forca:0,vitalidade:0,agilidade:0,precisao:0,arcano:0,sorte:0},habilidadeRecarga=0,clima=null,climaTimer=0,proximoClima=100,missao=null,carregando=0,mouse={x:0,y:0,pressionado:false},ouroExtra=0,capitulo=1,modoInfinito=false,proximoChefeInfinito=900,cicloInfinito=0,modoCoop=false,jogador2=null;
 let teclas={},joystick=null;
 
 function recordeSegundos(){return Number(localStorage.getItem('flechasAmanhecerRecorde')||0);}
@@ -283,6 +229,8 @@ function sementeDoDia(){
 }
 let aleatorio=Math.random;
 $('abrirVila').onclick=()=>{mostrarVila();$('vila').classList.remove('oculto');};
+$('colecaoBtn').onclick=()=>{mostrarColecao();$('colecao').classList.remove('oculto');};
+$('fecharColecao').onclick=()=>$('colecao').classList.add('oculto');
 $('fecharVila').onclick=()=>$('vila').classList.add('oculto');
 $('abrirArqueiros').onclick=()=>{mostrarArqueiros();$('arqueiros').classList.remove('oculto');};
 $('fecharArqueiros').onclick=()=>$('arqueiros').classList.add('oculto');
@@ -310,7 +258,6 @@ function iniciarAudio(){
     const comp=audio.createDynamicsCompressor();
     comp.threshold.value=-18;comp.ratio.value=6;comp.connect(audio.destination);
     mestre=audio.createGain();mestre.gain.value=0.9;mestre.connect(comp);
-    // Eco suave (reverb simples por atraso com realimentação)
     const eco=audio.createDelay(1);eco.delayTime.value=0.27;
     const ecoGain=audio.createGain();ecoGain.gain.value=0.22;
     const ecoFiltro=audio.createBiquadFilter();ecoFiltro.type='lowpass';ecoFiltro.frequency.value=2200;
@@ -349,17 +296,14 @@ function tocarMusica(){
   iniciarAudio();if(!audio)return;
   const tensao=chefeAtual?1:Math.min(1,tempo/600);
   const acorde=ACORDES[Math.floor(passoMusica/8)%ACORDES.length];
-  // Almofada de cordas no início de cada compasso
   if(passoMusica%8===0)for(const f of acorde)nota(f*2,3.6,0.028,'triangle',musicaGain);
   // Baixo pulsante
   if(passoMusica%2===0)nota(acorde[0],0.9,0.07,'sine',musicaGain);
-  // Harpa dedilhada (melodia pentatônica)
   if(Math.random()<0.72){
     const idx=Math.floor(Math.random()*ESCALA.length);
     nota(ESCALA[idx]*(chefeAtual?0.5:1),1.1,0.045,'triangle',musicaGain);
     if(Math.random()<0.3)nota(ESCALA[idx]*2,0.7,0.018,'sine',musicaGain);
   }
-  // Tambores de guerra com chefe ou na Lua de Sangue
   if(chefeAtual||(tempo>=480&&tempo<510)){
     if(passoMusica%2===0){nota(65,0.28,0.16,'sine',musicaGain,42);ruido(0.08,0.03,500);}
     if(passoMusica%4===2)ruido(0.12,0.045,1800,'bandpass');
@@ -382,7 +326,6 @@ function ruidoVarredura(dur,vol,freqInicio,freqFim,tipoFiltro){
   src.connect(f);f.connect(g);g.connect(efeitoGain);src.start(t);src.stop(t+dur+0.05);
 }
 function cordaArco(forca){
-  // Estalo da corda + vibração grave da madeira do arco
   ruidoVarredura(0.05,0.05*forca,3200,900,'highpass');
   nota(196+Math.random()*24,0.16,0.05*forca,'triangle',null,98);
   nota(392+Math.random()*30,0.09,0.02*forca,'sine',null,220);
@@ -390,7 +333,6 @@ function cordaArco(forca){
 function somTiro(tipo){
   if(Math.random()<0.35)return;
   cordaArco(1);
-  // Zumbido da flecha cortando o ar
   ruidoVarredura(0.22,0.045,700,2600,'bandpass');
   if(tipo==='fogo'){ruidoVarredura(0.3,0.05,500,180,'lowpass');nota(146,0.25,0.03,'sawtooth',null,73);}
   else if(tipo==='gelo'){nota(2093,0.3,0.028,'sine',null,2637);nota(3135,0.2,0.014,'sine',null,3520);ruidoVarredura(0.18,0.02,6000,9000,'highpass');}
@@ -404,7 +346,6 @@ function somImpacto(tipo,critico,x){const destino=destinoPan(x);
   const agora=Date.now();
   if(agora-ultimoImpacto<70)return;
   ultimoImpacto=agora;
-  // Batida seca no corpo + estalo
   ruidoVarredura(0.09,critico?0.09:0.055,1400,220,'lowpass');
   nota(critico?98:130,0.14,critico?0.09:0.055,'sine',destino,49);
   if(tipo==='fogo')ruidoVarredura(0.22,0.045,800,160,'lowpass');
@@ -435,7 +376,7 @@ function novoJogo(semBonus){
   }
   jogador={x:0,y:0,raio:18,tamanho:1,vida:100,vidaMax:100,velocidade:225,dano:12,cadencia:0.45,tiroTimer:0,ima:95,rolando:0,rolarRecarga:0,tempoRecargaRolar:2.2,invencivel:0,nivel:1,xp:0,xpProximo:9,dirX:1,dirY:0,flechasExtra:0,armas:{certeira:1},timers:{}};
   fang=null;bau=null;eliteTimer=110;magias=[];eventosFeitos={};chefeAtual=null;$('chefeHud').classList.add('oculto');habilidadeRecarga=0;clima=null;climaTimer=0;proximoClima=100;ouroExtra=0;carregando=0;proximoChefeInfinito=900;cicloInfinito=0;novaMissao();
-  inimigos=[];flechas=[];sementes=[];particulas=[];textos=[];itens=[];itemMundoTimer=16;efeitosItem={velocidade:0,furia:0,ima:0};comboAbates=0;comboTimer=0;comboOuroFracao=0;eventoNoite=null;eventoTimer=55;desafio=null;desafioTimer=90;reliquias=[];critBonus=0;maiorCombo=0;santuario=null;santuarioTimer=135;pactoXp=1;pactoCura=1;mutacoes={};chuvaPassivaTimer=6;orbitalAngulo=0;combinacoesAtivas=[];auroraTimer=9;zonas=[];zonaTimer=0;atributos={forca:0,vitalidade:0,agilidade:0,precisao:0,arcano:0,sorte:0};orbeAngulo=0;orbeTimer=0.8;orbeDano=1;invisivel=0;invisivelRecarga=0;escudo=0;escudoRecarga=0;armadura=0;
+  inimigos=[];flechas=[];sementes=[];particulas=[];textos=[];itens=[];itemMundoTimer=16;efeitosItem={velocidade:0,furia:0,ima:0};comboAbates=0;comboTimer=0;comboOuroFracao=0;eventoNoite=null;eventoTimer=55;desafio=null;desafioTimer=90;reliquias=[];critBonus=0;maiorCombo=0;santuario=null;santuarioTimer=135;pactoXp=1;pactoCura=1;mutacoes={};chuvaPassivaTimer=6;orbitalAngulo=0;combinacoesAtivas=[];formaLendaria=null;formaTimer=0;auroraTimer=9;zonas=[];zonaTimer=0;atributos={forca:0,vitalidade:0,agilidade:0,precisao:0,arcano:0,sorte:0};orbeAngulo=0;orbeTimer=0.8;orbeDano=1;invisivel=0;invisivelRecarga=0;escudo=0;escudoRecarga=0;armadura=0;
   tempo=0;abates=0;spawnTimer=0;jogando=true;camSuaveX=null;camSuaveY=null;try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{});}catch(e){}recargasEspeciais={};atualizarBotoesEspeciais();
   if(!perfil.jaJogou){perfil.jaJogou=true;salvarPerfil();
     setTimeout(()=>anunciar('👆 Arraste o dedo para andar','#bae6fd'),700);
@@ -444,6 +385,9 @@ function novoJogo(semBonus){
     setTimeout(()=>anunciar('💨 Role para escapar · especiais evoluem sozinhos','#a7f3d0'),12000);
     setTimeout(()=>anunciar('🎁 Monstros e a floresta deixam itens: vida, ouro e bônus!','#a7f3d0'),16000);}pausado=false;iniciarMusica();escolhendo=false;
   aleatorio=modoDiario?sementeDoDia():Math.random;
+  gerarMundo(modoDiario?Math.floor(aleatorio()*1e9):Math.floor(Math.random()*1e9));
+  melhorLoot=0;frascoCargas=2;atualizarBotaoFrasco();
+  setTimeout(anunciarMundo,400);
   const arq=ARQUEIROS[perfil.arqueiro];
   jogador.armas={};jogador.armas[arq.arma]=1;
   jogador.dano*=1+0.08*(perfil.melhorias.dano||0);
@@ -499,6 +443,7 @@ function ajustarZoom(fator){
     texto:'🔍 Zoom '+Math.round(zoomAlvo*100)+'%',cor:'#bae6fd',vida:0.9,grande:true});
 }
 $('zoomMaisBtn').onclick=()=>ajustarZoom(1.18);
+$('frascoBtn').onclick=()=>usarFrasco();
 $('zoomMenosBtn').onclick=()=>ajustarZoom(1/1.18);
 canvas.addEventListener('wheel',e=>{
   e.preventDefault();
@@ -546,6 +491,7 @@ addEventListener('keydown',e=>{
   if(e.key.toLowerCase()==='r')usarEspecial(2);
   if(e.key==='Enter'&&jogador2&&!jogador2.caido&&jogador2.rolarRecarga<=0){jogador2.rolando=0.18;jogador2.rolarRecarga=2.2;jogador2.invencivel=Math.max(jogador2.invencivel,0.28);}
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();
+  if(e.key==='f'||e.key==='F')usarFrasco();
   if(e.key==='+'||e.key==='=')ajustarZoom(1.18);
   if(e.key==='-'||e.key==='_')ajustarZoom(1/1.18);
   if(escolhendo&&['1','2','3'].includes(e.key))document.querySelectorAll('.carta')[Number(e.key)-1]?.click();
@@ -584,12 +530,12 @@ function absorverDano(dano){
 }
 function atualizarOrbes(dt){
   orbeAngulo+=dt*2.7;
+  if(!isFinite(invisivel)||invisivel>6)invisivel=0;
   invisivel=Math.max(0,invisivel-dt);
   invisivelRecarga=Math.max(0,invisivelRecarga-dt);
   escudoRecarga=Math.max(0,escudoRecarga-dt);
   const escudoMax=nivelMutacao('escudo')*28+(companheiro===3?14:0);
   if(escudoMax>0&&escudoRecarga<=0)escudo=Math.min(escudoMax,escudo+dt*(temCombinacao('armaduraArcana')?18:8));
-  // Orbes puxam itens próximos, sem cachorro buscando loot
   const alcanceItem=190+reliquias.filter(id=>id==='presa').length*70+(companheiro===1?90:0);
   for(const item of itens){
     const d=Math.hypot(item.x-jogador.x,item.y-jogador.y);
@@ -643,15 +589,14 @@ function rolar(){
   if(!jogando||pausado||escolhendo||jogador.rolarRecarga>0)return;
   jogador.rolando=0.18;jogador.rolarRecarga=jogador.tempoRecargaRolar||2.2;jogador.invencivel=Math.max(jogador.invencivel,0.28);
   if(nivelMutacao('invisibilidade')&&invisivelRecarga<=0){
-    invisivel=1.6+nivelMutacao('invisibilidade')*0.7+(temCombinacao('botasSombra')?1.2:0);
-    invisivelRecarga=15-nivelMutacao('invisibilidade')*2;
+    invisivel=Math.min(4.5,1.6+nivelMutacao('invisibilidade')*0.7+(temCombinacao('botasSombra')?1.2:0));
+    invisivelRecarga=Math.max(6,15-nivelMutacao('invisibilidade')*2);
     anunciar('👻 INVISÍVEL!','#e2e8f0');
     if(temCombinacao('sombraEscudada'))escudo=Math.max(escudo,nivelMutacao('escudo')*28);
     explosaoVisual(jogador.x,jogador.y,'#e2e8f0',24,220);
   }
   beep(300,0.08,0.03);
 }
-// Joystick virtual: arrastar em qualquer lugar da tela
 canvas.addEventListener('touchstart',e=>{
   if(e.touches.length===2){
     joystick=null;
@@ -705,12 +650,12 @@ function nascerInimigo(){
   const base={goblin:{raio:17,vida:14,vel:78,dano:9},morcego:{raio:13,vida:7,vel:165,dano:7},
     orc:{raio:26,vida:230,vel:48,dano:20},xama:{raio:18,vida:55,vel:62,dano:10},barril:{raio:16,vida:22,vel:118,dano:30},dragaozinho:{raio:22,vida:150,vel:96,dano:18},aranha:{raio:18,vida:42,vel:138,dano:12}}[tipo];
   const escala=(1+tempo/60*0.16)*(modoInfinito&&tempo>600?1+(tempo-600)/240:1);
-  inimigos.push({
+  inimigos.push(aplicarModificadorProcedural({
     x:jogador.x+Math.cos(angulo)*distancia,y:jogador.y+Math.sin(angulo)*distancia,
     tipo:tipo,raio:base.raio,vida:base.vida*escala,vidaMax:base.vida*escala,
     velocidade:(base.vel+Math.random()*22)*(maldicao===1?1.3:1),dano:base.dano,ataqueTimer:0,pisca:0,fase:Math.random()*10,
     lento:0,queimando:0,veneno:0,venenoDano:0,magiaTimer:2+Math.random()*2
-  });
+  }));
 }
 
 const ARMAS={
@@ -768,7 +713,8 @@ function explodir(x,y,raio,dano){
 }
 function aplicarEfeito(f,e){
   const critico=Math.random()<0.12+critBonus+(invisivel>0?0.25:0);
-  const danoFinal=(e.tipo==='cavaleiro'&&!f.perfurante?f.dano*0.35:f.dano)*(critico?2.2:1);
+  const multElemento=e.chefe&&e.resistencia===f.tipo?0.45:e.chefe&&e.fraqueza===f.tipo?1.6:1;
+  const danoFinal=(e.tipo==='cavaleiro'&&!f.perfurante?f.dano*0.35:f.dano)*(critico?2.2:1)*multElemento;
   e.vida-=danoFinal;e.pisca=0.1;somImpacto(f.tipo,critico,e.x);
   if(temCombinacao('vorticePlasma')&&nivelMutacao('espiral')&&(f.tipo==='fogo'||f.tipo==='raio')&&Math.random()<0.35){
     explosaoVisual(e.x,e.y,'#f0abfc',22,320);
@@ -795,7 +741,6 @@ function aplicarEfeito(f,e){
   if(f.tipo==='gelo'){e.lento=1.2+f.nivel*0.25;
     if(temCombinacao('redemoinhoCongelante'))for(const outro of inimigos)if(outro!==e&&Math.hypot(outro.x-e.x,outro.y-e.y)<115){outro.lento=Math.max(outro.lento,1.6);outro.vida-=f.dano*0.25;}
   }
-  // Fusões elementais (automáticas ao ter os dois elementos)
   if(jogador.armas.fogo&&jogador.armas.raio&&(f.tipo==='fogo'||f.tipo==='raio')&&Math.random()<0.3){
     textos.push({x:e.x,y:e.y-40,texto:'⚡🔥 PLASMA!',cor:'#f0abfc',vida:0.9,critico:true});
     explodir(e.x,e.y,115+nivelMutacao('area')*35,f.dano*1.1);
@@ -853,7 +798,6 @@ const PASSIVAS=[
   {icone:'🔮',nome:'Orbes Furiosos',desc:'Orbes arcanos causam 60% mais dano',aplicar:()=>orbeDano*=1.6}
 ];
 
-// Itens encontrados andando e derrubados pelos monstros (além dos orbes de XP)
 const ITENS={
   vida:{icone:'❤️',nome:'Coração da Floresta',cor:'#4ade80'},
   ouro:{icone:'🪙',nome:'Moeda antiga',cor:'#fde047'},
@@ -882,6 +826,7 @@ function tipoItemDoMonstro(e){
   return tipo;
 }
 function tentarSoltarItem(e){
+  tentarLoot(e);
   if(e.chefe){
     soltarItem(e.x-36,e.y,'vida');soltarItem(e.x+36,e.y,'energia');soltarItem(e.x,e.y+40,'ouro');
     return;
@@ -958,7 +903,6 @@ function atualizarItens(dt){
   itens=itens.filter(item=>item.vida>0);
 }
 
-// Combo vivo: manter a sequência vale XP, ouro, cura, itens e recarga
 function multiplicadorCombo(){
   return comboAbates>=60?3:comboAbates>=30?2:comboAbates>=15?1.5:1;
 }
@@ -1053,7 +997,6 @@ function atualizarEventosNoite(dt){
   if(eventoTimer<=0)iniciarEventoNoite();
 }
 
-// Desafio relâmpago: meta curta, relógio correndo e recompensa boa
 function iniciarDesafio(){
   let opcoes=[
     {tipo:'abates',meta:Math.min(34,18+Math.floor(tempo/45)),texto:'Mate monstros'},
@@ -1104,7 +1047,6 @@ function atualizarDesafio(dt){
   desafioTimer-=dt;
   if(desafioTimer<=0)iniciarDesafio();
 }
-// Relíquias: tesouros raros que mudam a build até o amanhecer
 const RELIQUIAS={
   falcao:{icone:'🦅',nome:'Olho de Falcão',desc:'+8% de chance crítica',
     aplicar:()=>{critBonus+=0.08;}},
@@ -1139,7 +1081,6 @@ function ganharReliquia(origem){
   atualizarHud();
 }
 
-// Santuário da Aurora: poder tem preço, você escolhe o pacto
 function nascerSantuario(){
   const angulo=Math.random()*Math.PI*2,distancia=380+Math.random()*240;
   santuario={x:jogador.x+Math.cos(angulo)*distancia,y:jogador.y+Math.sin(angulo)*distancia,vida:45};
@@ -1173,7 +1114,6 @@ function desenharSantuario(camX,camY){
   ctx.font='24px serif';ctx.fillText('🌅',x,y-38);
 }
 
-// Evoluções automáticas: matar criaturas monta a build, sem menu de escolha
 const MUTACOES={
   bifurcacao:{icone:'🔱',nome:'Bifurcação',max:3,cor:'#fde68a',desc:'+1 projétil em cada ataque'},
   ricochete:{icone:'🪃',nome:'Ricochete',max:3,cor:'#7dd3fc',desc:'projéteis saltam para outro monstro'},
@@ -1192,7 +1132,6 @@ const MUTACOES={
   escudo:{icone:'🛡️',nome:'Escudo Arcano',max:3,cor:'#7dd3fc',desc:'bolha de energia absorve dano e recarrega'}
 };
 
-// Combinações: melhorias reagem entre si e despertam ataques novos
 function opcoesEvolucao(){
   const opcoes=[];
   const tiposArma=Object.keys(jogador.armas).length;
@@ -1249,6 +1188,7 @@ function tentarNova(e){
   }
 }
 function atualizarEvolucoes(dt){
+  atualizarFormaLendaria(dt);
   orbitalAngulo+=dt*(2.4+nivelMutacao('orbital')*0.35);
   const laminas=nivelMutacao('orbital');
   if(laminas){
@@ -1308,6 +1248,8 @@ function atualizarProjeteis(dt){
         const na=va+da*0.09;f.vx=Math.cos(na)*560;f.vy=Math.sin(na)*560;
       }
     }
+    if(mundo&&f.tipo===mundo.assinatura.elemento&&qualidade>0.45&&Math.random()<0.5)
+      particulas.push({x:f.x,y:f.y,vx:0,vy:24,vida:0.32,cor:mundo.assinatura.cor,tamanho:3});
     const espiral=nivelMutacao('espiral');
     if(espiral&&f.tipo!=='fantasma'){
       const velocidade=Math.hypot(f.vx,f.vy)||1;
@@ -1409,6 +1351,7 @@ function nascerChefe(tipo){
   const chefe={x:jogador.x+Math.cos(a)*d,y:jogador.y+Math.sin(a)*d,tipo:tipo,nome:base.nome,raio:base.raio,
     vida:base.vida,vidaMax:base.vida,velocidade:base.vel,dano:base.dano,ataqueTimer:0,pisca:0,fase:0,
     lento:0,queimando:0,veneno:0,venenoDano:0,magiaTimer:0,habilidadeTimer:3,investida:0,invX:0,invY:0,chefe:true};
+  adaptarChefe(chefe);
   inimigos.push(chefe);chefeAtual=chefe;
   $('chefeNome').textContent=base.nome;$('chefeHud').classList.remove('oculto');
   anunciar(base.nome+' chegou!','#fca5a5');somChefe();
@@ -1814,7 +1757,6 @@ function atualizar(dt){
   if(flechas.length>300)flechas.splice(0,flechas.length-300);
   tempo+=dt;
   if(Math.floor(tempo/5)!==Math.floor((tempo-dt)/5))salvarPartida();
-  // Sons ambientes da floresta
   if(Math.random()<dt*0.5)nota(4200+Math.random()*600,0.09,0.006,'sine'); // grilo
   if(Math.random()<dt*0.14)ruidoVarredura(1.6,0.016,300,650,'bandpass'); // vento nas folhas
   if(Math.random()<dt*0.05)nota(2400+Math.random()*800,0.35,0.01,'sine',null,1800); // coruja distante
@@ -1830,7 +1772,7 @@ function atualizar(dt){
   if(dir.x||dir.y){jogador.dirX=dir.x;jogador.dirY=dir.y;}
   jogador.teia=Math.max(0,(jogador.teia||0)-dt);
   const velocidade=jogador.velocidade*(efeitosItem.velocidade>0?1.35:1)*(jogador.vida<jogador.vidaMax*0.25?1.15:1)*(jogador.rolando>0?3:1)*(carregando>0.1?0.45:1)*(jogador.teia>0&&jogador.rolando<=0?0.55:1);
-  jogador.x+=dir.x*velocidade*dt;jogador.y+=dir.y*velocidade*dt;colidirObstaculos(jogador);
+  jogador.x+=dir.x*velocidade*dt;jogador.y+=dir.y*velocidade*dt;colidirObstaculos(jogador);limitarAoMundo(jogador);
   jogador.rolando-=dt;jogador.rolarRecarga-=dt;jogador.invencivel-=dt;
 
   spawnTimer-=dt;
@@ -1851,7 +1793,6 @@ function atualizar(dt){
       const m2=Math.hypot(dx2,dy2);
       if(m2){const v2=jogador2.velocidade*(jogador2.rolando>0?3:1);
         jogador2.x+=dx2/m2*v2*dt;jogador2.y+=dy2/m2*v2*dt;colidirObstaculos(jogador2);}
-      // Jogador 2 atira com as mesmas flechas da build
       for(const tipo of Object.keys(jogador.armas)){
         jogador2.timers[tipo]=(jogador2.timers[tipo]||0)-dt;
         if(jogador2.timers[tipo]<=0){
@@ -1864,7 +1805,6 @@ function atualizar(dt){
         }
       }
     }
-    // Reviver parceiro caído ficando perto dele
     const caido=jogador.vida<=0?jogador:(jogador2.caido?jogador2:null);
     const dePe=jogador.vida>0?jogador:(!jogador2.caido?jogador2:null);
     if(caido&&dePe&&Math.hypot(caido.x-dePe.x,caido.y-dePe.y)<70){
@@ -1884,7 +1824,7 @@ function atualizar(dt){
     if(e.tipo==='morcego'){const zigue=Math.sin(tempo*7+e.fase)*55;vx+=-dy/m*zigue;vy+=dx/m*zigue;}
     if(e.chefe)habilidadeChefe(e,dt);
     if(e.lento>0){e.lento-=dt;vx*=e.chefe?0.75:0.35;vy*=e.chefe?0.75:0.35;}
-    if(invisivel>0&&alvoJog===jogador){vx*=0.2;vy*=0.2;}
+    if(invisivel>0&&alvoJog===jogador&&!e.fareja){vx*=0.38;vy*=0.38;}
     if(e.queimando>0){e.queimando-=dt;e.vida-=9*dt;}
     if(e.veneno>0){e.veneno-=dt;e.vida-=e.venenoDano*dt;}
     reagirDoencas(e,dt);
@@ -1917,7 +1857,6 @@ function atualizar(dt){
       }
     }
   }
-  // Flechas acertam inimigos
   for(const f of flechas){
     for(const e of inimigos){
       if(e.vida>0&&!(f.atingidos&&f.atingidos.has(e))&&Math.hypot(e.x-f.x,e.y-f.y)<e.raio+(f.raio||5)){
@@ -2046,8 +1985,9 @@ function atualizarHud(){
     +(reliquias.length?' · 🏺 '+reliquias.map(id=>RELIQUIAS[id].icone).join(''):'')
     +(Object.keys(mutacoes).length?' · 🧬 '+Object.keys(mutacoes).map(id=>MUTACOES[id].icone+mutacoes[id]).join(' '):'')
     +(combinacoesAtivas.length?' · ✨ '+combinacoesAtivas.map(id=>COMBINACOES.find(c=>c.id===id).icone).join(' '):'')
-    +' · '+resumoAtributos()
-    +' · ✨ '+especiaisColetados.length+'/9 especiais';
+    +(formaLendaria?' · '+FORMAS_LENDARIAS[formaLendaria].icone+' '+FORMAS_LENDARIAS[formaLendaria].nome:'')+' · '+resumoAtributos()
+    +' · ✨ '+especiaisColetados.length+'/9 especiais'
+    +(mundo?' · '+mundo.bioma.icone+' '+mundo.bioma.nome:'');
 }
 
 function tentarReviver(){
@@ -2058,7 +1998,7 @@ function tentarReviver(){
 function salvarPartida(){
   if(!jogando||modoCoop)return;
   try{localStorage.setItem('flechasPartidaSalva',JSON.stringify({
-    tempo,abates,capitulo,modoDiario,modoInfinito,maldicao,companheiro,arco,ouroExtra,reliquias,critBonus,maiorCombo,pactoXp,pactoCura,mutacoes,combinacoesAtivas,orbeDano,armadura,atributos,
+    tempo,abates,capitulo,modoDiario,modoInfinito,maldicao,companheiro,arco,ouroExtra,reliquias,critBonus,maiorCombo,pactoXp,pactoCura,mutacoes,combinacoesAtivas,formaLendaria,orbeDano,armadura,atributos,sementeMundo:mundo?mundo.semente:0,
     jogador:{x:jogador.x,y:jogador.y,vida:jogador.vida,vidaMax:jogador.vidaMax,nivel:jogador.nivel,xp:jogador.xp,xpProximo:jogador.xpProximo,dano:jogador.dano,velocidade:jogador.velocidade,ima:jogador.ima,flechasExtra:jogador.flechasExtra,armas:jogador.armas,tamanho:jogador.tamanho,tempoRecargaRolar:jogador.tempoRecargaRolar},
     eventosFeitos
   }));}catch(e){}
@@ -2074,7 +2014,7 @@ function continuarPartida(){
     if(!isFinite(jogador.x))jogador.x=0;if(!isFinite(jogador.y))jogador.y=0;if(!isFinite(tempo))tempo=0;camSuaveX=null;camSuaveY=null;
     if(!jogador.vida||jogador.vida<=0)jogador.vida=Math.ceil(jogador.vidaMax/2);
     jogador.timers=jogador.timers||{};jogador.rolando=0;jogador.invencivel=2;
-    reliquias=Array.isArray(d.reliquias)?d.reliquias:[];critBonus=d.critBonus||0;maiorCombo=d.maiorCombo||0;pactoXp=d.pactoXp||1;pactoCura=d.pactoCura||1;mutacoes=d.mutacoes||{};combinacoesAtivas=d.combinacoesAtivas||[];orbeDano=d.orbeDano||1;armadura=d.armadura||0;atributos=d.atributos||{forca:0,vitalidade:0,agilidade:0,precisao:0,arcano:0,sorte:0};verificarCombinacoes();
+    reliquias=Array.isArray(d.reliquias)?d.reliquias:[];critBonus=d.critBonus||0;maiorCombo=d.maiorCombo||0;pactoXp=d.pactoXp||1;pactoCura=d.pactoCura||1;mutacoes=d.mutacoes||{};combinacoesAtivas=d.combinacoesAtivas||[];orbeDano=d.orbeDano||1;armadura=d.armadura||0;atributos=d.atributos||{forca:0,vitalidade:0,agilidade:0,precisao:0,arcano:0,sorte:0};formaLendaria=d.formaLendaria||null;gerarMundo(d.sementeMundo||Math.floor(Math.random()*1e9));verificarCombinacoes();
     fang=null;orbeDano*=Math.pow(1.35,reliquias.filter(id=>id==='presa').length);
     armadura=Math.min(5,Math.floor((jogador.nivel-1)/3));jogador.tamanho=1;jogador.raio=18;
     inimigos=[];flechas=[];magias=[];chefeAtual=null;spawnTimer=0.5;novaMissao();atualizarBotoesEspeciais();atualizarHud();
@@ -2099,6 +2039,7 @@ function fimDeJogo(vitoria){
     +'<br><span style="font-size:14px">Atributos ('+estiloAtual().icone+' '+estiloAtual().nome+'): '+resumoAtributos()+'</span>'
     +'<br><span style="font-size:14px">Sua build: '+Object.entries(jogador.armas).map(([t,n])=>ARMAS[t].icone+' nv '+n).join(' · ')+'</span>'
     +'<br><span style="font-size:14px">🔥 Maior combo: <b>x'+maiorCombo+'</b>'+(reliquias.length?' · 🏺 Relíquias: '+reliquias.map(id=>RELIQUIAS[id].icone+' '+RELIQUIAS[id].nome).join(' · '):'')+'</span>';
+  if(formaLendaria)$('fimTexto').innerHTML+='<br>'+FORMAS_LENDARIAS[formaLendaria].icone+' Forma lendária: <b>'+FORMAS_LENDARIAS[formaLendaria].nome+'</b>';
   if(combinacoesAtivas.length)$('fimTexto').innerHTML+='<br>✨ Combinações despertadas: <b>'+combinacoesAtivas.map(id=>{const c=COMBINACOES.find(x=>x.id===id);return c.icone+' '+c.nome;}).join(' · ')+'</b>';
   const ouroGanho=Math.floor((Math.floor(tempo/6)+abates+ouroExtra*(reliquias.includes('bolsa')?1.5:1)+(vitoria?300:0)+(modoDiario?50:0))*(capitulo===4?3:capitulo===3?2:capitulo===2?1.5:1)*MALDICOES[maldicao].ouro);
   perfil.ouro+=ouroGanho;perfil.abatesTotais+=abates;
@@ -2169,6 +2110,7 @@ function desenharArbusto(x,y,escala){
 }
 function desenharAuraCombo(px,py){
   const adrenalina=jogador.vida>0&&jogador.vida<jogador.vidaMax*0.25;
+  desenharAuraLendaria(px,py);
   if(comboAbates<15&&!adrenalina)return;
   const nivel=comboAbates>=60?3:comboAbates>=30?2:comboAbates>=15?1:0;
   const cor=adrenalina?'248,113,113':nivel===3?'240,171,252':nivel===2?'251,146,60':'253,224,71';
@@ -2202,29 +2144,25 @@ function desenharItens(camX,camY){
 }
 
 function desenharCenario(camX,camY){
-  // Gradiente de profundidade do chão
   const gradChao=ctx.createLinearGradient(0,0,0,H);
   if(capitulo===4){gradChao.addColorStop(0,'rgba(69,26,3,.55)');gradChao.addColorStop(1,'rgba(0,0,0,.25)');}
   else if(capitulo===3){gradChao.addColorStop(0,'rgba(68,64,60,.5)');gradChao.addColorStop(1,'rgba(0,0,0,.3)');}
-  else{gradChao.addColorStop(0,'rgba(20,83,45,.5)');gradChao.addColorStop(1,'rgba(2,20,10,.45)');}
+  else{const ceu=mundo?mundo.bioma.ceu:['rgba(20,83,45,.5)','rgba(2,20,10,.45)'];gradChao.addColorStop(0,ceu[0]);gradChao.addColorStop(1,ceu[1]);}
   ctx.fillStyle=gradChao;ctx.fillRect(-W,-H,W*3,H*3);
   const cel=190;
-  const coresChao=capitulo===4?['rgba(154,52,18,.28)','rgba(41,15,2,.4)']:capitulo===3?['rgba(120,113,108,.28)','rgba(28,25,23,.42)']:['rgba(34,197,94,.14)','rgba(4,47,26,.5)'];
+  const coresChao=capitulo===4?['rgba(154,52,18,.28)','rgba(41,15,2,.4)']:capitulo===3?['rgba(120,113,108,.28)','rgba(28,25,23,.42)']:(mundo?mundo.bioma.chao:['rgba(34,197,94,.14)','rgba(4,47,26,.5)']);
   const decoracoes=[];
   for(let i=-1;i<W/(zoom*cel)+2;i++)for(let j=-1;j<H/(zoom*cel)+2;j++){
     const gx=Math.floor(camX/cel)+i,gy=Math.floor(camY/cel)+j;
     const p=pseudoAleatorio(gx,gy),p2=pseudoAleatorio(gy,gx+7);
     const wx=gx*cel+p*130,wy=gy*cel+p2*130;
-    // Manchas orgânicas do chão
     ctx.fillStyle=coresChao[(gx+gy)%2===0?0:1];
     ctx.beginPath();ctx.ellipse(wx-camX,wy-camY,70+p*55,32+p2*26,p*3,0,7);ctx.fill();
-    // Textura fina: pontinhos de grama/terra
     ctx.fillStyle=capitulo>=3?'rgba(214,211,209,.16)':'rgba(134,239,172,.2)';
     for(let k=0;k<7;k++){
       const tx=wx+((p*997+k*53)%150)-75,ty=wy+((p2*887+k*37)%110)-55;
       ctx.fillRect(tx-camX,ty-camY,2.5,2.5);
     }
-    // Tufos de grama desenhados
     ctx.strokeStyle=capitulo>=3?'rgba(168,162,158,.55)':'rgba(74,222,128,.6)';ctx.lineWidth=2;ctx.lineCap='round';
     for(let k=0;k<4;k++){
       const tx=wx+((p*613+k*41)%120)-60,ty=wy+((p2*521+k*29)%90)-45;
@@ -2236,17 +2174,15 @@ function desenharCenario(camX,camY){
     }
     if(p>0.66)decoracoes.push({x:wx+40,y:wy+30,p});
   }
-  // Decorações com profundidade (ordenadas por Y, desenhadas atrás dos personagens)
   decoracoes.sort((a,b)=>a.y-b.y);
   for(let di=0;di<decoracoes.length;di++){const d=decoracoes[di];if(qualidade<0.6&&di%2)continue;
     const x=d.x-camX,y=d.y-camY;
     if(capitulo===4){if(d.p>0.8)desenharPedra(x,y,0.9);else{ctx.fillStyle='rgba(249,115,22,.75)';ctx.beginPath();ctx.arc(x,y,3.5,0,7);ctx.fill();}}
     else if(capitulo===3){if(d.p>0.78)desenharPedra(x,y,1);else desenharArbusto(x,y,0.75);}
-    else if(d.p>0.88)desenharPinheiro(x,y,0.85,'#166534','#14532d');
+    else if(d.p>0.88)desenharDecoracaoProcedural(x,y,d.p);
     else if(d.p>0.78)desenharArbusto(x,y,0.95);
     else desenharPedra(x,y,0.8);
   }
-  // Vaga-lumes / brasas flutuando
   for(let k=0;k<Math.floor(26*qualidade);k++){
     const fx=((k*173+tempo*14)%(W+80))-40;
     const fy=((k*97+Math.sin(tempo*0.8+k)*22)%(H+40))-20;
@@ -2261,9 +2197,7 @@ function desenharArqueiro3D(x,y,escala,tempoAnim,anguloMira,morto){
   const bob=Math.sin(tempoAnim*11)*2.2*escala;
   const passo=Math.sin(tempoAnim*13)*7*escala;
   ctx.save();ctx.translate(x,y+bob);ctx.scale(escala,escala);
-  // Sombra no chão (profundidade)
   ctx.fillStyle='rgba(0,0,0,.38)';ctx.beginPath();ctx.ellipse(0,30-bob/escala,20,7,0,0,7);ctx.fill();
-  // Pernas animadas (botas)
   ctx.strokeStyle='#3f2d1d';ctx.lineWidth=7;ctx.lineCap='round';
   ctx.beginPath();ctx.moveTo(-4,8);ctx.lineTo(-6+passo,26);ctx.stroke();
   ctx.beginPath();ctx.moveTo(5,8);ctx.lineTo(7-passo,26);ctx.stroke();
@@ -2278,7 +2212,6 @@ function desenharArqueiro3D(x,y,escala,tempoAnim,anguloMira,morto){
   ctx.beginPath();ctx.moveTo(-11,-16);ctx.quadraticCurveTo(-19,8,-13+Math.sin(tempoAnim*6)*2,22);
   ctx.quadraticCurveTo(0,27,13+Math.cos(tempoAnim*6)*2,22);ctx.quadraticCurveTo(19,8,11,-16);
   ctx.quadraticCurveTo(0,-21,-11,-16);ctx.fill();
-  // Torso com luz e sombra (cilindro)
   const gradTorso=ctx.createLinearGradient(-10,0,10,0);
   gradTorso.addColorStop(0,visual.cor[0]);gradTorso.addColorStop(0.35,visual.cor[1]);gradTorso.addColorStop(0.6,visual.cor[2]);gradTorso.addColorStop(1,visual.cor[0]);
   ctx.fillStyle=gradTorso;
@@ -2300,13 +2233,11 @@ function desenharArqueiro3D(x,y,escala,tempoAnim,anguloMira,morto){
   // Cinto e fivela dourada
   ctx.fillStyle='#78350f';ctx.fillRect(-10,5,20,5);
   ctx.fillStyle='#facc15';ctx.fillRect(-3,5.5,6,4);
-  // Aljava nas costas com flechas
   ctx.save();ctx.rotate(0.5);ctx.fillStyle='#92400e';ctx.fillRect(-16,-20,7,22);
   ctx.strokeStyle='#d6d3d1';ctx.lineWidth=2;
   for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(-14.5+i*2.6,-20);ctx.lineTo(-15.5+i*2.6,-29);ctx.stroke();
     ctx.fillStyle='#f87171';ctx.beginPath();ctx.moveTo(-15.5+i*2.6,-29);ctx.lineTo(-18+i*2.6,-24);ctx.lineTo(-13+i*2.6,-24);ctx.fill();}
   ctx.restore();
-  // Braço do arco apontando para o alvo
   const mx=Math.cos(anguloMira),my=Math.sin(anguloMira);
   ctx.strokeStyle='#a16207';ctx.lineWidth=6;
   ctx.beginPath();ctx.moveTo(6,-10);ctx.lineTo(6+mx*17,-8+my*17);ctx.stroke();
@@ -2322,7 +2253,6 @@ function desenharArqueiro3D(x,y,escala,tempoAnim,anguloMira,morto){
   ctx.beginPath();ctx.moveTo(-4,0);ctx.lineTo(17,0);ctx.stroke();
   ctx.fillStyle='#facc15';ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(15,-3.4);ctx.lineTo(15,3.4);ctx.fill();
   ctx.restore();
-  // Cabeça com capuz (esfera com luz)
   const gradCabeca=ctx.createRadialGradient(-4,-27,2,0,-22,14);
   gradCabeca.addColorStop(0,'#fde68a');gradCabeca.addColorStop(0.55,'#f59e0b');gradCabeca.addColorStop(1,'#92400e');
   ctx.fillStyle=gradCabeca;ctx.beginPath();ctx.arc(0,-22,10.5,0,7);ctx.fill();
@@ -2343,7 +2273,7 @@ function desenharArqueiro3D(x,y,escala,tempoAnim,anguloMira,morto){
 function desenharMonstro(e,x,y){
   const r=e.raio,fase=tempo*10+e.x*0.07+e.y*0.05,bob=Math.abs(Math.sin(fase))*-3.2,espreme=1+Math.sin(fase*2)*0.07;
   const cores={goblin:['#e879f9','#701a75'],orc:['#f87171','#7f1d1d'],morcego:['#7e57c2','#311b92'],xama:['#a855f7','#581c87'],barril:['#b45309','#451a03'],elite:['#facc15','#854d0e'],copia:['#c084fc','#581c87'],dragaozinho:['#f97316','#7c2d12'],aranha:['#44403c','#0c0a09']};
-  const cor=cores[e.tipo]||cores.goblin;
+  const cor=e.corProcedural||cores[e.tipo]||cores.goblin;
   ctx.save();ctx.translate(x,y+bob);ctx.scale(2-espreme,espreme);
   if(e.tipo==='morcego'){
     const asa=Math.sin(tempo*22+e.x)*0.7;
@@ -2352,12 +2282,10 @@ function desenharMonstro(e,x,y){
       ctx.beginPath();ctx.moveTo(4,-2);ctx.quadraticCurveTo(r*1.5,-r*0.9,r*1.7,r*0.1);
       ctx.quadraticCurveTo(r*1.1,r*0.1,r*0.9,r*0.55);ctx.quadraticCurveTo(r*0.5,r*0.2,4,r*0.4);ctx.fill();ctx.restore();}
   }
-  // Corpo com volume (esfera iluminada)
   const grad=ctx.createRadialGradient(-r*0.35,-r*0.45,r*0.15,0,0,r*1.15);
   grad.addColorStop(0,cor[0]);grad.addColorStop(1,cor[1]);
   ctx.fillStyle=grad;ctx.beginPath();ctx.ellipse(0,0,r*0.92,r,0,0,7);ctx.fill();
   ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=2.4;ctx.stroke();
-  // Bracinhos balançando ao correr
   if(e.tipo==='goblin'||e.tipo==='orc'||e.tipo==='elite'||e.tipo==='xama'){
     ctx.strokeStyle=cor[1];ctx.lineWidth=r*0.3;ctx.lineCap='round';
     for(const lado of[-1,1]){const bal=Math.sin(fase+(lado>0?3.14:0))*r*0.35;
@@ -2407,7 +2335,6 @@ function desenharMonstro(e,x,y){
   const piscando=Math.sin(tempo*1.7+e.x)>0.96;
   if(piscando){ctx.strokeStyle='#1c1917';ctx.lineWidth=2.4;
     for(const lado of[-1,1]){ctx.beginPath();ctx.moveTo(lado*r*0.42-r*0.14,-r*0.18);ctx.lineTo(lado*r*0.42+r*0.14,-r*0.18);ctx.stroke();}}
-  // Olhos vermelhos brilhantes
   if(e.tipo!=='barril'){
     ctx.fillStyle='#ef4444';ctx.shadowColor='#ef4444';ctx.shadowBlur=7;
     ctx.beginPath();ctx.arc(-r*0.34,-r*0.18,Math.max(2.2,r*0.13),0,7);ctx.arc(r*0.34,-r*0.18,Math.max(2.2,r*0.13),0,7);ctx.fill();
@@ -2426,7 +2353,6 @@ function desenharMonstro(e,x,y){
 
 function desenhar(){
   if(jogador&&(!isFinite(jogador.x)||!isFinite(jogador.y))){jogador.x=0;jogador.y=0;camSuaveX=null;camSuaveY=null;}
-  // Céu clareia conforme a noite avança (10 minutos = amanhecer)
   const progresso=Math.min(1,tempo/600);
   const lua=tempo>=480&&tempo<510;const r=Math.floor((lua||capitulo===4?64:7)+progresso*55),g=Math.floor((capitulo===4?12:19)+progresso*55),b=Math.floor(12+progresso*35);
   ctx.fillStyle='rgb('+r+','+g+','+b+')';ctx.fillRect(0,0,W,H);
@@ -2440,7 +2366,7 @@ function desenhar(){
   const camY=camSuaveY-(H/zoom)/2+(Math.random()-0.5)*tremor;
   ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.save();ctx.translate(W/2,H/2);ctx.scale(zoom,zoom);ctx.translate(-W/(2*zoom),-H/(2*zoom));
-  desenharCenario(camX,camY);
+  desenharCenario(camX,camY);desenharLimiteMundo(camX,camY);
   if(jogando&&tempo<520){
     for(let faixa=0;faixa<3;faixa++){
       ctx.beginPath();
@@ -2477,12 +2403,12 @@ function desenhar(){
     if(e.chefe){
       ctx.font=(e.raio*0.72)+'px serif';
       ctx.fillText({gorg:'🧌',bruxa:'🧙‍♀️',cavaleiro:'🎃',vharok:'🐉'}[e.tipo]||'👺',e.x-camX,e.y-camY-e.raio*0.55+Math.sin(tempo*9+e.x*0.05)*2.4);
-      // Aura ameaçadora pulsante
       ctx.strokeStyle='rgba(239,68,68,'+(0.35+0.3*Math.sin(tempo*7))+')';ctx.lineWidth=4;
       ctx.beginPath();ctx.arc(e.x-camX,e.y-camY,e.raio+10+Math.sin(tempo*7)*4,0,7);ctx.stroke();
     }
     if(e.pisca>0){ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.arc(e.x-camX,e.y-camY,e.raio+4,0,7);ctx.fill();}
     if(e.vida<e.vidaMax){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(e.x-camX-16,e.y-camY-e.raio-10,32,5);ctx.fillStyle='#ef4444';ctx.fillRect(e.x-camX-16,e.y-camY-e.raio-10,32*Math.max(0,e.vida/e.vidaMax),5);}
+    desenharStatusInimigo(e,camX,camY);
   }
   if(capitulo===3)for(const a of armadilhasPerto(jogador.x,jogador.y)){
     ctx.beginPath();ctx.arc(a.x-camX,a.y-camY,a.raio,0,7);
@@ -2498,15 +2424,16 @@ function desenhar(){
   for(const p of particulas){ctx.fillStyle=p.cor;ctx.beginPath();ctx.globalAlpha=Math.max(0,Math.min(1,p.vida*2));ctx.arc(p.x-camX,p.y-camY,p.tamanho||3,0,7);ctx.fill();ctx.globalAlpha=1;}
   // Rowan
   const px=jogador.x-camX,py=jogador.y-camY;
-  // Aura de luz que cresce com o nível
   const auraR=52;
   const gradA=ctx.createRadialGradient(px,py,4,px,py,auraR);
   gradA.addColorStop(0,'rgba(250,204,21,.28)');gradA.addColorStop(1,'rgba(250,204,21,0)');
   ctx.fillStyle=gradA;ctx.beginPath();ctx.arc(px,py,auraR,0,7);ctx.fill();desenharAuraCombo(px,py);
+  ctx.strokeStyle='rgba(253,224,71,'+(0.55+0.25*Math.sin(tempo*5))+')';ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.ellipse(px,py+24,24,8,0,0,7);ctx.stroke();
   if(jogador.invencivel>0&&Math.floor(tempo*18)%2===0)ctx.globalAlpha=0.45;
   const alvoMira=alvoMaisProximo();
   const anguloMira=alvoMira?Math.atan2(alvoMira.y-jogador.y,alvoMira.x-jogador.x):0;
-  ctx.globalAlpha=invisivel>0?0.32:1;desenharArqueiro3D(px,py,1,tempo,anguloMira,jogador.vida<=0);ctx.globalAlpha=1;
+  ctx.globalAlpha=invisivel>0?0.5:1;desenharArqueiro3D(px,py,1,tempo,anguloMira,jogador.vida<=0);ctx.globalAlpha=1;
   if(jogador2){ctx.font='42px serif';ctx.fillText(jogador2.caido?'😵':'🧝',jogador2.x-camX,jogador2.y-camY);
     ctx.font='bold 13px system-ui';ctx.fillStyle='#bae6fd';ctx.fillText('J2 ❤️'+Math.max(0,Math.ceil(jogador2.vida)),jogador2.x-camX,jogador2.y-camY-34);
     if(jogador2.caido)ctx.fillText('revivendo '+Math.round((jogador2.revivendo||0)/2.5*100)+'%',jogador2.x-camX,jogador2.y-camY+38);}
@@ -2565,7 +2492,6 @@ function desenhar(){
     ctx.font='bold '+Math.round(Math.min(34,W/16))+'px Georgia,serif';
     ctx.fillStyle='rgba(254,226,226,'+a+')';ctx.fillText(cartaoChefe.texto,W/2,H*0.34+38);
   }
-  // Indicadores de borda: chefe e baú fora da tela
   const indicadores=[];
   if(chefeAtual)indicadores.push({x:chefeAtual.x,y:chefeAtual.y,icone:'☠️',cor:'#ef4444'});
   if(bau)indicadores.push({x:bau.x,y:bau.y,icone:'🎁',cor:'#facc15'});
@@ -2613,7 +2539,6 @@ function laco(agora){
   desenhar();
   requestAnimationFrame(laco);
 }
-// Estado inicial só para desenhar o fundo atrás do menu
 jogador={x:0,y:0,raio:18,vida:100,vidaMax:100,nivel:1,xp:0,xpProximo:9,rolarRecarga:0,invencivel:0};
 let economia=!!perfil.economia;if(economia)qualidade=0.4;$('bateriaBtn').textContent='🔋 Economia: '+(economia?'ligada':'desligada');$('bateriaBtn').onclick=()=>{economia=!economia;perfil.economia=economia;salvarPerfil();qualidade=economia?0.4:1;$('bateriaBtn').textContent='🔋 Economia: '+(economia?'ligada':'desligada');};
 conforto=perfil.conforto||0;$('acessBtn').textContent='♿ Conforto: '+CONFORTOS[conforto];if(conforto===3)document.body.style.fontSize='19px';

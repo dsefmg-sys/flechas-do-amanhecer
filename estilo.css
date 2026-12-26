@@ -1,0 +1,85 @@
+
+  *{box-sizing:border-box} html,body{margin:0;height:100%;overflow:hidden;background:#07130c;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#e7f5ec}
+  #tela{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  #hud{position:fixed;top:env(safe-area-inset-top);left:0;right:0;padding:6px 8px;pointer-events:none;text-shadow:0 1px 3px #000;opacity:.92}
+  #barraXp{height:6px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.25)}
+  #xp{height:100%;width:0%;background:linear-gradient(90deg,#f59e0b,#fde047,#fff7cc);box-shadow:0 0 12px rgba(250,204,21,.85);transition:width .15s}
+  #comboHud{display:inline-block;color:#fdba74;transition:transform .12s ease;text-shadow:0 0 10px rgba(249,115,22,.8)}
+  #linha{display:flex;justify-content:flex-start;gap:12px;margin-top:4px;font-weight:700;font-size:12px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
+  #barraVida{height:8px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.25);margin-top:4px;max-width:220px}
+  #vida{height:100%;width:100%;background:#22c55e;transition:width .15s}
+  .painel{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;background:rgba(3,10,6,.72);padding:10px;z-index:5;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .caixa{width:min(560px,100%);margin:auto;background:rgba(8,30,18,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(250,204,21,.35);border-radius:22px;padding:18px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
+  h1{margin:0 0 8px;font-size:34px;font-family:Georgia,serif;letter-spacing:.5px;background:linear-gradient(180deg,#fef9c3,#facc15 55%,#b45309);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px rgba(250,204,21,.35))} p{color:#b7d8c2;line-height:1.55}
+  button.principal{background:linear-gradient(180deg,#fde047,#f59e0b);color:#422006;border:0;border-radius:14px;padding:15px 26px;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 6px 24px rgba(245,158,11,.45),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .12s ease,box-shadow .12s ease;animation:pulsoBotao 2.2s ease-in-out infinite}
+  button.principal:active{transform:scale(.96)}
+  @keyframes pulsoBotao{0%,100%{box-shadow:0 6px 24px rgba(245,158,11,.4)}50%{box-shadow:0 6px 36px rgba(245,158,11,.75)}}
+  button.sec{background:#14532d;color:#e7f5ec;border:1px solid #22c55e;border-radius:12px;padding:11px 16px;font-weight:800;cursor:pointer}
+  @media(max-width:560px){h1{font-size:26px}.caixa{padding:14px}.caixa p{font-size:14px;line-height:1.4;margin:8px 0}button.sec{padding:10px 8px;font-size:14px}}
+  .carta{background:#122f1d;border:2px solid #22c55e;border-radius:18px;padding:18px 14px;cursor:pointer;color:#e7f5ec;text-align:center}
+  .carta:hover{background:#1a4229;transform:translateY(-2px)} .carta .icone{font-size:38px} .carta b{display:block;margin:8px 0 4px;font-size:17px} .carta span{color:#b7d8c2;font-size:14px;line-height:1.4}
+  #botoes{position:fixed;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));z-index:4;
+    background:rgba(4,18,10,.72);border:1px solid rgba(250,204,21,.35);border-radius:16px;padding:7px;backdrop-filter:blur(8px)}
+  #especiais{display:grid;grid-template-columns:repeat(5,56px);gap:6px;justify-content:center}
+  .efeitoBtn{position:relative;width:56px;height:56px;min-height:56px;border-radius:10px;border:2px solid #555;
+    background:#111;color:#fff;font-size:25px;cursor:pointer;overflow:hidden;padding:0;touch-action:manipulation}
+  .efeitoBtn .preenche{position:absolute;left:0;right:0;bottom:0;height:100%;opacity:.38;pointer-events:none}
+  .efeitoBtn .iconeEfeito{position:relative;z-index:2;display:block;line-height:52px}
+  .efeitoBtn .recargaNum{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;
+    font-size:19px;font-weight:900;color:#fff;text-shadow:0 1px 4px #000;pointer-events:none}
+  .efeitoBtn .tecla{position:absolute;top:2px;left:5px;z-index:3;font-size:10px;font-weight:900;color:#fde68a;text-shadow:0 1px 3px #000}
+  .efeitoBtn.recargando .iconeEfeito{filter:grayscale(1) brightness(.55)}
+  .efeitoBtn.pronto{box-shadow:0 0 14px currentColor;animation:pulsoEfeito 1.1s ease-in-out infinite}
+  @keyframes pulsoEfeito{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  #frascoBtn{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));z-index:4;
+    width:64px;height:64px;border-radius:14px;border:2px solid #f87171;background:rgba(69,10,10,.85);
+    color:#fff;font-size:20px;font-weight:900;cursor:pointer}
+  #rolar{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:4;
+    width:72px;height:72px;border-radius:14px;border:2px solid #facc15;background:rgba(20,83,45,.88);color:#fff;font-size:30px;cursor:pointer}
+  @media(max-width:560px){#especiais{grid-template-columns:repeat(5,50px)}.efeitoBtn{width:50px;height:50px;min-height:50px;font-size:22px}
+    .efeitoBtn .iconeEfeito{line-height:46px}#rolar{width:62px;height:62px}}
+  @media(orientation:landscape){
+    #botoes{left:auto;right:max(8px,env(safe-area-inset-right));bottom:auto;top:50%;
+      transform:translateY(-50%);padding:6px;background:rgba(4,18,10,.55)}
+    #especiais{grid-template-columns:repeat(2,52px);gap:6px}
+    .efeitoBtn{width:52px;height:52px;min-height:52px;font-size:23px}
+    .efeitoBtn .iconeEfeito{line-height:48px}
+    #rolar{right:max(14px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));
+      width:64px;height:64px;background:rgba(20,83,45,.78)}
+    #hud{right:132px;opacity:.88}
+    #missaoHud{max-width:62vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #topoBotoes{top:34px;right:132px;opacity:.72}
+    #topoBotoes button{min-height:40px;padding:4px 8px;font-size:13px}
+  }
+  @media(orientation:landscape) and (max-height:430px){
+    #especiais{grid-template-columns:repeat(2,46px);gap:5px}
+    .efeitoBtn{width:46px;height:46px;min-height:46px;font-size:20px}
+    .efeitoBtn .iconeEfeito{line-height:42px}
+    #rolar{width:56px;height:56px}
+  }
+  #topoBotoes{position:fixed;right:8px;top:40px;display:flex;gap:6px;z-index:4;opacity:.85}
+  #topoBotoes button{padding:6px 10px;font-size:14px}
+  .oculto{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+button.sec{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 14px rgba(0,0,0,.35)}/*brilhoBotao*/
+.caixa,.cartao{box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14)}/*bordaViva*/
+button{min-height:52px;touch-action:manipulation}/*botao52*/
+
+  /* P1 polimento: interface vidro dourado */
+  button{transition:transform .08s ease,filter .15s ease,box-shadow .15s ease}
+  button:active{transform:scale(.96)}
+  .sec{background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04));
+    border:1px solid rgba(253,224,71,.35);box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+  .sec:active{filter:brightness(1.25)}
+  #hud,#missaoHud{background:linear-gradient(160deg,rgba(6,40,24,.72),rgba(3,20,12,.62));
+    border:1px solid rgba(253,224,71,.28);border-radius:14px;backdrop-filter:blur(6px);
+    box-shadow:0 6px 18px rgba(0,0,0,.4);padding:6px 10px}
+  #xpBarra,#vidaBarra{border-radius:99px;box-shadow:inset 0 2px 5px rgba(0,0,0,.6),0 0 10px rgba(74,222,128,.35)}
+  #xpPreenchimento{background:linear-gradient(90deg,#22c55e,#a3e635,#fde047)}
+  #vidaPreenchimento{background:linear-gradient(90deg,#dc2626,#f87171,#fca5a5)}
+  #chefeHud{background:linear-gradient(160deg,rgba(69,10,10,.8),rgba(30,5,5,.75));
+    border:1px solid rgba(248,113,113,.55);border-radius:14px;backdrop-filter:blur(6px);
+    box-shadow:0 6px 20px rgba(0,0,0,.5),0 0 18px rgba(220,38,38,.35);padding:6px 12px}
+  #chefeVidaPreenchimento{background:linear-gradient(90deg,#7f1d1d,#dc2626,#fb923c)}
+  .caixa{box-shadow:0 18px 50px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.2)}
+  .especialBtn{box-shadow:0 4px 12px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35)}

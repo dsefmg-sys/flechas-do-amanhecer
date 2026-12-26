@@ -104,6 +104,7 @@ function verificarCombinacoes(){
   for(const combinacao of COMBINACOES){
     if(combinacao.tem()&&!temCombinacao(combinacao.id)){
       combinacoesAtivas.push(combinacao.id);
+      registrarNaColecao(combinacao);
       anunciar('✨ COMBINAÇÃO DESPERTOU: '+combinacao.icone+' '+combinacao.nome+' — '+combinacao.desc,combinacao.cor);
       explosaoDeRecompensa(jogador.x,jogador.y,combinacao.cor,56);
       aneis.push({x:jogador.x,y:jogador.y,raio:16,max:240,cor:'rgba(240,171,252,',vida:0.9});
@@ -111,4 +112,139 @@ function verificarCombinacoes(){
       if(typeof navigator!=='undefined'&&navigator.vibrate)navigator.vibrate([25,40,25]);
     }
   }
+  verificarFormaLendaria();
+}
+
+// C9: forma lendária da build completa, conforme o estilo de upgrade.
+const FORMAS_LENDARIAS={
+  equilibrado:{icone:'🌅',nome:'Lenda do Amanhecer',cor:'#fde047'},
+  agressivo:{icone:'⚔️',nome:'Deus da Guerra',cor:'#f87171'},
+  defensivo:{icone:'🛡️',nome:'Guardião Eterno',cor:'#7dd3fc'},
+  arcano:{icone:'🔮',nome:'Arquimago da Aurora',cor:'#c084fc'},
+  veloz:{icone:'💨',nome:'Sombra do Vento',cor:'#a7f3d0'},
+  sortudo:{icone:'🍀',nome:'Favorito da Fortuna',cor:'#a3e635'}
+};
+function verificarFormaLendaria(){
+  if(formaLendaria||!jogador)return;
+  const elementos=['fogo','gelo','raio','veneno','vento'].filter(t=>jogador.armas[t]).length;
+  const pontos=Object.values(atributos).reduce((a,b)=>a+b,0);
+  if(combinacoesAtivas.length<5||elementos<3||pontos<18)return;
+  formaLendaria=estiloAtual().id;
+  formaTimer=0.5;
+  armadura=5;
+  jogador.dano*=1.25;
+  jogador.vidaMax+=30;
+  jogador.vida=Math.min(jogador.vidaMax,jogador.vida+30);
+  orbeDano*=1.35;
+  critBonus+=0.05;
+  escudo=Math.max(escudo,nivelMutacao('escudo')*28);
+  const forma=FORMAS_LENDARIAS[formaLendaria];
+  anunciar(forma.icone+' FORMA LENDÁRIA: '+forma.nome.toUpperCase()+'!',forma.cor);
+  cartaoChefe={texto:forma.icone+' '+forma.nome,vida:2.6};
+  explosaoDeRecompensa(jogador.x,jogador.y,forma.cor,90);
+  aneis.push({x:jogador.x,y:jogador.y,raio:24,max:340,cor:'rgba(253,224,71,',vida:1.1});
+  clarao=1;tremida=1;
+  nota(392,0.5,0.06,'triangle');nota(587,0.5,0.055,'sine');
+  nota(784,0.6,0.05,'sine');nota(1175,0.7,0.045,'triangle');
+  if(typeof navigator!=='undefined'&&navigator.vibrate)navigator.vibrate([60,50,60,50,120]);
+}
+
+function atualizarFormaLendaria(dt){
+  if(formaLendaria){
+    formaTimer-=dt;
+    if(formaTimer<=0){
+      formaTimer=5;
+      const forma=FORMAS_LENDARIAS[formaLendaria];
+      explosaoVisual(jogador.x,jogador.y,forma.cor,44,420);
+      aneis.push({x:jogador.x,y:jogador.y,raio:20,max:230,cor:'rgba(253,224,71,',vida:0.8});
+      for(const e of inimigos)if(e.vida>0&&Math.hypot(e.x-jogador.x,e.y-jogador.y)<235){
+        e.vida-=danoAtual()*1.6;e.pisca=0.16;
+        const a=Math.atan2(e.y-jogador.y,e.x-jogador.x);
+        e.x+=Math.cos(a)*46;e.y+=Math.sin(a)*46;
+      }
+      nota(523,0.3,0.045,'triangle');nota(784,0.34,0.04,'sine');
+    }
+  }
+}
+function desenharAuraLendaria(px,py){
+  if(formaLendaria){
+    const forma=FORMAS_LENDARIAS[formaLendaria];
+    const raioL=74+Math.sin(tempo*5)*6;
+    ctx.strokeStyle=forma.cor;ctx.lineWidth=4;ctx.globalAlpha=0.75;
+    ctx.beginPath();ctx.arc(px,py,raioL,0,7);ctx.stroke();
+    ctx.lineWidth=6;
+    for(let i=0;i<12;i++){
+      const inicio=-tempo*1.8+i*Math.PI/6;
+      ctx.beginPath();ctx.arc(px,py,raioL+10,inicio,inicio+0.3);ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+    ctx.font='26px serif';ctx.fillText(forma.icone,px,py-58+Math.sin(tempo*4)*3);
+  }
+}
+
+// C10: chefes leem a sua build e se adaptam — resistência, fraqueza e fúria.
+const OPOSTOS={fogo:'gelo',gelo:'fogo',raio:'veneno',veneno:'raio',vento:'fogo'};
+function adaptarChefe(chefe){
+  const elementos=['fogo','gelo','raio','veneno','vento']
+    .filter(t=>jogador.armas[t]).sort((a,b)=>jogador.armas[b]-jogador.armas[a]);
+  const dominante=elementos[0];
+  if(dominante){
+    chefe.resistencia=dominante;
+    chefe.fraqueza=OPOSTOS[dominante];
+  }
+  const adaptacoes=[];
+  if(dominante)adaptacoes.push('resiste a '+ARMAS[dominante].icone);
+  if(nivelMutacao('orbes')>=2){chefe.velocidade*=1.18;adaptacoes.push('caça os orbes');}
+  if(nivelMutacao('invisibilidade')){chefe.fareja=true;adaptacoes.push('fareja invisibilidade');}
+  if(combinacoesAtivas.length>=6){chefe.vida*=1.25;chefe.vidaMax*=1.25;adaptacoes.push('teme suas combinações');}
+  if(formaLendaria){
+    chefe.vida*=1.4;chefe.vidaMax*=1.4;chefe.dano*=1.25;chefe.velocidade*=1.12;
+    chefe.nome+=' ENRAIVECIDO';
+    adaptacoes.push('enraivecido pela forma lendária');
+  }
+  if(adaptacoes.length){
+    chefe.nome+=' · '+adaptacoes.join(' · ');
+    setTimeout(()=>anunciar('☠️ O chefe se adaptou: '+adaptacoes.join(' · ')+
+      (chefe.fraqueza?' — fraqueza: '+ARMAS[chefe.fraqueza].icone+' '+ARMAS[chefe.fraqueza].nome:''),'#fca5a5'),900);
+  }
+}
+
+// C11: coleção persistente — descobrir combinações novas rende ouro e progresso.
+function registrarNaColecao(combinacao){
+  if(!perfil.colecaoCombinacoes)perfil.colecaoCombinacoes=[];
+  if(perfil.colecaoCombinacoes.includes(combinacao.id))return;
+  perfil.colecaoCombinacoes.push(combinacao.id);
+  ouroExtra+=40;
+  salvarPerfil();
+  setTimeout(()=>anunciar('📖 NOVA NA COLEÇÃO ('+perfil.colecaoCombinacoes.length+'/'+
+    COMBINACOES.length+'): '+combinacao.nome+' +40 ouro','#fde047'),1200);
+}
+function mostrarColecao(){
+  const descobertas=perfil.colecaoCombinacoes||[];
+  document.getElementById('colecaoResumo').textContent=
+    descobertas.length+' de '+COMBINACOES.length+' combinações descobertas'+
+    (descobertas.length>=COMBINACOES.length?' — coleção completa! 🏆':' — faltam '+
+    (COMBINACOES.length-descobertas.length)+' para completar');
+  document.getElementById('colecaoBtn').textContent=
+    '📖 Coleção '+descobertas.length+'/'+COMBINACOES.length;
+  const caixa=document.getElementById('colecaoItens');
+  caixa.innerHTML=COMBINACOES.map(combinacao=>{
+    const tem=descobertas.includes(combinacao.id);
+    return '<div style="background:rgba(255,255,255,.06);border:1px solid '+
+      (tem?combinacao.cor:'rgba(255,255,255,.15)')+';border-radius:12px;padding:9px 12px;opacity:'+
+      (tem?'1':'0.55')+'"><b>'+(tem?combinacao.icone+' '+combinacao.nome:'❓ ???')+
+      '</b><br><span style="font-size:13px;color:#b7d8c2">'+
+      (tem?combinacao.desc:'ainda não despertou em nenhuma noite')+'</span></div>';
+  }).join('');
+}
+
+// C12: leitura visual — ícones de estado sobre o inimigo, sem custo pesado.
+function desenharStatusInimigo(e,camX,camY){
+  const estados=[];
+  if(e.queimando>0)estados.push('🔥');
+  if(e.lento>0)estados.push('❄️');
+  if(e.veneno>0)estados.push('☠️');
+  if(!estados.length)return;
+  ctx.font='13px serif';
+  ctx.fillText(estados.join(''),e.x-camX,e.y-camY-e.raio-20);
 }
