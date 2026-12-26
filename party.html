@@ -9,7 +9,8 @@ h1{font-family:Georgia,serif;filter:drop-shadow(0 3px 14px rgba(250,204,21,.4));
 .palavra{font-size:44px;font-weight:900;margin:8px 0}
 .proibidas{color:#fca5a5;font-size:20px;line-height:1.7}
 button{cursor:pointer;border:0;border-radius:14px;padding:15px 22px;font-size:17px;font-weight:800;margin:6px;box-shadow:0 4px 16px rgba(0,0,0,.35)}
-.principal{background:linear-gradient(180deg,#fde047,#f59e0b);color:#422006}
+.principal{background:linear-gradient(180deg,#fde047,#f59e0b);color:#422006;box-shadow:0 8px 28px rgba(245,158,11,.5),inset 0 1px 0 rgba(255,255,255,.7);animation:pulso 2.2s ease-in-out infinite}
+@keyframes pulso{0%,100%{box-shadow:0 8px 24px rgba(245,158,11,.4)}50%{box-shadow:0 8px 40px rgba(245,158,11,.8)}}
 .sec{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.08));color:#fff;border:1px solid rgba(255,255,255,.15)}
 .tempo{font-size:56px;font-weight:900}
 input{font-size:20px;padding:13px;border-radius:12px;border:1px solid #555;background:#17102b;color:#fff;text-align:center;width:min(320px,90%)}
@@ -20,6 +21,7 @@ input{font-size:20px;padding:13px;border-radius:12px;border:1px solid #555;backg
 button{transition:transform .1s ease}button:active{transform:scale(.95)}
 </style></head><body>
 <h1>🎉 Party Games</h1>
+<p style="margin:-6px 0 10px;color:#fde68a;font-weight:700;letter-spacing:2px;font-size:13px">50 JOGOS · 1 SALA · MUITA RISADA</p>
 <div id="inicio" class="cartao">
  <p><input id="buscaJogo" placeholder="🔎 Buscar jogo..."></p>
 <p>
