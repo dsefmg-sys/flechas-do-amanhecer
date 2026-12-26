@@ -1,5 +1,5 @@
 // Flechas do Amanhecer — funciona offline depois da primeira visita
-const CACHE = 'flechas-v36';
+const CACHE = 'flechas-v37';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './manifest.json','./capa.webp','./party.html','./party-capa.webp','./jogos.html','./mundo.js','./estilo.css','./atributos.js','./combinacoes.js'])).then(() => self.skipWaiting()));
 });

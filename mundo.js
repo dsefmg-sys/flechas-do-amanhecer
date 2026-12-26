@@ -26,7 +26,9 @@ const ASSINATURAS=[
   {elemento:'gelo',nome:'Geada Eterna',cor:'#7dd3fc'},
   {elemento:'raio',nome:'Fúria Elétrica',cor:'#fde047'},
   {elemento:'veneno',nome:'Peçonha Real',cor:'#a3e635'},
-  {elemento:'vento',nome:'Corte do Vendaval',cor:'#e2e8f0'}
+  {elemento:'vento',nome:'Corte do Vendaval',cor:'#e2e8f0'},
+  {elemento:'luz',nome:'Aurora Viva',cor:'#fef08a'},
+  {elemento:'sombra',nome:'Noite Faminta',cor:'#c084fc'}
 ];
 let mundo=null;
 function rngSemente(semente){

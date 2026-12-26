@@ -31,7 +31,7 @@ const COMBINACOES=[
   {id:'laminasVento',icone:'🌪️🪃',nome:'Lâminas de Vento',cor:'#e2e8f0',desc:'ricochetes de vento empurram a horda',
     tem:()=>jogador.armas.vento&&nivelMutacao('ricochete')},
   {id:'orbesElementais',icone:'🔮🌈',nome:'Orbes Elementais',cor:'#c084fc',desc:'orbes atiram mais rápido com os elementos da build',
-    tem:()=>nivelMutacao('orbes')&&['fogo','gelo','raio','veneno','vento'].filter(tipo=>jogador.armas[tipo]).length>=2},
+    tem:()=>nivelMutacao('orbes')&&['fogo','gelo','raio','veneno','vento','luz','sombra'].filter(tipo=>jogador.armas[tipo]).length>=2},
   {id:'combustaoToxica',icone:'🔥☠️',nome:'Combustão Tóxica',cor:'#a3e635',desc:'queimando + envenenado explode em nuvem tóxica',
     tem:()=>jogador.armas.fogo&&jogador.armas.veneno},
   {id:'choqueTermico',icone:'❄️🔥',nome:'Choque Térmico',cor:'#fda4af',desc:'congelado + queimando estilhaça com dano brutal',
@@ -89,7 +89,7 @@ const COMBINACOES=[
   {id:'vorticePlasma',icone:'🔥⚡🌀',nome:'Vórtice de Plasma',cor:'#f0abfc',desc:'projéteis em espiral de fogo e raio explodem ao acertar',
     tem:()=>jogador.armas.fogo&&jogador.armas.raio&&nivelMutacao('espiral')},
   {id:'pesteGelada',icone:'❄️☠️🪐',nome:'Anel da Peste Gelada',cor:'#a5f3fc',desc:'lâminas orbitais envenenam e congelam',
-    tem:()=>jogador.armas.gelo&&jogador.armas.veneno&&nivelMutacao('orbitais')},
+    tem:()=>jogador.armas.gelo&&jogador.armas.veneno&&nivelMutacao('orbital')},
   {id:'tempestadeApocaliptica',icone:'🌪️🔥🌧️',nome:'Tempestade Apocalíptica',cor:'#fb923c',desc:'chuva passiva deixa campos de chamas',
     tem:()=>jogador.armas.vento&&jogador.armas.fogo&&nivelMutacao('chuva')},
   {id:'trindadeSombria',icone:'👻🛡️🔮',nome:'Trindade Sombria',cor:'#c4b5fd',desc:'invisível e escudado, os orbes causam dano triplo',
@@ -97,7 +97,13 @@ const COMBINACOES=[
   {id:'olhoDestino',icone:'🦅🎯💥',nome:'Olho do Destino',cor:'#fde047',desc:'precisão alta faz críticos ricochetearem para outro monstro',
     tem:()=>reliquias.includes('falcao')&&atributos.precisao>=5&&nivelMutacao('bifurcacao')},
   {id:'coracaoNevoa',icone:'🫀🌫️🛡️',nome:'Coração da Névoa',cor:'#fca5a5',desc:'escudo quebrado cura e te deixa invisível',
-    tem:()=>reliquias.includes('coracao')&&reliquias.includes('nevoa')&&nivelMutacao('escudo')}
+    tem:()=>reliquias.includes('coracao')&&reliquias.includes('nevoa')&&nivelMutacao('escudo')},
+  {id:'eclipse',icone:'☀️🌑',nome:'Eclipse',cor:'#f0abfc',desc:'a luz detona espalhando medo da sombra',
+    tem:()=>jogador.armas.luz&&jogador.armas.sombra},
+  {id:'auroraEscudada',icone:'☀️🛡️',nome:'Aurora Escudada',cor:'#fef08a',desc:'detonar a marca de luz recarrega o escudo',
+    tem:()=>jogador.armas.luz&&nivelMutacao('escudo')},
+  {id:'mantoSombrio',icone:'🌑👻',nome:'Manto Sombrio',cor:'#c084fc',desc:'sombra drena mais e o medo dura mais',
+    tem:()=>jogador.armas.sombra&&nivelMutacao('invisibilidade')}
 ];
 function temCombinacao(id){return combinacoesAtivas.includes(id);}
 function verificarCombinacoes(){
@@ -126,7 +132,7 @@ const FORMAS_LENDARIAS={
 };
 function verificarFormaLendaria(){
   if(formaLendaria||!jogador)return;
-  const elementos=['fogo','gelo','raio','veneno','vento'].filter(t=>jogador.armas[t]).length;
+  const elementos=['fogo','gelo','raio','veneno','vento','luz','sombra'].filter(t=>jogador.armas[t]).length;
   const pontos=Object.values(atributos).reduce((a,b)=>a+b,0);
   if(combinacoesAtivas.length<5||elementos<3||pontos<18)return;
   formaLendaria=estiloAtual().id;
@@ -183,9 +189,9 @@ function desenharAuraLendaria(px,py){
 }
 
 // C10: chefes leem a sua build e se adaptam — resistência, fraqueza e fúria.
-const OPOSTOS={fogo:'gelo',gelo:'fogo',raio:'veneno',veneno:'raio',vento:'fogo'};
+const OPOSTOS={fogo:'gelo',gelo:'fogo',raio:'veneno',veneno:'raio',vento:'fogo',luz:'sombra',sombra:'luz'};
 function adaptarChefe(chefe){
-  const elementos=['fogo','gelo','raio','veneno','vento']
+  const elementos=['fogo','gelo','raio','veneno','vento','luz','sombra']
     .filter(t=>jogador.armas[t]).sort((a,b)=>jogador.armas[b]-jogador.armas[a]);
   const dominante=elementos[0];
   if(dominante){
@@ -244,7 +250,51 @@ function desenharStatusInimigo(e,camX,camY){
   if(e.queimando>0)estados.push('🔥');
   if(e.lento>0)estados.push('❄️');
   if(e.veneno>0)estados.push('☠️');
+  if(e.marcadoLuz>0)estados.push('☀️');
+  if(e.medo>0)estados.push('🌑');
   if(!estados.length)return;
   ctx.font='13px serif';
   ctx.fillText(estados.join(''),e.x-camX,e.y-camY-e.raio-20);
+}
+
+// E2: luz e sombra como armas proprias (sem poluir: marca/medo sao icones pequenos).
+function aplicarElementoE2(f,e,danoFinal){
+  if(f.tipo==='luz'){
+    if(e.marcadoLuz>0){
+      e.marcadoLuz=0;
+      const raio=92+nivelMutacao('area')*24;
+      aneis.push({x:e.x,y:e.y,raio:10,max:raio,cor:'rgba(254,240,138,',vida:0.45});
+      if(qualidade>0.45)explosaoVisual(e.x,e.y,'#fef08a',14,240);
+      for(const outro of inimigos)if(outro!==e&&outro.vida>0&&Math.hypot(outro.x-e.x,outro.y-e.y)<raio+outro.raio){
+        outro.vida-=f.dano*0.85;outro.pisca=0.12;
+        if(temCombinacao('eclipse'))outro.medo=Math.max(outro.medo||0,outro.chefe?0.8:2);
+      }
+      const escudoMax=nivelMutacao('escudo')*28;
+      if(temCombinacao('auroraEscudada')&&escudoMax>0)escudo=Math.min(escudoMax,escudo+10);
+      else jogador.vida=Math.min(jogador.vidaMax,jogador.vida+1.2);
+      nota(1760,0.22,0.04,'sine',null,2349);
+    }else e.marcadoLuz=3.5;
+  }else if(f.tipo==='sombra'){
+    const manto=temCombinacao('mantoSombrio');
+    e.medo=Math.max(e.medo||0,(e.chefe?0.8:2.2)*(manto?1.6:1));
+    const dreno=Math.min(manto?4:2.2,danoFinal*(manto?0.06:0.035));
+    jogador.vida=Math.min(jogador.vidaMax,jogador.vida+dreno);
+    if(e.marcadoLuz>0&&temCombinacao('eclipse')){e.marcadoLuz=0;e.vida-=f.dano*1.2;
+      textos.push({x:e.x,y:e.y-40,texto:'☀️🌑 ECLIPSE!',cor:'#f0abfc',vida:0.9,critico:true});}
+  }
+}
+function desenharProjetilE2(f){
+  if(f.tipo==='luz'){
+    ctx.strokeStyle='#fef08a';ctx.lineWidth=2.4;ctx.lineCap='round';
+    for(let i=0;i<8;i++){const a=i*Math.PI/4+tempo*7;
+      ctx.beginPath();ctx.moveTo(Math.cos(a)*7,Math.sin(a)*7);
+      ctx.lineTo(Math.cos(a)*13,Math.sin(a)*13);ctx.stroke();}
+    ctx.fillStyle='#fffbeb';ctx.beginPath();ctx.arc(0,0,6.5,0,7);ctx.fill();
+    ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(0,0,3.6,0,7);ctx.fill();
+  }else{
+    ctx.fillStyle='#1e1033';ctx.strokeStyle='#c084fc';ctx.lineWidth=2.2;
+    ctx.beginPath();ctx.arc(0,0,9,0,7);ctx.fill();ctx.stroke();
+    ctx.fillStyle='rgba(192,132,252,.85)';
+    ctx.beginPath();ctx.arc(3.5,0,6.5,0,7);ctx.fill();
+  }
 }
