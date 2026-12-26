@@ -474,7 +474,7 @@ $('genVoltar').onclick=()=>mostrar('sala');
 let iaLigada=false,iaPontos=0;
 const IA_FALAS=['🤖 Zeca IA: acertei essa!','🤖 Zeca IA: quase! Minha vez de novo.','🤖 Zeca IA: boa! Você é rápido.','🤖 Zeca IA: hmm, essa foi difícil.','🤖 Zeca IA: ponto pra mim!','🤖 Zeca IA: vamos, próxima!'];
 $('iaBtn').onclick=()=>{iaLigada=!iaLigada;$('iaBtn').textContent=iaLigada?'🤖 IA ligada (toque pra desligar)':'🤖 IA joga comigo';$('iaFala').textContent=iaLigada?'🤖 Zeca IA entrou! Joga que eu acompanho e pontuo.':'';};
-setInterval(()=>{if(iaLigada&&!$('generico').classList.contains('oculto')&&Math.random()<0.55){iaPontos++;$('iaFala').textContent=IA_FALAS[Math.floor(Math.random()*IA_FALAS.length)]+' (IA: '+iaPontos+' pts)';bip(660);}},6000);
+setInterval(()=>{if(iaLigada&&!$('generico').classList.contains('oculto')&&Math.random()<(iaPontos>genConta?0.35:0.65)){iaPontos++;$('iaFala').textContent=IA_FALAS[Math.floor(Math.random()*IA_FALAS.length)]+' (IA: '+iaPontos+' pts)';bip(660);}},6000);
 $('jogoIto').onclick=()=>{jogoEscolhido='ito';$('iconeJogo').textContent='🔢';$('nomeJogo').textContent='Ito';$('descJogo').textContent='Cada um recebe um número secreto de 1 a 100, dá uma dica, e o grupo ordena as dicas sem revelar os números!';};
 const TEMAS_ITO=['Coisas gostosas de comer','Coisas assustadoras','Tamanhos de animais','Coisas quentes','Filmes bons','Coisas barulhentas','Lugares pra viajar','Coisas pesadas','Superpoderes úteis','Coisas fofas','Cheiros bons','Coisas rápidas','Comidas de festa','Animais fofos','Coisas que dão medo','Profissões legais','Lugares bonitos','Coisas caras','Brinquedos','Coisas geladas','Músicas animadas','Coisas úteis em casa'];
 let meuNumero=0,meuNumero2=0,itoDesafio=false;
