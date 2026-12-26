@@ -31,6 +31,8 @@ button{transition:transform .1s ease}button:active{transform:scale(.95)}
 <button class="sec" id="jogoIto">🔢 Ito</button>
 <button class="sec" id="jogoArtista">🎨 Artista Falso</button>
 <button class="sec" id="jogoInsider">🔍 Insider</button>
+<a href="index.html" style="text-decoration:none"><button class="sec" type="button">🏹 Flechas do Amanhecer</button></a>
+<div id="extrasBotoes" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px"></div>
 </div>
 <div style="font-size:52px" id="iconeJogo">🚫</div>
  <h2 id="nomeJogo">Não Pode!</h2>
@@ -144,7 +146,17 @@ const CARTAS=[
 ['PIANO',['tecla','tocar','clássico','preto']],['DESERTO',['areia','calor','camelo','seco']],
 ['SUPER-HERÓI',['capa','poder','salvar','máscara']],['CIRCO',['palhaço','picadeiro','mágica','lona']],
 ['VULCÃO',['lava','erupção','montanha','fogo']],['ABRAÇO',['carinho','braço','apertar','amizade']],
-['SONHO',['dormir','cama','imaginar','noite']],['ESTRELA',['céu','brilhar','noite','cinco pontas']]
+['SONHO',['dormir','cama','imaginar','noite']],['ESTRELA',['céu','brilhar','noite','cinco pontas']],
+['BRASIL',['país','verde','futebol','samba']],['PRAÇA',['banco','parque','brincar','árvore']],
+['CHURRASCO',['carne','brasa','festa','espeto']],['PIPOCA DOCE',['cinema','açúcar','vermelha','milho']],
+['MOTORISTA',['carro','volante','rua','dirigir']],['PROFESSOR',['escola','aula','quadro','ensinar']],
+['GUARDA-CHUVA',['chuva','abrir','molhar','cabo']],['ELEVADOR',['subir','prédio','botão','andar']],
+['SANDUÍCHE',['pão','recheio','lanche','queijo']],['BIBLIOTECA',['livro','silêncio','ler','estante']],
+['CIRCO',['palhaço','lona','mágica','picadeiro']],['FOGUEIRA',['fogo','lenha','fumaça','acampamento']],
+['MERCADO',['compra','carrinho','caixa','prateleira']],['PRAIA DESERTA',['ilha','sozinho','areia','mar']],
+['SUPER-HERÓI',['capa','poder','salvar','máscara']],['DINOSSAURO',['extinto','fóssil','réptil','gigante']],
+['VIAGEM',['mala','estrada','hotel','férias']],['ANIVERSÁRIO',['bolo','vela','parabéns','presente']],
+['FUTEBOL DE BOTÃO',['mesa','botão','jogar','gol']],['CASA NA ÁRVORE',['madeira','subir','criança','galho']]
 ];
 let sala='',souDicas=false,ordem=[],indice=0,pontos=0,puladas=0,fimEm=0,timer=null,timeDaVez='azul',placar={azul:0,vermelho:0},audio=null;
 const $=id=>document.getElementById(id);
@@ -175,9 +187,10 @@ const MANUAIS={
 function montarTroca(){
   const nomes={naopode:'🚫 Não Pode',fluxo:'🌊 Fluxo',ito:'🔢 Ito',quem:'🎭 Quem Sou Eu',mimica:'🤐 Mímica',provavel:'👉 Provável',impostor:'🕵️ Impostor',artista:'🎨 Artista Falso',insider:'🔍 Insider'};
   $('trocaJogo').innerHTML='';
+  for(const id of Object.keys(EXTRAS))nomes[id]=EXTRAS[id].icone+' '+EXTRAS[id].nome;
   for(const id of Object.keys(nomes)){
     const b=document.createElement('button');b.className='sec';b.textContent=nomes[id];
-    b.onclick=()=>{jogoEscolhido=id;$('manual').innerHTML=MANUAIS[id];registrar('Jogo trocado para '+nomes[id]);bip(660);};
+    b.onclick=()=>{jogoEscolhido=id;$('manual').innerHTML=MANUAIS[id]||('📖 <b>'+nomes[id]+'</b> '+(GENERICOS[id]?GENERICOS[id].desc:''));registrar('Jogo trocado para '+nomes[id]);bip(660);};
     $('trocaJogo').appendChild(b);
   }
   $('manual').innerHTML=MANUAIS[jogoEscolhido]||'';
@@ -274,9 +287,39 @@ const GENERICOS={
  insider:{icone:'🔍',nome:'Insider',desc:'Um jogador sabe a palavra secreta e guia as perguntas sem se entregar. O grupo adivinha a palavra e depois descobre quem era o Insider!',acao:'🗳️ Votar',itens:['Chocolate','Futebol','Praia','Celular','Escola','Cachorro','Pizza','Avião','Música','Floresta','Relógio','Banana'],conta:'Rodadas'},
  impostor:{icone:'🕵️',nome:'Impostor',desc:'Todos recebem a mesma palavra, menos um impostor com palavra parecida. Conversem e descubram quem blefa!',acao:'🗳️ Votar',itens:['Praia / Piscina','Café / Chá','Futebol / Futsal','Cinema / Teatro','Cachorro / Lobo','Pizza / Lasanha','Avião / Helicóptero','Escola / Faculdade','Neve / Gelo','Violão / Guitarra','Rei / Príncipe','Rio / Lago'],conta:'Rodadas'}
 };
+
+const EXTRAS={
+ rimas:{icone:'🎤',nome:'Batalha de Rimas',desc:'A palavra aparece e cada um rima sem travar. Repetiu ou hesitou, saiu!',acao:'✅ Rimou!',conta:'Rimas',itens:['Coração','Festa','Praia','Amor','Futebol','Chocolate','Viagem','Amizade','Verão','Dança']},
+ umapalavra:{icone:'🧩',nome:'História em 1 Palavra',desc:'Cada jogador diz UMA palavra por vez e a história nasce. Quem quebrar o sentido perde vida!',acao:'✅ Próximo',conta:'Palavras',itens:['Era','uma','vez','um','dragão','que','adorava','pipoca','mas','tinha','medo','de']},
+ descreva:{icone:'🙊',nome:'Descreva Sem Falar',desc:'Descreva só com gestos e sons, sem palavras. O grupo adivinha!',acao:'✅ Acertaram!',conta:'Acertos',itens:['Elefante','Helicóptero','Escova de dentes','Pipoca estourando','Robô dançando','Gato tomando banho','Máquina de lavar','Tubarão','Palhaço','Foguete']},
+ soletrando:{icone:'🔠',nome:'Soletrando Maluco',desc:'Soletre a palavra de trás pra frente, sem errar. Errou, recomeça!',acao:'✅ Acertou!',conta:'Acertos',itens:['Borboleta','Chocolate','Arco-íris','Bicicleta','Elefante','Geladeira','Paralelepípedo','Otorrinolaringologista']},
+ categoria:{icone:'🗂️',nome:'Categoria Maluca',desc:'Fale itens da categoria um por vez, sem repetir. Travou, perdeu!',acao:'✅ Falou!',conta:'Itens',itens:['Frutas','Animais','Cidades do Brasil','Comidas de festa','Profissões','Filmes','Times de futebol','Coisas vermelhas','Instrumentos','Doces']},
+ verdades:{icone:'🤥',nome:'Duas Verdades e Uma Mentira',desc:'Cada um conta 3 frases sobre si: 2 verdades, 1 mentira. O grupo vota na mentira!',acao:'🗳️ Votar',conta:'Rodadas',itens:['Conte suas 3 frases!','Sua vez de blefar!','Capricha na mentira!']},
+ eununca:{icone:'🙈',nome:'Eu Nunca',desc:'Leia a frase: quem já fez, abaixa um dedo. Último com dedos vence!',acao:'➡️ Próxima',conta:'Rodadas',itens:['Eu nunca dormi numa festa','Eu nunca comi pizza no café da manhã','Eu nunca fingi estar no celular pra evitar alguém','Eu nunca cantei no chuveiro como se fosse show','Eu nunca esqueci o nome de alguém que acabei de conhecer','Eu nunca comi o último pedaço escondido','Eu nunca dancei sozinho em casa','Eu nunca mandei mensagem pra pessoa errada']},
+ verdade:{icone:'🎲',nome:'Verdade ou Desafio Leve',desc:'Escolha: responda a verdade ou cumpra o desafio leve. Sem vergonha!',acao:'✅ Cumpriu!',conta:'Rodadas',itens:['Verdade: qual seu maior mico?','Desafio: imite um animal por 10s','Verdade: o que você faria com 1 milhão?','Desafio: cante o refrão de uma música','Verdade: quem aqui você chamaria pra uma ilha deserta?','Desafio: fale com sotaque até a próxima rodada','Verdade: qual sua comida vergonha favorita?','Desafio: dance sem música por 15s']},
+ mestremandou:{icone:'👑',nome:'Mestre Mandou',desc:'Só obedeça se começar com Mestre mandou! Quem errar sai.',acao:'➡️ Próximo comando',conta:'Comandos',itens:['Mestre mandou pular','Mestre mandou bater palma','Girar','Mestre mandou sentar','Mestre mandou rir','Levantar a mão','Mestre mandou dançar','Mestre mandou congelar']},
+ estatua:{icone:'🗿',nome:'Estátua Musical',desc:'Dance enquanto a música toca; quando parar, congele! Quem mexer sai.',acao:'🎵 Parou!',conta:'Rodadas',itens:['Dancem!','Mexendo!','Congelou?']},
+ telefone:{icone:'📞',nome:'Telefone Sem Fio',desc:'Sussurre a frase no ouvido do próximo. O último fala em voz alta!',acao:'➡️ Próxima frase',conta:'Rodadas',itens:['O gato comeu o bolo de cenoura','A vovó dançou forró na feira','O foguete pousou no quintal','Três tigres tristes comeram trigo','A bicicleta do palhaço perdeu a roda']},
+ som:{icone:'🔊',nome:'Adivinhe o Som',desc:'Um jogador faz o som sem mostrar; o grupo adivinha o que é!',acao:'✅ Acertaram!',conta:'Acertos',itens:['Chuva','Motor de carro','Gato miando','Pipoca estourando','Sino','Cavalo galopando','Telefone tocando','Ondas do mar']},
+ musica:{icone:'🎵',nome:'Qual é a Música?',desc:'Cante ou assobie só o refrão, sem falar o título. Quem adivinhar primeiro pontua!',acao:'✅ Acertaram!',conta:'Acertos',itens:['Parabéns pra você','Atirei o pau no gato','Ciranda cirandinha','Marcha soldado','O sapo não lava o pé','Borboletinha']},
+ desenha:{icone:'✏️',nome:'Desenha e Adivinha',desc:'Desenhe no papel ou no celular sem escrever letras. O grupo chuta!',acao:'✅ Acertaram!',conta:'Acertos',itens:['Castelo','Tubarão','Bicicleta','Árvore de Natal','Robô','Praia','Dragão','Avião']},
+ pose:{icone:'📸',nome:'Pose pra Foto',desc:'Todos fazem a pose ao mesmo tempo pra foto. A mais engraçada vence!',acao:'📸 Foto!',conta:'Fotos',itens:['Super-heróis','Estátuas','Careta máxima','Astros do rock','Pinguins','Zumbis dançando']},
+ olhares:{icone:'👀',nome:'Duelo de Olhares',desc:'Dois jogadores se encaram sem rir nem piscar. Quem rir primeiro perde!',acao:'🏆 Venceu!',conta:'Duelos',itens:['Olho no olho!','Sem rir!','Quem pisca primeiro?']},
+ quemdise:{icone:'💬',nome:'Quem Disse Isso?',desc:'Leia a frase famosa e o grupo adivinha quem disse. Vale blefar!',acao:'✅ Acertaram!',conta:'Acertos',itens:['Ser ou não ser, eis a questão','Eu tenho um sonho','Penso, logo existo','A imaginação é mais importante que o conhecimento']},
+ mimidupla:{icone:'👯',nome:'Mímica em Dupla',desc:'Dois jogadores imitam juntos a cena. O grupo adivinha!',acao:'✅ Acertaram!',conta:'Acertos',itens:['Remando um barco','Dançando tango','Empurrando um carro','Jogando tênis','Carregando um piano','Pescando um peixe enorme']},
+ relampago:{icone:'⚡',nome:'Palavra Relâmpago',desc:'Diga uma palavra que comece com a última letra da anterior. Sem travar!',acao:'✅ Falou!',conta:'Palavras',itens:['Comece com: CASA','Comece com: PRAIA','Comece com: FESTA','Comece com: AMOR','Comece com: SOL']},
+ contagem:{icone:'🔢',nome:'Contagem Coletiva',desc:'Contem até 20 em grupo, um número por pessoa, sem combinar. Falaram juntos? Recomeça!',acao:'🎉 Chegaram lá!',conta:'Vitórias',itens:['Contem até 20!','Agora até 30!','De trás pra frente, do 20 ao 1!']}
+};
+Object.assign(GENERICOS,EXTRAS);
+
 for(const id of Object.keys(GENERICOS)){
   const btn=$('jogo'+id.charAt(0).toUpperCase()+id.slice(1));
   if(btn)btn.onclick=()=>{jogoEscolhido=id;$('iconeJogo').textContent=GENERICOS[id].icone;$('nomeJogo').textContent=GENERICOS[id].nome;$('descJogo').textContent=GENERICOS[id].desc;};
+}
+for(const id of Object.keys(EXTRAS)){
+  const b=document.createElement('button');b.className='sec';b.textContent=EXTRAS[id].icone+' '+EXTRAS[id].nome;
+  b.onclick=()=>{jogoEscolhido=id;$('iconeJogo').textContent=EXTRAS[id].icone;$('nomeJogo').textContent=EXTRAS[id].nome;$('descJogo').textContent=EXTRAS[id].desc;};
+  $('extrasBotoes').appendChild(b);
 }
 let genIndice=0,genConta=0;
 function comecarGenerico(){
@@ -301,7 +344,7 @@ $('genAcao').onclick=()=>proximoGenerico(true);
 $('genPular').onclick=()=>proximoGenerico(false);
 $('genVoltar').onclick=()=>mostrar('sala');
 $('jogoIto').onclick=()=>{jogoEscolhido='ito';$('iconeJogo').textContent='🔢';$('nomeJogo').textContent='Ito';$('descJogo').textContent='Cada um recebe um número secreto de 1 a 100, dá uma dica, e o grupo ordena as dicas sem revelar os números!';};
-const TEMAS_ITO=['Coisas gostosas de comer','Coisas assustadoras','Tamanhos de animais','Coisas quentes','Filmes bons','Coisas barulhentas','Lugares pra viajar','Coisas pesadas','Superpoderes úteis','Coisas fofas','Cheiros bons','Coisas rápidas'];
+const TEMAS_ITO=['Coisas gostosas de comer','Coisas assustadoras','Tamanhos de animais','Coisas quentes','Filmes bons','Coisas barulhentas','Lugares pra viajar','Coisas pesadas','Superpoderes úteis','Coisas fofas','Cheiros bons','Coisas rápidas','Comidas de festa','Animais fofos','Coisas que dão medo','Profissões legais','Lugares bonitos','Coisas caras','Brinquedos','Coisas geladas','Músicas animadas','Coisas úteis em casa'];
 let meuNumero=0,meuNumero2=0,itoDesafio=false;
 function comecarIto(){
   $('temaIto').textContent=TEMAS_ITO[Math.floor(Math.random()*TEMAS_ITO.length)];
