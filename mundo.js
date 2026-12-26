@@ -263,3 +263,5 @@ function atualizarBotaoFrasco(){
   botao.style.opacity=cargas>0?'1':'0.4';
   botao.style.boxShadow=cargas>0?'0 0 14px rgba(248,113,113,.8)':'none';
 }
+
+function resumoComboTeste(){return{combo:comboAbates,marcos:Object.keys(marcosCombo).length};}
