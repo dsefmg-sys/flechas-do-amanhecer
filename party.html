@@ -4,13 +4,13 @@
 <title>🎉 Party Games — Não Pode!</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#3b1d6e,#0b0618 60%);color:#fff;min-height:100dvh;padding:18px;text-align:center}
-h1{font-family:Georgia,serif;background:linear-gradient(180deg,#fef9c3,#facc15,#b45309);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:34px}
-.cartao{background:rgba(255,255,255,.07);backdrop-filter:blur(8px);animation:entra .35s ease;border:1px solid rgba(250,204,21,.4);border-radius:22px;padding:22px;max-width:520px;margin:14px auto;box-shadow:0 20px 60px rgba(0,0,0,.55)}
+h1{font-family:Georgia,serif;filter:drop-shadow(0 3px 14px rgba(250,204,21,.4));background:linear-gradient(180deg,#fef9c3,#facc15,#b45309);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:34px}
+.cartao{background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04));backdrop-filter:blur(10px);animation:entra .35s ease;border:1px solid rgba(250,204,21,.45);box-shadow:0 24px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18);border:1px solid rgba(250,204,21,.4);border-radius:22px;padding:22px;max-width:520px;margin:14px auto;box-shadow:0 20px 60px rgba(0,0,0,.55)}
 .palavra{font-size:44px;font-weight:900;margin:8px 0}
 .proibidas{color:#fca5a5;font-size:20px;line-height:1.7}
-button{cursor:pointer;border:0;border-radius:14px;padding:15px 22px;font-size:17px;font-weight:800;margin:6px}
+button{cursor:pointer;border:0;border-radius:14px;padding:15px 22px;font-size:17px;font-weight:800;margin:6px;box-shadow:0 4px 16px rgba(0,0,0,.35)}
 .principal{background:linear-gradient(180deg,#fde047,#f59e0b);color:#422006}
-.sec{background:rgba(255,255,255,.12);color:#fff}
+.sec{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.08));color:#fff;border:1px solid rgba(255,255,255,.15)}
 .tempo{font-size:56px;font-weight:900}
 input{font-size:20px;padding:13px;border-radius:12px;border:1px solid #555;background:#17102b;color:#fff;text-align:center;width:min(320px,90%)}
 #qr{background:#fff;padding:12px;border-radius:16px;width:240px;height:240px}
@@ -22,6 +22,7 @@ button{transition:transform .1s ease}button:active{transform:scale(.95)}
 <h1>🎉 Party Games</h1>
 <div id="inicio" class="cartao">
  <p><input id="buscaJogo" placeholder="🔎 Buscar jogo..."></p>
+<p><button class="sec" id="soFavoritos">⭐ Só favoritos</button> <button class="sec" id="favoritarAtual">☆ Favoritar jogo atual</button> <button class="principal" id="surpreenda">🎲 Surpreenda-me!</button></p>
 <div id="gradeJogos" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
 <button class="sec" id="jogoNaoPode">🚫 Não Pode!</button>
 <button class="sec" id="jogoFluxo">🌊 Segue o Fluxo</button>
@@ -328,6 +329,33 @@ $('buscaJogo').oninput=()=>{
   document.querySelectorAll('#gradeJogos button, #extrasBotoes button').forEach(b=>{
     b.style.display=b.textContent.toLowerCase().includes(q)?'':'none';
   });
+};
+let favoritos=JSON.parse(localStorage.getItem('partyFavoritos')||'[]'),filtrandoFav=false;
+$('favoritarAtual').onclick=()=>{
+  if(favoritos.includes(jogoEscolhido))favoritos=favoritos.filter(f=>f!==jogoEscolhido);
+  else favoritos.push(jogoEscolhido);
+  localStorage.setItem('partyFavoritos',JSON.stringify(favoritos));
+  $('favoritarAtual').textContent=favoritos.includes(jogoEscolhido)?'⭐ Favoritado':'☆ Favoritar jogo atual';
+  bip(990);
+};
+$('soFavoritos').onclick=()=>{
+  filtrandoFav=!filtrandoFav;
+  $('soFavoritos').textContent=filtrandoFav?'⭐ Mostrando favoritos':'⭐ Só favoritos';
+  document.querySelectorAll('#gradeJogos button, #extrasBotoes button').forEach(b=>{
+    if(!filtrandoFav){b.style.display='';return;}
+    const nome=b.textContent.toLowerCase();
+    const ehFav=favoritos.some(f=>{const g=GENERICOS[f];return g&&nome.includes(g.nome.toLowerCase());});
+    b.style.display=ehFav?'':'none';
+  });
+};
+$('surpreenda').onclick=()=>{
+  const ids=Object.keys(GENERICOS);
+  const id=ids[Math.floor(Math.random()*ids.length)];
+  jogoEscolhido=id;
+  $('iconeJogo').textContent=GENERICOS[id].icone;
+  $('nomeJogo').textContent=GENERICOS[id].nome;
+  $('descJogo').textContent=GENERICOS[id].desc;
+  bip(770);setTimeout(()=>bip(990),120);
 };
 let genIndice=0,genConta=0;
 function comecarGenerico(){
