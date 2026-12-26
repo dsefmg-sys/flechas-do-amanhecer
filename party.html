@@ -23,6 +23,7 @@ button{min-height:52px;touch-action:manipulation;transition:transform .1s ease}b
 h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px rgba(245,158,11,.45))}/*tituloBrilho*/
 .caixa,.cartao{box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14)}/*bordaViva*/
 </style></head><body>
+<nav id="navFixa" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px"><button class="sec" id="navInicio">🏠 Início</button><button class="sec" id="navSala">🚪 Minha sala</button><a href="jogos.html" style="text-decoration:none"><button class="sec" type="button">🎮 Hub</button></a></nav>
 <h1>🎉 Party Games</h1>
 <p style="margin:-6px 0 10px;color:#fde68a;font-weight:700;letter-spacing:2px;font-size:13px">50 JOGOS · 1 SALA · MUITA RISADA · v4</p>
 <div id="inicio" class="cartao">
@@ -193,7 +194,7 @@ const CARTAS=[
 ];
 let sala='',souDicas=false,ordem=[],indice=0,pontos=0,puladas=0,fimEm=0,timer=null,timeDaVez='azul',placar={azul:0,vermelho:0},audio=null;
 const $=id=>document.getElementById(id);
-window.addEventListener('load',()=>{const ct=$('criarTopo'),et=$('entrarTopo');if(ct)ct.onclick=()=>{$('nome').value=$('nomeTopo').value;$('criar').click();};const st=$('sortearTopo');if(st)st.onclick=()=>$('surpreenda').click();if(et)et.onclick=()=>{$('nome').value=$('nomeTopo').value;$('codigo').value=$('codigoTopo').value;$('entrar').click();};});
+window.addEventListener('load',()=>{const ni=$('navInicio'),ns=$('navSala');if(ni)ni.onclick=()=>mostrar('inicio');if(ns)ns.onclick=()=>{if(sala)mostrar('sala');else{mostrar('inicio');alert('Você ainda não está numa sala. Crie ou entre numa!');}};const ct=$('criarTopo'),et=$('entrarTopo');if(ct)ct.onclick=()=>{$('nome').value=$('nomeTopo').value;$('criar').click();};const st=$('sortearTopo');if(st)st.onclick=()=>$('surpreenda').click();if(et)et.onclick=()=>{$('nome').value=$('nomeTopo').value;$('codigo').value=$('codigoTopo').value;$('entrar').click();};});
 function embaralhar(semente){
   let s=semente;const rnd=()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648;};
   const a=CARTAS.map((_,i)=>i);
