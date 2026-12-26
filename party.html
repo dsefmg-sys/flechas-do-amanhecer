@@ -59,6 +59,7 @@ h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:te
 <div style="font-size:52px" id="iconeJogo">🚫</div>
  <h2 id="nomeJogo">Não Pode!</h2>
  <p id="descJogo">Um jogador dá as dicas sem falar a palavra nem as proibidas. O time tenta adivinhar antes do tempo acabar!</p>
+ <p><button class="principal" id="jogarAgora">▶ Jogar: Não Pode!</button></p>
  <p style="display:none"><input id="nome" placeholder="Seu nome"></p>
  <p>
  <button class="sec" id="modoRelogio">⏱️ Contra o relógio</button>
@@ -102,6 +103,7 @@ h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:te
    <div style="font-size:64px">🤔</div>
    <p style="font-size:20px">Ouça as dicas e grite o palpite!<br>A palavra está só na tela de quem dá as dicas.</p>
  </div>
+ <p><button class="sec" id="voltarJogo">← Voltar à sala</button></p>
 </div>
 <div id="fluxo" class="cartao oculto">
  <p style="font-size:15px;color:#c4b5fd">🌊 Tema da rodada</p>
@@ -111,6 +113,7 @@ h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:te
  <button class="principal" id="passeiFluxo">✅ Falei! Próximo</button>
  <button class="sec" id="traveiFluxo">💥 Travei</button>
  <p id="vidasFluxo" style="font-size:20px"></p>
+ <p><button class="sec" id="voltarFluxo">← Voltar à sala</button></p>
 </div>
 <div id="generico" class="cartao oculto">
  <div style="font-size:56px" id="genIcone">🎭</div>
@@ -238,6 +241,7 @@ function mostrar(id){
   else{if(id!=='jogo'){clearInterval(timer);timer=null;}if(id!=='fluxo'){clearInterval(timerFluxo);timerFluxo=null;}if(id!=='generico'){clearInterval(genTimer);genTimer=null;}}
   for(const x of['inicio','sala','jogo','fim','fluxo','generico','ito'])$(x).classList.toggle('oculto',x!==id);
   const ns=$('navSala');if(ns)ns.style.borderColor=sala?'rgba(250,204,21,.65)':'';
+  try{window.scrollTo(0,0);}catch(e){}
 }
 function renderizarHistorico(){
   const hist=safeJSON('partyHistorico',[]);
@@ -267,13 +271,30 @@ let favoritos=safeJSON('partyFavoritos',[]);
 function atualizarBotaoFavorito(){
   $('favoritarAtual').textContent=favoritos.includes(jogoEscolhido)?'⭐ Favoritado':'☆ Favoritar jogo atual';
 }
-function selecionarJogo(id){
+function codigoAleatorio(){
+  const alfabeto='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  return Array.from({length:5},()=>alfabeto[Math.floor(Math.random()*alfabeto.length)]).join('');
+}
+function garantirSala(){
+  if(!sala)abrirSala(codigoAleatorio(),true,true);
+}
+function iniciarJogoAtual(){
+  garantirSala();
+  if(jogoEscolhido==='fluxo')comecarFluxo();
+  else if(jogoEscolhido==='ito')comecarIto();
+  else if(GENERICOS[jogoEscolhido])comecarGenerico();
+  else comecarRodada();
+}
+function selecionarJogo(id,iniciar){
   const info=infoJogo(id);if(!info)return;
   jogoEscolhido=id;
   $('iconeJogo').textContent=info.icone;
   $('nomeJogo').textContent=info.nome;
   $('descJogo').textContent=info.desc;
+  if($('jogarAgora'))$('jogarAgora').textContent='▶ Jogar: '+info.nome;
+  if($('comecar'))$('comecar').textContent='▶ Começar: '+info.nome;
   atualizarBotaoFavorito();
+  if(iniciar)iniciarJogoAtual();
 }
 function montarTroca(){
   const nomes={naopode:'🚫 Não Pode!',fluxo:'🌊 Segue o Fluxo',ito:'🔢 Ito',quem:'🎭 Quem Sou Eu?',mimica:'🤐 Mímica',provavel:'👉 Mais Provável?',impostor:'🕵️ Impostor',artista:'🎨 Artista Falso',insider:'🔍 Insider'};
@@ -281,12 +302,12 @@ function montarTroca(){
   for(const id of Object.keys(GENERICOS))nomes[id]=GENERICOS[id].icone+' '+GENERICOS[id].nome;
   for(const id of Object.keys(nomes)){
     const b=document.createElement('button');b.className='sec';b.textContent=nomes[id];
-    b.onclick=()=>{selecionarJogo(id);$('manual').innerHTML=MANUAIS[id]||('📖 <b>'+esc(nomes[id])+'</b> '+esc(GENERICOS[id]?GENERICOS[id].desc:''));registrar('Jogo trocado para '+nomes[id]);bip(660);};
+    b.onclick=()=>{selecionarJogo(id,false);$('manual').innerHTML=MANUAIS[id]||('📖 <b>'+esc(nomes[id])+'</b> '+esc(GENERICOS[id]?GENERICOS[id].desc:''));registrar('Jogo trocado para '+nomes[id]);bip(660);};
     $('trocaJogo').appendChild(b);
   }
   $('manual').innerHTML=MANUAIS[jogoEscolhido]||'';
 }
-function abrirSala(codigo,dicas){
+function abrirSala(codigo,dicas,silencioso){
   sala=codigo;souDicas=dicas;
   $('codigoSala').textContent=sala;
   $('papel').textContent=souDicas?'jogador das dicas 🎤':'time que adivinha 🤔';
@@ -295,15 +316,13 @@ function abrirSala(codigo,dicas){
   $('qr').src='https://api.qrserver.com/v1/create-qr-code/?size=480x480&data='+encodeURIComponent(link);
   montarTroca();
   const cores=['#3b82f6','#ef4444','#22c55e','#f59e0b','#a855f7','#ec4899'];
-  const meuNome=($('nome').value||'Você').trim()||'Você';
+  const meuNome=($('nomeTopo').value||$('nome').value||'Você').trim()||'Você';
   $('mesa').innerHTML='<span style="background:'+cores[0]+';padding:8px 14px;border-radius:999px;font-weight:800">🟢 '+esc(meuNome)+(dicas?' 👑':'')+'</span><span style="background:rgba(255,255,255,.12);padding:8px 14px;border-radius:999px">⏳ esperando jogadores pelo QR…</span>';
   registrar('Mesa '+sala+' criada · aguardando jogadores');
-  mostrar('sala');
+  if(!silencioso)mostrar('sala');
 }
 $('criar').onclick=()=>{
-  const alfabeto='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-  const codigo=Array.from({length:5},()=>alfabeto[Math.floor(Math.random()*alfabeto.length)]).join('');
-  abrirSala(codigo,true);
+  abrirSala(codigoAleatorio(),true);
 };
 $('entrar').onclick=()=>{
   const codigo=$('codigo').value.trim().toUpperCase();
@@ -351,9 +370,9 @@ atualizarModo();
 $('jogoNaoPode').dataset.jogoId='naopode';
 $('jogoFluxo').dataset.jogoId='fluxo';
 $('jogoIto').dataset.jogoId='ito';
-$('jogoNaoPode').onclick=()=>selecionarJogo('naopode');
-$('jogoFluxo').onclick=()=>selecionarJogo('fluxo');
-$('jogoIto').onclick=()=>selecionarJogo('ito');
+$('jogoNaoPode').onclick=()=>selecionarJogo('naopode',true);
+$('jogoFluxo').onclick=()=>selecionarJogo('fluxo',true);
+$('jogoIto').onclick=()=>selecionarJogo('ito',true);
 const TEMAS=['Era uma vez um dragão que tinha medo de...','No meio da festa, de repente...','O cachorro pegou a chave e...','Quando abri a geladeira, encontrei...','O astronauta pousou e viu...','Minha avó ganhou na loteria e...','O pirata abriu o baú e dentro tinha...','À meia-noite, o relógio começou a...','O robô aprendeu a dançar e...','Na ilha deserta, só tinha...','O mágico errou o truque e...','Quando a chuva parou, apareceu...'];
 let vidas=3;
 function comecarFluxo(){
@@ -437,11 +456,11 @@ Object.assign(GENERICOS,EXTRAS2);
 const TODOS_IDS=['naopode','fluxo','ito',...Object.keys(GENERICOS)];
 for(const id of Object.keys(GENERICOS)){
   const btn=$('jogo'+id.charAt(0).toUpperCase()+id.slice(1));
-  if(btn){btn.dataset.jogoId=id;btn.onclick=()=>selecionarJogo(id);}
+  if(btn){btn.dataset.jogoId=id;btn.onclick=()=>selecionarJogo(id,true);}
 }
 for(const id of Object.keys({...EXTRAS,...EXTRAS2})){
   const b=document.createElement('button');b.className='sec';b.dataset.jogoId=id;b.textContent=GENERICOS[id].icone+' '+GENERICOS[id].nome;
-  b.onclick=()=>selecionarJogo(id);
+  b.onclick=()=>selecionarJogo(id,true);
   $('extrasBotoes').appendChild(b);
 }
 const CATEGORIAS={
@@ -475,8 +494,8 @@ $('soFavoritos').onclick=()=>{
 };
 $('surpreenda').onclick=()=>{
   const id=TODOS_IDS[Math.floor(Math.random()*TODOS_IDS.length)];
-  selecionarJogo(id);
   bip(770);setTimeout(()=>bip(990),120);
+  selecionarJogo(id,true);
 };
 document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{
   categoriaAtiva=b.dataset.cat;
@@ -549,13 +568,16 @@ $('revelarIto').onclick=()=>{$('numeroIto').textContent=$('numeroIto').textConte
 $('desafioIto').onclick=()=>{itoDesafio=!itoDesafio;$('desafioIto').textContent=itoDesafio?'🔥 Desafio ligado (2 números)':'🔥 Desafio: 2 números';comecarIto();};
 $('novoIto').onclick=comecarIto;
 $('voltarIto').onclick=()=>mostrar('sala');
-$('comecar').onclick=()=>jogoEscolhido==='fluxo'?comecarFluxo():jogoEscolhido==='ito'?comecarIto():GENERICOS[jogoEscolhido]?comecarGenerico():comecarRodada();
+$('voltarJogo').onclick=()=>mostrar('sala');
+$('voltarFluxo').onclick=()=>mostrar('sala');
+$('jogarAgora').onclick=iniciarJogoAtual;
+$('comecar').onclick=iniciarJogoAtual;
 $('deNovo').onclick=comecarRodada;
 $('trocarPapel').onclick=()=>{souDicas=!souDicas;$('papel').textContent=souDicas?'jogador das dicas 🎤':'time que adivinha 🤔';avisar('Papel trocado: agora você é '+(souDicas?'jogador das dicas.':'time que adivinha.'));mostrar('sala');};
 $('acertou').onclick=()=>{pontos++;indice++;$('pontos').textContent=pontos;bip(880);cartaAtual();};
 $('buzina').onclick=()=>{pontos=Math.max(0,pontos-1);indice++;$('pontos').textContent=pontos;bip(180);if(navigator.vibrate)navigator.vibrate(120);cartaAtual();};
 $('pular').onclick=()=>{puladas++;indice++;$('puladas').textContent=puladas;bip(330);cartaAtual();};
-atualizarBotaoFavorito();
+selecionarJogo(jogoEscolhido,false);
 renderizarHistorico();
 const params=new URLSearchParams(location.search);
 if(params.get('sala'))abrirSala(params.get('sala').toUpperCase(),false);
