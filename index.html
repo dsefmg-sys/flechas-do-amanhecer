@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Flechas do Amanhecer 🏹</title>
-<link rel="stylesheet" href="estilo.css?v=103">
+<link rel="stylesheet" href="estilo.css?v=104">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -64,7 +64,7 @@
       🔊 Efeitos <input type="range" id="volEfeitos" min="0" max="100" value="90" style="width:110px;vertical-align:middle"></p>
     </div>
     <p id="recordeMenu"></p>
-    <p id="statsMenu" style="font-size:13px"></p><p id="versaoMenu" style="font-size:11px;opacity:.6">v10.3 · P3 inimigos vivos: olhos que te encaram, corpo em dois tons e desenho leve</p>
+    <p id="statsMenu" style="font-size:13px"></p><p id="versaoMenu" style="font-size:11px;opacity:.6">v10.4 · E3 suportes: duração, execução, roubo de vida e eco de projétil</p>
   </div>
 </div>
 
@@ -105,9 +105,9 @@
   </div>
 </div>
 
-<script src="mundo.js?v=103"></script>
-<script src="atributos.js?v=103"></script>
-<script src="combinacoes.js?v=103"></script>
+<script src="mundo.js?v=104"></script>
+<script src="atributos.js?v=104"></script>
+<script src="combinacoes.js?v=104"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -791,6 +791,7 @@ function aplicarEfeito(f,e){
   if((f.tipo==='fogo'&&temCombinacao('campoChamas'))||(f.tipo==='gelo'&&temCombinacao('lagoGelo'))||
      (f.tipo==='veneno'&&temCombinacao('pantanoToxico')))criarZona(e.x,e.y,f.tipo);
   aplicarElementoE2(f,e,danoFinal); // E2 luz e sombra
+  if(typeof aplicarSuportes==='function')aplicarSuportes(f,e,danoFinal); // E3 suportes
   if(f.tipo==='vento'){const m=Math.hypot(e.x-jogador.x,e.y-jogador.y)||1;e.x+=(e.x-jogador.x)/m*46;e.y+=(e.y-jogador.y)/m*46;}
   if(f.tipo==='raio'){
     let atual=e;const atingidos=new Set([e]);
@@ -1171,7 +1172,11 @@ const MUTACOES={
   cone:{icone:'🔺',nome:'Cone de Guerra',max:3,cor:'#fdba74',desc:'leque largo de projéteis curtos a cada tiro'},
   anel:{icone:'⭕',nome:'Anel Radial',max:3,cor:'#67e8f9',desc:'anel de flechas explode ao redor de tempos em tempos'},
   linha:{icone:'➖',nome:'Linha Perfurante',max:3,cor:'#f8fafc',desc:'tiro central vira feixe que atravessa a horda'},
-  divide:{icone:'✂️',nome:'Divide ao Acertar',max:3,cor:'#f0abfc',desc:'projéteis se partem em filhos ao acertar'}
+  divide:{icone:'✂️',nome:'Divide ao Acertar',max:3,cor:'#f0abfc',desc:'projéteis se partem em filhos ao acertar'},
+  duracao:{icone:'⏳',nome:'Efeitos Duradouros',max:3,cor:'#fcd34d',desc:'queimadura, veneno, lentidão, medo e especiais duram mais'},
+  execucao:{icone:'⚔️',nome:'Execução',max:3,cor:'#f87171',desc:'monstros com pouca vida são executados no acerto'},
+  roubo:{icone:'🩸',nome:'Roubo de Vida',max:3,cor:'#fb7185',desc:'acertos drenam vida dos monstros pra você'},
+  eco:{icone:'🔁',nome:'Eco de Projétil',max:3,cor:'#a5b4fc',desc:'projéteis repetem o tiro instantes depois'}
 };
 
 function opcoesEvolucao(){

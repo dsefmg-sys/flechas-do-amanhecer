@@ -307,7 +307,8 @@ const DURACAO_ESPECIAL={chuva:2.6,tornado:4.5,nevasca:4,enxame:7,aurora:5};
 function iniciarEspecialDuracao(id){
   efeitosDuracao=efeitosDuracao.filter(e=>e.id!==id);
   if(efeitosDuracao.length>=4)efeitosDuracao.shift();
-  const ef={id,x:jogador.x,y:jogador.y,vida:DURACAO_ESPECIAL[id],total:DURACAO_ESPECIAL[id],
+  const durTotal=DURACAO_ESPECIAL[id]*(typeof multiplicadorDuracao==='function'?multiplicadorDuracao():1);
+  const ef={id,x:jogador.x,y:jogador.y,vida:durTotal,total:durTotal,
     tick:0,angulo:Math.random()*7,feixes:[],abelhas:null};
   if(id==='enxame'){
     ef.abelhas=[];
@@ -327,6 +328,7 @@ function alvoDoEfeito(x,y,alcance){
   return melhor;
 }
 function atualizarEspeciaisDuracao(dt){
+  atualizarSuportes(dt);
   for(const ef of efeitosDuracao){
     ef.vida-=dt;ef.tick-=dt;ef.angulo+=dt*3;
     if(ef.id==='chuva'){
@@ -454,3 +456,50 @@ function desenharEspeciaisDuracao(camX,camY){
     }
   }
 }
+
+
+// E3 suportes (v10.4): gemas de suporte estilo PoE — duração, execução,
+// roubo de vida e eco de projétil. Tetos próprios: bonito sem pesar.
+let ecosPendentes=[],rouboJanela=0,rouboCurado=0;
+function multiplicadorDuracao(){return 1+0.35*(typeof nivelMutacao==='function'?nivelMutacao('duracao'):0);}
+function aplicarSuportes(f,e,danoFinal){
+  const dur=nivelMutacao('duracao');
+  if(dur){const m=multiplicadorDuracao();
+    if(f.tipo==='fogo')e.queimando=Math.max(e.queimando||0,3*m);
+    if(f.tipo==='gelo')e.lento=Math.max(e.lento||0,1.45*m);
+    if(f.tipo==='veneno')e.veneno=Math.max(e.veneno||0,4*m);
+    if(f.tipo==='luz'&&e.marcadoLuz>0)e.marcadoLuz=Math.max(e.marcadoLuz,3.5*m);
+    if(f.tipo==='sombra')e.medo=Math.max(e.medo||0,(e.chefe?0.8:2.2)*m);}
+  const exec=nivelMutacao('execucao');
+  if(exec&&e.vida>0&&e.vidaMax>0){
+    const limiar=(0.10+0.05*exec)*(e.chefe?0.5:1);
+    if(e.vida<=e.vidaMax*limiar){e.vida=0;e.executado=true;
+      aneis.push({x:e.x,y:e.y,raio:8,max:64,cor:'rgba(248,113,113,',vida:0.4});
+      if(textos.length<10)textos.push({x:e.x,y:e.y-38,texto:'⚔️ EXECUÇÃO!',cor:'#f87171',vida:0.8,critico:true});
+      nota(392,0.16,0.05,'sawtooth');}}
+  const roubo=nivelMutacao('roubo');
+  if(roubo&&jogador.vida>0&&jogador.vida<jogador.vidaMax){
+    const teto=6+3*roubo;
+    const cura=Math.min(danoFinal*0.012*roubo,Math.max(0,teto-rouboCurado),
+      jogador.vidaMax-jogador.vida);
+    if(cura>0){jogador.vida+=cura;rouboCurado+=cura;
+      if(qualidade>0.6&&Math.random()<0.18)
+        particulas.push({x:jogador.x+(Math.random()-0.5)*26,y:jogador.y+8,
+          vx:0,vy:-46,vida:0.5,cor:'#f87171',tamanho:2.6});}}
+  const eco=nivelMutacao('eco');
+  if(eco&&!f.eco&&!f.filho&&ecosPendentes.length<12&&Math.random()<0.12+0.08*eco)
+    ecosPendentes.push({tempo:0.28,angulo:Math.atan2(f.vy,f.vx),
+      dano:f.dano*0.6,tipo:f.tipo,nivel:f.nivel});
+}
+function atualizarSuportes(dt){
+  rouboJanela-=dt;if(rouboJanela<=0){rouboJanela=1;rouboCurado=0;}
+  for(const eco of ecosPendentes)eco.tempo-=dt;
+  const prontos=ecosPendentes.filter(e=>e.tempo<=0);
+  ecosPendentes=ecosPendentes.filter(e=>e.tempo>0);
+  for(const eco of prontos)
+    criarProjetil(jogador.x,jogador.y,eco.angulo,620,eco.dano,eco.tipo,eco.nivel,
+      {eco:true,forma:'eco',vida:1,tamanho:0.82,raio:4.6});
+}
+function concederMutacao(id,nivel){mutacoes[id]=nivel;}
+function resumoSuportes(){return{ecos:ecosPendentes.length,rouboCurado,
+  vida:jogador.vida,vidaMax:jogador.vidaMax,multDuracao:multiplicadorDuracao()};}
