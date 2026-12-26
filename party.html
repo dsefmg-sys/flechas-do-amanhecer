@@ -26,15 +26,22 @@ input{font-size:20px;padding:13px;border-radius:12px;border:1px solid #555;backg
 <button class="sec" id="jogoMimica">🤐 Mímica</button>
 <button class="sec" id="jogoProvavel">👉 Mais Provável?</button>
 <button class="sec" id="jogoImpostor">🕵️ Impostor</button>
+<button class="sec" id="jogoIto">🔢 Ito</button>
 </div>
 <div style="font-size:52px" id="iconeJogo">🚫</div>
  <h2 id="nomeJogo">Não Pode!</h2>
  <p id="descJogo">Um jogador dá as dicas sem falar a palavra nem as proibidas. O time tenta adivinhar antes do tempo acabar!</p>
  <p><input id="nome" placeholder="Seu nome"></p>
+ <p>
+ <button class="sec" id="modoRelogio">⏱️ Contra o relógio</button>
+ <button class="sec" id="modoCalmo">🧘 Sem pressa</button>
+ </p>
+ <p id="modoAtual" style="color:#c4b5fd"></p>
  <button class="principal" id="criar">Criar sala</button>
  <p>ou entre com o código da sala:</p>
  <p><input id="codigo" placeholder="CÓDIGO" style="text-transform:uppercase"></p>
  <button class="sec" id="entrar">Entrar na sala</button>
+ <p id="historico" style="font-size:14px;color:#c4b5fd"></p>
  <p><a href="index.html" style="color:#fde68a">🏹 Voltar ao Flechas do Amanhecer</a></p>
 </div>
 <div id="sala" class="cartao oculto">
@@ -79,6 +86,16 @@ input{font-size:20px;padding:13px;border-radius:12px;border:1px solid #555;backg
  <button class="principal" id="genAcao">✅</button>
  <button class="sec" id="genPular">⏭️ Pular</button>
  <p><button class="sec" id="genVoltar">← Voltar à sala</button></p>
+</div>
+<div id="ito" class="cartao oculto">
+ <p style="font-size:15px;color:#c4b5fd">🔢 Tema (1 = menor · 100 = maior)</p>
+ <div class="palavra" id="temaIto" style="font-size:30px"></div>
+ <p>Seu número secreto — não mostre pra ninguém!</p>
+ <div class="tempo" id="numeroIto">?</div>
+ <p>Dê uma dica que combine com seu número.<br>Depois o grupo ordena as dicas da menor pra maior e revela!</p>
+ <button class="principal" id="revelarIto">👀 Revelar meu número</button>
+ <button class="sec" id="novoIto">↻ Nova rodada</button>
+ <p><button class="sec" id="voltarIto">← Voltar à sala</button></p>
 </div>
 <div id="fim" class="cartao oculto">
  <h2>⏰ Tempo!</h2>
@@ -132,7 +149,7 @@ function bip(f){try{audio=audio||new(window.AudioContext||window.webkitAudioCont
  const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=f;
  g.gain.setValueAtTime(.2,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.25);
  o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.27);}catch(e){}}
-function mostrar(id){for(const x of['inicio','sala','jogo','fim','fluxo','generico'])$(x).classList.toggle('oculto',x!==id);}
+function mostrar(id){for(const x of['inicio','sala','jogo','fim','fluxo','generico','ito'])$(x).classList.toggle('oculto',x!==id);}
 function abrirSala(codigo,dicas){
   sala=codigo;souDicas=dicas;
   $('codigoSala').textContent=sala;
@@ -165,7 +182,7 @@ function comecarRodada(){
   $('visaoDicas').classList.toggle('oculto',!souDicas);
   $('visaoTime').classList.toggle('oculto',souDicas);
   cartaAtual();mostrar('jogo');
-  fimEm=Date.now()+60000;
+  fimEm=Date.now()+(contraRelogio?60000:600000);
   clearInterval(timer);
   timer=setInterval(()=>{
     const resta=Math.max(0,Math.ceil((fimEm-Date.now())/1000));
@@ -174,10 +191,19 @@ function comecarRodada(){
     if(resta<=0){clearInterval(timer);placar[timeDaVez]+=pontos;
       $('pontosAzul').textContent=placar.azul;$('pontosVermelho').textContent=placar.vermelho;
       $('pontosFim').textContent=pontos+' · Placar: 🔵 '+placar.azul+' x '+placar.vermelho+' 🔴'+(Math.max(placar.azul,placar.vermelho)>=15?' · 🏆 '+(placar.azul>placar.vermelho?'Azul':'Vermelho')+' venceu a partida!':'');
-      timeDaVez=timeDaVez==='azul'?'vermelho':'azul';bip(660);mostrar('fim');}
+      timeDaVez=timeDaVez==='azul'?'vermelho':'azul';bip(660);
+      const hist=JSON.parse(localStorage.getItem('partyHistorico')||'[]');
+      hist.unshift('Não Pode · 🔵 '+placar.azul+' x '+placar.vermelho+' 🔴');
+      localStorage.setItem('partyHistorico',JSON.stringify(hist.slice(0,5)));
+      $('historico').innerHTML='🏁 Últimas partidas:<br>'+hist.slice(0,5).join('<br>');
+      mostrar('fim');}
   },200);
 }
-let jogoEscolhido='naopode';
+let jogoEscolhido='naopode',contraRelogio=true;
+function atualizarModo(){$('modoAtual').textContent=contraRelogio?'Modo: ⏱️ contra o relógio':'Modo: 🧘 sem pressa (treino/conversa)';}
+$('modoRelogio').onclick=()=>{contraRelogio=true;atualizarModo();};
+$('modoCalmo').onclick=()=>{contraRelogio=false;atualizarModo();};
+atualizarModo();
 $('jogoNaoPode').onclick=()=>{jogoEscolhido='naopode';$('iconeJogo').textContent='🚫';$('nomeJogo').textContent='Não Pode!';$('descJogo').textContent='Um jogador dá as dicas sem falar a palavra nem as proibidas. O time tenta adivinhar antes do tempo acabar!';};
 $('jogoFluxo').onclick=()=>{jogoEscolhido='fluxo';$('iconeJogo').textContent='🌊';$('nomeJogo').textContent='Segue o Fluxo';$('descJogo').textContent='Um tema aparece e cada jogador continua a história sem travar nem repetir. Hesitou, perdeu vida!';};
 const TEMAS=['Era uma vez um dragão que tinha medo de...','No meio da festa, de repente...','O cachorro pegou a chave e...','Quando abri a geladeira, encontrei...','O astronauta pousou e viu...','Minha avó ganhou na loteria e...','O pirata abriu o baú e dentro tinha...','À meia-noite, o relógio começou a...','O robô aprendeu a dançar e...','Na ilha deserta, só tinha...','O mágico errou o truque e...','Quando a chuva parou, apareceu...'];
@@ -189,7 +215,7 @@ function comecarFluxo(){
   mostrar('fluxo');reiniciarTimerFluxo();
 }
 function reiniciarTimerFluxo(){
-  clearInterval(timerFluxo);let resta=5;$('tempoFluxo').textContent=resta;
+  clearInterval(timerFluxo);if(!contraRelogio){$('tempoFluxo').textContent='🧘';return;}let resta=5;$('tempoFluxo').textContent=resta;
   timerFluxo=setInterval(()=>{resta--;$('tempoFluxo').textContent=Math.max(0,resta);
     if(resta<=2)bip(990);
     if(resta<=0)travarFluxo();},1000);
@@ -234,7 +260,19 @@ function proximoGenerico(contar){
 $('genAcao').onclick=()=>proximoGenerico(true);
 $('genPular').onclick=()=>proximoGenerico(false);
 $('genVoltar').onclick=()=>mostrar('sala');
-$('comecar').onclick=()=>jogoEscolhido==='fluxo'?comecarFluxo():GENERICOS[jogoEscolhido]?comecarGenerico():comecarRodada();
+$('jogoIto').onclick=()=>{jogoEscolhido='ito';$('iconeJogo').textContent='🔢';$('nomeJogo').textContent='Ito';$('descJogo').textContent='Cada um recebe um número secreto de 1 a 100, dá uma dica, e o grupo ordena as dicas sem revelar os números!';};
+const TEMAS_ITO=['Coisas gostosas de comer','Coisas assustadoras','Tamanhos de animais','Coisas quentes','Filmes bons','Coisas barulhentas','Lugares pra viajar','Coisas pesadas','Superpoderes úteis','Coisas fofas','Cheiros bons','Coisas rápidas'];
+let meuNumero=0;
+function comecarIto(){
+  $('temaIto').textContent=TEMAS_ITO[Math.floor(Math.random()*TEMAS_ITO.length)];
+  meuNumero=1+Math.floor(Math.random()*100);
+  $('numeroIto').textContent='🙈';
+  mostrar('ito');
+}
+$('revelarIto').onclick=()=>{$('numeroIto').textContent=$('numeroIto').textContent==='🙈'?meuNumero:'🙈';bip(770);};
+$('novoIto').onclick=comecarIto;
+$('voltarIto').onclick=()=>mostrar('sala');
+$('comecar').onclick=()=>jogoEscolhido==='fluxo'?comecarFluxo():jogoEscolhido==='ito'?comecarIto():GENERICOS[jogoEscolhido]?comecarGenerico():comecarRodada();
 $('deNovo').onclick=comecarRodada;
 $('trocarPapel').onclick=()=>{souDicas=!souDicas;$('papel').textContent=souDicas?'jogador das dicas 🎤':'time que adivinha 🤔';mostrar('sala');};
 $('acertou').onclick=()=>{pontos++;indice++;$('pontos').textContent=pontos;bip(880);cartaAtual();};
