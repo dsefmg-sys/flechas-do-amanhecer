@@ -1285,6 +1285,9 @@ function continuarPartida(){
     Object.assign(jogador,d.jogador);
     if(!isFinite(jogador.x))jogador.x=0;if(!isFinite(jogador.y))jogador.y=0;if(!isFinite(tempo))tempo=0;camSuaveX=null;camSuaveY=null;
     if(!jogador.vida||jogador.vida<=0)jogador.vida=Math.ceil(jogador.vidaMax/2);
+    jogador.timers=jogador.timers||{};jogador.rolando=0;jogador.invencivel=2;
+    fang={x:jogador.x-50,y:jogador.y+30,mordidaTimer:0,dano:perfil.arqueiro==='sylas'?32:16};
+    inimigos=[];flechas=[];magias=[];chefeAtual=null;spawnTimer=0.5;novaMissao();atualizarBotoesEspeciais();atualizarHud();
     pausado=false;escolhendo=false;jogando=true;
     $('menu').classList.add('oculto');$('pausaBtn').textContent='⏸';
     anunciar('⏵ Noite retomada em '+formatarTempo(tempo),'#7dd3fc');
@@ -1619,7 +1622,7 @@ function desenhar(){
     ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(e.x-camX,e.y-camY+e.raio*0.75,e.raio*0.85,e.raio*0.32,0,0,7);ctx.fill();
     desenharMonstro(e,e.x-camX,e.y-camY);
     if(e.chefe){
-      ctx.font=(e.raio*1.25)+'px serif';
+      ctx.font=(e.raio*0.72)+'px serif';
       ctx.fillText({gorg:'🧌',bruxa:'🧙‍♀️',cavaleiro:'🎃',vharok:'🐉'}[e.tipo]||'👺',e.x-camX,e.y-camY-e.raio*0.55+Math.sin(tempo*9+e.x*0.05)*2.4);
       // Aura ameaçadora pulsante
       ctx.strokeStyle='rgba(239,68,68,'+(0.35+0.3*Math.sin(tempo*7))+')';ctx.lineWidth=4;
