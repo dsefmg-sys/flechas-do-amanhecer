@@ -98,7 +98,7 @@
       🔊 Efeitos <input type="range" id="volEfeitos" min="0" max="100" value="90" style="width:110px;vertical-align:middle"></p>
     </div>
     <p id="recordeMenu"></p>
-    <p id="statsMenu" style="font-size:13px"></p><p id="versaoMenu" style="font-size:11px;opacity:.6">v5.3 · menu que rola + botão casa</p>
+    <p id="statsMenu" style="font-size:13px"></p><p id="versaoMenu" style="font-size:11px;opacity:.6">v5.4 · botões em todas as telas</p>
   </div>
 </div>
 
@@ -234,7 +234,7 @@ function mostrarVila(){
     const b=document.createElement('button');b.className='carta';b.style.textAlign='left';
     b.innerHTML='<b>'+m.icone+' '+m.nome+' — nível '+nivel+'</b><span>'+m.desc+'</span><br><span>'+(perfil.ouro>=preco?'Comprar por 🪙 '+preco:'Faltam 🪙 '+(preco-perfil.ouro))+'</span>';
     b.disabled=perfil.ouro<preco;b.style.opacity=b.disabled?0.55:1;
-    b.onclick=()=>{if(perfil.ouro<preco)return;perfil.ouro-=preco;perfil.melhorias[m.id]=nivel+1;salvarPerfil();mostrarVila();if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}
+    b.onclick=()=>{if(perfil.ouro<preco)return;perfil.ouro-=preco;perfil.melhorias[m.id]=nivel+1;salvarPerfil();mostrarVila();if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});let recarregou=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!recarregou){recarregou=true;location.reload();}}).catch(()=>{});}catch(e){}}
 atualizarMenu();beep(1180,0.12,0.05);};
     caixa.appendChild(b);
   }
