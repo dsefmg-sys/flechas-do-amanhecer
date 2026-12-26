@@ -170,3 +170,49 @@ button{min-height:52px;touch-action:manipulation}/*botao52*/
       bottom:calc(max(10px,env(safe-area-inset-bottom)) + 52px);
       width:46px;height:46px;font-size:19px;z-index:4}
   }
+
+  /* v9.9 interfaceLimpaBonita: vida+XP mesma linha, esquerda arma/frasco/rolar, direita especiais 2 colunas */
+  #hud{background:linear-gradient(160deg,rgba(4,24,14,.62),rgba(2,14,8,.5));border:1px solid rgba(253,224,71,.22);
+    border-radius:14px;padding:6px 10px 5px;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+  #barrasLinha{display:flex;align-items:center;gap:6px}
+  .rotuloBarra{font-size:11px;line-height:1;filter:drop-shadow(0 1px 2px #000)}
+  #barraVida{flex:1.6 1 0;height:9px;max-width:none;margin:0;border-radius:99px}
+  #barraXp{flex:1 1 0;height:9px;margin:0;border-radius:99px}
+  #linha{margin-top:4px;font-size:11.5px;gap:10px;color:#e7f5ec}
+  .soPausa{display:none} body.pausado .soPausa{display:inline}
+  #missaoHud{background:none;border:0;box-shadow:none;padding:2px 0 0;margin-top:2px!important;font-size:10.5px;opacity:.85}
+  /* topo: so pausa visivel jogando; casa/som/tela cheia aparecem na pausa */
+  #topoBotoes{grid-template-columns:38px}
+  #topoBotoes #telaCheiaBtn,#topoBotoes #casaBtn,#topoBotoes #somBtn{display:none}
+  body.pausado #topoBotoes{grid-template-columns:repeat(2,38px)}
+  body.pausado #topoBotoes #telaCheiaBtn,body.pausado #topoBotoes #casaBtn,body.pausado #topoBotoes #somBtn{display:block}
+  #pausaBtn{border-radius:12px!important;background:linear-gradient(160deg,rgba(20,60,36,.85),rgba(6,30,18,.85))!important;
+    border:1px solid rgba(253,224,71,.45)!important;color:#fde68a}
+  /* baixo: esquerda x direita, centro livre */
+  #zonaBaixo{align-items:flex-end}
+  #colunaEsquerda{display:flex;flex-direction:column;gap:6px}
+  #colunaEsquerda button{width:52px;height:52px;min-height:52px;border-radius:15px;
+    box-shadow:0 6px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.3)}
+  #armaBtn{background:linear-gradient(160deg,rgba(69,42,6,.92),rgba(30,20,4,.92));border:1.5px solid rgba(253,224,71,.7)}
+  #frascoBtn{background:linear-gradient(160deg,rgba(100,20,28,.92),rgba(50,8,14,.92));border:1.5px solid rgba(248,113,113,.75);font-size:16px}
+  #rolar{background:linear-gradient(160deg,rgba(22,90,52,.92),rgba(8,45,26,.92));border:1.5px solid rgba(74,222,128,.7);font-size:24px}
+  #botoes{background:linear-gradient(160deg,rgba(4,24,14,.6),rgba(2,14,8,.5));border:1px solid rgba(253,224,71,.25);
+    border-radius:16px;padding:6px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+  #especiais{grid-template-columns:repeat(2,46px);gap:5px}
+  .efeitoBtn{width:46px;height:46px;min-height:46px;border-radius:13px;font-size:21px;
+    box-shadow:0 4px 12px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.3)}
+  .efeitoBtn .iconeEfeito{line-height:42px}
+  @media(max-width:380px){#colunaEsquerda button{width:48px;height:48px;min-height:48px}
+    #especiais{grid-template-columns:repeat(2,42px)}.efeitoBtn{width:42px;height:42px;min-height:42px}
+    .efeitoBtn .iconeEfeito{line-height:38px}}
+  @media(orientation:landscape){
+    #zonaTopo{right:max(6px,env(safe-area-inset-right))}
+    #zonaBaixo{display:flex}
+    #botoes{position:static}
+    #frascoBtn,#rolar,#armaBtn{position:static}
+    #colunaEsquerda{flex-direction:column}
+    #colunaEsquerda button{width:46px;height:46px;min-height:46px}
+    #especiais{grid-template-columns:repeat(2,42px)}
+    .efeitoBtn{width:42px;height:42px;min-height:42px}.efeitoBtn .iconeEfeito{line-height:38px}
+    #hud{max-width:520px}
+  }

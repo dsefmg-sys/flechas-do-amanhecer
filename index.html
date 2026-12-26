@@ -9,21 +9,20 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Flechas do Amanhecer 🏹</title>
-<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="estilo.css?v=99">
 </head>
 <body>
 <canvas id="tela"></canvas>
 
 <div id="zonaTopo"><div id="hud">
-  <div id="barraXp"><div id="xp"></div></div>
+  <div id="barrasLinha"><span class="rotuloBarra">❤️</span><div id="barraVida"><div id="vida"></div></div><span class="rotuloBarra">✨</span><div id="barraXp"><div id="xp"></div></div></div>
   <div id="linha">
     <span>🏹 Nv. <b id="nivel">1</b></span>
     <span>🌙 <b id="tempo">00:00</b></span>
     <span>💀 <b id="abates">0</b></span>
     <span id="comboHud"></span>
-    <span>🏆 <b id="recorde">00:00</b></span>
+    <span class="soPausa">🏆 <b id="recorde">00:00</b></span>
   </div>
-  <div id="barraVida"><div id="vida"></div></div>
   <div id="missaoHud" style="margin-top:3px;font-size:11px;font-weight:600;color:rgba(186,230,253,.85)"></div>
   <div id="chefeHud" class="oculto" style="margin-top:4px;text-align:center">
     <div id="chefeNome" style="font-size:12px;font-weight:800;color:#fca5a5;text-shadow:0 1px 3px #000"></div>
@@ -35,7 +34,7 @@
   <button class="sec" id="casaBtn" aria-label="Tela inicial">🏠</button><button class="sec" id="pausaBtn">⏸</button>
   <button class="sec" id="somBtn">🔊</button>
 </div></div>
-<div id="zonaBaixo"><div id="colunaArma"><button id="armaBtn" aria-label="Trocar arma (tecla T)">🏹<small>Arco</small></button><button id="frascoBtn" aria-label="Frasco de vida">🧪 2</button></div><div id="botoes"><div id="especiais"></div></div><button id="rolar" aria-label="Rolar">💨</button></div>
+<div id="zonaBaixo"><div id="colunaEsquerda"><button id="armaBtn" aria-label="Trocar arma (tecla T)">🏹<small>Arco</small></button><button id="frascoBtn" aria-label="Frasco de vida">🧪 2</button><button id="rolar" aria-label="Rolar">💨</button></div><div id="botoes"><div id="especiais"></div></div></div>
 <div class="painel" id="menu" style="background:linear-gradient(rgba(3,10,6,.55),rgba(3,10,6,.82)),url(capa.webp) center/cover no-repeat">
   <div class="caixa">
     <h1>🏹 Flechas do Amanhecer</h1>
@@ -65,7 +64,7 @@
       🔊 Efeitos <input type="range" id="volEfeitos" min="0" max="100" value="90" style="width:110px;vertical-align:middle"></p>
     </div>
     <p id="recordeMenu"></p>
-    <p id="statsMenu" style="font-size:13px"></p><p id="versaoMenu" style="font-size:11px;opacity:.6">v9.8 · seletor de armas: arco, besta, cajado, varinha e canhão (botão ou tecla T)</p>
+    <p id="statsMenu" style="font-size:13px"></p><p id="versaoMenu" style="font-size:11px;opacity:.6">v9.9 · interface limpa: vida+XP numa linha, arma/remédio/correr à esquerda, especiais em 2 colunas à direita</p>
   </div>
 </div>
 
@@ -106,9 +105,9 @@
   </div>
 </div>
 
-<script src="mundo.js"></script>
-<script src="atributos.js"></script>
-<script src="combinacoes.js"></script>
+<script src="mundo.js?v=99"></script>
+<script src="atributos.js?v=99"></script>
+<script src="combinacoes.js?v=99"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -486,7 +485,7 @@ $('compartilharBtn').onclick=async()=>{
 };
 $('voltarMenu').onclick=()=>{$('fim').classList.add('oculto');$('menu').classList.remove('oculto');atualizarMenu();};
 $('casaBtn').onclick=()=>{salvarPartida();jogando=false;pausado=false;escolhendo=false;$('menu').classList.remove('oculto');$('fim').classList.add('oculto');atualizarMenu();};
-$('pausaBtn').onclick=()=>{if(jogando&&!escolhendo){pausado=!pausado;$('pausaBtn').textContent=pausado?'▶':'⏸';}};
+$('pausaBtn').onclick=()=>{if(jogando&&!escolhendo){pausado=!pausado;document.body.classList.toggle('pausado',pausado);$('pausaBtn').textContent=pausado?'▶':'⏸';}};
 
 addEventListener('keydown',e=>{
   teclas[e.key.toLowerCase()]=true;
@@ -2293,7 +2292,7 @@ function desenharArqueiro3D(x,y,escala,tempoAnim,anguloMira,morto){
   const mx=Math.cos(anguloMira),my=Math.sin(anguloMira);
   ctx.strokeStyle='#a16207';ctx.lineWidth=6;
   ctx.beginPath();ctx.moveTo(6,-10);ctx.lineTo(6+mx*17,-8+my*17);ctx.stroke();
-  desenharArmaNaMao(anguloMira,mx,my); // W1 arma na mão (arco com P2 arcoBrilho)
+  if(typeof desenharArmaNaMao==="function")desenharArmaNaMao(anguloMira,mx,my); // W1 arma na mão (arco com P2 arcoBrilho)
   const gradCabeca=ctx.createRadialGradient(-4,-27,2,0,-22,14);
   gradCabeca.addColorStop(0,'#fde68a');gradCabeca.addColorStop(0.55,'#f59e0b');gradCabeca.addColorStop(1,'#92400e');
   ctx.fillStyle=gradCabeca;ctx.beginPath();ctx.arc(0,-22,10.5,0,7);ctx.fill();
@@ -2591,7 +2590,7 @@ if(perfil.volEfeitos!==undefined)$('volEfeitos').value=perfil.volEfeitos;
 recompensaDiaria();atualizarMenu();
 try{const c=$('comecar'),ct=$('continuarBtn'),h=document.querySelector('#menu h1');if(h&&h.after){h.after(ct);h.after(c);}}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&jogando&&!escolhendo){pausado=true;$('pausaBtn').textContent='▶';joystick=null;teclas={};}});
-document.addEventListener('pointerdown',()=>{if(pausado&&jogando){pausado=false;$('pausaBtn').textContent='⏸';}},true);
+document.addEventListener('pointerdown',e=>{if(pausado&&jogando&&!(e.target&&e.target.closest&&e.target.closest('button'))){pausado=false;document.body.classList.remove('pausado');$('pausaBtn').textContent='⏸';}},true);
 requestAnimationFrame(laco);
 </script>
 </body>
