@@ -1,0 +1,27 @@
+/* ui.css v11.4 — sistema AAA: tokens da capa (vidro/ouro/madeira), icones desenhados, botoes com profundidade */
+:root{--ouro:#facc15;--ouro-claro:#fef9c3;--ouro-escuro:#b45309;--vidro:rgba(8,30,18,.78);--vidro-claro:rgba(255,255,255,.10);--borda-ouro:rgba(250,204,21,.38);--texto:#e7f5ec;--texto-suave:#b7d8c2;--raio:14px;--sombra:0 10px 28px rgba(0,0,0,.5)}
+.ico{width:20px;height:20px;flex:0 0 auto;vertical-align:-4px;color:var(--ouro);filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.icoHud{width:15px;height:15px;vertical-align:-2px}
+.icoGrande{width:30px;height:30px;vertical-align:middle}
+.icoTitulo{width:30px;height:30px;vertical-align:-5px}
+.corVida{color:#f87171}.corVida .ico{color:#f87171}
+.corXp{color:#fde047}.corXp .ico{color:#fde047}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button .ico{color:inherit}
+button.principal{background:linear-gradient(180deg,var(--ouro-claro),var(--ouro) 45%,#f59e0b);color:#422006;border:1px solid rgba(255,255,255,.55);border-radius:16px;letter-spacing:.2px}
+button.principal .ico{color:#713f12}
+#continuarBtn{background:linear-gradient(160deg,rgba(56,189,248,.28),rgba(3,105,161,.38));color:#e0f2fe;border:1px solid rgba(125,211,252,.55);animation:none}
+#continuarBtn .ico{color:#7dd3fc}
+button.sec{background:linear-gradient(160deg,var(--vidro-claro),rgba(255,255,255,.03));border:1px solid var(--borda-ouro);color:var(--texto);border-radius:var(--raio);box-shadow:var(--sombra),inset 0 1px 0 rgba(255,255,255,.22)}
+button.sec .ico{color:var(--ouro)}
+button.sec:hover{border-color:rgba(250,204,21,.75);background:linear-gradient(160deg,rgba(250,204,21,.16),rgba(255,255,255,.04))}
+#topoBotoes button .ico{width:19px;height:19px}
+#armaBtn,#frascoBtn,#rolar{flex-direction:column;gap:1px}
+#armaBtn .ico{color:var(--ouro)}#frascoBtn .ico{color:#fca5a5}#rolar .ico{color:var(--ouro-claro)}
+#frascoBtn b{font-size:15px;line-height:1}
+.subtituloMenu{margin:2px 0 10px;color:var(--texto-suave)}
+#versaoMenu{font-size:11px;opacity:.6}
+#natalMenu{color:#fde68a;font-weight:bold}
+#historiaCapitulo{font-style:italic;color:#fde68a}
+.caixa{background:linear-gradient(165deg,rgba(10,38,22,.86),rgba(4,18,10,.88));border:1px solid var(--borda-ouro)}
+.gradeMenu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.caixa a{text-decoration:none}

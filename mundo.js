@@ -1,3 +1,6 @@
+// v11.4 icones desenhados (game-icons CC BY, sprite icones-ui.svg) no lugar de emoji na interface
+function iconeUI(nome,classe){return '<svg class="ico '+(classe||'')+'" aria-hidden="true"><use href="icones-ui.svg#'+nome+'"/></svg>';}
+function rotuloBotao(id,icone,texto){const b=document.getElementById(id);if(b)b.innerHTML=iconeUI(icone)+'<span>'+texto+'</span>';}
 // Mundo procedural: cada noite gera bioma, cores, formas, limite,
 // modificadores de inimigos e assinatura de ataque a partir de uma semente.
 const BIOMAS=[
@@ -259,7 +262,7 @@ function atualizarBotaoFrasco(){
   const botao=document.getElementById('frascoBtn');
   if(!botao)return;
   const cargas=Math.floor(frascoCargas);
-  botao.textContent='🧪 '+cargas;
+  botao.innerHTML=iconeUI('flask','icoGrande')+'<b>'+cargas+'</b>';
   botao.style.opacity=cargas>0?'1':'0.4';
   botao.style.boxShadow=cargas>0?'0 0 14px rgba(248,113,113,.8)':'none';
 }

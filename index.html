@@ -8,103 +8,104 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Flechas do Amanhecer 🏹</title>
-<link rel="stylesheet" href="estilo.css?v=113">
+<title>Flechas do Amanhecer</title>
+<link rel="stylesheet" href="estilo.css?v=114">
+<link rel="stylesheet" href="ui.css?v=114">
 </head>
 <body>
 <canvas id="tela"></canvas>
 
 <div id="zonaTopo"><div id="hud">
-  <div id="barrasLinha"><span class="rotuloBarra">❤️</span><div id="barraVida"><div id="vida"></div></div><span class="rotuloBarra">✨</span><div id="barraXp"><div id="xp"></div></div><span class="infoFina">🏹<b id="nivel">1</b></span><span class="infoFina">🌙<b id="tempo">00:00</b></span><span class="infoFina someEstreito">💀<b id="abates">0</b></span><span id="comboHud"></span><span id="missaoHud"></span><span class="soPausa">🏆<b id="recorde">00:00</b></span></div>
+  <div id="barrasLinha"><span class="rotuloBarra corVida"><svg class="ico icoHud"><use href=icones-ui.svg#heart/></svg></span><div id="barraVida"><div id="vida"></div></div><span class="rotuloBarra corXp"><svg class="ico icoHud"><use href=icones-ui.svg#spark/></svg></span><div id="barraXp"><div id="xp"></div></div><span class="infoFina"><svg class="ico icoHud"><use href=icones-ui.svg#bow/></svg><b id="nivel">1</b></span><span class="infoFina"><svg class="ico icoHud"><use href=icones-ui.svg#moon/></svg><b id="tempo">00:00</b></span><span class="infoFina someEstreito"><svg class="ico icoHud"><use href=icones-ui.svg#skull/></svg><b id="abates">0</b></span><span id="comboHud"></span><span id="missaoHud"></span><span class="soPausa"><svg class="ico icoHud"><use href=icones-ui.svg#trophy/></svg><b id="recorde">00:00</b></span></div>
   <div id="chefeHud" class="oculto"><span id="chefeNome"></span><div id="chefeBarra"><div id="chefeVida"></div></div></div>
 </div>
 <div id="topoBotoes">
-  <button class="sec" id="rotacionarBtn" aria-label="Rotacionar tela">🔄</button><button class="sec" id="pausaBtn" aria-label="Pausar">⏸</button>
-  <button class="sec" id="casaBtn" aria-label="Tela inicial">🏠</button><button class="sec" id="somBtn" aria-label="Som">🔊</button>
-  <button class="sec" id="telaCheiaBtn" aria-label="Tela cheia">⛶</button>
+  <button class="sec" id="rotacionarBtn" aria-label="Rotacionar tela"><svg class="ico"><use href=icones-ui.svg#rotate/></svg></button><button class="sec" id="pausaBtn" aria-label="Pausar"><svg class="ico"><use href=icones-ui.svg#pause/></svg></button>
+  <button class="sec" id="casaBtn" aria-label="Tela inicial"><svg class="ico"><use href=icones-ui.svg#village/></svg></button><button class="sec" id="somBtn" aria-label="Som"><svg class="ico"><use href=icones-ui.svg#sound/></svg></button>
+  <button class="sec" id="telaCheiaBtn" aria-label="Tela cheia"><svg class="ico"><use href=icones-ui.svg#expand/></svg></button>
 </div></div>
-<div id="zonaBaixo"><div id="colunaEsquerda"><button id="armaBtn" aria-label="Trocar arma (tecla T)">🏹<small>Arco</small></button><button id="frascoBtn" aria-label="Frasco de vida">🧪 2</button><button id="rolar" aria-label="Rolar">💨</button></div><div id="botoes"><div id="especiais"></div></div></div>
+<div id="zonaBaixo"><div id="colunaEsquerda"><button id="armaBtn" aria-label="Trocar arma (tecla T)"><svg class="ico icoGrande"><use href=icones-ui.svg#bow/></svg><small>Arco</small></button><button id="frascoBtn" aria-label="Frasco de vida"><svg class="ico icoGrande"><use href=icones-ui.svg#flask/></svg><b>2</b></button><button id="rolar" aria-label="Rolar"><svg class="ico icoGrande"><use href=icones-ui.svg#sprint/></svg></button></div><div id="botoes"><div id="especiais"></div></div></div>
 <div class="painel" id="menu" style="background:linear-gradient(rgba(3,10,6,.55),rgba(3,10,6,.82)),url(capa.webp) center/cover no-repeat">
   <div class="caixa">
-    <h1>🏹 Flechas do Amanhecer</h1>
-    <p style="margin:2px 0 10px">🌙 Sobreviva à noite · arraste para mover · o arco atira sozinho</p>
-    <button class="principal" id="comecar">▶ Começar a noite</button>
-    <button class="principal oculto" id="continuarBtn" style="background:linear-gradient(180deg,#38bdf8,#0369a1)">⏵ Continuar a noite salva</button>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
-      <button class="sec" id="abrirVila">🏡 Vila</button>
-      <a href="party.html" style="text-decoration:none"><button class="sec" type="button">🎉 Party Games</button></a>
-      <button class="sec" id="colecaoBtn">📖 Coleção</button>
-      <button class="sec" id="maisBtn">⚙️ Mais opções</button>
+    <h1>Flechas do Amanhecer</h1>
+    <p class="subtituloMenu"><svg class="ico icoHud"><use href=icones-ui.svg#moon/></svg> Sobreviva à noite · arraste para mover · o arco atira sozinho</p>
+    <button class="principal" id="comecar"><svg class="ico"><use href=icones-ui.svg#play/></svg> Começar a noite</button>
+    <button class="principal oculto" id="continuarBtn"><svg class="ico"><use href=icones-ui.svg#moon/></svg> Continuar a noite salva</button>
+    <div class="gradeMenu">
+      <button class="sec" id="abrirVila"><svg class="ico"><use href=icones-ui.svg#village/></svg> Vila</button>
+      <a href="party.html"><button class="sec" type="button"><svg class="ico"><use href=icones-ui.svg#party/></svg> Party Games</button></a>
+      <button class="sec" id="colecaoBtn"><svg class="ico"><use href=icones-ui.svg#book/></svg> Coleção</button>
+      <button class="sec" id="maisBtn"><svg class="ico"><use href=icones-ui.svg#gear/></svg> Mais opções</button>
     </div>
     <div id="menuMais" class="oculto">
-      <p id="natalMenu" style="color:#fde68a;font-weight:bold"></p>
-      <p id="historiaCapitulo" style="font-style:italic;color:#fde68a"></p>
+      <p id="natalMenu"></p>
+      <p id="historiaCapitulo"></p>
       <p id="perfilMenu"></p>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-        <button class="sec" id="abrirArqueiros">🏹 Arqueiros</button>
-        <button class="sec" id="diarioBtn">📅 Desafio Diário</button>
-        <button class="sec" id="capituloBtn">🌲 Capítulo 1: Clareira</button>
-        <button class="sec" id="infinitoBtn">♾️ Noites Eternas</button>
-        <button class="sec" id="coopBtn">👥 Coop 2 Arqueiros</button>
-        <button class="sec" id="telaCheiaMenu">⛶ Tela cheia</button>
-        <button class="sec" id="maldicaoBtn">😈 Maldição: nenhuma</button>
-        <button class="sec" id="companheiroBtn">🔮 Orbe: Arcano</button>
-        <button class="sec" id="estiloBtn">⚖️ Upgrade: Equilibrado</button>
-        <button class="sec" id="arcoBtn">🏹 Arco: Carvalho</button>
-        <a href="jogos.html" style="text-decoration:none"><button class="sec" type="button">🎮 Todos os jogos</button></a>
-        <button class="sec" id="skinBtn">🎨 Visual: Guardião Verde</button>
-        <button class="sec" id="acessBtn">♿ Conforto: normal</button>
-        <button class="sec" id="bateriaBtn">🔋 Economia: desligada</button>
-        <p style="font-size:13px;margin:4px">🎵 Música <input type="range" id="volMusica" min="0" max="100" value="50" style="width:110px;vertical-align:middle">
-      🔊 Efeitos <input type="range" id="volEfeitos" min="0" max="100" value="90" style="width:110px;vertical-align:middle"></p>
+      <div class="gradeMenu">
+        <button class="sec" id="abrirArqueiros"><svg class="ico"><use href=icones-ui.svg#bow/></svg> Arqueiros</button>
+        <button class="sec" id="diarioBtn"><svg class="ico"><use href=icones-ui.svg#calendar/></svg> Desafio Diário</button>
+        <button class="sec" id="capituloBtn"><svg class="ico"><use href=icones-ui.svg#pine/></svg> Capítulo 1: Clareira</button>
+        <button class="sec" id="infinitoBtn"><svg class="ico"><use href=icones-ui.svg#infinity/></svg> Noites Eternas</button>
+        <button class="sec" id="coopBtn"><svg class="ico"><use href=icones-ui.svg#coop/></svg> Coop 2 Arqueiros</button>
+        <button class="sec" id="telaCheiaMenu"><svg class="ico"><use href=icones-ui.svg#expand/></svg> Tela cheia</button>
+        <button class="sec" id="maldicaoBtn"><svg class="ico"><use href=icones-ui.svg#demon/></svg> Maldição: nenhuma</button>
+        <button class="sec" id="companheiroBtn"><svg class="ico"><use href=icones-ui.svg#crystal/></svg> Orbe: Arcano</button>
+        <button class="sec" id="estiloBtn"><svg class="ico"><use href=icones-ui.svg#scales/></svg> Upgrade: Equilibrado</button>
+        <button class="sec" id="arcoBtn"><svg class="ico"><use href=icones-ui.svg#bow/></svg> Arco: Carvalho</button>
+        <a href="jogos.html"><button class="sec" type="button"><svg class="ico"><use href=icones-ui.svg#gamepad/></svg> Todos os jogos</button></a>
+        <button class="sec" id="skinBtn"><svg class="ico"><use href=icones-ui.svg#palette/></svg> Visual: Guardião Verde</button>
+        <button class="sec" id="acessBtn"><svg class="ico"><use href=icones-ui.svg#access/></svg> Conforto: normal</button>
+        <button class="sec" id="bateriaBtn"><svg class="ico"><use href=icones-ui.svg#battery/></svg> Economia: desligada</button>
+        <p style="font-size:13px;margin:4px"><svg class="ico icoHud"><use href=icones-ui.svg#music/></svg> Música <input type="range" id="volMusica" min="0" max="100" value="50" style="width:110px;vertical-align:middle">
+      <svg class="ico icoHud"><use href=icones-ui.svg#sound/></svg> Efeitos <input type="range" id="volEfeitos" min="0" max="100" value="90" style="width:110px;vertical-align:middle"></p>
       </div>
       <p id="recordeMenu"></p>
       <p id="statsMenu" style="font-size:13px"></p>
     </div>
-    <p id="versaoMenu" style="font-size:11px;opacity:.6">v11.3 · anti-freeze e cache certo</p>
+    <p id="versaoMenu">v11.4 · ícones desenhados AAA</p>
   </div>
 </div>
 
 <div class="painel oculto" id="colecao">
   <div class="caixa">
-    <h1>📖 Coleção de Combinações</h1>
+    <h1><svg class="ico icoTitulo"><use href=icones-ui.svg#book/></svg> Coleção de Combinações</h1>
     <p id="colecaoResumo"></p>
     <div id="colecaoItens" style="display:grid;gap:8px;text-align:left"></div>
-    <p><button class="sec" id="fecharColecao">← Voltar</button></p>
+    <p><button class="sec" id="fecharColecao"><svg class="ico"><use href=icones-ui.svg#back/></svg> Voltar</button></p>
   </div>
 </div>
 <div class="painel oculto" id="vila">
   <div class="caixa">
-    <h1>🏡 Vila do Reino</h1>
+    <h1><svg class="ico icoTitulo"><use href=icones-ui.svg#village/></svg> Vila do Reino</h1>
     <p id="vilaOuro"></p>
     <div id="vilaItens" style="display:grid;gap:10px;text-align:left"></div>
-    <p><button class="sec" id="fecharVila">← Voltar</button></p>
+    <p><button class="sec" id="fecharVila"><svg class="ico"><use href=icones-ui.svg#back/></svg> Voltar</button></p>
   </div>
 </div>
 
 <div class="painel oculto" id="arqueiros">
   <div class="caixa">
-    <h1>🏹 Arqueiros</h1>
+    <h1><svg class="ico icoTitulo"><use href=icones-ui.svg#bow/></svg> Arqueiros</h1>
     <p>Desbloqueie jogando. Cada um começa com uma flecha e um estilo diferente.</p>
     <div id="listaArqueiros" style="display:grid;gap:10px;text-align:left"></div>
-    <p><button class="sec" id="fecharArqueiros">← Voltar</button></p>
+    <p><button class="sec" id="fecharArqueiros"><svg class="ico"><use href=icones-ui.svg#back/></svg> Voltar</button></p>
   </div>
 </div>
 
 <div class="painel oculto" id="fim">
   <div class="caixa">
-    <h1 id="fimTitulo">🌅 A noite venceu…</h1>
+    <h1 id="fimTitulo"><svg class="ico icoTitulo"><use href=icones-ui.svg#sunrise/></svg> A noite venceu…</h1>
     <p id="fimTexto"></p>
-    <button class="principal" id="deNovo">↻ Tentar outra noite</button>
-    <p><button class="sec" id="compartilharBtn">📤 Compartilhar resultado</button>
-    <button class="sec" id="voltarMenu">🏡 Voltar à Vila / Menu</button></p>
+    <button class="principal" id="deNovo"><svg class="ico"><use href=icones-ui.svg#rotate/></svg> Tentar outra noite</button>
+    <p><button class="sec" id="compartilharBtn"><svg class="ico"><use href=icones-ui.svg#share/></svg> Compartilhar resultado</button>
+    <button class="sec" id="voltarMenu"><svg class="ico"><use href=icones-ui.svg#village/></svg> Voltar à Vila / Menu</button></p>
     <p id="rankingDiario" style="font-size:13px"></p>
   </div>
 </div>
 
-<script src="mundo.js?v=113"></script>
-<script src="atributos.js?v=113"></script>
-<script src="combinacoes.js?v=113"></script>
+<script src="mundo.js?v=114"></script>
+<script src="atributos.js?v=114"></script>
+<script src="combinacoes.js?v=114"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -189,8 +190,8 @@ function atualizarMenu(){
   const hoje=new Date().toISOString().slice(0,10);
   const conquistasFeitas=Object.keys(perfil.conquistas||{}).length;
   $('statsMenu').innerHTML='📊 Melhor tempo: <b>'+formatarTempo(perfil.melhorTempo)+'</b> · 🏅 Conquistas: <b>'+conquistasFeitas+'/5</b>'+(perfil.recordeInfinito?' · ♾️ Noites Eternas: <b>'+formatarTempo(perfil.recordeInfinito)+'</b>':'');
-  $('diarioBtn').textContent='📅 Desafio Diário'+(perfil.diarioRecorde[hoje]?' (recorde '+formatarTempo(perfil.diarioRecorde[hoje])+')':'');
-  if(capitulo===1)$('capituloBtn').textContent=perfil.melhorTempo>=450?'🌲 Capítulo 1: Clareira (toque p/ Cap. 2 e 3)':perfil.melhorTempo>=300?'🌲 Capítulo 1: Clareira (toque p/ Cap. 2)':'🌲 Capítulo 1: Clareira';
+  rotuloBotao('diarioBtn','calendar','Desafio Diário'+(perfil.diarioRecorde[hoje]?' (recorde '+formatarTempo(perfil.diarioRecorde[hoje])+')':''));
+  if(capitulo===1)rotuloBotao('capituloBtn','pine',perfil.melhorTempo>=450?'Capítulo 1: Clareira (toque p/ Cap. 2 e 3)':perfil.melhorTempo>=300?'Capítulo 1: Clareira (toque p/ Cap. 2)':'Capítulo 1: Clareira');
 }
 function mostrarVila(){
   $('vilaOuro').innerHTML='🪙 Você tem <b>'+perfil.ouro+' de ouro</b>. Ganhe ouro sobrevivendo, matando monstros e chefes — mesmo perdendo.';
@@ -237,11 +238,11 @@ $('infinitoBtn').onclick=()=>{
 };
 $('capituloBtn').onclick=()=>{
   const proximo=capitulo%4+1;
-  if(proximo===2&&perfil.melhorTempo<300){$('capituloBtn').textContent='🔒 Capítulo 2: sobreviva 5 min para desbloquear';return;}
-  if(proximo===3&&perfil.melhorTempo<450){$('capituloBtn').textContent='🔒 Capítulo 3: sobreviva 7:30 para desbloquear';return;}
-  if(proximo===4&&perfil.vitorias<1&&perfil.melhorTempo<570){$('capituloBtn').textContent='🔒 Capítulo 4: vença uma noite para desbloquear';return;}
+  if(proximo===2&&perfil.melhorTempo<300){rotuloBotao('capituloBtn','lock','Capítulo 2: sobreviva 5 min para desbloquear');return;}
+  if(proximo===3&&perfil.melhorTempo<450){rotuloBotao('capituloBtn','lock','Capítulo 3: sobreviva 7:30 para desbloquear');return;}
+  if(proximo===4&&perfil.vitorias<1&&perfil.melhorTempo<570){rotuloBotao('capituloBtn','lock','Capítulo 4: vença uma noite para desbloquear');return;}
   capitulo=proximo;
-  $('capituloBtn').textContent={1:'🌲 Capítulo 1: Clareira',2:'🌫️ Capítulo 2: Floresta Sussurrante',3:'🏛️ Capítulo 3: Ruínas do Reino',4:'🌋 Capítulo 4: Pico das Cinzas'}[capitulo];
+  rotuloBotao('capituloBtn',['pine','spark','village','fire'][capitulo-1],{1:'Capítulo 1: Clareira',2:'Capítulo 2: Floresta Sussurrante',3:'Capítulo 3: Ruínas do Reino',4:'Capítulo 4: Pico das Cinzas'}[capitulo]);
 };
 
 
@@ -359,7 +360,7 @@ function somChefe(){nota(98,1.4,0.14,'sawtooth',null,65);nota(147,1.2,0.08,'squa
 $('volMusica').oninput=e=>{perfil.volMusica=+e.target.value;salvarPerfil();volMusicaMudou(e);};
 function volMusicaMudou(e){iniciarAudio();if(musicaGain)musicaGain.gain.value=e.target.value/100;}
 $('volEfeitos').oninput=e=>{perfil.volEfeitos=+e.target.value;salvarPerfil();iniciarAudio();if(efeitoGain)efeitoGain.gain.value=e.target.value/100;};
-$('somBtn').onclick=e=>{som=!som;e.target.textContent=som?'🔊':'🔇';if(som)iniciarMusica();};
+$('somBtn').onclick=e=>{som=!som;e.currentTarget.innerHTML=iconeUI(som?'sound':'pause');e.currentTarget.style.opacity=som?'1':'.45';if(som)iniciarMusica();};
 
 
 function telaCheia(){
@@ -439,7 +440,7 @@ const MALDICOES=[
   {nome:'🫧 Corpo de Vidro (-40% de vida, ouro +75%)',ouro:1.75},
   {nome:'🚫 Sem Rolamento (ouro em dobro)',ouro:2}
 ];
-$('maldicaoBtn').onclick=()=>{maldicao=(maldicao+1)%MALDICOES.length;$('maldicaoBtn').textContent='😈 Maldição: '+MALDICOES[maldicao].nome;};
+$('maldicaoBtn').onclick=()=>{maldicao=(maldicao+1)%MALDICOES.length;rotuloBotao('maldicaoBtn','demon','Maldição: '+MALDICOES[maldicao].nome);};
 const COMPANHEIROS=[
   {icone:'🔮',nome:'Arcano',desc:'orbes atiram magia ao redor'},
   {icone:'🧿',nome:'Mira',desc:'+80 de ímã e puxa itens'},
@@ -458,7 +459,7 @@ canvas.addEventListener('wheel',e=>{
   e.preventDefault();
   ajustarZoom(Math.exp(-e.deltaY*0.0012));
 },{passive:false});
-$('companheiroBtn').onclick=()=>{companheiro=(companheiro+1)%COMPANHEIROS.length;const c=COMPANHEIROS[companheiro];$('companheiroBtn').textContent=c.icone+' Orbe: '+c.nome+' ('+c.desc+')';};
+$('companheiroBtn').onclick=()=>{companheiro=(companheiro+1)%COMPANHEIROS.length;const c=COMPANHEIROS[companheiro];rotuloBotao('companheiroBtn','crystal','Orbe: '+c.nome+' ('+c.desc+')');};
 const ARCOS=[
   {nome:'Carvalho',desc:'equilibrado',dano:1,extra:0},
   {nome:'Gelo Eterno',desc:'+15% dano, flechas mais lentas e fortes',dano:1.15,extra:0},
@@ -466,8 +467,8 @@ const ARCOS=[
 ];
 $('arcoBtn').onclick=()=>{
   const proximo=(arco+1)%ARCOS.length;
-  if(proximo===2&&perfil.vitorias<1){$('arcoBtn').textContent='🔒 Arco Aurora: vença uma noite';return;}
-  arco=proximo;$('arcoBtn').textContent='🏹 Arco: '+ARCOS[arco].nome+' ('+ARCOS[arco].desc+')';
+  if(proximo===2&&perfil.vitorias<1){rotuloBotao('arcoBtn','lock','Arco Aurora: vença uma noite');return;}
+  arco=proximo;rotuloBotao('arcoBtn','bow','Arco: '+ARCOS[arco].nome+' ('+ARCOS[arco].desc+')');
 };
 const SKINS=[
   {nome:'Guardião Verde',capa:['#14532d','#22c55e'],capuz:['#14532d','#4ade80']},
@@ -476,10 +477,10 @@ const SKINS=[
   {nome:'Gelo Eterno',capa:['#0c4a6e','#38bdf8'],capuz:['#0c4a6e','#bae6fd']},
   {nome:'Aurora Dourada',capa:['#713f12','#facc15'],capuz:['#713f12','#fde047']}
 ];
-$('skinBtn').onclick=()=>{skin=(skin+1)%SKINS.length;perfil.skin=skin;salvarPerfil();$('skinBtn').textContent='🎨 Visual: '+SKINS[skin].nome;};
+$('skinBtn').onclick=()=>{skin=(skin+1)%SKINS.length;perfil.skin=skin;salvarPerfil();rotuloBotao('skinBtn','palette','Visual: '+SKINS[skin].nome);};
 const CONFORTOS=['normal','sem tremida','sem flashes','botões grandes'];
 $('acessBtn').onclick=()=>{conforto=(conforto+1)%CONFORTOS.length;perfil.conforto=conforto;salvarPerfil();
-  $('acessBtn').textContent='♿ Conforto: '+CONFORTOS[conforto];
+  rotuloBotao('acessBtn','access','Conforto: '+CONFORTOS[conforto]);
   document.body.style.fontSize=conforto===3?'19px':'';
   atualizarBotoesEspeciais();};
 $('coopBtn').onclick=()=>{modoCoop=true;modoDiario=false;modoInfinito=false;novoJogo();};
@@ -862,7 +863,6 @@ const ITENS={
 };
 function danoAtual(){const adrenalina=jogador.vida>0&&jogador.vida<jogador.vidaMax*0.25?1.2:1;return jogador.dano*(efeitosItem.furia>0?1.5:1)*adrenalina;}
 function soltarItem(x,y,tipo,doMundo){
-  // v11.1: excedente nao vira moeda (era a nuvem de moedas); teto por tipo e total
   if(tipo==='vida'&&(jogador.vida>=jogador.vidaMax-1||itens.filter(i=>i.tipo==='vida').length>=2))return;
   if(tipo==='ouro'&&itens.filter(i=>i.tipo==='ouro').length>=2)return;
   if(itens.length>=10)return;
@@ -2536,9 +2536,9 @@ function laco(agora){
   }catch(e){errosLaco++;if(errosLaco>30&&jogando){pausado=true;$('pausaBtn').textContent='▶';}}
 }
 jogador={x:0,y:0,raio:18,vida:100,vidaMax:100,nivel:1,xp:0,xpProximo:9,rolarRecarga:0,invencivel:0};
-let economia=!!perfil.economia;if(economia)qualidade=0.4;$('bateriaBtn').textContent='🔋 Economia: '+(economia?'ligada':'desligada');$('bateriaBtn').onclick=()=>{economia=!economia;perfil.economia=economia;salvarPerfil();qualidade=economia?0.4:1;$('bateriaBtn').textContent='🔋 Economia: '+(economia?'ligada':'desligada');};
-conforto=perfil.conforto||0;$('acessBtn').textContent='♿ Conforto: '+CONFORTOS[conforto];if(conforto===3)document.body.style.fontSize='19px';
-skin=perfil.skin||0;$('skinBtn').textContent='🎨 Visual: '+SKINS[skin].nome;atualizarBotaoEstilo();zoom=zoomAlvo=Math.max(0.55,Math.min(1.8,perfil.zoom||1));
+let economia=!!perfil.economia;if(economia)qualidade=0.4;rotuloBotao('bateriaBtn','battery','Economia: '+(economia?'ligada':'desligada'));$('bateriaBtn').onclick=()=>{economia=!economia;perfil.economia=economia;salvarPerfil();qualidade=economia?0.4:1;rotuloBotao('bateriaBtn','battery','Economia: '+(economia?'ligada':'desligada'));};
+conforto=perfil.conforto||0;rotuloBotao('acessBtn','access','Conforto: '+CONFORTOS[conforto]);if(conforto===3)document.body.style.fontSize='19px';
+skin=perfil.skin||0;rotuloBotao('skinBtn','palette','Visual: '+SKINS[skin].nome);atualizarBotaoEstilo();zoom=zoomAlvo=Math.max(0.55,Math.min(1.8,perfil.zoom||1));
 if(perfil.volMusica!==undefined)$('volMusica').value=perfil.volMusica;
 if(perfil.volEfeitos!==undefined)$('volEfeitos').value=perfil.volEfeitos;
 recompensaDiaria();atualizarMenu();

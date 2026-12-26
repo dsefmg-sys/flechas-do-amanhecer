@@ -27,7 +27,7 @@ function estiloAtual(){
 }
 function atualizarBotaoEstilo(){
   const estilo=estiloAtual();
-  document.getElementById('estiloBtn').textContent=estilo.icone+' Upgrade: '+estilo.nome+' ('+estilo.desc+')';
+  rotuloBotao('estiloBtn','scales','Upgrade: '+estilo.nome+' ('+estilo.desc+')');
 }
 document.getElementById('estiloBtn').onclick=()=>{
   const atual=ESTILOS_UPGRADE.findIndex(e=>e.id===perfil.estiloUpgrade);
@@ -107,7 +107,7 @@ function armaAtualInfo(){return ARMAS_MAO[armaMao]||ARMAS_MAO[0];}
 function atualizarBotaoArma(){
   const a=armaAtualInfo(),b=document.getElementById('armaBtn');
   if(!b)return;
-  b.innerHTML=a.icone+'<small>'+a.nome.split(' ')[0]+'</small>';
+  b.innerHTML=iconeUI({arco:'bow',besta:'bow',cajado:'crystal',varinha:'spark',canhao:'fire',metralhadora:'star'}[a.id]||'bow','icoGrande')+'<small>'+a.nome.split(' ')[0]+'</small>';
   const prox=ARMAS_MAO.filter(x=>nivelHeroiAtual()<(x.nivelMin||1)).sort((x,y)=>x.nivelMin-y.nivelMin)[0];
   b.title=a.nome+': '+a.desc+' (toque ou T para trocar)'+(prox?' · próxima: '+prox.icone+' '+prox.nome+' no nível '+prox.nivelMin:'');
   b.style.borderColor=a.cor;
