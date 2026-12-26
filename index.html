@@ -103,7 +103,7 @@ button{min-height:52px;touch-action:manipulation}/*botao52*/
       🔊 Efeitos <input type="range" id="volEfeitos" min="0" max="100" value="90" style="width:110px;vertical-align:middle"></p>
     </div>
     <p id="recordeMenu"></p>
-    <p id="statsMenu" style="font-size:13px"></p><p id="versaoMenu" style="font-size:11px;opacity:.6">v5.8 · combo vivo e eventos</p>
+    <p id="statsMenu" style="font-size:13px"></p><p id="versaoMenu" style="font-size:11px;opacity:.6">v5.9 · desafios e Fang caçador</p>
   </div>
 </div>
 
@@ -161,7 +161,7 @@ const barraXp=$('xp'),barraVida=$('vida');
 let jogando=false,pausado=false,escolhendo=false,som=true;
 let tempo=0,abates=0,ultimo=0,spawnTimer=0;
 let jogador,inimigos=[],flechas=[],sementes=[],particulas=[],textos=[],magias=[],bau=null,eliteTimer=110,fang=null,eventosFeitos={},chefeAtual=null;
-let tremida=0,aneis=[],conforto=0,especiaisEquipados=['chuva','meteoro','tornado'],especiaisColetados=['chuva','meteoro','tornado'],recargasEspeciais=[0,0,0],slotTrocando=0,skin=0,cartaoChefe=null,danoDirecao=null,camSuaveX=null,camSuaveY=null,cameraLenta=0,clarao=0,hitstop=0,qualidade=1,framesLentos=0,maldicao=0,companheiro=0,arco=0,itens=[],itemMundoTimer=16,efeitosItem={velocidade:0,furia:0,ima:0},comboAbates=0,comboTimer=0,comboOuroFracao=0,eventoNoite=null,eventoTimer=55,habilidadeRecarga=0,clima=null,climaTimer=0,proximoClima=100,missao=null,carregando=0,mouse={x:0,y:0,pressionado:false},ouroExtra=0,capitulo=1,modoInfinito=false,proximoChefeInfinito=900,cicloInfinito=0,modoCoop=false,jogador2=null;
+let tremida=0,aneis=[],conforto=0,especiaisEquipados=['chuva','meteoro','tornado'],especiaisColetados=['chuva','meteoro','tornado'],recargasEspeciais=[0,0,0],slotTrocando=0,skin=0,cartaoChefe=null,danoDirecao=null,camSuaveX=null,camSuaveY=null,cameraLenta=0,clarao=0,hitstop=0,qualidade=1,framesLentos=0,maldicao=0,companheiro=0,arco=0,itens=[],itemMundoTimer=16,efeitosItem={velocidade:0,furia:0,ima:0},comboAbates=0,comboTimer=0,comboOuroFracao=0,eventoNoite=null,eventoTimer=55,desafio=null,desafioTimer=90,habilidadeRecarga=0,clima=null,climaTimer=0,proximoClima=100,missao=null,carregando=0,mouse={x:0,y:0,pressionado:false},ouroExtra=0,capitulo=1,modoInfinito=false,proximoChefeInfinito=900,cicloInfinito=0,modoCoop=false,jogador2=null;
 let teclas={},joystick=null;
 
 function recordeSegundos(){return Number(localStorage.getItem('flechasAmanhecerRecorde')||0);}
@@ -421,7 +421,7 @@ function novoJogo(){
   }
   jogador={x:0,y:0,raio:18,tamanho:1,vida:100,vidaMax:100,velocidade:225,dano:12,cadencia:0.45,tiroTimer:0,ima:95,rolando:0,rolarRecarga:0,invencivel:0,nivel:1,xp:0,xpProximo:9,dirX:1,dirY:0,flechasExtra:0,armas:{certeira:1},timers:{}};
   fang={x:-50,y:30,mordidaTimer:0,dano:perfil.arqueiro==='sylas'?32:16};bau=null;eliteTimer=110;magias=[];eventosFeitos={};chefeAtual=null;$('chefeHud').classList.add('oculto');habilidadeRecarga=0;clima=null;climaTimer=0;proximoClima=100;ouroExtra=0;carregando=0;proximoChefeInfinito=900;cicloInfinito=0;novaMissao();
-  inimigos=[];flechas=[];sementes=[];particulas=[];textos=[];itens=[];itemMundoTimer=16;efeitosItem={velocidade:0,furia:0,ima:0};comboAbates=0;comboTimer=0;comboOuroFracao=0;eventoNoite=null;eventoTimer=55;
+  inimigos=[];flechas=[];sementes=[];particulas=[];textos=[];itens=[];itemMundoTimer=16;efeitosItem={velocidade:0,furia:0,ima:0};comboAbates=0;comboTimer=0;comboOuroFracao=0;eventoNoite=null;eventoTimer=55;desafio=null;desafioTimer=90;
   tempo=0;abates=0;spawnTimer=0;jogando=true;camSuaveX=null;camSuaveY=null;try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{});}catch(e){}recargasEspeciais=[0,0,0];atualizarBotoesEspeciais();
   if(!perfil.jaJogou){perfil.jaJogou=true;salvarPerfil();
     setTimeout(()=>anunciar('👆 Arraste o dedo para andar','#bae6fd'),700);
@@ -760,7 +760,7 @@ function explosaoDeRecompensa(x,y,cor,quantidade){
   }
 }
 function registrarCombo(e){
-  comboAbates++;comboTimer=4;
+  comboAbates++;comboTimer=4;progredirDesafio('combo',comboAbates);
   comboOuroFracao+=0.03*multiplicadorCombo()+(eventoNoite&&eventoNoite.tipo==='cacada'?0.22:0);
   if(comboOuroFracao>=1){
     const ouroGanho=Math.floor(comboOuroFracao);
@@ -840,6 +840,101 @@ function atualizarEventosNoite(dt){
   }
   eventoTimer-=dt;
   if(eventoTimer<=0)iniciarEventoNoite();
+}
+
+// Desafio relâmpago: meta curta, relógio correndo e recompensa boa
+function iniciarDesafio(){
+  let opcoes=[
+    {tipo:'abates',meta:Math.min(34,18+Math.floor(tempo/45)),texto:'Mate monstros'},
+    {tipo:'sementes',meta:22,texto:'Colete orbes'},
+    {tipo:'combo',meta:20,texto:'Alcance combo'}
+  ];
+  if(comboAbates>=15)opcoes=opcoes.filter(opcao=>opcao.tipo!=='combo');
+  const opcao=opcoes[Math.floor(Math.random()*opcoes.length)];
+  desafio={tipo:opcao.tipo,meta:opcao.meta,texto:opcao.texto,
+    progresso:opcao.tipo==='combo'?comboAbates:0,tempo:25};
+  desafioTimer=95+Math.random()*20;
+  anunciar('⚡ DESAFIO RELÂMPAGO: '+desafio.texto+' '+desafio.meta+' em 25s!','#fde047');
+  explosaoDeRecompensa(jogador.x,jogador.y,'#fde047',26);
+  nota(988,0.24,0.06,'triangle');nota(1319,0.3,0.05,'sine');
+}
+function concluirDesafio(){
+  desafio=null;
+  ouroExtra+=45;
+  jogador.vida=Math.min(jogador.vidaMax,jogador.vida+18);
+  const premios=['energia','furia','escudo','ima'];
+  const angulo=Math.random()*Math.PI*2;
+  soltarItem(jogador.x+Math.cos(angulo)*72,jogador.y+Math.sin(angulo)*72,
+    premios[Math.floor(Math.random()*premios.length)]);
+  sementes.push({x:jogador.x+44,y:jogador.y-30,valor:12,grande:true});
+  anunciar('🏆 DESAFIO CUMPRIDO! +45 ouro, +18 vida e prêmio!','#fde047');
+  explosaoDeRecompensa(jogador.x,jogador.y,'#fde047',54);
+  clarao=Math.max(clarao,0.42);
+  nota(1047,0.24,0.06,'triangle');nota(1319,0.26,0.05,'triangle');nota(1760,0.4,0.05,'sine');
+  if(typeof navigator!=='undefined'&&navigator.vibrate)navigator.vibrate([25,35,25]);
+}
+function progredirDesafio(tipo,valor){
+  if(!desafio||desafio.tipo!==tipo)return;
+  desafio.progresso=tipo==='combo'
+    ?Math.max(desafio.progresso,valor)
+    :desafio.progresso+valor;
+  if(desafio.progresso>=desafio.meta)concluirDesafio();
+}
+function atualizarDesafio(dt){
+  if(desafio){
+    desafio.tempo-=dt;
+    if(desafio.tempo<=0){
+      desafio=null;
+      anunciar('⚡ O desafio escapou… o próximo vem aí!','#bae6fd');
+    }
+    return;
+  }
+  desafioTimer-=dt;
+  if(desafioTimer<=0)iniciarDesafio();
+}
+// Fang busca itens próximos quando não está mordendo ninguém
+function atualizarFang(dt){
+  if(!fang)return;
+  let alvo=null,menor=340;
+  for(const e of inimigos){
+    const d=Math.hypot(e.x-fang.x,e.y-fang.y);
+    if(d<menor){menor=d;alvo=e;}
+  }
+  if(fang.itemCarregado&&fang.itemCarregado.vida<=0)fang.itemCarregado=null;
+  let itemBuscado=null;
+  if(companheiro===0&&!fang.itemCarregado&&(!alvo||menor>190)){
+    let menorItem=470;
+    for(const item of itens){
+      if(!podeColetarItem(item))continue;
+      const d=Math.hypot(item.x-fang.x,item.y-fang.y);
+      if(d<menorItem){menorItem=d;itemBuscado=item;}
+    }
+  }
+  const destino=fang.itemCarregado?jogador:(itemBuscado||alvo||{x:jogador.x-46,y:jogador.y+30});
+  const dx=destino.x-fang.x,dy=destino.y-fang.y,m=Math.hypot(dx,dy);
+  const distanciaParada=itemBuscado?10:24;
+  if(m>distanciaParada){
+    const velocidade=fang.itemCarregado?345:itemBuscado?330:285;
+    fang.x+=dx/m*velocidade*dt;fang.y+=dy/m*velocidade*dt;
+  }
+  if(itemBuscado&&Math.hypot(itemBuscado.x-fang.x,itemBuscado.y-fang.y)<30){
+    fang.itemCarregado=itemBuscado;
+    if(itemBuscado.doMundo){
+      textos.push({x:fang.x,y:fang.y-34,texto:'🐺 Fang achou um item!',cor:'#a7f3d0',vida:1.4});
+    }
+  }
+  if(fang.itemCarregado){
+    fang.itemCarregado.x=fang.x;fang.itemCarregado.y=fang.y-18;
+    if(Math.hypot(fang.x-jogador.x,fang.y-jogador.y)<jogador.raio+30){
+      fang.itemCarregado.x=jogador.x;fang.itemCarregado.y=jogador.y;
+      fang.itemCarregado=null;
+    }
+  }
+  fang.mordidaTimer-=dt;
+  if(alvo&&menor<alvo.raio+22&&fang.mordidaTimer<=0){
+    fang.mordidaTimer=0.65;alvo.vida-=(fang.dano||16);alvo.pisca=0.1;
+    textos.push({x:alvo.x,y:alvo.y-20,texto:'🐺'+Math.round(fang.dano||16),cor:'#e2e8f0',vida:0.5});
+  }
 }
 function opcoesDeCartas(){
   const opcoes=[];
@@ -989,6 +1084,7 @@ function novaMissao(){
   missao=opcoes[Math.floor(Math.random()*opcoes.length)];
 }
 function progredirMissao(tipo,valor){
+  progredirDesafio(tipo,valor);
   if(!missao||missao.tipo!==tipo)return;
   missao.progresso+=valor;
   if(missao.progresso>=missao.meta){
@@ -1276,16 +1372,7 @@ function atualizar(dt){
         anunciar('💚 Parceiro revivido!','#4ade80');beep(1180,0.25,0.07);}
     }else if(caido)caido.revivendo=0;
   }
-  // Fang, o lobo: segue Rowan e morde o inimigo mais próximo
-  if(fang){
-    let alvo=null,menor=340;
-    for(const e of inimigos){const d=Math.hypot(e.x-fang.x,e.y-fang.y);if(d<menor){menor=d;alvo=e;}}
-    const destino=alvo||{x:jogador.x-46,y:jogador.y+30};
-    const dx=destino.x-fang.x,dy=destino.y-fang.y,m=Math.hypot(dx,dy);
-    if(m>24){fang.x+=dx/m*285*dt;fang.y+=dy/m*285*dt;}
-    fang.mordidaTimer-=dt;
-    if(alvo&&menor<alvo.raio+22&&fang.mordidaTimer<=0){fang.mordidaTimer=0.65;alvo.vida-=(fang.dano||16);alvo.pisca=0.1;textos.push({x:alvo.x,y:alvo.y-20,texto:'🐺'+Math.round(fang.dano||16),cor:'#e2e8f0',vida:0.5});}
-  }
+  atualizarFang(dt);
 
   for(const f of flechas){
     if(f.tipo==='fantasma'&&inimigos.length){let perto=null,md=1e9;for(const e of inimigos){const d=Math.hypot(e.x-f.x,e.y-f.y);if(d<md){md=d;perto=e;}}
@@ -1406,7 +1493,7 @@ function atualizar(dt){
   sementes=sementes.filter(s=>!s.coletada);
   for(const p of particulas){p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.gravidade)p.vy+=p.gravidade*dt;p.vida-=dt;}
   tremida=Math.max(0,tremida-dt*26);atualizarCombo(dt);
-  atualizarItens(dt);atualizarEventosNoite(dt);
+  atualizarItens(dt);atualizarEventosNoite(dt);atualizarDesafio(dt);
   for(const a of aneis){a.raio+=(a.max-a.raio)*dt*7;a.vida-=dt;}aneis=aneis.filter(a=>a.vida>0);
   particulas=particulas.filter(p=>p.vida>0);
   for(const t of textos){t.y-=38*dt;t.vida-=dt;}
@@ -1427,7 +1514,7 @@ function atualizarHud(){
   if(efeitosItem.velocidade>0)efeitosAtivos.push('👢 '+Math.ceil(efeitosItem.velocidade)+'s');
   if(efeitosItem.furia>0)efeitosAtivos.push('⭐ '+Math.ceil(efeitosItem.furia)+'s');
   if(efeitosItem.ima>0)efeitosAtivos.push('🧲 '+Math.ceil(efeitosItem.ima)+'s');
-  $('missaoHud').textContent=(missao?'🎯 '+missao.texto+': '+Math.min(missao.meta,Math.floor(missao.progresso))+'/'+missao.meta:'')
+  $('missaoHud').textContent=(desafio?'⚡ '+desafio.texto+': '+Math.min(desafio.meta,Math.floor(desafio.progresso))+'/'+desafio.meta+' · '+Math.ceil(desafio.tempo)+'s':missao?'🎯 '+missao.texto+': '+Math.min(missao.meta,Math.floor(missao.progresso))+'/'+missao.meta:'')
     +(clima?' · '+(clima==='chuva'?'🌧️ Chuva':clima==='lua'?'🌕 Lua Cheia':'🍃 Vento')+' '+Math.ceil(climaTimer)+'s':'')
     +(efeitosAtivos.length?' · '+efeitosAtivos.join(' '):'')
     +(eventoNoite?' · '+EVENTOS_NOITE[eventoNoite.tipo].icone+' '+EVENTOS_NOITE[eventoNoite.tipo].nome+' '+Math.ceil(eventoNoite.tempo)+'s':'')
@@ -1540,6 +1627,21 @@ function desenharArbusto(x,y,escala){
   for(const [dx,dy] of [[-10,-8],[6,-14],[13,-2]]) {ctx.beginPath();ctx.arc(x+dx*escala,y+dy*escala,2.4*escala,0,7);ctx.fill();}
 }
 // ===== 8. DESENHO (cenário, personagens, efeitos) =====
+function desenharAuraCombo(px,py){
+  const adrenalina=jogador.vida>0&&jogador.vida<jogador.vidaMax*0.25;
+  if(comboAbates<15&&!adrenalina)return;
+  const nivel=comboAbates>=60?3:comboAbates>=30?2:comboAbates>=15?1:0;
+  const cor=adrenalina?'248,113,113':nivel===3?'240,171,252':nivel===2?'251,146,60':'253,224,71';
+  const raio=(58+nivel*9)*(jogador.tamanho||1)+Math.sin(tempo*7)*4;
+  ctx.strokeStyle='rgba('+cor+',.55)';ctx.lineWidth=3+nivel;
+  ctx.beginPath();ctx.arc(px,py,raio,0,7);ctx.stroke();
+  ctx.strokeStyle='rgba('+cor+',.9)';ctx.lineWidth=4+nivel;
+  for(let i=0;i<8;i++){
+    const inicio=tempo*2.4+i*Math.PI/4;
+    ctx.beginPath();ctx.arc(px,py,raio+7,inicio,inicio+0.42);ctx.stroke();
+  }
+}
+
 function desenharItens(camX,camY){
   for(const item of itens){
     if(item.vida<3&&Math.floor(tempo*8)%2===0)continue;
@@ -1872,7 +1974,7 @@ function desenhar(){
   const auraR=52*(jogador.tamanho||1);
   const gradA=ctx.createRadialGradient(px,py,4,px,py,auraR);
   gradA.addColorStop(0,'rgba(250,204,21,.28)');gradA.addColorStop(1,'rgba(250,204,21,0)');
-  ctx.fillStyle=gradA;ctx.beginPath();ctx.arc(px,py,auraR,0,7);ctx.fill();
+  ctx.fillStyle=gradA;ctx.beginPath();ctx.arc(px,py,auraR,0,7);ctx.fill();desenharAuraCombo(px,py);
   if(jogador.invencivel>0&&Math.floor(tempo*18)%2===0)ctx.globalAlpha=0.45;
   const alvoMira=alvoMaisProximo();
   const anguloMira=alvoMira?Math.atan2(alvoMira.y-jogador.y,alvoMira.x-jogador.x):0;
