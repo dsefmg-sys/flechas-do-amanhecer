@@ -61,23 +61,60 @@ function resumoAtributos(){
 // velocidade, formato do projétil principal e som; os elementos e mutações
 // da build continuam valendo por cima dela.
 let armaMao=0;
-const ARMAS_MAO=[
-  {id:'arco',icone:'🏹',nome:'Arco',desc:'equilibrado',cadencia:1,dano:1,vel:1,cor:'#fde68a'},
-  {id:'besta',icone:'🎯',nome:'Besta',desc:'lenta, forte e perfurante',cadencia:1.9,dano:2.1,vel:1.25,perfura:2,tamanho:1.15,cor:'#fdba74'},
-  {id:'cajado',icone:'🔱',nome:'Cajado',desc:'orbe que explode em área',cadencia:1.45,dano:1.5,vel:0.82,splash:82,tamanho:1.5,cor:'#c084fc'},
-  {id:'varinha',icone:'🪄',nome:'Varinha',desc:'rápida e teleguiada, dano leve',cadencia:0.55,dano:0.55,vel:1.1,teleguiado:1,tamanho:0.8,cor:'#f0abfc'},
-  {id:'canhao',icone:'💣',nome:'Canhão Arcano',desc:'rajada elemental com recuo',cadencia:2.6,dano:2.8,vel:0.95,rajada:2,splash:56,recuo:24,tamanho:1.7,cor:'#fb923c'}
+const ARMAS_MAO=[ // v10.9: armas cada vez mais fortes, desbloqueadas por nivel
+  {id:'arco',icone:'🏹',nome:'Arco',desc:'equilibrado',cadencia:1,dano:1,vel:1,cor:'#fde68a',nivelMin:1},
+  {id:'besta',icone:'🎯',nome:'Besta',desc:'lenta, forte e perfurante',cadencia:1.9,dano:2.1,vel:1.25,perfura:2,tamanho:1.15,cor:'#fdba74',nivelMin:3},
+  {id:'cajado',icone:'🔱',nome:'Cajado',desc:'orbe que explode em área',cadencia:1.45,dano:1.5,vel:0.82,splash:82,tamanho:1.5,cor:'#c084fc',nivelMin:7},
+  {id:'varinha',icone:'🪄',nome:'Varinha',desc:'rápida e teleguiada, dano leve',cadencia:0.55,dano:0.55,vel:1.1,teleguiado:1,tamanho:0.8,cor:'#f0abfc',nivelMin:5},
+  {id:'canhao',icone:'💣',nome:'Canhão Arcano',desc:'rajada elemental com recuo',cadencia:2.6,dano:2.8,vel:0.95,rajada:2,splash:56,recuo:24,tamanho:1.7,cor:'#fb923c',nivelMin:10},
+  {id:'metralhadora',icone:'🔫',nome:'Metralhadora',desc:'rajada frenética de traçantes',cadencia:0.24,dano:0.42,vel:1.4,dispersao:0.055,tamanho:0.7,cor:'#fbbf24',nivelMin:13}
 ];
+function nivelHeroiAtual(){try{return (jogador&&jogador.nivel)||1;}catch(e){return 1;}} // jogador nasce no index, depois deste modulo
+function armasDesbloqueadas(){const n=nivelHeroiAtual();return ARMAS_MAO.filter(a=>n>=(a.nivelMin||1));}
+function limitarArmaAoNivel(){ // retomar save antigo nunca equipa arma bloqueada
+  if(nivelHeroiAtual()>=(armaAtualInfo().nivelMin||1))return;
+  let melhor=0;ARMAS_MAO.forEach((a,i)=>{if(nivelHeroiAtual()>=(a.nivelMin||1))melhor=i;});
+  armaMao=melhor;atualizarBotaoArma();
+}
+// v10.9 progressao visual gradual: comeca descalco e sem camisa e ganha
+// pecas visiveis conforme sobe de nivel (sem crescer de tamanho).
+const PECAS_HEROI=[
+  {id:'sandalia',nivel:2,icone:'🩴',nome:'Sandálias de couro'},
+  {id:'camisa',nivel:3,icone:'👕',nome:'Camisa de caçador'},
+  {id:'botas',nivel:4,icone:'🥾',nome:'Botas reforçadas'},
+  {id:'capa',nivel:5,icone:'🧥',nome:'Capa e capuz'},
+  {id:'peitoral',nivel:7,icone:'🛡️',nome:'Peitoral de metal'},
+  {id:'ombreiras',nivel:9,icone:'⚔️',nome:'Ombreiras do reino'},
+  {id:'elmo',nivel:12,icone:'⛑️',nome:'Elmo com gema'},
+  {id:'coroa',nivel:15,icone:'👑',nome:'Coroa do Amanhecer'}
+];
+function pecasHeroi(nivel){
+  const n=nivel||nivelHeroiAtual(),p={};
+  for(const peca of PECAS_HEROI)p[peca.id]=n>=peca.nivel;
+  return p;
+}
+function verificarProgressaoHeroi(nivelAntes){ // anuncia peca/arma nova e equipa a arma
+  const n=nivelHeroiAtual();
+  if(typeof anunciar!=='function')return;
+  for(const peca of PECAS_HEROI)
+    if(nivelAntes<peca.nivel&&n>=peca.nivel)anunciar(peca.icone+' Nova peça: '+peca.nome+'!','#fde68a');
+  let nova=-1;
+  ARMAS_MAO.forEach((a,i)=>{if(nivelAntes<(a.nivelMin||1)&&n>=(a.nivelMin||1))nova=i;});
+  if(nova>=0){armaMao=nova;atualizarBotaoArma();
+    anunciar(ARMAS_MAO[nova].icone+' Nova arma: '+ARMAS_MAO[nova].nome+' — '+ARMAS_MAO[nova].desc,ARMAS_MAO[nova].cor);}
+}
 function armaAtualInfo(){return ARMAS_MAO[armaMao]||ARMAS_MAO[0];}
 function atualizarBotaoArma(){
   const a=armaAtualInfo(),b=document.getElementById('armaBtn');
   if(!b)return;
   b.innerHTML=a.icone+'<small>'+a.nome.split(' ')[0]+'</small>';
-  b.title=a.nome+': '+a.desc+' (toque ou T para trocar)';
+  const prox=ARMAS_MAO.filter(x=>nivelHeroiAtual()<(x.nivelMin||1)).sort((x,y)=>x.nivelMin-y.nivelMin)[0];
+  b.title=a.nome+': '+a.desc+' (toque ou T para trocar)'+(prox?' · próxima: '+prox.icone+' '+prox.nome+' no nível '+prox.nivelMin:'');
   b.style.borderColor=a.cor;
 }
-function trocarArma(){
-  armaMao=(armaMao+1)%ARMAS_MAO.length;
+function trocarArma(){ // v10.9: so circula entre armas ja desbloqueadas
+  for(let i=0;i<ARMAS_MAO.length;i++){armaMao=(armaMao+1)%ARMAS_MAO.length;
+    if(nivelHeroiAtual()>=(ARMAS_MAO[armaMao].nivelMin||1))break;}
   atualizarBotaoArma();
   const a=armaAtualInfo();
   if(typeof jogador!=='undefined'&&jogador&&typeof anunciar==='function')
@@ -93,11 +130,17 @@ function somArma(id){
   else if(id==='cajado')nota(880,0.22,0.035,'sine',null,1318);
   else if(id==='varinha')nota(1568,0.1,0.025,'sine',null,2093);
   else if(id==='canhao'){ruidoVarredura(0.35,0.09,900,120,'lowpass');nota(73,0.35,0.09,'sine',null,41);}
+  else if(id==='metralhadora'){ruidoVarredura(0.05,0.05,3200,900,'bandpass');nota(196,0.05,0.04,'square',null,98);}
 }
 // Identidade da arma sobre o projétil (ctx já transladado/rotacionado).
 function desenharFormaArma(f){
   if(!f.armaMao||f.armaMao==='arco')return;
   const cor=f.corMao||'#fde68a';
+  if(f.armaMao==='metralhadora'){ // tracante fino e brilhante
+    ctx.strokeStyle=cor;ctx.lineWidth=2.6;ctx.lineCap='round';ctx.shadowColor=cor;ctx.shadowBlur=6;
+    ctx.beginPath();ctx.moveTo(-15,0);ctx.lineTo(11,0);ctx.stroke();ctx.shadowBlur=0;
+    ctx.fillStyle='#fff7cc';ctx.beginPath();ctx.arc(12,0,2.4,0,7);ctx.fill();
+  }else
   if(f.armaMao==='besta'){
     ctx.strokeStyle='#e7e5e4';ctx.lineWidth=4;ctx.lineCap='round';
     ctx.beginPath();ctx.moveTo(-18,0);ctx.lineTo(13,0);ctx.stroke();
@@ -162,6 +205,16 @@ function desenharArmaNaMao(anguloMira,mx,my){
       ctx.lineTo(15+Math.cos(ang)*8,-4+Math.sin(ang)*8);ctx.stroke();}
     ctx.shadowBlur=0;ctx.fillStyle='#ffffff';
     ctx.beginPath();ctx.arc(15,-4,3,0,7);ctx.fill();
+  }else if(a.id==='metralhadora'){ // v10.9 corpo, cano, carregador e chama do cano
+    ctx.fillStyle='#292524';ctx.fillRect(-16,-4.5,27,9);
+    ctx.fillStyle='#44403c';ctx.fillRect(-16,-4.5,8,9);
+    ctx.fillStyle='#1c1917';ctx.fillRect(11,-2,13,4);
+    ctx.fillRect(-3,4,5,10);ctx.fillRect(-13,4,4.5,8);
+    ctx.fillStyle='#57534e';ctx.fillRect(-2,-8,9,3.5);
+    ctx.strokeStyle='#a8a29e';ctx.lineWidth=1.6;
+    for(const x of [14,18,22]){ctx.beginPath();ctx.moveTo(x,-2.6);ctx.lineTo(x,2.6);ctx.stroke();}
+    if(Math.sin(tempo*47)>0.25){ctx.fillStyle='#fde047';ctx.shadowColor='#fb923c';ctx.shadowBlur=9;
+      ctx.beginPath();ctx.moveTo(24,0);ctx.lineTo(33,-4);ctx.lineTo(30,0);ctx.lineTo(33,4);ctx.closePath();ctx.fill();ctx.shadowBlur=0;}
   }else{ // canhão arcano
     ctx.fillStyle='#44403c';ctx.fillRect(-13,-6.5,31,13);
     ctx.fillStyle='#292524';ctx.fillRect(-13,-6.5,7,13);
@@ -173,3 +226,87 @@ function desenharArmaNaMao(anguloMira,mx,my){
   }
   ctx.restore();
 }
+
+// Desenho do heroi (movido do index na v10.9 pra respeitar a catraca de tamanho).
+function desenharArqueiro3D(x,y,escala,tempoAnim,anguloMira,morto){
+  const pecas=typeof pecasHeroi==='function'?pecasHeroi():{sandalia:1,camisa:1,botas:1,capa:1,peitoral:1,ombreiras:1,elmo:0,coroa:0}; // v10.9 comeca descalco/sem camisa
+  const bob=Math.sin(tempoAnim*11)*2.2*escala;
+  const passo=Math.sin(tempoAnim*13)*7*escala;
+  ctx.save();ctx.translate(x,y+bob);ctx.scale(escala,escala);
+  ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(0,30-bob/escala,24,8.5,0,0,7);ctx.fill();ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(0,30-bob/escala,17,6,0,0,7);ctx.fill(); // P2 sombraHeroi
+  ctx.strokeStyle=pecas.camisa?'#3f2d1d':'#d99a5b';ctx.lineWidth=7;ctx.lineCap='round'; // pernas nuas ate ganhar camisa/calca
+  ctx.beginPath();ctx.moveTo(-4,8);ctx.lineTo(-6+passo,26);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(5,8);ctx.lineTo(7-passo,26);ctx.stroke();
+  for(const pxPe of[-6+passo,7-passo]){
+    if(pecas.botas){ctx.fillStyle='#292017';ctx.beginPath();ctx.ellipse(pxPe,28,6.4,3.8,0,0,7);ctx.fill();
+      ctx.fillStyle='#44403c';ctx.fillRect(pxPe-3.4,19,6.8,7);}
+    else if(pecas.sandalia){ctx.fillStyle='#92400e';ctx.beginPath();ctx.ellipse(pxPe,28.6,6,2.6,0,0,7);ctx.fill();
+      ctx.strokeStyle='#78350f';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(pxPe-3,28);ctx.lineTo(pxPe,24.6);ctx.lineTo(pxPe+3,28);ctx.stroke();}
+    else{ctx.fillStyle='#e0aa6e';ctx.beginPath();ctx.ellipse(pxPe,28,5.6,3.2,0,0,7);ctx.fill(); // descalco, com dedinhos
+      ctx.fillStyle='#c98a4b';for(let d=0;d<3;d++){ctx.beginPath();ctx.arc(pxPe-3+d*3,30.4,1.15,0,7);ctx.fill();}}
+  }
+  // Capa atrás (volume)
+  const visual=armadura>0?ARMADURAS[armadura]:{capa:SKINS[skin].capa,capuz:SKINS[skin].capuz,cor:['#365314','#65a30d','#a3e635'],metal:'#a16207'};
+  const gradCapa=ctx.createLinearGradient(-14,0,14,0);
+  gradCapa.addColorStop(0,visual.capa[0]);gradCapa.addColorStop(0.5,visual.capa[1]);gradCapa.addColorStop(1,visual.capa[0]);
+  ctx.fillStyle=gradCapa;
+  if(pecas.capa){ctx.beginPath();ctx.moveTo(-11,-16);ctx.quadraticCurveTo(-19,8,-13+Math.sin(tempoAnim*6)*2,22);
+  ctx.quadraticCurveTo(0,27,13+Math.cos(tempoAnim*6)*2,22);ctx.quadraticCurveTo(19,8,11,-16);
+  ctx.quadraticCurveTo(0,-21,-11,-16);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=1.6;ctx.stroke();ctx.strokeStyle='rgba(253,224,71,.55)';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-13+Math.sin(tempoAnim*6)*2,22);ctx.quadraticCurveTo(0,27,13+Math.cos(tempoAnim*6)*2,22);ctx.stroke();} // P2 capaFilete (capa so do nivel 5)
+  const gradTorso=ctx.createLinearGradient(-10,0,10,0);
+  if(pecas.camisa){gradTorso.addColorStop(0,visual.cor[0]);gradTorso.addColorStop(0.35,visual.cor[1]);gradTorso.addColorStop(0.6,visual.cor[2]);gradTorso.addColorStop(1,visual.cor[0]);}
+  else{gradTorso.addColorStop(0,'#b97a45');gradTorso.addColorStop(0.5,'#e0aa6e');gradTorso.addColorStop(1,'#b97a45');} // sem camisa: pele
+  ctx.fillStyle=gradTorso;
+  ctx.beginPath();ctx.ellipse(0,-4,11,15,0,0,7);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.4)';ctx.lineWidth=1.4;ctx.stroke();
+  if(!pecas.camisa){ctx.strokeStyle='rgba(120,72,30,.55)';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.arc(-4.5,-9,3.6,0.15,Math.PI-0.4);ctx.stroke();
+    ctx.beginPath();ctx.arc(4.5,-9,3.6,0.4,Math.PI-0.15);ctx.stroke();
+    ctx.fillStyle='#5b4632';ctx.fillRect(-10,4,20,7);} // calca curta simples
+  if(pecas.peitoral){
+    ctx.strokeStyle=visual.metal;ctx.lineWidth=2;
+    ctx.beginPath();ctx.ellipse(0,-6,9.5,12,0,0.25,Math.PI-0.25);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,-17);ctx.lineTo(0,7);ctx.stroke();
+  }
+  if(pecas.ombreiras){
+    ctx.fillStyle=visual.metal;
+    ctx.beginPath();ctx.ellipse(-11,-13,6,4.5,-0.4,0,7);ctx.fill();
+    ctx.beginPath();ctx.ellipse(11,-13,6,4.5,0.4,0,7);ctx.fill();
+  }
+  if(armadura>=4){
+    ctx.fillStyle='#f0abfc';ctx.shadowColor='#f0abfc';ctx.shadowBlur=8;
+    ctx.beginPath();ctx.arc(0,-8,3.2,0,7);ctx.fill();ctx.shadowBlur=0;
+  }
+  // Cinto e fivela dourada (so depois da camisa)
+  if(pecas.camisa){ctx.fillStyle='#78350f';ctx.fillRect(-10,5,20,5);
+  ctx.fillStyle='#facc15';ctx.fillRect(-3,5.5,6,4);}
+  if(pecas.capa){ctx.save();ctx.rotate(0.5);ctx.fillStyle='#92400e';ctx.fillRect(-16,-20,7,22);
+  ctx.strokeStyle='#d6d3d1';ctx.lineWidth=2;
+  for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(-14.5+i*2.6,-20);ctx.lineTo(-15.5+i*2.6,-29);ctx.stroke();
+    ctx.fillStyle='#f87171';ctx.beginPath();ctx.moveTo(-15.5+i*2.6,-29);ctx.lineTo(-18+i*2.6,-24);ctx.lineTo(-13+i*2.6,-24);ctx.fill();}
+  ctx.restore();}
+  const mx=Math.cos(anguloMira),my=Math.sin(anguloMira);
+  ctx.strokeStyle='#a16207';ctx.lineWidth=6;
+  ctx.beginPath();ctx.moveTo(6,-10);ctx.lineTo(6+mx*17,-8+my*17);ctx.stroke();
+  if(typeof desenharArmaNaMao==="function")desenharArmaNaMao(anguloMira,mx,my); // W1 arma na mão (arco com P2 arcoBrilho)
+  const gradCabeca=ctx.createRadialGradient(-4,-27,2,0,-22,14);
+  gradCabeca.addColorStop(0,'#fde68a');gradCabeca.addColorStop(0.55,'#f59e0b');gradCabeca.addColorStop(1,'#92400e');
+  ctx.fillStyle=gradCabeca;ctx.beginPath();ctx.arc(0,-22,10.5,0,7);ctx.fill();
+  // Capuz verde por cima
+  const gradCapuz=ctx.createLinearGradient(-11,0,11,0);
+  gradCapuz.addColorStop(0,visual.capuz[0]);gradCapuz.addColorStop(0.5,visual.capuz[1]);gradCapuz.addColorStop(1,visual.capuz[0]);
+  if(pecas.capa){ctx.fillStyle=gradCapuz;
+  ctx.beginPath();ctx.arc(0,-24,11.5,Math.PI*0.95,Math.PI*2.05);ctx.quadraticCurveTo(0,-16,-11,-24);ctx.fill();
+  ctx.beginPath();ctx.moveTo(0,-36);ctx.quadraticCurveTo(9,-31,10,-24);ctx.quadraticCurveTo(3,-29,0,-36);ctx.fill();}
+  else{ctx.fillStyle='#4a2f1d';ctx.beginPath();ctx.arc(0,-25,10.8,Math.PI*0.98,Math.PI*2.02);ctx.quadraticCurveTo(0,-19,-10.5,-25);ctx.fill();} // cabelo, sem capuz ainda
+  if(pecas.elmo){ctx.strokeStyle='#cbd5e1';ctx.lineWidth=3.4;ctx.beginPath();ctx.arc(0,-23,11.8,Math.PI*1.08,Math.PI*1.92);ctx.stroke();
+    ctx.fillStyle='#67e8f9';ctx.shadowColor='#67e8f9';ctx.shadowBlur=6;ctx.beginPath();ctx.arc(0,-34.6,2.6,0,7);ctx.fill();ctx.shadowBlur=0;}
+  if(pecas.coroa){ctx.fillStyle='#facc15';ctx.beginPath();ctx.moveTo(-8,-33);ctx.lineTo(-8,-39);ctx.lineTo(-4,-34.5);ctx.lineTo(0,-40.5);ctx.lineTo(4,-34.5);ctx.lineTo(8,-39);ctx.lineTo(8,-33);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#f0abfc';ctx.beginPath();ctx.arc(0,-35.6,2,0,7);ctx.fill();}
+  // Olhos
+  ctx.fillStyle='#1c1917';
+  if(morto){ctx.font='bold 9px system-ui';ctx.fillText('× ×',0,-20);}
+  else{ctx.beginPath();ctx.arc(-3.6,-21,1.7,0,7);ctx.arc(3.6,-21,1.7,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-4.1,-21.6,.55,0,7);ctx.arc(3.1,-21.6,.55,0,7);ctx.fill();}
+  ctx.restore();
+}
+
+
