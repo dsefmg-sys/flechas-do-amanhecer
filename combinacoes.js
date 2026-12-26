@@ -503,3 +503,32 @@ function atualizarSuportes(dt){
 function concederMutacao(id,nivel){mutacoes[id]=nivel;}
 function resumoSuportes(){return{ecos:ecosPendentes.length,rouboCurado,
   vida:jogador.vida,vidaMax:jogador.vidaMax,multDuracao:multiplicadorDuracao()};}
+
+// v10.7: desenho do projetil fantasma + itens no chao (fora do index, anti-monolito)
+function desenharFantasma(){
+  ctx.fillStyle='rgba(237,233,254,.92)';ctx.strokeStyle='#a78bfa';ctx.lineWidth=1.8;
+  ctx.beginPath();ctx.arc(2,0,10,Math.PI*0.5,Math.PI*1.5);
+  ctx.quadraticCurveTo(14,-9,13,-2);ctx.quadraticCurveTo(9,1,13,4);
+  ctx.quadraticCurveTo(9,7,12,10);ctx.quadraticCurveTo(4,12,-2,10);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#4c1d95';ctx.beginPath();ctx.arc(4,-3,1.9,0,7);ctx.arc(4,3,1.9,0,7);ctx.fill();
+}
+function resumoItens(){return{total:itens.length,vida:itens.filter(i=>i.tipo==='vida').length};}
+
+function desenharItens(camX,camY){
+  for(const item of itens){
+    if(item.vida<3&&Math.floor(tempo*8)%2===0)continue;
+    const info=ITENS[item.tipo];
+    const ix=item.x-camX,iy=item.y-camY+Math.sin(tempo*4+item.fase)*3;
+    if(ix<-50||ix>W+50||iy<-50||iy>H+50)continue;
+    ctx.fillStyle='rgba(0,0,0,.42)';
+    ctx.beginPath();ctx.ellipse(ix,iy+20,20,6,0,0,7);ctx.fill();
+    if(item.doMundo){
+      ctx.strokeStyle='rgba(167,243,208,'+(0.45+0.3*Math.sin(tempo*6+item.fase))+')';
+      ctx.lineWidth=3;ctx.beginPath();ctx.arc(ix,iy,29+Math.sin(tempo*6+item.fase)*3,0,7);ctx.stroke();
+    }
+    ctx.fillStyle='rgba(6,40,24,.9)';
+    ctx.beginPath();ctx.arc(ix,iy,15,0,7);ctx.fill();
+    ctx.strokeStyle=info.cor;ctx.lineWidth=item.doMundo?4:3;ctx.stroke();
+    ctx.font='17px serif';ctx.fillText(info.icone,ix,iy+1);
+  }
+}
