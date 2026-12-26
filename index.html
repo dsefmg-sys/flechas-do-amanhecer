@@ -93,7 +93,7 @@
       <button class="sec" id="arcoBtn">🏹 Arco: Carvalho</button>
       <a href="party.html" style="text-decoration:none"><button class="sec" type="button">🎉 Party Games</button></a>
       <button class="sec" id="skinBtn">🎨 Visual: Guardião Verde</button>
-      <button class="sec" id="acessBtn">♿ Conforto: normal</button>
+      <button class="sec" id="acessBtn">♿ Conforto: normal</button><button class="sec" id="bateriaBtn">🔋 Economia: desligada</button>
       <p style="font-size:13px;margin:4px">🎵 Música <input type="range" id="volMusica" min="0" max="100" value="50" style="width:110px;vertical-align:middle">
       🔊 Efeitos <input type="range" id="volEfeitos" min="0" max="100" value="90" style="width:110px;vertical-align:middle"></p>
     </div>
@@ -379,13 +379,14 @@ function somTiro(tipo){
   else if(tipo==='vento'){ruidoVarredura(0.34,0.055,500,1900,'bandpass');}
 }
 let ultimoImpacto=0;
-function somImpacto(tipo,critico){
+function destinoPan(x){try{if(!audio||!audio.createStereoPanner||!jogador||x===undefined)return efeitoGain;const pan=audio.createStereoPanner();pan.pan.value=Math.max(-0.8,Math.min(0.8,(x-jogador.x)/420));pan.connect(efeitoGain);return pan;}catch(e){return efeitoGain;}}
+function somImpacto(tipo,critico,x){const destino=destinoPan(x);
   const agora=Date.now();
   if(agora-ultimoImpacto<70)return;
   ultimoImpacto=agora;
   // Batida seca no corpo + estalo
   ruidoVarredura(0.09,critico?0.09:0.055,1400,220,'lowpass');
-  nota(critico?98:130,0.14,critico?0.09:0.055,'sine',null,49);
+  nota(critico?98:130,0.14,critico?0.09:0.055,'sine',destino,49);
   if(tipo==='fogo')ruidoVarredura(0.22,0.045,800,160,'lowpass');
   else if(tipo==='gelo'){nota(2637,0.18,0.02,'sine',null,1567);ruidoVarredura(0.12,0.025,8000,5000,'highpass');}
   else if(tipo==='raio')ruidoVarredura(0.12,0.05,6000,700,'highpass');
@@ -616,7 +617,7 @@ function atirarTipo(tipo,nivelArma){
 function aplicarEfeito(f,e){
   const critico=Math.random()<0.12;
   const danoFinal=(e.tipo==='cavaleiro'&&!f.perfurante?f.dano*0.35:f.dano)*(critico?2.2:1);
-  e.vida-=danoFinal;e.pisca=0.1;somImpacto(f.tipo,critico);
+  e.vida-=danoFinal;e.pisca=0.1;somImpacto(f.tipo,critico,e.x);
   if(critico){if(typeof navigator!=='undefined'&&navigator.vibrate)navigator.vibrate(18);hitstop=Math.max(hitstop,0.045);clarao=Math.max(clarao,0.16);tremida=Math.max(tremida,4);nota(1318,0.18,0.05,'triangle');}
   if(e.tipo==='cavaleiro'&&!f.perfurante&&Math.random()<0.12)textos.push({x:e.x,y:e.y-44,texto:'🛡️ Armadura! Use tiro carregado',cor:'#fca5a5',vida:1.2});
   textos.push({x:e.x+(Math.random()-0.5)*22,y:e.y-18,texto:(critico?'💥':'')+Math.round(danoFinal),cor:critico?'#fde047':ARMAS[f.tipo].cor,vida:0.7,critico});
@@ -1785,6 +1786,7 @@ function laco(agora){
 }
 // Estado inicial só para desenhar o fundo atrás do menu
 jogador={x:0,y:0,raio:18,vida:100,vidaMax:100,nivel:1,xp:0,xpProximo:9,rolarRecarga:0,invencivel:0};
+let economia=!!perfil.economia;if(economia)qualidade=0.4;$('bateriaBtn').textContent='🔋 Economia: '+(economia?'ligada':'desligada');$('bateriaBtn').onclick=()=>{economia=!economia;perfil.economia=economia;salvarPerfil();qualidade=economia?0.4:1;$('bateriaBtn').textContent='🔋 Economia: '+(economia?'ligada':'desligada');};
 conforto=perfil.conforto||0;$('acessBtn').textContent='♿ Conforto: '+CONFORTOS[conforto];if(conforto===3)document.body.style.fontSize='19px';
 skin=perfil.skin||0;$('skinBtn').textContent='🎨 Visual: '+SKINS[skin].nome;
 if(perfil.volMusica!==undefined)$('volMusica').value=perfil.volMusica;
