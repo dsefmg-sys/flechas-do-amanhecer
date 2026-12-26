@@ -18,8 +18,8 @@
   #linha{display:flex;justify-content:flex-start;gap:12px;margin-top:4px;font-weight:700;font-size:12px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
   #barraVida{height:8px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.25);margin-top:4px;max-width:220px}
   #vida{height:100%;width:100%;background:#22c55e;transition:width .15s}
-  .painel{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(3,10,6,.72);padding:18px;z-index:5;overflow-y:auto}
-  .caixa{width:min(560px,100%);max-height:calc(100dvh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(8,30,18,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(250,204,21,.35);border-radius:22px;padding:18px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
+  .painel{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;background:rgba(3,10,6,.72);padding:10px;z-index:5;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .caixa{width:min(560px,100%);margin:auto;background:rgba(8,30,18,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(250,204,21,.35);border-radius:22px;padding:18px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
   h1{margin:0 0 8px;font-size:34px;font-family:Georgia,serif;letter-spacing:.5px;background:linear-gradient(180deg,#fef9c3,#facc15 55%,#b45309);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px rgba(250,204,21,.35))} p{color:#b7d8c2;line-height:1.55}
   button.principal{background:linear-gradient(180deg,#fde047,#f59e0b);color:#422006;border:0;border-radius:14px;padding:15px 26px;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 6px 24px rgba(245,158,11,.45),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .12s ease,box-shadow .12s ease;animation:pulsoBotao 2.2s ease-in-out infinite}
   button.principal:active{transform:scale(.96)}
@@ -58,7 +58,7 @@
 
 <div id="topoBotoes">
   <button class="sec" id="telaCheiaBtn" aria-label="Tela cheia">⛶</button>
-  <button class="sec" id="pausaBtn">⏸</button>
+  <button class="sec" id="casaBtn" aria-label="Tela inicial">🏠</button><button class="sec" id="pausaBtn">⏸</button>
   <button class="sec" id="somBtn">🔊</button>
 </div>
 <div id="botoes"><div id="especiais" style="display:flex;gap:8px"></div><button id="rolar" aria-label="Rolar">💨</button></div>
@@ -98,7 +98,7 @@
       🔊 Efeitos <input type="range" id="volEfeitos" min="0" max="100" value="90" style="width:110px;vertical-align:middle"></p>
     </div>
     <p id="recordeMenu"></p>
-    <p id="statsMenu" style="font-size:13px"></p><p id="versaoMenu" style="font-size:11px;opacity:.6">v5.2 · anti-travamento</p>
+    <p id="statsMenu" style="font-size:13px"></p><p id="versaoMenu" style="font-size:11px;opacity:.6">v5.3 · menu que rola + botão casa</p>
   </div>
 </div>
 
@@ -487,6 +487,7 @@ $('compartilharBtn').onclick=async()=>{
   else{await navigator.clipboard.writeText(texto);$('compartilharBtn').textContent='✅ Copiado! Cole onde quiser';}}catch(e){}
 };
 $('voltarMenu').onclick=()=>{$('fim').classList.add('oculto');$('menu').classList.remove('oculto');atualizarMenu();};
+$('casaBtn').onclick=()=>{salvarPartida();jogando=false;pausado=false;escolhendo=false;$('menu').classList.remove('oculto');$('fim').classList.add('oculto');$('levelUp').classList.add('oculto');atualizarMenu();};
 $('pausaBtn').onclick=()=>{if(jogando&&!escolhendo){pausado=!pausado;$('pausaBtn').textContent=pausado?'▶':'⏸';}};
 
 addEventListener('keydown',e=>{
@@ -1278,8 +1279,11 @@ function continuarPartida(){
     novoJogo();
     tempo=d.tempo;abates=d.abates;ouroExtra=d.ouroExtra;eventosFeitos=d.eventosFeitos||{};
     Object.assign(jogador,d.jogador);
+    if(!jogador.vida||jogador.vida<=0)jogador.vida=Math.ceil(jogador.vidaMax/2);
+    pausado=false;escolhendo=false;jogando=true;
+    $('menu').classList.add('oculto');$('pausaBtn').textContent='⏸';
     anunciar('⏵ Noite retomada em '+formatarTempo(tempo),'#7dd3fc');
-  }catch(e){}
+  }catch(e){novoJogo();}
 }
 function fimDeJogo(vitoria){
   localStorage.removeItem('flechasPartidaSalva');
@@ -1781,6 +1785,7 @@ skin=perfil.skin||0;$('skinBtn').textContent='🎨 Visual: '+SKINS[skin].nome;
 if(perfil.volMusica!==undefined)$('volMusica').value=perfil.volMusica;
 if(perfil.volEfeitos!==undefined)$('volEfeitos').value=perfil.volEfeitos;
 recompensaDiaria();atualizarMenu();
+try{const c=$('comecar'),ct=$('continuarBtn'),h=document.querySelector('#menu h1');if(h&&h.after){h.after(ct);h.after(c);}}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&jogando&&!escolhendo){pausado=true;$('pausaBtn').textContent='▶';joystick=null;teclas={};}});
 document.addEventListener('pointerdown',()=>{if(pausado&&jogando){pausado=false;$('pausaBtn').textContent='⏸';}},true);
 requestAnimationFrame(laco);
