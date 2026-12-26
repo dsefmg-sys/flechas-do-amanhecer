@@ -19,14 +19,14 @@
   #barraVida{height:8px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.25);margin-top:4px;max-width:220px}
   #vida{height:100%;width:100%;background:#22c55e;transition:width .15s}
   .painel{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(3,10,6,.72);padding:18px;z-index:5;overflow-y:auto}
-  .caixa{width:min(640px,100%);max-height:calc(100dvh - 36px);overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(8,30,18,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(250,204,21,.35);border-radius:22px;padding:24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
+  .caixa{width:min(560px,100%);max-height:calc(100dvh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(8,30,18,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(250,204,21,.35);border-radius:22px;padding:18px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
   h1{margin:0 0 8px;font-size:34px;font-family:Georgia,serif;letter-spacing:.5px;background:linear-gradient(180deg,#fef9c3,#facc15 55%,#b45309);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px rgba(250,204,21,.35))} p{color:#b7d8c2;line-height:1.55}
   button.principal{background:linear-gradient(180deg,#fde047,#f59e0b);color:#422006;border:0;border-radius:14px;padding:15px 26px;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 6px 24px rgba(245,158,11,.45),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .12s ease,box-shadow .12s ease;animation:pulsoBotao 2.2s ease-in-out infinite}
   button.principal:active{transform:scale(.96)}
   @keyframes pulsoBotao{0%,100%{box-shadow:0 6px 24px rgba(245,158,11,.4)}50%{box-shadow:0 6px 36px rgba(245,158,11,.75)}}
   button.sec{background:#14532d;color:#e7f5ec;border:1px solid #22c55e;border-radius:12px;padding:11px 16px;font-weight:800;cursor:pointer}
   #cartas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
-  @media(max-width:560px){#cartas{grid-template-columns:1fr}h1{font-size:27px}.caixa{padding:18px}}
+  @media(max-width:560px){#cartas{grid-template-columns:1fr}h1{font-size:26px}.caixa{padding:14px}.caixa p{font-size:14px;line-height:1.4;margin:8px 0}button.sec{padding:10px 8px;font-size:14px}}
   .carta{background:#122f1d;border:2px solid #22c55e;border-radius:18px;padding:18px 14px;cursor:pointer;color:#e7f5ec;text-align:center}
   .carta:hover{background:#1a4229;transform:translateY(-2px)} .carta .icone{font-size:38px} .carta b{display:block;margin:8px 0 4px;font-size:17px} .carta span{color:#b7d8c2;font-size:14px;line-height:1.4}
   #botoes{position:fixed;right:14px;bottom:18px;display:flex;gap:10px;z-index:4}
@@ -73,8 +73,7 @@
 <div class="painel" id="menu" style="background:linear-gradient(rgba(3,10,6,.55),rgba(3,10,6,.82)),url(capa.webp) center/cover no-repeat">
   <div class="caixa">
     <h1>🏹 Flechas do Amanhecer</h1>
-    <p>Você é <b>Rowan</b>, o último arqueiro guardião da Árvore-Mãe. Sobreviva aos <b>10 minutos da noite</b>: Gorg, o Troll, vem aos 5:00 e Vharok, o Dragão, aos 10:00. Colete os <b>Orbes de Luz</b> dourados, suba de nível e escolha suas bênçãos.</p>
-    <p><b>PC:</b> WASD/setas para mover · Espaço para rolar<br><b>Celular:</b> arraste o dedo para mover · botão 💨 para rolar<br>Seu arco atira sozinho. No PC, <b>segure o mouse</b> para um tiro carregado perfurante e aperte <b>Q</b> para a Chuva de Flechas. Suba de nível para ganhar flechas de fogo, gelo, raio e mais — e o lobo Fang 🐺 luta ao seu lado.</p>
+    <p>🌙 Sobreviva aos <b>10 minutos da noite</b> · 🐺 Fang luta ao seu lado<br>📱 Arraste para mover · o arco atira sozinho · 💨 rola</p>
     <p id="natalMenu" style="color:#fde68a;font-weight:bold"></p>
     <p id="historiaCapitulo" style="font-style:italic;color:#fde68a"></p>
     <button class="principal" id="comecar">▶ Começar a noite</button>
@@ -511,6 +510,8 @@ function rolar(){
 canvas.addEventListener('touchstart',e=>{const t=e.touches[0];joystick={x0:t.clientX,y0:t.clientY,x:t.clientX,y:t.clientY};},{passive:true});
 canvas.addEventListener('touchmove',e=>{if(joystick){const t=e.touches[0];joystick.x=t.clientX;joystick.y=t.clientY;}},{passive:true});
 canvas.addEventListener('touchend',()=>{joystick=null;});
+canvas.addEventListener('touchcancel',()=>{joystick=null;});
+addEventListener('blur',()=>{teclas={};joystick=null;});
 
 function direcaoMovimento(){
   let dx=0,dy=0;
@@ -1760,7 +1761,7 @@ function desenhar(){
     ctx.fillStyle='#e7e5e4';ctx.font='17px system-ui';
     ctx.fillText(Object.entries(jogador.armas).map(([t,n])=>ARMAS[t].icone+' '+ARMAS[t].nome+' nv '+n).join('   '),W/2,H/2+18);
     ctx.fillStyle='#a8a29e';ctx.font='14px system-ui';
-    ctx.fillText('A partida salva sozinha — pode fechar e continuar depois',W/2,H/2+52);
+    ctx.fillText('Toque na tela para continuar',W/2,H/2+52);
   }
 }
 
@@ -1778,7 +1779,8 @@ skin=perfil.skin||0;$('skinBtn').textContent='🎨 Visual: '+SKINS[skin].nome;
 if(perfil.volMusica!==undefined)$('volMusica').value=perfil.volMusica;
 if(perfil.volEfeitos!==undefined)$('volEfeitos').value=perfil.volEfeitos;
 recompensaDiaria();atualizarMenu();
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&jogando&&!escolhendo)pausado=true;});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&jogando&&!escolhendo){pausado=true;$('pausaBtn').textContent='▶';joystick=null;teclas={};}});
+canvas.addEventListener('pointerdown',()=>{if(pausado&&jogando){pausado=false;$('pausaBtn').textContent='⏸';}});
 requestAnimationFrame(laco);
 </script>
 </body>
