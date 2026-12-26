@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Flechas do Amanhecer 🏹</title>
-<link rel="stylesheet" href="estilo.css?v=99">
+<link rel="stylesheet" href="estilo.css?v=100">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -64,7 +64,7 @@
       🔊 Efeitos <input type="range" id="volEfeitos" min="0" max="100" value="90" style="width:110px;vertical-align:middle"></p>
     </div>
     <p id="recordeMenu"></p>
-    <p id="statsMenu" style="font-size:13px"></p><p id="versaoMenu" style="font-size:11px;opacity:.6">v9.9 · interface limpa: vida+XP numa linha, arma/remédio/correr à esquerda, especiais em 2 colunas à direita</p>
+    <p id="statsMenu" style="font-size:13px"></p><p id="versaoMenu" style="font-size:11px;opacity:.6">v10.0 · especiais vivos: abelhas que caçam, tornado, nevasca, chuva e portal com duração</p>
   </div>
 </div>
 
@@ -105,9 +105,9 @@
   </div>
 </div>
 
-<script src="mundo.js?v=99"></script>
-<script src="atributos.js?v=99"></script>
-<script src="combinacoes.js?v=99"></script>
+<script src="mundo.js?v=100"></script>
+<script src="atributos.js?v=100"></script>
+<script src="combinacoes.js?v=100"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -378,7 +378,7 @@ function novoJogo(semBonus){
   }
   jogador={x:0,y:0,raio:18,tamanho:1,vida:100,vidaMax:100,velocidade:225,dano:12,cadencia:0.45,tiroTimer:0,ima:95,rolando:0,rolarRecarga:0,tempoRecargaRolar:2.2,invencivel:0,nivel:1,xp:0,xpProximo:9,dirX:1,dirY:0,flechasExtra:0,armas:{certeira:1},timers:{}};
   fang=null;bau=null;eliteTimer=110;magias=[];eventosFeitos={};chefeAtual=null;$('chefeHud').classList.add('oculto');habilidadeRecarga=0;clima=null;climaTimer=0;proximoClima=100;ouroExtra=0;carregando=0;proximoChefeInfinito=900;cicloInfinito=0;novaMissao();
-  inimigos=[];flechas=[];sementes=[];particulas=[];textos=[];itens=[];itemMundoTimer=16;efeitosItem={velocidade:0,furia:0,ima:0};comboAbates=0;comboTimer=0;comboOuroFracao=0;eventoNoite=null;eventoTimer=55;desafio=null;desafioTimer=90;reliquias=[];critBonus=0;maiorCombo=0;santuario=null;santuarioTimer=135;pactoXp=1;pactoCura=1;mutacoes={};chuvaPassivaTimer=6;orbitalAngulo=0;combinacoesAtivas=[];formaLendaria=null;formaTimer=0;auroraTimer=9;zonas=[];zonaTimer=0;filaAnuncios=[];anuncioTimer=0;atributos={forca:0,vitalidade:0,agilidade:0,precisao:0,arcano:0,sorte:0};anelTimer=4;orbeAngulo=0;orbeTimer=0.8;orbeDano=1;invisivel=0;invisivelRecarga=0;escudo=0;escudoRecarga=0;armadura=0;
+  inimigos=[];flechas=[];sementes=[];particulas=[];textos=[];itens=[];itemMundoTimer=16;efeitosItem={velocidade:0,furia:0,ima:0};comboAbates=0;comboTimer=0;comboOuroFracao=0;eventoNoite=null;eventoTimer=55;desafio=null;desafioTimer=90;reliquias=[];critBonus=0;maiorCombo=0;santuario=null;santuarioTimer=135;pactoXp=1;pactoCura=1;mutacoes={};chuvaPassivaTimer=6;orbitalAngulo=0;combinacoesAtivas=[];formaLendaria=null;formaTimer=0;auroraTimer=9;zonas=[];zonaTimer=0;if(typeof efeitosDuracao!=='undefined')efeitosDuracao=[];filaAnuncios=[];anuncioTimer=0;atributos={forca:0,vitalidade:0,agilidade:0,precisao:0,arcano:0,sorte:0};anelTimer=4;orbeAngulo=0;orbeTimer=0.8;orbeDano=1;invisivel=0;invisivelRecarga=0;escudo=0;escudoRecarga=0;armadura=0;
   tempo=0;abates=0;spawnTimer=0;jogando=true;camSuaveX=null;camSuaveY=null;try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{});}catch(e){}recargasEspeciais={};especiaisAtivos=[];desbloquearEspeciaisDaNoite();atualizarBotoesEspeciais();
   if(!perfil.jaJogou){perfil.jaJogou=true;salvarPerfil();
     setTimeout(()=>anunciar('👆 Arraste o dedo para andar','#bae6fd'),700);
@@ -1539,15 +1539,15 @@ function progredirMissao(tipo,valor){
   }
 }
 const ESPECIAIS={
-  chuva:{icone:'🌧️',nome:'Chuva de Flechas',cor:'#bae6fd',recarga:32,desc:'Flechas caem em toda a tela'},
+  chuva:{icone:'🌧️',nome:'Chuva de Flechas',cor:'#bae6fd',recarga:32,desc:'Flechas caem por 2,6s em toda a tela'},
   meteoro:{icone:'☄️',nome:'Meteoro',cor:'#fb923c',recarga:36,desc:'Explosão gigante no maior grupo'},
-  tornado:{icone:'🌪️',nome:'Tornado de Flechas',cor:'#a7f3d0',recarga:30,desc:'Redemoinho que puxa e corta'},
+  tornado:{icone:'🌪️',nome:'Tornado de Flechas',cor:'#a7f3d0',recarga:30,desc:'Tornado vivo por 4,5s que caça, puxa e corta'},
   raio:{icone:'⚡',nome:'Raio Divino',cor:'#fde047',recarga:28,desc:'Raios nos 12 mais fortes'},
   fantasmas:{icone:'👻',nome:'Flechas Fantasmas',cor:'#c4b5fd',recarga:34,desc:'20 flechas que perseguem'},
   solar:{icone:'☀️',nome:'Explosão Solar',cor:'#facc15',recarga:40,desc:'Onda de luz que empurra tudo'},
-  nevasca:{icone:'❄️',nome:'Nevasca',cor:'#7dd3fc',recarga:36,desc:'Congela a horda inteira'},
-  enxame:{icone:'🐝',nome:'Enxame Venenoso',cor:'#a3e635',recarga:30,desc:'Veneno em todos ao redor'},
-  aurora:{icone:'🌌',nome:'Portal da Aurora',cor:'#f0abfc',recarga:45,desc:'O céu inteiro ataca por você'}
+  nevasca:{icone:'❄️',nome:'Nevasca',cor:'#7dd3fc',recarga:36,desc:'Nevasca ao redor por 4s, congelando sem parar'},
+  enxame:{icone:'🐝',nome:'Enxame Venenoso',cor:'#a3e635',recarga:30,desc:'14 abelhas caçam e ferroam por 7s'},
+  aurora:{icone:'🌌',nome:'Portal da Aurora',cor:'#f0abfc',recarga:45,desc:'Portal aberto por 5s disparando feixes da aurora'}
 };
 function danoEmArea(x,y,raio,mult,extra){
   for(const e of inimigos){
@@ -1581,9 +1581,7 @@ function usarEspecialId(id){
   clarao=Math.max(clarao,0.35);tremida=Math.min(1,tremida+0.35);
   const px=jogador.x,py=jogador.y;
   if(id==='chuva'){
-    for(let i=0;i<28;i++){const a=Math.random()*7,d=Math.random()*430;
-      particulas.push({x:px+Math.cos(a)*d,y:py+Math.sin(a)*d-170,vx:70,vy:560,vida:0.3,cor:'#fde68a',tamanho:3});}
-    danoEmArea(px,py,470,2.4);
+    if(typeof iniciarEspecialDuracao==='function')iniciarEspecialDuracao('chuva');
     beep(660,0.3,0.07);
   }else if(id==='meteoro'){
     let alvo=null,melhor=-1;
@@ -1594,9 +1592,7 @@ function usarEspecialId(id){
     if(temCombinacao('meteoroVulcanico'))criarZona(x,y,'fogo');
     tremida=1;beep(90,0.7,0.12);
   }else if(id==='tornado'){
-    explosaoVisual(px,py,'#a7f3d0',60,300);
-    danoEmArea(px,py,330,3.2,(e,d)=>{const a=Math.atan2(e.y-py,e.x-px)+1.2;e.x+=Math.cos(a)*70;e.y+=Math.sin(a)*70;
-      if(temCombinacao('tornadoToxico')){e.veneno=Math.max(e.veneno,4);e.venenoDano=Math.max(e.venenoDano,danoAtual()*0.35);}});
+    if(typeof iniciarEspecialDuracao==='function')iniciarEspecialDuracao('tornado');
     beep(300,0.5,0.08);
   }else if(id==='raio'){
     const fortes=[...inimigos].sort((a,b)=>b.vida-a.vida).slice(0,12);
@@ -1613,18 +1609,14 @@ function usarEspecialId(id){
     if(temCombinacao('solarEscudado')){escudo=nivelMutacao('escudo')*28;jogador.vida=Math.min(jogador.vidaMax,jogador.vida+18);}
     beep(520,0.6,0.1);
   }else if(id==='nevasca'){
-    explosaoVisual(px,py,'#7dd3fc',70,360);
-    danoEmArea(px,py,460,2,e=>{e.lento=4;});
+    if(typeof iniciarEspecialDuracao==='function')iniciarEspecialDuracao('nevasca');
     if(temCombinacao('nevascaEterna'))for(let i=0;i<5;i++)criarZona(px+(Math.random()-0.5)*520,py+(Math.random()-0.5)*520,'gelo');
     beep(1100,0.5,0.07);
   }else if(id==='enxame'){
-    explosaoVisual(px,py,'#a3e635',60,330);
-    danoEmArea(px,py,380,1.2,e=>{e.veneno=Math.max(e.veneno,6);e.venenoDano=Math.max(e.venenoDano,danoAtual()*0.4);});
-    beep(440,0.45,0.08);
+    if(typeof iniciarEspecialDuracao==='function')iniciarEspecialDuracao('enxame');
+    beep(196,0.7,0.07);beep(247,0.7,0.05);
   }else if(id==='aurora'){
-    for(let i=0;i<5;i++){const a=i/5*Math.PI*2+tempo;
-      explosaoVisual(px+Math.cos(a)*260,py+Math.sin(a)*260,['#f0abfc','#7dd3fc','#a7f3d0','#fde047','#fca5a5'][i],36,380);}
-    danoEmArea(px,py,540,4.5);
+    if(typeof iniciarEspecialDuracao==='function')iniciarEspecialDuracao('aurora');
     if(temCombinacao('portalOrbital'))orbeTimer=0;
     clarao=1;tremida=1;beep(760,0.8,0.11);
   }
@@ -2014,7 +2006,7 @@ function atualizar(dt){
   sementes=sementes.filter(s=>!s.coletada);
   for(const p of particulas){p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.gravidade)p.vy+=p.gravidade*dt;p.vida-=dt;}
   tremida=Math.max(0,tremida-dt*26);atualizarCombo(dt);
-  atualizarItens(dt);atualizarEventosNoite(dt);atualizarDesafio(dt);atualizarSantuario(dt);
+  atualizarItens(dt);atualizarEventosNoite(dt);atualizarDesafio(dt);atualizarSantuario(dt);if(typeof atualizarEspeciaisDuracao==='function')atualizarEspeciaisDuracao(dt);
   for(const a of aneis){a.raio+=(a.max-a.raio)*dt*7;a.vida-=dt;}aneis=aneis.filter(a=>a.vida>0);
   particulas=particulas.filter(p=>p.vida>0);
   for(const t of textos){t.y-=38*dt;t.vida-=dt;}
@@ -2458,7 +2450,7 @@ function desenhar(){
   if(bau){if(Math.random()<0.35)particulas.push({x:bau.x+(Math.random()-0.5)*44,y:bau.y-8,vx:0,vy:-55,vida:0.6,cor:'#fde047',tamanho:2.6});ctx.font=(40+Math.sin(tempo*6)*4)+'px serif';ctx.fillText('🎁',bau.x-camX,bau.y-camY);}
   ctx.font='24px serif';for(const mg of magias)ctx.fillText(mg.icone||'🔮',mg.x-camX,mg.y-camY);
   for(const f of flechas)desenharProjetil(f,camX,camY);
-  desenharOrbitais(camX,camY);desenharOrbes(camX,camY);
+  desenharOrbitais(camX,camY);desenharOrbes(camX,camY);if(typeof desenharEspeciaisDuracao==='function')desenharEspeciaisDuracao(camX,camY);
   for(const a of aneis){ctx.strokeStyle=a.cor+(a.vida*0.85)+')';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(a.x-camX,a.y-camY,a.raio,0,7);ctx.stroke();}
   for(const p of particulas){ctx.fillStyle=p.cor;ctx.beginPath();ctx.globalAlpha=Math.max(0,Math.min(1,p.vida*2));ctx.arc(p.x-camX,p.y-camY,p.tamanho||3,0,7);ctx.fill();ctx.globalAlpha=1;}
   // Rowan

@@ -298,3 +298,159 @@ function desenharProjetilE2(f){
     ctx.beginPath();ctx.arc(3.5,0,6.5,0,7);ctx.fill();
   }
 }
+
+// Especiais vivos com duração (v10.0): cada um PARECE o que é — abelhas
+// desenhadas caçando, tornado que anda, nevasca/chuva/portal que duram.
+// Teto de 4 efeitos simultâneos e entidades fixas: bonito sem pesar.
+let efeitosDuracao=[];
+const DURACAO_ESPECIAL={chuva:2.6,tornado:4.5,nevasca:4,enxame:7,aurora:5};
+function iniciarEspecialDuracao(id){
+  efeitosDuracao=efeitosDuracao.filter(e=>e.id!==id);
+  if(efeitosDuracao.length>=4)efeitosDuracao.shift();
+  const ef={id,x:jogador.x,y:jogador.y,vida:DURACAO_ESPECIAL[id],total:DURACAO_ESPECIAL[id],
+    tick:0,angulo:Math.random()*7,feixes:[],abelhas:null};
+  if(id==='enxame'){
+    ef.abelhas=[];
+    for(let i=0;i<14;i++){const a=i/14*Math.PI*2;
+      ef.abelhas.push({x:jogador.x+Math.cos(a)*46,y:jogador.y+Math.sin(a)*46,
+        angulo:a,fase:Math.random()*7,ferrao:Math.random()*0.5});}
+  }
+  efeitosDuracao.push(ef);
+}
+function resumoEspeciaisDuracao(){
+  let abelhas=0;for(const e of efeitosDuracao)if(e.abelhas)abelhas+=e.abelhas.length;
+  return {ativos:efeitosDuracao.length,abelhas};
+}
+function alvoDoEfeito(x,y,alcance){
+  let melhor=null,md=alcance;
+  for(const e of inimigos){const d=Math.hypot(e.x-x,e.y-y);if(d<md){md=d;melhor=e;}}
+  return melhor;
+}
+function atualizarEspeciaisDuracao(dt){
+  for(const ef of efeitosDuracao){
+    ef.vida-=dt;ef.tick-=dt;ef.angulo+=dt*3;
+    if(ef.id==='chuva'){
+      ef.x=jogador.x;ef.y=jogador.y;
+      if(ef.tick<=0){ef.tick=0.45;danoEmArea(ef.x,ef.y,440,0.55);
+        for(let i=0;i<10;i++){const a=Math.random()*7,d=Math.random()*400;
+          particulas.push({x:ef.x+Math.cos(a)*d,y:ef.y+Math.sin(a)*d-180,vx:70,vy:560,vida:0.32,cor:'#fde68a',tamanho:3});}}
+    }else if(ef.id==='tornado'){
+      const alvo=alvoDoEfeito(ef.x,ef.y,560);
+      const tx=alvo?alvo.x:jogador.x+Math.cos(ef.angulo)*150;
+      const ty=alvo?alvo.y:jogador.y+Math.sin(ef.angulo)*150;
+      const d=Math.hypot(tx-ef.x,ty-ef.y)||1,vel=Math.min(d,205*dt);
+      ef.x+=(tx-ef.x)/d*vel;ef.y+=(ty-ef.y)/d*vel;
+      for(const e of inimigos){
+        const dx=ef.x-e.x,dy=ef.y-e.y,dist=Math.hypot(dx,dy);
+        if(dist<250&&dist>34){const puxa=(e.chefe?26:120)*dt;
+          e.x+=dx/dist*puxa-dy/dist*puxa*0.9;e.y+=dy/dist*puxa+dx/dist*puxa*0.9;}
+      }
+      if(ef.tick<=0){ef.tick=0.35;
+        danoEmArea(ef.x,ef.y,155,0.85,e=>{
+          if(temCombinacao('tornadoToxico')){e.veneno=Math.max(e.veneno,4);
+            e.venenoDano=Math.max(e.venenoDano,danoAtual()*0.35);}});}
+    }else if(ef.id==='nevasca'){
+      ef.x=jogador.x;ef.y=jogador.y;
+      if(ef.tick<=0){ef.tick=0.5;
+        danoEmArea(ef.x,ef.y,340,0.4,e=>{e.lento=Math.max(e.lento||0,1.4);});}
+    }else if(ef.id==='enxame'){
+      ef.x=jogador.x;ef.y=jogador.y;
+      ef.abelhas.forEach((b,i)=>{
+        b.ferrao-=dt;
+        const alvo=inimigos.length?inimigos[(i*7)%inimigos.length]:null;
+        const perto=alvo&&Math.hypot(alvo.x-jogador.x,alvo.y-jogador.y)<640;
+        const tx=perto?alvo.x:jogador.x+Math.cos(tempo*2.2+i)*74;
+        const ty=perto?alvo.y-14:jogador.y+Math.sin(tempo*2.2+i)*54;
+        const dx=tx-b.x,dy=ty-b.y,dist=Math.hypot(dx,dy)||1;
+        const zigue=Math.sin(tempo*17+b.fase)*120;
+        b.x+=(dx/dist*430-dy/dist*zigue)*dt;
+        b.y+=(dy/dist*430+dx/dist*zigue)*dt;
+        b.angulo=Math.atan2(dy,dx);
+        if(perto&&dist<30&&b.ferrao<=0){
+          b.ferrao=0.9;alvo.vida-=danoAtual()*0.7;alvo.pisca=0.12;
+          alvo.veneno=Math.max(alvo.veneno||0,5);
+          alvo.venenoDano=Math.max(alvo.venenoDano||0,danoAtual()*0.4);
+        }
+      });
+    }else if(ef.id==='aurora'){
+      ef.x=jogador.x;ef.y=jogador.y-138;
+      if(ef.tick<=0){ef.tick=0.7;
+        let alvo=null;for(const e of inimigos)
+          if(Math.hypot(e.x-jogador.x,e.y-jogador.y)<640&&(!alvo||e.vida>alvo.vida))alvo=e;
+        if(alvo){alvo.vida-=danoAtual()*1.7;alvo.pisca=0.16;
+          ef.feixes.push({x:alvo.x,y:alvo.y,vida:0.24,
+            cor:['#f0abfc','#7dd3fc','#a7f3d0','#fde047'][ef.feixes.length%4]});
+          explosaoVisual(alvo.x,alvo.y,'#f0abfc',8,190);}}
+      for(const f of ef.feixes)f.vida-=dt;
+      ef.feixes=ef.feixes.filter(f=>f.vida>0);
+    }
+  }
+  efeitosDuracao=efeitosDuracao.filter(e=>e.vida>0);
+}
+function desenharAbelha(b,camX,camY){
+  const x=b.x-camX,y=b.y-camY+Math.sin(tempo*19+b.fase)*2.4;
+  ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+13,9,3.4,0,0,7);ctx.fill();
+  ctx.save();ctx.translate(x,y);ctx.rotate(b.angulo);
+  const asa=Math.sin(tempo*46+b.fase)*0.55;
+  ctx.fillStyle='rgba(224,242,254,.75)';
+  for(const lado of[-1,1]){ctx.save();ctx.rotate(lado*(0.7+asa*0.4));
+    ctx.beginPath();ctx.ellipse(-2,lado*8,9,4.2,lado*0.5,0,7);ctx.fill();ctx.restore();}
+  ctx.fillStyle='#facc15';ctx.strokeStyle='#713f12';ctx.lineWidth=1.4;
+  ctx.beginPath();ctx.ellipse(0,0,11,7.6,0,0,7);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#292524';
+  for(const faixa of[-5.5,-1,3.5])ctx.fillRect(faixa,-6.4,3.2,12.8);
+  ctx.fillStyle='#fde047';ctx.beginPath();ctx.arc(9.5,0,5,0,7);ctx.fill();
+  ctx.fillStyle='#1c1917';ctx.beginPath();ctx.arc(11,-2,1.7,0,7);ctx.fill();
+  ctx.beginPath();ctx.moveTo(-11,0);ctx.lineTo(-17,0);ctx.lineTo(-11,2.6);ctx.closePath();ctx.fill();
+  ctx.restore();
+}
+function desenharEspeciaisDuracao(camX,camY){
+  for(const ef of efeitosDuracao){
+    const x=ef.x-camX,y=ef.y-camY,fracao=Math.max(0,ef.vida/ef.total);
+    if(ef.id==='chuva'){
+      ctx.strokeStyle='rgba(253,230,138,.85)';ctx.lineWidth=2.4;ctx.lineCap='round';
+      for(let i=0;i<20;i++){
+        const px=x+((i*173)%760)-380,py=y+(((i*211)+tempo*620)%560)-330;
+        ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+7,py+34);ctx.stroke();
+        ctx.fillStyle='#fffbeb';ctx.beginPath();ctx.arc(px+7,py+36,2.2,0,7);ctx.fill();}
+    }else if(ef.id==='tornado'){
+      ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+8,52,14,0,0,7);ctx.fill();
+      for(let i=0;i<6;i++){
+        const yy=y+6-i*23,largura=54-i*6.4+Math.sin(tempo*11+i*1.4)*5;
+        ctx.strokeStyle='rgba(167,243,208,'+(0.34+i*0.07)+')';ctx.lineWidth=7-i*0.7;
+        ctx.beginPath();ctx.ellipse(x+Math.sin(tempo*7+i)*6,yy,largura,largura*0.3,0,0,7);ctx.stroke();}
+      ctx.fillStyle='#d9f99d';
+      for(let i=0;i<9;i++){const a=tempo*8+i*0.9,rr=34+((i*29)%34);
+        ctx.beginPath();ctx.arc(x+Math.cos(a)*rr,y-((tempo*90+i*37)%118),2.6,0,7);ctx.fill();}
+    }else if(ef.id==='nevasca'){
+      ctx.strokeStyle='rgba(125,211,252,.22)';ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(x,y,318,0,7);ctx.stroke();
+      ctx.strokeStyle='rgba(224,242,254,.9)';ctx.lineWidth=1.6;ctx.lineCap='round';
+      for(let i=0;i<34;i++){
+        const px=x+((i*197+Math.sin(tempo*2+i)*22)%620)-310;
+        const py=y+(((i*149)+tempo*130)%620)-310,s=3.6+(i%3);
+        ctx.beginPath();ctx.moveTo(px-s,py);ctx.lineTo(px+s,py);
+        ctx.moveTo(px,py-s);ctx.lineTo(px,py+s);
+        ctx.moveTo(px-s*0.7,py-s*0.7);ctx.lineTo(px+s*0.7,py+s*0.7);ctx.stroke();}
+    }else if(ef.id==='enxame'){
+      for(const b of ef.abelhas)desenharAbelha(b,camX,camY);
+    }else if(ef.id==='aurora'){
+      for(const f of ef.feixes){
+        ctx.strokeStyle=f.cor;ctx.globalAlpha=Math.min(1,f.vida*4);ctx.lineWidth=4.5;ctx.lineCap='round';
+        ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(f.x-camX,f.y-camY);ctx.stroke();
+        ctx.lineWidth=1.8;ctx.strokeStyle='#ffffff';
+        ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(f.x-camX,f.y-camY);ctx.stroke();ctx.globalAlpha=1;}
+      const cores=['#f0abfc','#7dd3fc','#a7f3d0','#fde047'];
+      cores.forEach((cor,i)=>{
+        ctx.strokeStyle=cor;ctx.globalAlpha=0.85-i*0.16;ctx.lineWidth=4.6-i*0.7;
+        ctx.beginPath();ctx.ellipse(x,y,74-i*13,30-i*5,Math.sin(tempo*2.4+i)*0.14,
+          ef.angulo*(i%2? -1:1),ef.angulo*(i%2? -1:1)+4.6);ctx.stroke();});
+      ctx.globalAlpha=1;
+      ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.ellipse(x,y,26,10,0,0,7);ctx.fill();
+    }
+    if(ef.id!=='chuva'&&ef.id!=='nevasca'){
+      ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2.6;ctx.lineCap='round';
+      ctx.beginPath();ctx.arc(x,y-64,11,-Math.PI/2,-Math.PI/2+fracao*Math.PI*2);ctx.stroke();
+    }
+  }
+}
