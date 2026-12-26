@@ -532,3 +532,123 @@ function desenharItens(camX,camY){
     ctx.font='17px serif';ctx.fillText(info.icone,ix,iy+1);
   }
 }
+
+// E4 (v11.0): aura, marca, praga, bencao, muralha, minas e totem.
+// Tudo automatico, com tetos proprios e desenho discreto (faxina vale).
+let estruturasE4=[],auraTimerE4=0,bencaoTimerE4=6,minaTimerE4=2,muralhaTimerE4=5,totemTimerE4=8;
+function reiniciarE4(){estruturasE4=[];auraTimerE4=0;bencaoTimerE4=6;minaTimerE4=2;muralhaTimerE4=5;totemTimerE4=8;}
+function corAuraE4(){const cores={fogo:'#fb923c',gelo:'#7dd3fc',raio:'#facc15',veneno:'#4ade80',vento:'#a7f3d0',luz:'#fde68a',sombra:'#c084fc',certeira:'#fde68a'};
+  let melhor='certeira',nivel=0;for(const t in cores)if((jogador.armas[t]||0)>nivel){nivel=jogador.armas[t];melhor=t;}return cores[melhor];}
+function aplicarE4(f,e){
+  const marca=nivelMutacao('marca');
+  if(marca&&e.vida>0){e.marcaE4=(e.marcaE4||0)+1;
+    if(e.marcaE4>=3){e.marcaE4=0;const raio=86+marca*22+nivelMutacao('area')*18;
+      explosaoVisual(e.x,e.y,'#f0abfc',16,260);
+      aneis.push({x:e.x,y:e.y,raio:10,max:raio,cor:'rgba(240,171,252,',vida:0.45});
+      e.vida-=danoAtual()*(0.9+marca*0.35);e.pisca=0.12;
+      for(const o of inimigos)if(o!==e&&o.vida>0&&Math.hypot(o.x-e.x,o.y-e.y)<raio+o.raio){o.vida-=danoAtual()*(0.9+marca*0.35);o.pisca=0.12;
+        if(o!==e&&nivelMutacao('marca')>1)o.marcaE4=Math.min(2,(o.marcaE4||0)+1);}
+      if(textos.length<8)textos.push({x:e.x,y:e.y-40,texto:'🎯 MARCA!',cor:'#f0abfc',vida:0.8,critico:true});}}
+  const praga=nivelMutacao('praga');
+  if(praga&&e.vida>0&&Math.random()<0.16+0.10*praga){e.pragaE4=Math.max(e.pragaE4||0,4+praga);e.pragaSpreadE4=1.1;}
+}
+function plantarMinaE4(x,y){const minas=estruturasE4.filter(s=>s.tipo==='mina');
+  if(minas.length>=8)estruturasE4.splice(estruturasE4.indexOf(minas[0]),1);
+  estruturasE4.push({tipo:'mina',x,y,vida:16,fase:Math.random()*6.28});}
+function erguerMuralhaE4(){const alvo=alvoMaisProximo();
+  const base=alvo?Math.atan2(alvo.y-jogador.y,alvo.x-jogador.x):Math.atan2(jogador.dirY||0,jogador.dirX||1);
+  const cx=jogador.x+Math.cos(base)*104,cy=jogador.y+Math.sin(base)*104;
+  estruturasE4=estruturasE4.filter(s=>s.tipo!=='muralha');
+  for(let i=-2;i<=2;i++)estruturasE4.push({tipo:'muralha',x:cx+Math.cos(base+Math.PI/2)*i*38,
+    y:cy+Math.sin(base+Math.PI/2)*i*38,vida:6+ nivelMutacao('muralha')*1.5,angulo:base,fase:i});}
+function erguerTotemE4(){const totens=estruturasE4.filter(s=>s.tipo==='totem');
+  if(totens.length>=2)estruturasE4.splice(estruturasE4.indexOf(totens[0]),1);
+  const a=Math.random()*6.28;
+  estruturasE4.push({tipo:'totem',x:jogador.x+Math.cos(a)*86,y:jogador.y+Math.sin(a)*86,
+    vida:11+nivelMutacao('totem')*2,tiro:0.4,fase:Math.random()*6.28});
+  aneis.push({x:jogador.x+Math.cos(a)*86,y:jogador.y+Math.sin(a)*86,raio:8,max:58,cor:'rgba(253,224,71,',vida:0.5});}
+function atualizarAuraBencaoE4(dt){
+  const aura=nivelMutacao('aura');
+  if(aura){auraTimerE4-=dt;
+    if(auraTimerE4<=0){auraTimerE4=0.5;const raio=96+aura*16;
+      for(const e of inimigos)if(e.vida>0&&Math.hypot(e.x-jogador.x,e.y-jogador.y)<raio+e.raio){
+        e.vida-=danoAtual()*(0.16+aura*0.10);e.pisca=Math.max(e.pisca||0,0.06);
+        if(nivelMutacao('praga')&&Math.random()<0.2)e.pragaE4=Math.max(e.pragaE4||0,4);}}}
+  const bencao=nivelMutacao('bencao');
+  if(bencao){bencaoTimerE4-=dt;
+    if(bencaoTimerE4<=0){bencaoTimerE4=Math.max(6,11-bencao*1.4);
+      const cura=Math.min(4+bencao*3,jogador.vidaMax-jogador.vida);
+      jogador.vida+=cura;jogador.teia=0;
+      if(nivelMutacao('escudo'))escudo=Math.min(nivelMutacao('escudo')*28,escudo+6+bencao*4);
+      aneis.push({x:jogador.x,y:jogador.y,raio:12,max:74,cor:'rgba(253,224,71,',vida:0.55});
+      if(cura>0&&textos.length<8)textos.push({x:jogador.x,y:jogador.y-44,texto:'🌅 +'+Math.round(cura),cor:'#fde68a',vida:0.9});
+      nota(1319,0.28,0.035,'sine');}}
+}
+function atualizarEstruturasE4(dt){
+  if(nivelMutacao('mina')){minaTimerE4-=dt;
+    if(minaTimerE4<=0){minaTimerE4=Math.max(2.2,4.6-nivelMutacao('mina')*0.7);
+      plantarMinaE4(jogador.x-(jogador.dirX||0)*30,jogador.y-(jogador.dirY||0)*30+18);}}
+  if(nivelMutacao('muralha')){muralhaTimerE4-=dt;
+    if(muralhaTimerE4<=0){muralhaTimerE4=Math.max(10,17-nivelMutacao('muralha')*2);erguerMuralhaE4();}}
+  if(nivelMutacao('totem')){totemTimerE4-=dt;
+    if(totemTimerE4<=0){totemTimerE4=Math.max(13,20-nivelMutacao('totem')*2.5);erguerTotemE4();}}
+  for(const s of estruturasE4){s.vida-=dt;
+    if(s.tipo==='mina'){for(const e of inimigos)if(e.vida>0&&Math.hypot(e.x-s.x,e.y-s.y)<48+e.raio){
+      s.vida=0;const raio=92+nivelMutacao('mina')*20+nivelMutacao('area')*16;
+      explosaoVisual(s.x,s.y,'#fbbf24',18,300);
+      for(const o of inimigos)if(o.vida>0&&Math.hypot(o.x-s.x,o.y-s.y)<raio+o.raio){o.vida-=danoAtual()*(1.1+nivelMutacao('mina')*0.4);o.pisca=0.14;}
+      nota(147,0.24,0.06,'sawtooth');break;}}
+    if(s.tipo==='muralha')for(const e of inimigos)if(e.vida>0&&!e.chefe){
+      const dx=e.x-s.x,dy=e.y-s.y,d=Math.hypot(dx,dy);
+      if(d>0&&d<30+e.raio){e.x=s.x+dx/d*(30+e.raio);e.y=s.y+dy/d*(30+e.raio);}}
+    if(s.tipo==='totem'){s.tiro-=dt;
+      if(s.tiro<=0){s.tiro=Math.max(0.55,1.05-nivelMutacao('totem')*0.14);
+        let alvo=null,md=520;for(const e of inimigos){const d=Math.hypot(e.x-s.x,e.y-s.y);if(e.vida>0&&d<md){md=d;alvo=e;}}
+        if(alvo)criarProjetil(s.x,s.y-34,Math.atan2(alvo.y-(s.y-34),alvo.x-s.x),560,
+          danoAtual()*(0.7+nivelMutacao('totem')*0.25),'luz',2,{vida:1,tamanho:0.85});}}}
+  estruturasE4=estruturasE4.filter(s=>s.vida>0);
+}
+function atualizarPragaE4(dt){
+  if(!nivelMutacao('praga'))return;
+  for(const e of inimigos){if(!(e.pragaE4>0))continue;e.pragaE4-=dt;
+    e.vida-=danoAtual()*0.22*dt*(1+nivelMutacao('praga')*0.3);
+    e.pragaSpreadE4=(e.pragaSpreadE4||1.1)-dt;
+    if(e.pragaSpreadE4<=0){e.pragaSpreadE4=1.4;let perto=null,md=130;
+      for(const o of inimigos)if(o!==e&&o.vida>0&&!(o.pragaE4>0)){const d=Math.hypot(o.x-e.x,o.y-e.y);if(d<md){md=d;perto=o;}}
+      if(perto){perto.pragaE4=4+nivelMutacao('praga');perto.pragaSpreadE4=1.4;}}}
+}
+function atualizarE4(dt){if(!jogador||jogador.vida<=0)return;
+  atualizarAuraBencaoE4(dt);atualizarEstruturasE4(dt);atualizarPragaE4(dt);}
+function resumoE4(){return{estruturas:estruturasE4.length,
+  minas:estruturasE4.filter(s=>s.tipo==='mina').length,
+  muralha:estruturasE4.filter(s=>s.tipo==='muralha').length,
+  totens:estruturasE4.filter(s=>s.tipo==='totem').length};}
+function desenharE4(camX,camY){
+  const aura=nivelMutacao('aura');
+  if(aura){const x=jogador.x-camX,y=jogador.y-camY,raio=96+aura*16;
+    ctx.strokeStyle=corAuraE4();ctx.globalAlpha=0.20+0.07*Math.sin(tempo*4);ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(x,y,raio,0,7);ctx.stroke();ctx.globalAlpha=1;
+    ctx.fillStyle=corAuraE4();
+    for(let i=0;i<6;i++){const a=tempo*1.6+i*Math.PI/3;
+      ctx.beginPath();ctx.arc(x+Math.cos(a)*raio,y+Math.sin(a)*raio,2.6,0,7);ctx.fill();}}
+  for(const s of estruturasE4){const x=s.x-camX,y=s.y-camY;
+    if(x<-70||x>W+70||y<-90||y>H+70)continue;
+    if(s.tipo==='mina'){ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(x,y+6,15,5,0,0,7);ctx.fill();
+      ctx.strokeStyle='#fbbf24';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,11+Math.sin(tempo*6+s.fase)*1.6,0,7);ctx.stroke();
+      ctx.fillStyle='#fde68a';ctx.font='13px serif';ctx.fillText('✦',x,y+1);}
+    if(s.tipo==='muralha'){ctx.save();ctx.translate(x,y);ctx.rotate((s.angulo||0)+Math.PI/2);
+      ctx.globalAlpha=Math.min(1,s.vida);ctx.fillStyle='#334155';ctx.strokeStyle='#7dd3fc';ctx.lineWidth=2;
+      ctx.beginPath();ctx.rect(-19,-13,38,26);ctx.fill();ctx.stroke();
+      ctx.strokeStyle='rgba(125,211,252,.55)';ctx.beginPath();ctx.moveTo(-19,0);ctx.lineTo(19,0);ctx.stroke();
+      ctx.restore();ctx.globalAlpha=1;}
+    if(s.tipo==='totem'){ctx.fillStyle='rgba(0,0,0,.42)';ctx.beginPath();ctx.ellipse(x,y+8,20,6,0,0,7);ctx.fill();
+      ctx.fillStyle='#78350f';ctx.strokeStyle='#fbbf24';ctx.lineWidth=2;
+      ctx.beginPath();ctx.rect(x-11,y-42,22,50);ctx.fill();ctx.stroke();
+      ctx.fillStyle='#fde68a';ctx.beginPath();ctx.arc(x,y-34,7+Math.sin(tempo*5+s.fase)*1.2,0,7);ctx.fill();
+      ctx.font='15px serif';ctx.fillText('🦉',x,y-14);}}
+  for(const e of inimigos){if(e.x-camX<-60||e.x-camX>W+60||e.y-camY<-60||e.y-camY>H+60)continue;
+    if(e.marcaE4>0){ctx.fillStyle='#f0abfc';ctx.font='11px serif';
+      ctx.fillText('◆'.repeat(e.marcaE4),e.x-camX,e.y-camY-e.raio-20);}
+    if(e.pragaE4>0){ctx.fillStyle='#a3e635';ctx.font='12px serif';
+      ctx.fillText('☣',e.x-camX+e.raio+8,e.y-camY-e.raio-6);}}
+}

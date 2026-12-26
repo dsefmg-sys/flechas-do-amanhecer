@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Flechas do Amanhecer 🏹</title>
-<link rel="stylesheet" href="estilo.css?v=109">
+<link rel="stylesheet" href="estilo.css?v=110">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -53,7 +53,7 @@
       🔊 Efeitos <input type="range" id="volEfeitos" min="0" max="100" value="90" style="width:110px;vertical-align:middle"></p>
     </div>
     <p id="recordeMenu"></p>
-    <p id="statsMenu" style="font-size:13px"></p><p id="versaoMenu" style="font-size:11px;opacity:.6">v10.9 · herói ganha peças e armas</p>
+    <p id="statsMenu" style="font-size:13px"></p><p id="versaoMenu" style="font-size:11px;opacity:.6">v11.0 · E4 aura marca e totem</p>
   </div>
 </div>
 
@@ -94,9 +94,9 @@
   </div>
 </div>
 
-<script src="mundo.js?v=109"></script>
-<script src="atributos.js?v=109"></script>
-<script src="combinacoes.js?v=109"></script>
+<script src="mundo.js?v=110"></script>
+<script src="atributos.js?v=110"></script>
+<script src="combinacoes.js?v=110"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -374,7 +374,7 @@ function novoJogo(semBonus){
   }
   jogador={x:0,y:0,raio:18,tamanho:1,vida:100,vidaMax:100,velocidade:225,dano:12,cadencia:0.45,tiroTimer:0,ima:95,rolando:0,rolarRecarga:0,tempoRecargaRolar:2.2,invencivel:0,nivel:1,xp:0,xpProximo:9,dirX:1,dirY:0,flechasExtra:0,armas:{certeira:1},timers:{}};
   fang=null;bau=null;eliteTimer=110;magias=[];eventosFeitos={};chefeAtual=null;$('chefeHud').classList.add('oculto');habilidadeRecarga=0;clima=null;climaTimer=0;proximoClima=100;ouroExtra=0;carregando=0;proximoChefeInfinito=900;cicloInfinito=0;novaMissao();
-  inimigos=[];flechas=[];sementes=[];particulas=[];textos=[];itens=[];itemMundoTimer=16;efeitosItem={velocidade:0,furia:0,ima:0};comboAbates=0;comboTimer=0;comboOuroFracao=0;eventoNoite=null;eventoTimer=55;desafio=null;desafioTimer=90;reliquias=[];critBonus=0;maiorCombo=0;santuario=null;santuarioTimer=135;pactoXp=1;pactoCura=1;mutacoes={};chuvaPassivaTimer=6;orbitalAngulo=0;combinacoesAtivas=[];formaLendaria=null;formaTimer=0;auroraTimer=9;zonas=[];zonaTimer=0;if(typeof efeitosDuracao!=='undefined')efeitosDuracao=[];filaAnuncios=[];anuncioTimer=0;atributos={forca:0,vitalidade:0,agilidade:0,precisao:0,arcano:0,sorte:0};anelTimer=4;orbeAngulo=0;orbeTimer=0.8;orbeDano=1;invisivel=0;invisivelRecarga=0;escudo=0;escudoRecarga=0;armadura=0;if(typeof armaMao!=='undefined'){armaMao=0;atualizarBotaoArma();}
+  inimigos=[];flechas=[];sementes=[];particulas=[];textos=[];itens=[];itemMundoTimer=16;efeitosItem={velocidade:0,furia:0,ima:0};comboAbates=0;comboTimer=0;comboOuroFracao=0;eventoNoite=null;eventoTimer=55;desafio=null;desafioTimer=90;reliquias=[];critBonus=0;maiorCombo=0;santuario=null;santuarioTimer=135;pactoXp=1;pactoCura=1;mutacoes={};chuvaPassivaTimer=6;orbitalAngulo=0;combinacoesAtivas=[];formaLendaria=null;formaTimer=0;auroraTimer=9;zonas=[];zonaTimer=0;if(typeof efeitosDuracao!=='undefined')efeitosDuracao=[];if(typeof reiniciarE4==='function')reiniciarE4();filaAnuncios=[];anuncioTimer=0;atributos={forca:0,vitalidade:0,agilidade:0,precisao:0,arcano:0,sorte:0};anelTimer=4;orbeAngulo=0;orbeTimer=0.8;orbeDano=1;invisivel=0;invisivelRecarga=0;escudo=0;escudoRecarga=0;armadura=0;if(typeof armaMao!=='undefined'){armaMao=0;atualizarBotaoArma();}
   tempo=0;abates=0;spawnTimer=0;jogando=true;camSuaveX=null;camSuaveY=null;try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{});}catch(e){}recargasEspeciais={};especiaisAtivos=[];desbloquearEspeciaisDaNoite();atualizarBotoesEspeciais();
   if(!perfil.jaJogou){perfil.jaJogou=true;salvarPerfil();
     setTimeout(()=>anunciar('👆 Arraste o dedo para andar','#bae6fd'),700);
@@ -789,6 +789,7 @@ function aplicarEfeito(f,e){
      (f.tipo==='veneno'&&temCombinacao('pantanoToxico')))criarZona(e.x,e.y,f.tipo);
   aplicarElementoE2(f,e,danoFinal); // E2 luz e sombra
   if(typeof aplicarSuportes==='function')aplicarSuportes(f,e,danoFinal); // E3 suportes
+  if(typeof aplicarE4==='function')aplicarE4(f,e); // E4 marca e praga
   if(f.tipo==='vento'){const m=Math.hypot(e.x-jogador.x,e.y-jogador.y)||1;e.x+=(e.x-jogador.x)/m*46;e.y+=(e.y-jogador.y)/m*46;}
   if(f.tipo==='raio'){
     let atual=e;const atingidos=new Set([e]);
@@ -1176,7 +1177,14 @@ const MUTACOES={
   duracao:{icone:'⏳',nome:'Efeitos Duradouros',max:3,cor:'#fcd34d',desc:'queimadura, veneno, lentidão, medo e especiais duram mais'},
   execucao:{icone:'⚔️',nome:'Execução',max:3,cor:'#f87171',desc:'monstros com pouca vida são executados no acerto'},
   roubo:{icone:'🩸',nome:'Roubo de Vida',max:3,cor:'#fb7185',desc:'acertos drenam vida dos monstros pra você'},
-  eco:{icone:'🔁',nome:'Eco de Projétil',max:3,cor:'#a5b4fc',desc:'projéteis repetem o tiro instantes depois'}
+  eco:{icone:'🔁',nome:'Eco de Projétil',max:3,cor:'#a5b4fc',desc:'projéteis repetem o tiro instantes depois'},
+  aura:{icone:'☀️',nome:'Aura Elemental',max:3,cor:'#fde68a',desc:'anel fino ao redor queima quem encosta'},
+  marca:{icone:'🎯',nome:'Marca Explosiva',max:3,cor:'#f0abfc',desc:'3 acertos no mesmo monstro detonam a marca'},
+  praga:{icone:'☣️',nome:'Praga Viva',max:3,cor:'#a3e635',desc:'maldição que corrói e se espalha pela horda'},
+  bencao:{icone:'🌅',nome:'Bênção do Amanhecer',max:3,cor:'#fde68a',desc:'de tempos em tempos cura e recarrega o escudo'},
+  muralha:{icone:'🧱',nome:'Muralha Arcana',max:3,cor:'#7dd3fc',desc:'parede de energia surge na frente e segura a horda'},
+  mina:{icone:'💣',nome:'Minas de Luz',max:3,cor:'#fbbf24',desc:'você deixa minas que explodem ao encostar'},
+  totem:{icone:'🦉',nome:'Totem da Coruja',max:3,cor:'#fbbf24',desc:'totem surge por perto atirando luz sozinho'}
 };
 
 function opcoesEvolucao(){
@@ -1899,7 +1907,7 @@ function atualizar(dt){
     }else if(caido)caido.revivendo=0;
   }
 
-  atualizarProjeteis(dt);atualizarEvolucoes(dt);atualizarOrbes(dt);atualizarZonas(dt);
+  atualizarProjeteis(dt);atualizarEvolucoes(dt);atualizarOrbes(dt);atualizarZonas(dt);if(typeof atualizarE4==='function')atualizarE4(dt);
 
   for(const e of inimigos){
     let alvoJog=jogador;
@@ -2384,7 +2392,7 @@ function desenhar(){
   if(bau){if(Math.random()<0.35)particulas.push({x:bau.x+(Math.random()-0.5)*44,y:bau.y-8,vx:0,vy:-55,vida:0.6,cor:'#fde047',tamanho:2.6});ctx.font=(40+Math.sin(tempo*6)*4)+'px serif';ctx.fillText('🎁',bau.x-camX,bau.y-camY);}
   ctx.font='24px serif';for(const mg of magias)ctx.fillText(mg.icone||'🔮',mg.x-camX,mg.y-camY);
   for(const f of flechas)desenharProjetil(f,camX,camY);
-  desenharOrbitais(camX,camY);desenharOrbes(camX,camY);if(typeof desenharEspeciaisDuracao==='function')desenharEspeciaisDuracao(camX,camY);
+  desenharOrbitais(camX,camY);desenharOrbes(camX,camY);if(typeof desenharE4==='function')desenharE4(camX,camY);if(typeof desenharEspeciaisDuracao==='function')desenharEspeciaisDuracao(camX,camY);
   for(const a of aneis){ctx.strokeStyle=a.cor+(a.vida*0.85)+')';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(a.x-camX,a.y-camY,a.raio,0,7);ctx.stroke();}
   for(const p of particulas){ctx.fillStyle=p.cor;ctx.beginPath();ctx.globalAlpha=Math.max(0,Math.min(1,p.vida*2));ctx.arc(p.x-camX,p.y-camY,p.tamanho||3,0,7);ctx.fill();ctx.globalAlpha=1;}
   // Rowan
