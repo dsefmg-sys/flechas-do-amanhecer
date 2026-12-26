@@ -85,7 +85,19 @@ const COMBINACOES=[
   {id:'bolsaDourada',icone:'👝💥',nome:'Bolsa Dourada',cor:'#fde047',desc:'coletar ouro explode e rende ouro extra',
     tem:()=>reliquias.includes('bolsa')&&nivelMutacao('area')},
   {id:'imaOrbital',icone:'🧿🔮',nome:'Ímã Orbital',cor:'#f0abfc',desc:'orbes puxam orbes de XP de muito longe',
-    tem:()=>reliquias.includes('ima')&&nivelMutacao('orbes')}
+    tem:()=>reliquias.includes('ima')&&nivelMutacao('orbes')},
+  {id:'vorticePlasma',icone:'🔥⚡🌀',nome:'Vórtice de Plasma',cor:'#f0abfc',desc:'projéteis em espiral de fogo e raio explodem ao acertar',
+    tem:()=>jogador.armas.fogo&&jogador.armas.raio&&nivelMutacao('espiral')},
+  {id:'pesteGelada',icone:'❄️☠️🪐',nome:'Anel da Peste Gelada',cor:'#a5f3fc',desc:'lâminas orbitais envenenam e congelam',
+    tem:()=>jogador.armas.gelo&&jogador.armas.veneno&&nivelMutacao('orbitais')},
+  {id:'tempestadeApocaliptica',icone:'🌪️🔥🌧️',nome:'Tempestade Apocalíptica',cor:'#fb923c',desc:'chuva passiva deixa campos de chamas',
+    tem:()=>jogador.armas.vento&&jogador.armas.fogo&&nivelMutacao('chuva')},
+  {id:'trindadeSombria',icone:'👻🛡️🔮',nome:'Trindade Sombria',cor:'#c4b5fd',desc:'invisível e escudado, os orbes causam dano triplo',
+    tem:()=>nivelMutacao('invisibilidade')&&nivelMutacao('escudo')&&nivelMutacao('orbes')},
+  {id:'olhoDestino',icone:'🦅🎯💥',nome:'Olho do Destino',cor:'#fde047',desc:'precisão alta faz críticos ricochetearem para outro monstro',
+    tem:()=>reliquias.includes('falcao')&&atributos.precisao>=5&&nivelMutacao('bifurcacao')},
+  {id:'coracaoNevoa',icone:'🫀🌫️🛡️',nome:'Coração da Névoa',cor:'#fca5a5',desc:'escudo quebrado cura e te deixa invisível',
+    tem:()=>reliquias.includes('coracao')&&reliquias.includes('nevoa')&&nivelMutacao('escudo')}
 ];
 function temCombinacao(id){return combinacoesAtivas.includes(id);}
 function verificarCombinacoes(){
