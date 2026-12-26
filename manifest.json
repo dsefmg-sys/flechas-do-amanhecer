@@ -8,6 +8,11 @@
   "background_color": "#052e16",
   "theme_color": "#052e16",
   "icons": [
-    { "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏹</text></svg>", "sizes": "any", "type": "image/svg+xml" }
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23052e16'/%3E%3Ccircle cx='256' cy='330' r='120' fill='%23facc15'/%3E%3Cpath d='M60 360 Q256 250 452 360 L452 512 L60 512 Z' fill='%2314532d'/%3E%3Cpath d='M180 90 Q300 256 180 422' stroke='%23b45309' stroke-width='26' fill='none' stroke-linecap='round'/%3E%3Cline x1='180' y1='90' x2='180' y2='422' stroke='%23e7e5e4' stroke-width='8'/%3E%3Cline x1='150' y1='256' x2='400' y2='256' stroke='%23fde68a' stroke-width='16' stroke-linecap='round'/%3E%3Cpath d='M400 256 L350 226 L362 256 L350 286 Z' fill='%23f8fafc'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
   ]
 }
