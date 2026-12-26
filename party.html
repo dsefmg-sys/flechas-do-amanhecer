@@ -22,6 +22,12 @@ button{transition:transform .1s ease}button:active{transform:scale(.95)}
 <h1>🎉 Party Games</h1>
 <div id="inicio" class="cartao">
  <p><input id="buscaJogo" placeholder="🔎 Buscar jogo..."></p>
+<p>
+<button class="sec" data-cat="todos">🎉 Todos</button>
+<button class="sec" data-cat="palavras">💬 Palavras</button>
+<button class="sec" data-cat="blefe">🕵️ Blefe</button>
+<button class="sec" data-cat="risada">😂 Risada</button>
+</p>
 <p><button class="sec" id="soFavoritos">⭐ Só favoritos</button> <button class="sec" id="favoritarAtual">☆ Favoritar jogo atual</button> <button class="principal" id="surpreenda">🎲 Surpreenda-me!</button></p>
 <div id="gradeJogos" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
 <button class="sec" id="jogoNaoPode">🚫 Não Pode!</button>
@@ -199,7 +205,7 @@ const MANUAIS={
 function montarTroca(){
   const nomes={naopode:'🚫 Não Pode',fluxo:'🌊 Fluxo',ito:'🔢 Ito',quem:'🎭 Quem Sou Eu',mimica:'🤐 Mímica',provavel:'👉 Provável',impostor:'🕵️ Impostor',artista:'🎨 Artista Falso',insider:'🔍 Insider'};
   $('trocaJogo').innerHTML='';
-  for(const id of Object.keys(EXTRAS))nomes[id]=EXTRAS[id].icone+' '+EXTRAS[id].nome;
+  for(const id of Object.keys(GENERICOS))nomes[id]=GENERICOS[id].icone+' '+GENERICOS[id].nome;
   for(const id of Object.keys(nomes)){
     const b=document.createElement('button');b.className='sec';b.textContent=nomes[id];
     b.onclick=()=>{jogoEscolhido=id;$('manual').innerHTML=MANUAIS[id]||('📖 <b>'+nomes[id]+'</b> '+(GENERICOS[id]?GENERICOS[id].desc:''));registrar('Jogo trocado para '+nomes[id]);bip(660);};
@@ -325,13 +331,36 @@ const EXTRAS={
 };
 Object.assign(GENERICOS,EXTRAS);
 
+
+const EXTRAS2={
+ forca:{icone:'🪢',nome:'Forca',desc:'Adivinhem a palavra letra por letra antes de completar o boneco!',acao:'✅ Acertaram!',conta:'Acertos',itens:['BORBOLETA','CHOCOLATE','BICICLETA','ELEFANTE','GELADEIRA','PIRATA','CASTELO','FOGUETE','TARTARUGA','ARCO-ÍRIS']},
+ quiz:{icone:'🧠',nome:'Quiz Relâmpago',desc:'Pergunta rápida, quem gritar a resposta certa primeiro pontua!',acao:'✅ Acertou!',conta:'Acertos',itens:['Quantos lados tem um hexágono? (6)','Qual o maior planeta? (Júpiter)','Quantos minutos tem 2 horas? (120)','Qual a capital da França? (Paris)','Quantos jogadores tem um time de futebol em campo? (11)','Qual o animal mais rápido em terra? (Guepardo)','Quantas cores tem o arco-íris? (7)','Qual o maior oceano? (Pacífico)']},
+ bandeira:{icone:'🏳️',nome:'Adivinhe a Bandeira',desc:'Um jogador descreve a bandeira sem dizer o país. O grupo adivinha!',acao:'✅ Acertaram!',conta:'Acertos',itens:['Brasil','Japão','Canadá','Itália','Argentina','França','Alemanha','Portugal']},
+ emoji:{icone:'😀',nome:'Filme em Emojis',desc:'Descreva o filme só com emojis no celular. O grupo adivinha!',acao:'✅ Acertaram!',conta:'Acertos',itens:['🦁👑 Rei Leão','🚢🧊 Titanic','🕷️🧑 Homem-Aranha','🧙⚡ Harry Potter','🦖🏝️ Jurassic Park','👽🚲 E.T.','❄️👸 Frozen','🏴‍☠️🚢 Piratas do Caribe']},
+ palavraoculta:{icone:'🫥',nome:'Palavra Oculta',desc:'Esconda a palavra na conversa sem ninguém perceber. Se desconfiarem, perdeu!',acao:'🎉 Ninguém percebeu!',conta:'Vitórias',itens:['Abacaxi','Astronauta','Pipoca','Dinossauro','Guarda-chuva','Chocolate','Foguete','Sereia']},
+ simnao:{icone:'🚦',nome:'Sim ou Não',desc:'Responda às perguntas sem falar sim nem não. Escapou, perdeu!',acao:'✅ Sobreviveu!',conta:'Rodadas',itens:['Você gosta de pizza?','Você já viajou de avião?','Seu nome começa com vogal?','Você está usando celular?','Hoje é fim de semana?','Você sabe nadar?']},
+ memoria:{icone:'🧺',nome:'Jogo da Memória Falado',desc:'Fui à feira e comprei... cada um repete a lista e adiciona um item!',acao:'✅ Lembrou!',conta:'Itens',itens:['Fui à feira e comprei maçã','Fui à praia e levei protetor','Fui ao zoológico e vi leão','Fui à festa e comi bolo']},
+ ritmo:{icone:'🥁',nome:'Ritmo e Palma',desc:'Repita o ritmo de palmas cada vez mais rápido. Errou, saiu!',acao:'✅ Acertou!',conta:'Ritmos',itens:['Palma-palma-pausa-palma','Palma-pé-palma-pé','Duas palmas, estalo, palma','Palma rápida x4, pausa']},
+ espelho:{icone:'🪞',nome:'Espelho Humano',desc:'Um faz movimentos lentos, o outro copia como espelho. Quem rir perde!',acao:'🏆 Venceu!',conta:'Duelos',itens:['Movimentos lentos!','Careta espelhada!','Dança do espelho!']},
+ sombra:{icone:'👤',nome:'Sombra',desc:'Siga o líder copiando tudo sem ele perceber quem está atrasado!',acao:'✅ Copiou!',conta:'Rodadas',itens:['Ande como robô','Pule num pé só','Dance devagar','Imite um pinguim']},
+ trava:{icone:'👅',nome:'Trava-Língua',desc:'Repita o trava-língua 3 vezes rápido sem enrolar!',acao:'✅ Conseguiu!',conta:'Acertos',itens:['Três pratos de trigo para três tigres tristes','O rato roeu a roupa do rei de Roma','A aranha arranha a rã','Casa suja, chão sujo','O peito do pé de Pedro é preto']},
+ sinomimo:{icone:'🔄',nome:'Sinônimo Relâmpago',desc:'Diga um sinônimo da palavra em 5 segundos. Sem repetir!',acao:'✅ Falou!',conta:'Acertos',itens:['Feliz','Rápido','Bonito','Grande','Inteligente','Cansado','Bravo','Silencioso']},
+ antonimo:{icone:'↔️',nome:'Antônimo Relâmpago',desc:'Diga o contrário da palavra em 5 segundos!',acao:'✅ Falou!',conta:'Acertos',itens:['Alto','Quente','Cheio','Rápido','Claro','Perto','Forte','Novo']},
+ numero:{icone:'🎯',nome:'Adivinhe o Número',desc:'Pensei num número de 1 a 100. Perguntas de maior ou menor até acertar!',acao:'🎉 Acertaram!',conta:'Vitórias',itens:['Número pensado! Perguntem!','Novo número! Valendo!']},
+ animal:{icone:'🦁',nome:'Que Animal Sou?',desc:'Imite o animal só com som e gesto. O grupo adivinha!',acao:'✅ Acertaram!',conta:'Acertos',itens:['Elefante','Macaco','Pinguim','Canguru','Coruja','Tubarão','Cavalo','Sapo']},
+ profissao:{icone:'👷',nome:'Que Profissão É?',desc:'Imite a profissão sem falar. O grupo adivinha!',acao:'✅ Acertaram!',conta:'Acertos',itens:['Dentista','Bombeiro','Professor','Cozinheiro','Piloto','Médico','Pescador','Palhaço']},
+ lugar:{icone:'📍',nome:'Onde Estou?',desc:'Descreva o lugar sem dizer o nome. O grupo adivinha!',acao:'✅ Acertaram!',conta:'Acertos',itens:['Praia','Cinema','Escola','Hospital','Aeroporto','Fazenda','Biblioteca','Estádio']},
+ objeto:{icone:'🎁',nome:'Que Objeto É?',desc:'Descreva o objeto sem dizer o nome nem pra que serve diretamente!',acao:'✅ Acertaram!',conta:'Acertos',itens:['Guarda-chuva','Relógio','Espelho','Tesoura','Chave','Óculos','Mochila','Vela']}
+};
+Object.assign(GENERICOS,EXTRAS2);
+
 for(const id of Object.keys(GENERICOS)){
   const btn=$('jogo'+id.charAt(0).toUpperCase()+id.slice(1));
   if(btn)btn.onclick=()=>{jogoEscolhido=id;$('iconeJogo').textContent=GENERICOS[id].icone;$('nomeJogo').textContent=GENERICOS[id].nome;$('descJogo').textContent=GENERICOS[id].desc;};
 }
-for(const id of Object.keys(EXTRAS)){
-  const b=document.createElement('button');b.className='sec';b.textContent=EXTRAS[id].icone+' '+EXTRAS[id].nome;
-  b.onclick=()=>{jogoEscolhido=id;$('iconeJogo').textContent=EXTRAS[id].icone;$('nomeJogo').textContent=EXTRAS[id].nome;$('descJogo').textContent=EXTRAS[id].desc;};
+for(const id of Object.keys({...EXTRAS,...EXTRAS2})){
+  const b=document.createElement('button');b.className='sec';b.textContent=GENERICOS[id].icone+' '+GENERICOS[id].nome;
+  b.onclick=()=>{jogoEscolhido=id;$('iconeJogo').textContent=GENERICOS[id].icone;$('nomeJogo').textContent=GENERICOS[id].nome;$('descJogo').textContent=GENERICOS[id].desc;};
   $('extrasBotoes').appendChild(b);
 }
 $('buscaJogo').oninput=()=>{
@@ -367,6 +396,21 @@ $('surpreenda').onclick=()=>{
   $('descJogo').textContent=GENERICOS[id].desc;
   bip(770);setTimeout(()=>bip(990),120);
 };
+const CATEGORIAS={
+ palavras:['naopode','fluxo','ito','adedanha','rimas','umapalavra','soletrando','categoria','relampago','quemdise'],
+ blefe:['impostor','artista','insider','verdades'],
+ risada:['quem','mimica','provavel','mimidupla','descreva','eununca','verdade','mestremandou','estatua','telefone','som','musica','desenha','pose','olhares','contagem']
+};
+document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{
+  const cat=b.dataset.cat;
+  document.querySelectorAll('#gradeJogos button, #extrasBotoes button').forEach(btn=>{
+    if(cat==='todos'){btn.style.display='';return;}
+    const nome=btn.textContent.toLowerCase();
+    const dentro=CATEGORIAS[cat].some(id=>GENERICOS[id]&&nome.includes(GENERICOS[id].nome.toLowerCase()));
+    btn.style.display=dentro?'':'none';
+  });
+  bip(660);
+});
 let genIndice=0,genConta=0;
 function comecarGenerico(){
   const g=GENERICOS[jogoEscolhido];
