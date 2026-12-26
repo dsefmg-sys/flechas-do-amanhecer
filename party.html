@@ -21,7 +21,8 @@ button{transition:transform .1s ease}button:active{transform:scale(.95)}
 </style></head><body>
 <h1>🎉 Party Games</h1>
 <div id="inicio" class="cartao">
- <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+ <p><input id="buscaJogo" placeholder="🔎 Buscar jogo..."></p>
+<div id="gradeJogos" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
 <button class="sec" id="jogoNaoPode">🚫 Não Pode!</button>
 <button class="sec" id="jogoFluxo">🌊 Segue o Fluxo</button>
 <button class="sec" id="jogoQuem">🎭 Quem Sou Eu?</button>
@@ -280,9 +281,9 @@ function travarFluxo(){
 $('passeiFluxo').onclick=()=>{bip(880);reiniciarTimerFluxo();};
 $('traveiFluxo').onclick=travarFluxo;
 const GENERICOS={
- quem:{icone:'🎭',nome:'Quem Sou Eu?',desc:'Segure o celular na testa! O grupo vê quem você é e responde só sim ou não.',acao:'✅ Acertei!',itens:['Super-Homem','Papai Noel','Mickey','Shrek','Homem-Aranha','Cinderela','Batman','Bob Esponja','Harry Potter','Mulher-Maravilha','Sonic','Elsa','Hulk','Pikachu','Barbie'],conta:'Perguntas'},
- mimica:{icone:'🤐',nome:'Mímica Relâmpago',desc:'Imite sem falar nem fazer som. O grupo adivinha contra o relógio!',acao:'✅ Acertaram!',itens:['Escovar os dentes','Dirigir um carro','Pescar','Dançar balé','Comer espaguete','Andar de bicicleta','Tomar banho de chuva','Jogar futebol','Tocar bateria','Cortar cabelo','Nadar','Voar de avião','Plantar uma árvore','Jogar videogame','Fazer bolo'],conta:'Acertos'},
- provavel:{icone:'👉',nome:'Quem É Mais Provável?',desc:'Leia a pergunta e todos apontam pra alguém ao mesmo tempo. Quem receber mais votos perde... ou ganha!',acao:'➡️ Próxima',itens:['Quem é mais provável de esquecer o aniversário da mãe?','Quem dormiria numa festa?','Quem viraria milionário primeiro?','Quem choraria num filme de desenho?','Quem comeria a última fatia sem perguntar?','Quem se perderia no próprio bairro?','Quem falaria com plantas?','Quem dançaria na rua sem música?','Quem esqueceria onde estacionou?','Quem adotaria dez gatos?','Quem riria na hora errada?','Quem viraria meme?'],conta:'Rodadas'},
+ quem:{icone:'🎭',nome:'Quem Sou Eu?',desc:'Segure o celular na testa! O grupo vê quem você é e responde só sim ou não.',acao:'✅ Acertei!',itens:['Super-Homem','Papai Noel','Mickey','Shrek','Homem-Aranha','Cinderela','Batman','Bob Esponja','Harry Potter','Mulher-Maravilha','Sonic','Elsa','Hulk','Pikachu','Barbie','Mario','Moana','Thor','Branca de Neve','Goku','Peppa Pig','Capitão América','Minnie','Stitch','Wolverine','Ariel','Buzz Lightyear','Hermione','Pantera Negra','Patrulha Canina'],conta:'Perguntas'},
+ mimica:{icone:'🤐',nome:'Mímica Relâmpago',desc:'Imite sem falar nem fazer som. O grupo adivinha contra o relógio!',acao:'✅ Acertaram!',itens:['Escovar os dentes','Dirigir um carro','Pescar','Dançar balé','Comer espaguete','Andar de bicicleta','Tomar banho de chuva','Jogar futebol','Tocar bateria','Cortar cabelo','Nadar','Voar de avião','Plantar uma árvore','Jogar videogame','Fazer bolo','Passar roupa','Surfar','Jogar basquete','Tocar violão','Andar de skate','Fazer pipoca','Dirigir um ônibus','Jogar tênis','Escalar uma montanha','Andar a cavalo'],conta:'Acertos'},
+ provavel:{icone:'👉',nome:'Quem É Mais Provável?',desc:'Leia a pergunta e todos apontam pra alguém ao mesmo tempo. Quem receber mais votos perde... ou ganha!',acao:'➡️ Próxima',itens:['Quem é mais provável de esquecer o aniversário da mãe?','Quem dormiria numa festa?','Quem viraria milionário primeiro?','Quem choraria num filme de desenho?','Quem comeria a última fatia sem perguntar?','Quem se perderia no próprio bairro?','Quem falaria com plantas?','Quem dançaria na rua sem música?','Quem esqueceria onde estacionou?','Quem adotaria dez gatos?','Quem riria na hora errada?','Quem viraria meme?','Quem chegaria atrasado ao próprio casamento?','Quem ganharia um reality show?','Quem sobreviveria numa ilha deserta?','Quem pediria sobremesa antes do prato principal?','Quem falaria dormindo?','Quem viraria cantor famoso?','Quem esqueceria o celular em casa?','Quem comeria pimenta sem chorar?'],conta:'Rodadas'},
  artista:{icone:'🎨',nome:'Artista Falso',desc:'Todos sabem a palavra, menos um artista falso. Cada um desenha um traço por vez no papel e o grupo descobre quem está blefando!',acao:'🗳️ Votar',itens:['Casa','Gato','Navio','Árvore','Bicicleta','Peixe','Castelo','Avião','Flor','Robô','Praia','Dragão'],conta:'Rodadas'},
  insider:{icone:'🔍',nome:'Insider',desc:'Um jogador sabe a palavra secreta e guia as perguntas sem se entregar. O grupo adivinha a palavra e depois descobre quem era o Insider!',acao:'🗳️ Votar',itens:['Chocolate','Futebol','Praia','Celular','Escola','Cachorro','Pizza','Avião','Música','Floresta','Relógio','Banana'],conta:'Rodadas'},
  impostor:{icone:'🕵️',nome:'Impostor',desc:'Todos recebem a mesma palavra, menos um impostor com palavra parecida. Conversem e descubram quem blefa!',acao:'🗳️ Votar',itens:['Praia / Piscina','Café / Chá','Futebol / Futsal','Cinema / Teatro','Cachorro / Lobo','Pizza / Lasanha','Avião / Helicóptero','Escola / Faculdade','Neve / Gelo','Violão / Guitarra','Rei / Príncipe','Rio / Lago'],conta:'Rodadas'}
@@ -308,6 +309,7 @@ const EXTRAS={
  quemdise:{icone:'💬',nome:'Quem Disse Isso?',desc:'Leia a frase famosa e o grupo adivinha quem disse. Vale blefar!',acao:'✅ Acertaram!',conta:'Acertos',itens:['Ser ou não ser, eis a questão','Eu tenho um sonho','Penso, logo existo','A imaginação é mais importante que o conhecimento']},
  mimidupla:{icone:'👯',nome:'Mímica em Dupla',desc:'Dois jogadores imitam juntos a cena. O grupo adivinha!',acao:'✅ Acertaram!',conta:'Acertos',itens:['Remando um barco','Dançando tango','Empurrando um carro','Jogando tênis','Carregando um piano','Pescando um peixe enorme']},
  relampago:{icone:'⚡',nome:'Palavra Relâmpago',desc:'Diga uma palavra que comece com a última letra da anterior. Sem travar!',acao:'✅ Falou!',conta:'Palavras',itens:['Comece com: CASA','Comece com: PRAIA','Comece com: FESTA','Comece com: AMOR','Comece com: SOL']},
+ adedanha:{icone:'📝',nome:'Adedanha',desc:'A letra sai e todos preenchem: nome, cidade, animal, comida, objeto e profissão. Quem terminar grita STOP! 10 pontos por resposta única, 5 se repetiu.',acao:'🛑 STOP!',conta:'Rodadas',itens:['Letra: A','Letra: B','Letra: C','Letra: D','Letra: F','Letra: G','Letra: L','Letra: M','Letra: P','Letra: R','Letra: S','Letra: T','Letra: V']},
  contagem:{icone:'🔢',nome:'Contagem Coletiva',desc:'Contem até 20 em grupo, um número por pessoa, sem combinar. Falaram juntos? Recomeça!',acao:'🎉 Chegaram lá!',conta:'Vitórias',itens:['Contem até 20!','Agora até 30!','De trás pra frente, do 20 ao 1!']}
 };
 Object.assign(GENERICOS,EXTRAS);
@@ -321,6 +323,12 @@ for(const id of Object.keys(EXTRAS)){
   b.onclick=()=>{jogoEscolhido=id;$('iconeJogo').textContent=EXTRAS[id].icone;$('nomeJogo').textContent=EXTRAS[id].nome;$('descJogo').textContent=EXTRAS[id].desc;};
   $('extrasBotoes').appendChild(b);
 }
+$('buscaJogo').oninput=()=>{
+  const q=$('buscaJogo').value.toLowerCase();
+  document.querySelectorAll('#gradeJogos button, #extrasBotoes button').forEach(b=>{
+    b.style.display=b.textContent.toLowerCase().includes(q)?'':'none';
+  });
+};
 let genIndice=0,genConta=0;
 function comecarGenerico(){
   const g=GENERICOS[jogoEscolhido];
