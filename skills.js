@@ -202,10 +202,40 @@ function resumoPoolSkills(){
 // residuo e sem contagem no botao. Custo declarado nas fichas acima.
 const SKILLS_PASSIVAS=['ricochete','serpente','eco','amplifica','raizes','escudo-amanhecer'];
 function skillLigada(id){return typeof especiaisLigados!=='undefined'&&especiaisLigados.includes(id);}
+function corSkillDominante(){ // v18.1 cor da ultima skill ligada: o tiro basico mostra o conjunto ativo
+  const ligadas=(typeof especiaisLigados!=='undefined')?especiaisLigados:[];
+  const ficha=ligadas.length?fichaSkill(ligadas[ligadas.length-1]):null;
+  return ficha?ficha.cor:null;}
 function prepararProjetilSkill(projetil){
+  // v18.1 todo projetil nasce carimbado com as skills ativas daquele instante
+  projetil.skillsAtivas=(typeof especiaisLigados!=='undefined')?[...especiaisLigados]:[];
+  const cor=corSkillDominante();
+  if(cor&&projetil.tipo!=='fantasma'&&!projetil.ecoSkill)projetil.corMao=cor;
   if(skillLigada('serpente')&&projetil.tipo!=='fantasma'&&!projetil.ecoSkill){
     projetil.serpente=true;projetil.dano*=1.25;projetil.corMao='#2dd4bf';}
   return projetil;}
+// v18.1 relato do Darlan 10:22 (ataques nao sincronizados com as skills
+// ativas): ligar/desligar vale NA HORA tambem para o que ja esta em voo.
+// Serpente desligada para de ondular e perde o bonus; ligada passa a
+// ondular; eco e fantasmas somem ao desligar; a cor do tiro acompanha a
+// ultima skill ligada. Sem resíduo de skill desligada no campo.
+function sincronizarProjeteisSkills(){
+  if(typeof flechas==='undefined')return {removidos:0};
+  const serpente=skillLigada('serpente'),cor=corSkillDominante();
+  let removidos=0;
+  flechas=flechas.filter(f=>{
+    if(f.ecoSkill&&!skillLigada('eco')){removidos++;return false;}
+    if(f.tipo==='fantasma'&&!skillLigada('fantasmas')){removidos++;return false;}
+    return true;});
+  for(const f of flechas){
+    if(f.tipo!=='fantasma'&&!f.ecoSkill){
+      if(serpente&&!f.serpente){f.serpente=true;f.dano*=1.25;}
+      if(!serpente&&f.serpente){f.serpente=false;f.dano/=1.25;}
+      f.corMao=f.serpente?'#2dd4bf':(cor||undefined);
+      f.skillsAtivas=(typeof especiaisLigados!=='undefined')?[...especiaisLigados]:[];}}
+  if(!skillLigada('eco'))tirosEcoSkill=0;
+  return {removidos:removidos,corDominante:cor,
+    ligadas:(typeof especiaisLigados!=='undefined')?[...especiaisLigados]:[]};}
 let tirosEcoSkill=0;
 function dispararEcoSkill(tipo,nivelArma,danoBase,angulo){
   if(!skillLigada('eco'))return false;

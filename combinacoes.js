@@ -282,7 +282,7 @@ let efeitosDuracao=[];
 const DURACAO_ESPECIAL={chuva:2.6,tornado:4.5,nevasca:4,enxame:7,aurora:5};
 function iniciarEspecialDuracao(id,nivel){
   efeitosDuracao=efeitosDuracao.filter(e=>e.id!==id);
-  if(efeitosDuracao.length>=4)efeitosDuracao.shift();
+  if(efeitosDuracao.length>=4){const i=efeitosDuracao.findIndex(e=>!e.continuo);if(i<0)return efeitosDuracao[0];efeitosDuracao.splice(i,1);} // v18.1 nunca expulsa skill continua ligada
   const nv=nivel||1,durTotal=DURACAO_ESPECIAL[id]*(1+0.18*(nv-1))*(typeof multiplicadorDuracao==='function'?multiplicadorDuracao():1);
   const ef={id,x:jogador.x,y:jogador.y,vida:durTotal,total:durTotal,continuo:false,
     nivel:nv,tick:0,angulo:Math.random()*7,feixes:[],abelhas:null};
@@ -309,7 +309,7 @@ function atualizarEspeciaisDuracao(dt){
     if(!ef.continuo)ef.vida-=dt;ef.tick-=dt;ef.angulo+=dt*3;
     if(ef.id==='chuva'){
       ef.x=jogador.x;ef.y=jogador.y;
-      if(ef.tick<=0){ef.tick=0.45;danoEmArea(ef.x,ef.y,440+40*(ef.nivel-1),0.34+0.13*(ef.nivel-1));
+      if(ef.tick<=0){ef.tick=0.45;danoEmArea(ef.x,ef.y,440+40*(ef.nivel-1),0.34+0.13*(ef.nivel-1),null,true);
         for(let i=0;i<10;i++){const a=Math.random()*7,d=Math.random()*400;
           particulas.push({x:ef.x+Math.cos(a)*d,y:ef.y+Math.sin(a)*d-180,vx:70,vy:560,vida:0.32,cor:'#fde68a',tamanho:3});}}
     }else if(ef.id==='tornado'){
@@ -326,11 +326,11 @@ function atualizarEspeciaisDuracao(dt){
       if(ef.tick<=0){ef.tick=0.35;
         danoEmArea(ef.x,ef.y,155+28*(ef.nivel-1),0.55+0.18*(ef.nivel-1),e=>{
           if(temCombinacao('tornadoToxico')){e.veneno=Math.max(e.veneno,4);
-            e.venenoDano=Math.max(e.venenoDano,danoAtual()*0.35);}});}
+            e.venenoDano=Math.max(e.venenoDano,danoAtual()*0.35);}},true);}
     }else if(ef.id==='nevasca'){
       ef.x=jogador.x;ef.y=jogador.y;
       if(ef.tick<=0){ef.tick=0.5;
-        danoEmArea(ef.x,ef.y,340+45*(ef.nivel-1),0.26+0.11*(ef.nivel-1),e=>{e.lento=Math.max(e.lento||0,1.4+0.5*(ef.nivel-1));});}
+        danoEmArea(ef.x,ef.y,340+45*(ef.nivel-1),0.26+0.11*(ef.nivel-1),e=>{e.lento=Math.max(e.lento||0,1.4+0.5*(ef.nivel-1));},true);}
     }else if(ef.id==='enxame'){
       ef.x=jogador.x;ef.y=jogador.y;
       ef.abelhas.forEach((b,i)=>{
@@ -595,4 +595,30 @@ function desenharE4(camX,camY){
     if(e.pragaE4>0){const px2=e.x-camX+e.raio+8,py2=e.y-camY-e.raio-6;ctx.fillStyle='#a3e635';
       ctx.beginPath();ctx.moveTo(px2,py2-6);ctx.lineTo(px2+5,py2);ctx.lineTo(px2,py2+6);
       ctx.lineTo(px2-5,py2);ctx.closePath();ctx.fill();}}
+}
+// v18.1 modularizado do index (catraca de tamanho): area, explosao visual e desbloqueio da noite.
+function danoEmArea(x,y,raio,mult,extra,comPoder){raio=raioAreaSkill(raio);
+  const poder=comPoder&&typeof poderCombinacaoEspecial==='number'?poderCombinacaoEspecial:1; // v18.1 continuo tambem sente o conjunto
+  for(const e of inimigos){
+    const d=Math.hypot(e.x-x,e.y-y);
+    if(d<raio+e.raio){e.vida-=danoAtual()*mult*poder;e.pisca=0.14;if(extra)extra(e,d);}
+  }
+}
+function explosaoVisual(x,y,cor,qtd,vel){
+  const n=Math.round(qtd*qualidade);
+  for(let i=0;i<n;i++){const a=Math.random()*7,v=vel*(0.3+Math.random());
+    particulas.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,vida:0.5+Math.random()*0.6,cor,tamanho:2+Math.random()*4});}
+  const rgb=cor&&cor[0]==='#'?[1,3,5].map(i=>parseInt(cor.slice(i,i+2),16)).join(','):null;
+  aneis.push({x,y,raio:12,max:110,cor:rgb?'rgba('+rgb+',':cor,vida:0.55});
+}
+function desbloquearEspeciaisDaNoite(){
+  const cota=Math.min(especiaisColetados.length,Math.max(1+Math.floor(((jogador?jogador.nivel:1)-1)/3),1+Math.floor((typeof tempo==='number'?tempo:0)/60))); // v15.6 ~1 especial novo por minuto
+  let mudou=false;
+  const ordem=typeof ordemDesbloqueioSkills==='function'?ordemDesbloqueioSkills(especiaisColetados):especiaisColetados; // v17.7 ordem = mao da noite
+  for(let i=0;i<Math.min(cota,ordem.length);i++){
+    const id=ordem[i];
+    if(!especiaisAtivos.includes(id)){especiaisAtivos.push(id);mudou=true;if(typeof ligarEspecial==='function')ligarEspecial(id,false);
+      if(especiaisAtivos.length>1)anunciar('Habilidade desbloqueada: '+ESPECIAIS[id].nome,ESPECIAIS[id].cor);}
+  }
+  if(mudou)atualizarBotoesEspeciais();
 }

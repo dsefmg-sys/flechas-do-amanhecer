@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <title>Flechas do Amanhecer</title>
-<link rel="stylesheet" href="estilo.css?v=180">
-<link rel="stylesheet" href="ui.css?v=180">
+<link rel="stylesheet" href="estilo.css?v=181">
+<link rel="stylesheet" href="ui.css?v=181">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -62,7 +62,7 @@
       <p id="recordeMenu"></p>
       <p id="statsMenu" style="font-size:13px"></p>
     </div>
-    <p id="versaoMenu">v18.0 · Um ataque básico apenas</p>
+    <p id="versaoMenu">v18.1 · Ataque sincronizado com as skills</p>
   </div>
 </div>
 <div class="painel oculto" id="colecao">
@@ -99,15 +99,15 @@
     <p id="rankingDiario" style="font-size:13px"></p>
   </div>
 </div>
-<script src="sons.js?v=180"></script>
-<script src="mundo.js?v=180"></script>
-<script src="skills.js?v=180"></script>
-<script src="atributos.js?v=180"></script>
-<script src="combinacoes.js?v=180"></script>
-<script src="campo.js?v=180"></script>
-<script src="entrada.js?v=180"></script>
-<script src="builds.js?v=180"></script>
-<script src="falas.js?v=180"></script>
+<script src="sons.js?v=181"></script>
+<script src="mundo.js?v=181"></script>
+<script src="skills.js?v=181"></script>
+<script src="atributos.js?v=181"></script>
+<script src="combinacoes.js?v=181"></script>
+<script src="campo.js?v=181"></script>
+<script src="entrada.js?v=181"></script>
+<script src="builds.js?v=181"></script>
+<script src="falas.js?v=181"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -592,7 +592,7 @@ function atirarTipo(tipo,nivelArma){
   /* v18.0 ataque basico apenas: UM projetil por tiro; excedente vira dano */
   const excedente=jogador.flechasExtra+bifurcacao+(mao.rajada||0)+(tipo==='vento'?1+nivelArma:0)+(tipo==='fogo'&&temCombinacao('lequeChamas')?2:0)+nivelMutacao('cone');
   const total=1;   const danoBase=danoAtual()*(0.8+nivelArma*0.45)*(tipo==='fogo'?1.3:tipo==='raio'||tipo==='luz'?1.2:tipo==='sombra'?1.1:1)
-    *1.3*mao.dano*(1+0.55*excedente);
+    *1.3*mao.dano*(1+0.55*excedente)*(typeof poderCombinacaoEspecial==='number'?poderCombinacaoEspecial:1); // v18.1 tiro basico sente o conjunto ligado
   const velFlecha=(clima==='vento'?920:640)*Math.pow(1.18,nivelMutacao('veloz'))*mao.vel;
   somTiro(tipo);somArma(mao.id);
   if(mao.id==='canhao'){tremida=Math.max(tremida,1);clarao=Math.max(clarao,0.12);} // v11.5: impacto visual, sem empurrar o heroi
@@ -1459,32 +1459,9 @@ const ESPECIAIS={
   aurora:{icone:'esp-aurora',nome:'Portal da Aurora',cor:'#f0abfc',desc:'Enquanto ligado, o portal dispara feixes da aurora'}
 };
 for(const k of POOL_SKILLS)ESPECIAIS[k.id]=ESPECIAIS[k.id]||{icone:k.icone,nome:k.nome,cor:k.cor,desc:k.descricao};
-function danoEmArea(x,y,raio,mult,extra){raio=raioAreaSkill(raio);
-  for(const e of inimigos){
-    const d=Math.hypot(e.x-x,e.y-y);
-    if(d<raio+e.raio){e.vida-=danoAtual()*mult;e.pisca=0.14;if(extra)extra(e,d);}
-  }
-}
-function explosaoVisual(x,y,cor,qtd,vel){
-  const n=Math.round(qtd*qualidade);
-  for(let i=0;i<n;i++){const a=Math.random()*7,v=vel*(0.3+Math.random());
-    particulas.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,vida:0.5+Math.random()*0.6,cor,tamanho:2+Math.random()*4});}
-  const rgb=cor&&cor[0]==='#'?[1,3,5].map(i=>parseInt(cor.slice(i,i+2),16)).join(','):null;
-  aneis.push({x,y,raio:12,max:110,cor:rgb?'rgba('+rgb+',':cor,vida:0.55});
-}
-function desbloquearEspeciaisDaNoite(){
-  const cota=Math.min(especiaisColetados.length,Math.max(1+Math.floor(((jogador?jogador.nivel:1)-1)/3),1+Math.floor((typeof tempo==='number'?tempo:0)/60))); // v15.6 ~1 especial novo por minuto
-  let mudou=false;
-  const ordem=typeof ordemDesbloqueioSkills==='function'?ordemDesbloqueioSkills(especiaisColetados):especiaisColetados; // v17.7 ordem = mao da noite
-  for(let i=0;i<Math.min(cota,ordem.length);i++){
-    const id=ordem[i];
-    if(!especiaisAtivos.includes(id)){especiaisAtivos.push(id);mudou=true;if(typeof ligarEspecial==='function')ligarEspecial(id,false);
-      if(especiaisAtivos.length>1)anunciar('Habilidade desbloqueada: '+ESPECIAIS[id].nome,ESPECIAIS[id].cor);}
-  }
-  if(mudou)atualizarBotoesEspeciais();
-}
-function usarEspecial(slot){usarEspecialId(especiaisAtivos[slot]);}
+function usarEspecial(slot){const id=especiaisAtivos[slot];if(id&&typeof alternarEspecial==='function')alternarEspecial(id);} // v18.1 Q/E/R ligam/desligam, nao disparam skill desligada
 function usarEspecialId(id){   if(!ESPECIAIS[id]||!jogando||pausado||escolhendo)return;
+  if(typeof especiaisLigados!=='undefined'&&!especiaisLigados.includes(id))return; // v18.1 ataque so de skill ativa
   const esp=ESPECIAIS[id],nv=typeof nivelEspecial==='function'?nivelEspecial(id):1,poderComb=typeof poderCombinacaoEspecial==='number'?poderCombinacaoEspecial:1;
   if(typeof somEspecial==='function')somEspecial(id,nv);
   clarao=Math.max(clarao,0.18);tremida=Math.min(1,tremida+0.15);

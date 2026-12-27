@@ -1,7 +1,7 @@
 // Flechas do Amanhecer — funciona offline depois da primeira visita
-const CACHE = 'flechas-v122';
+const CACHE = 'flechas-v123';
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './manifest.json','./capa.webp','./party.html','./party-capa-v2.webp','./jogos.html','./sons.js?v=180','./mundo.js?v=180','./skills.js?v=180','./estilo.css?v=180','./ui.css?v=180','./icones-ui.svg','./atributos.js?v=180','./combinacoes.js?v=180','./campo.js?v=180','./entrada.js?v=180','./builds.js?v=180','./falas.js?v=180','./party-online.js?v=180'])).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './manifest.json','./capa.webp','./party.html','./party-capa-v2.webp','./jogos.html','./sons.js?v=181','./mundo.js?v=181','./skills.js?v=181','./estilo.css?v=181','./ui.css?v=181','./icones-ui.svg','./atributos.js?v=181','./combinacoes.js?v=181','./campo.js?v=181','./entrada.js?v=181','./builds.js?v=181','./falas.js?v=181','./party-online.js?v=181'])).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(chaves => Promise.all(chaves.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));

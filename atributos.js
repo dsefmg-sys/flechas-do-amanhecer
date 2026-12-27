@@ -462,8 +462,13 @@ function ligarEspecial(id,disparar){
   if(!especiaisAtivos.includes(id)||especiaisLigados.includes(id))return false;
   especiaisLigados.push(id);
   while(especiaisLigados.length>4){const saiu=especiaisLigados.shift(); // FIFO: quinta desliga a primeira
+    ritmoEspecial[saiu]=0;
     if(typeof removerEspecialDuracao==='function')removerEspecialDuracao(saiu);}
-  recalcularPoderCombinacao();atualizarBotoesEspeciais();
+  recalcularPoderCombinacao();
+  if(ESPECIAIS_CONTINUOS.includes(id)&&typeof garantirEspecialContinuo==='function')
+    garantirEspecialContinuo(id,nivelEspecial(id)); // v18.1 continuo aparece no mesmo toque
+  if(typeof sincronizarProjeteisSkills==='function')sincronizarProjeteisSkills(); // v18.1 ataque acompanha na hora
+  atualizarBotoesEspeciais();
   if(disparar){ritmoEspecial[id]=RITMO_ESPECIAL[id]||0;
     if(typeof registrarUsoEspecial==='function')registrarUsoEspecial(id);
     if(typeof usarEspecialId==='function')usarEspecialId(id);}
@@ -471,9 +476,11 @@ function ligarEspecial(id,disparar){
 function alternarEspecial(id){
   if(!especiaisAtivos.includes(id))return false;
   const i=especiaisLigados.indexOf(id);
-  if(i>=0){especiaisLigados.splice(i,1);
+  if(i>=0){especiaisLigados.splice(i,1);ritmoEspecial[id]=0;
     if(typeof removerEspecialDuracao==='function')removerEspecialDuracao(id);
-    recalcularPoderCombinacao();atualizarBotoesEspeciais();return false;}
+    recalcularPoderCombinacao();
+    if(typeof sincronizarProjeteisSkills==='function')sincronizarProjeteisSkills(); // v18.1 sem residuo em voo
+    atualizarBotoesEspeciais();return false;}
   return ligarEspecial(id,true);}
 function reiniciarEspeciaisLigados(){especiaisLigados=[];ritmoEspecial={};sinergiasAnunciadas='';recalcularPoderCombinacao();}
 function atualizarEspeciaisLigados(dt){
