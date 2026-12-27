@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Flechas do Amanhecer</title>
-<link rel="stylesheet" href="estilo.css?v=118">
-<link rel="stylesheet" href="ui.css?v=118">
+<link rel="stylesheet" href="estilo.css?v=119">
+<link rel="stylesheet" href="ui.css?v=119">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -62,7 +62,7 @@
       <p id="recordeMenu"></p>
       <p id="statsMenu" style="font-size:13px"></p>
     </div>
-    <p id="versaoMenu">v11.8 · especiais evoluem de forma</p>
+    <p id="versaoMenu">v11.9 · chefes e elites alimentam a build</p>
   </div>
 </div>
 
@@ -103,10 +103,10 @@
   </div>
 </div>
 
-<script src="mundo.js?v=118"></script>
-<script src="atributos.js?v=118"></script>
-<script src="combinacoes.js?v=118"></script>
-<script src="entrada.js?v=118"></script>
+<script src="mundo.js?v=119"></script>
+<script src="atributos.js?v=119"></script>
+<script src="combinacoes.js?v=119"></script>
+<script src="entrada.js?v=119"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -757,7 +757,7 @@ function aplicarEfeito(f,e){
     if(qualidade>0.45)explosaoVisual(e.x,e.y,'#f0abfc',8,190);
   }
   const critico=Math.random()<0.12+critBonus+(invisivel>0?0.25:0);
-  const multElemento=e.chefe&&e.resistencia===f.tipo?0.45:e.chefe&&e.fraqueza===f.tipo?1.6:1;
+  const multElemento=e.resistencia===f.tipo?0.45:e.fraqueza===f.tipo?1.6:1; // E6 elite/chefe
   const danoFinal=(e.tipo==='cavaleiro'&&!f.perfurante?f.dano*0.35:f.dano)*(critico?2.2:1)*multElemento;
   if(f.splash)explodir(e.x,e.y,f.splash,f.dano*0.55,e); // cajado/canhão: área ao redor do impacto
   e.vida-=danoFinal;e.pisca=0.1;somImpacto(f.tipo,critico,e.x);
@@ -1462,7 +1462,7 @@ function nascerChefe(tipo){
     lento:0,queimando:0,veneno:0,venenoDano:0,magiaTimer:0,habilidadeTimer:3,investida:0,invX:0,invY:0,chefe:true};
   adaptarChefe(chefe);
   inimigos.push(chefe);chefeAtual=chefe;
-  $('chefeNome').textContent=base.nome;$('chefeHud').classList.remove('oculto');
+  $('chefeNome').textContent=base.nome+(chefe.fraqueza?' · fraqueza '+ARMAS[chefe.fraqueza].icone:'')+(chefe.resistencia?' · resiste '+ARMAS[chefe.resistencia].icone:'');$('chefeHud').classList.remove('oculto');
   anunciar(base.nome+' chegou!','#fca5a5');somChefe();
 }
 function eventosDaNoite(){
@@ -1486,6 +1486,7 @@ function eventosDaNoite(){
   }
 }
 function habilidadeChefe(e,dt){
+  if(typeof verificarFaseChefe==='function')verificarFaseChefe(e);
   e.habilidadeTimer-=dt;
   const dx=jogador.x-e.x,dy=jogador.y-e.y,m=Math.hypot(dx,dy)||1;
   if(e.tipo==='gorg'&&e.habilidadeTimer<=0){
@@ -1830,8 +1831,10 @@ function atualizarElite(dt){
   if(eliteTimer>0)return;
   eliteTimer=110;
   const a=Math.random()*Math.PI*2,d=Math.max(W,H)/2+60;
-  inimigos.push({x:jogador.x+Math.cos(a)*d,y:jogador.y+Math.sin(a)*d,tipo:'elite',raio:34,vida:850*(1+tempo/300),vidaMax:850*(1+tempo/300),velocidade:66,dano:26,ataqueTimer:0,pisca:0,fase:0,lento:0,queimando:0,veneno:0,venenoDano:0,magiaTimer:0});
-  textos.push({x:jogador.x,y:jogador.y-70,texto:'⭐ ELITE se aproxima!',cor:'#facc15',vida:2});
+  const elite={x:jogador.x+Math.cos(a)*d,y:jogador.y+Math.sin(a)*d,tipo:'elite',raio:34,vida:850*(1+tempo/300),vidaMax:850*(1+tempo/300),velocidade:66,dano:26,ataqueTimer:0,pisca:0,fase:0,lento:0,queimando:0,veneno:0,venenoDano:0,magiaTimer:0};
+  if(typeof afinidadeElite==='function')afinidadeElite(elite);
+  inimigos.push(elite);
+  textos.push({x:jogador.x,y:jogador.y-70,texto:'⭐ ELITE '+(elite.afinidade?ARMAS[elite.afinidade].icone+' fraqueza '+ARMAS[elite.fraqueza].icone:'')+' se aproxima!',cor:'#facc15',vida:2});
   beep(220,0.3,0.06);
 }
 function atualizar(dt){
@@ -1990,6 +1993,7 @@ function atualizar(dt){
     soltarOrbeXp(e.x,e.y,qtd);
     if(e.tipo==='elite'||e.tipo==='gorg'||e.tipo==='bruxa'||e.tipo==='cavaleiro'){bau={x:e.x,y:e.y};coletarEspecial();}
     if(e.chefe)ganharReliquia('chefe');else if(e.tipo==='elite'&&Math.random()<0.35)ganharReliquia('elite');
+    if(typeof recompensaBuild==='function')recompensaBuild(e); // E6
     if(e.chefe){chefeAtual=null;$('chefeHud').classList.add('oculto');anunciar(e.tipo==='vharok'?'🌅 VHAROK CAIU! O SOL NASCE!':e.tipo==='bruxa'?'🧙‍♀️ Morwen se dissipou na névoa!':e.tipo==='cavaleiro'?'🎃 O Cavaleiro caiu! O arco Aurora é seu!':'🧌 Gorg derrotado!','#fde047');}
   if(e.tipo==='vharok'&&!modoInfinito){setTimeout(()=>fimDeJogo(true),900);}
     for(let i=0;i<12;i++)particulas.push({x:e.x,y:e.y,vx:(Math.random()-0.5)*240,vy:(Math.random()-0.5)*240,vida:0.45,cor:e.tipo==='morcego'?'#c084fc':'#4ade80'});

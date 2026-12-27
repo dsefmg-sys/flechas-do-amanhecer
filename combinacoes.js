@@ -500,10 +500,10 @@ function atualizarSuportes(dt){
       {eco:true,forma:'eco',vida:1,tamanho:0.82,raio:4.6});
 }
 function concederMutacao(id,nivel){mutacoes[id]=nivel;}
+function ferirHeroiTeste(dano){jogador.vida=Math.max(1,jogador.vida-dano);}
 function resumoSuportes(){return{ecos:ecosPendentes.length,rouboCurado,
   vida:jogador.vida,vidaMax:jogador.vidaMax,multDuracao:multiplicadorDuracao()};}
 
-// v10.7: desenho do projetil fantasma + itens no chao (fora do index, anti-monolito)
 function desenharFantasma(){
   ctx.fillStyle='rgba(237,233,254,.92)';ctx.strokeStyle='#a78bfa';ctx.lineWidth=1.8;
   ctx.beginPath();ctx.arc(2,0,10,Math.PI*0.5,Math.PI*1.5);

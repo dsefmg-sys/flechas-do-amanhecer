@@ -378,3 +378,28 @@ function atualizarProgressoEfeitos(){
     b.classList.toggle('pronto',restante<=0);
   }
 }
+
+// E6: chefes e elites alimentam a build — afinidade visivel, fase 2 e recompensa.
+function afinidadeElite(elite){
+  const elementos=['fogo','gelo','raio','veneno','vento','luz','sombra'];
+  elite.afinidade=elementos[Math.floor(Math.random()*elementos.length)];
+  elite.resistencia=elite.afinidade;
+  elite.fraqueza=OPOSTOS[elite.afinidade];
+  return elite;
+}
+function verificarFaseChefe(e){
+  if(!e.chefe||e.fase2||e.vida>e.vidaMax*0.5)return;
+  e.fase2=true;e.velocidade*=1.25;e.dano*=1.2;
+  e.habilidadeTimer=Math.min(e.habilidadeTimer,1);
+  anunciar('🔥 FASE 2: '+(e.nome||'O chefe')+' enraiveceu!','#f87171');
+  aneis.push({x:e.x,y:e.y,raio:20,max:170,cor:'rgba(248,113,113,',vida:0.7});
+  for(let i=0;i<4&&inimigos.length<140;i++)nascerInimigo();
+}
+function pontosBuild(){return Object.values(mutacoes).reduce((s,n)=>s+n,0)+Object.values(jogador.armas).reduce((s,n)=>s+n,0);}
+function recompensaBuild(e){
+  if(e.tipo==='elite'){evoluirAutomaticamente('elite');return;}
+  if(!e.chefe)return;
+  evoluirAutomaticamente('chefe');evoluirAutomaticamente('chefe');
+  if(typeof evoluirEspecialRepetido==='function')evoluirEspecialRepetido();
+}
+
