@@ -1,6 +1,16 @@
 // v11.4 icones desenhados (game-icons CC BY, sprite icones-ui.svg) no lugar de emoji na interface
 function iconeUI(nome,classe){return '<svg class="ico '+(classe||'')+'" aria-hidden="true"><use href="icones-ui.svg#'+nome+'"/></svg>';}
 function rotuloBotao(id,icone,texto){const b=document.getElementById(id);if(b)b.innerHTML=iconeUI(icone)+'<span>'+texto+'</span>';}
+// v12.5 U3: paineis sem emoji — traduz o icone emoji dos dados para o sprite desenhado.
+// Anuncios/canvas mantem emoji ate a auditoria U8; painel DOM nunca mostra emoji.
+const ICONE_PAINEL={'🪙':'coin','🏆':'trophy','💀':'skull','🏹':'bow','🔥':'fire','❄️':'spark','⚡':'esp-raio','🌿':'pine','☠️':'skull','🌪️':'esp-tornado','☀️':'sunrise','🌑':'moon','⚒️':'gear','❤️':'heart','👢':'sprint','🧲':'crystal','🌅':'sunrise','🔒':'lock','📖':'book','❓':'lock','✨':'spark','🏺':'crystal','👑':'trophy','🎯':'star','🌙':'moon','♾️':'infinity','📊':'star','🏅':'star','🎄':'pine','🌲':'pine','🌫️':'spark','🏰':'village','🌋':'fire','⚖️':'scales','⚔️':'bow','🛡️':'shield','🔮':'crystal','💨':'sprint','🍀':'star','💪':'fire','🦅':'star','🫀':'heart','💠':'crystal','👝':'coin','🧿':'crystal','🌧️':'esp-chuva','🌀':'esp-tornado','🪃':'rotate','📌':'star','🔱':'spark','🐝':'star','❄':'spark','☀':'sunrise'};
+function iconePainel(icone,classe){
+  const bruto=String(icone||'');
+  if(/^[a-z][a-z-]*$/.test(bruto))return iconeUI(bruto,classe||'icoHud');
+  const primeiro=[...bruto][0]||'';
+  const nome=ICONE_PAINEL[bruto]||ICONE_PAINEL[primeiro+'️']||ICONE_PAINEL[primeiro]||'spark';
+  return iconeUI(nome,classe||'icoHud');
+}
 // Mundo procedural: cada noite gera bioma, cores, formas, limite,
 // modificadores de inimigos e assinatura de ataque a partir de uma semente.
 const BIOMAS=[
@@ -281,4 +291,53 @@ function inteligenciaHorda(e,dx,dy,m,t){
   else if(e.tipo==='elite'&&m>200)f=lado*0.35;
   else if(e.tipo==='xama'&&m>=300&&m<430)f=lado*0.5;
   return [-uy*f,ux*f];
+}
+
+// v12.4 P5 cenario: profundidade sem pesar. Silhuetas distantes em parallax
+// (andam a 45% da camera), luz ambiente que esquenta rumo ao amanhecer e
+// gradientes em cache (antes vinheta/chao eram recriados a cada frame).
+let cacheP5={chave:'',vinheta:null,luz:null,chao:null};
+function hashP5(gx,gy){return Math.abs(Math.sin(gx*157.3+gy*269.5)*28001.8384)%1;}
+function gradientesP5(){
+  const fase=Math.floor(Math.min(1,(typeof tempo==='number'?tempo:0)/600)*8);
+  const chave=W+'x'+H+'c'+capitulo+'f'+fase;
+  if(cacheP5.chave===chave)return cacheP5;
+  const vinheta=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.42,W/2,H/2,Math.max(W,H)*0.78);
+  vinheta.addColorStop(0,'rgba(0,0,0,0)');vinheta.addColorStop(1,'rgba(0,0,0,.42)');
+  const luz=ctx.createRadialGradient(W/2,H/2,10,W/2,H/2,Math.max(W,H)*0.62);
+  const calor=fase/8; // noite fria -> amanhecer dourado
+  luz.addColorStop(0,'rgba(255,'+Math.round(214+30*calor)+','+Math.round(150+60*calor)+','+(0.05+0.09*calor)+')');
+  luz.addColorStop(0.55,'rgba(255,190,110,'+(0.02+0.04*calor)+')');
+  luz.addColorStop(1,'rgba(255,170,90,0)');
+  const chao=ctx.createLinearGradient(0,0,0,H);
+  if(capitulo===4){chao.addColorStop(0,'rgba(69,26,3,.55)');chao.addColorStop(1,'rgba(0,0,0,.25)');}
+  else if(capitulo===3){chao.addColorStop(0,'rgba(68,64,60,.5)');chao.addColorStop(1,'rgba(0,0,0,.3)');}
+  else{const ceu=mundo?mundo.bioma.ceu:['rgba(20,83,45,.5)','rgba(2,20,10,.45)'];
+    chao.addColorStop(0,ceu[0]);chao.addColorStop(1,ceu[1]);}
+  cacheP5={chave:chave,vinheta:vinheta,luz:luz,chao:chao};
+  return cacheP5;
+}
+function desenharProfundidadeP5(camX,camY){
+  if(typeof qualidade==='number'&&qualidade<0.45)return 0; // economia: sem camada extra
+  const cel=360,px=camX*0.45,py=camY*0.45;let desenhadas=0;
+  const tipo=capitulo===4?'pedra':capitulo===3?'ruina':(mundo?mundo.bioma.decoracao:'pinheiro');
+  ctx.fillStyle=capitulo===4?'rgba(0,0,0,.30)':'rgba(2,12,8,.34)';
+  for(let i=-1;i<W/cel+2&&desenhadas<24;i++)for(let j=-1;j<H/cel+2&&desenhadas<24;j++){
+    const gx=Math.floor(px/cel)+i,gy=Math.floor(py/cel)+j,p=hashP5(gx,gy);
+    if(p<0.42)continue;
+    const x=gx*cel+p*220-px,y=gy*cel+hashP5(gy,gx+3)*220-py,s=0.8+p*0.9;
+    ctx.beginPath();
+    if(tipo==='cristal'){ctx.moveTo(x-16*s,y);ctx.lineTo(x,y-74*s);ctx.lineTo(x+16*s,y);}
+    else if(tipo==='ruina'){ctx.rect(x-30*s,y-58*s,14*s,58*s);ctx.rect(x+16*s,y-58*s,14*s,58*s);ctx.rect(x-34*s,y-70*s,68*s,13*s);}
+    else if(tipo==='cogumelo'){ctx.rect(x-6*s,y-34*s,12*s,34*s);ctx.moveTo(x-36*s,y-32*s);ctx.quadraticCurveTo(x,y-72*s,x+36*s,y-32*s);}
+    else{ctx.moveTo(x-30*s,y);ctx.lineTo(x,y-86*s);ctx.lineTo(x+30*s,y);
+      ctx.moveTo(x-22*s,y-34*s);ctx.lineTo(x,y-104*s);ctx.lineTo(x+22*s,y-34*s);}
+    ctx.fill();desenhadas++;
+  }
+  return desenhadas;
+}
+function desenharLuzAmbienteP5(){
+  const g=gradientesP5();
+  ctx.fillStyle=g.luz;ctx.fillRect(0,0,W,H);      // poco de luz quente no heroi
+  ctx.fillStyle=g.vinheta;ctx.fillRect(0,0,W,H);  // bordas escuras, foco no centro
 }

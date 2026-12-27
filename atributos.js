@@ -51,6 +51,10 @@ function ganharAtributo(){
     cor:atributo.cor,vida:1.25,grande:true});
   return id;
 }
+function resumoAtributosPainel(){ // v12.5 U3: mesmo resumo, com icones desenhados
+  if(typeof iconePainel!=='function')return resumoAtributos();
+  return Object.keys(ATRIBUTOS).map(id=>iconePainel(ATRIBUTOS[id].icone)+atributos[id]).join(' ');
+}
 function resumoAtributos(){
   return Object.keys(ATRIBUTOS).map(id=>ATRIBUTOS[id].icone+atributos[id]).join(' ');
 }

@@ -229,16 +229,15 @@ function mostrarColecao(){
   const descobertas=perfil.colecaoCombinacoes||[];
   document.getElementById('colecaoResumo').textContent=
     descobertas.length+' de '+COMBINACOES.length+' combinações descobertas'+
-    (descobertas.length>=COMBINACOES.length?' — coleção completa! 🏆':' — faltam '+
+    (descobertas.length>=COMBINACOES.length?' — coleção completa!':' — faltam '+
     (COMBINACOES.length-descobertas.length)+' para completar');
-  document.getElementById('colecaoBtn').textContent=
-    '📖 Coleção '+descobertas.length+'/'+COMBINACOES.length;
+  rotuloBotao('colecaoBtn','book','Coleção '+descobertas.length+'/'+COMBINACOES.length);
   const caixa=document.getElementById('colecaoItens');
   caixa.innerHTML=COMBINACOES.map(combinacao=>{
     const tem=descobertas.includes(combinacao.id);
     return '<div style="background:rgba(255,255,255,.06);border:1px solid '+
       (tem?combinacao.cor:'rgba(255,255,255,.15)')+';border-radius:12px;padding:9px 12px;opacity:'+
-      (tem?'1':'0.55')+'"><b>'+(tem?combinacao.icone+' '+combinacao.nome:'❓ ???')+
+      (tem?'1':'0.55')+'"><b>'+(tem?iconePainel(combinacao.icone)+' '+combinacao.nome:iconePainel('❓')+' ???')+
       '</b><br><span style="font-size:13px;color:#b7d8c2">'+
       (tem?combinacao.desc:'ainda não despertou em nenhuma noite')+'</span></div>';
   }).join('');
