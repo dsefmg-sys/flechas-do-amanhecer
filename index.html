@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <title>Flechas do Amanhecer</title>
-<link rel="stylesheet" href="estilo.css?v=184">
-<link rel="stylesheet" href="ui.css?v=184">
+<link rel="stylesheet" href="estilo.css?v=185">
+<link rel="stylesheet" href="ui.css?v=185">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -62,7 +62,7 @@
       <p id="recordeMenu"></p>
       <p id="statsMenu" style="font-size:13px"></p>
     </div>
-    <p id="versaoMenu">v18.4 · Profundidade pseudo-isométrica</p>
+    <p id="versaoMenu">v18.5 · Lote 2 de skills (21/100)</p>
   </div>
 </div>
 <div class="painel oculto" id="colecao">
@@ -99,15 +99,15 @@
     <p id="rankingDiario" style="font-size:13px"></p>
   </div>
 </div>
-<script src="sons.js?v=184"></script>
-<script src="mundo.js?v=184"></script>
-<script src="skills.js?v=184"></script>
-<script src="atributos.js?v=184"></script>
-<script src="combinacoes.js?v=184"></script>
-<script src="campo.js?v=184"></script>
-<script src="entrada.js?v=184"></script>
-<script src="builds.js?v=184"></script>
-<script src="falas.js?v=184"></script>
+<script src="sons.js?v=185"></script>
+<script src="mundo.js?v=185"></script>
+<script src="skills.js?v=185"></script>
+<script src="atributos.js?v=185"></script>
+<script src="combinacoes.js?v=185"></script>
+<script src="campo.js?v=185"></script>
+<script src="entrada.js?v=185"></script>
+<script src="builds.js?v=185"></script>
+<script src="falas.js?v=185"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -637,11 +637,11 @@ function aplicarEfeito(f,e){
     }
     if(qualidade>0.45)explosaoVisual(e.x,e.y,'#f0abfc',8,190);
   }
-  const critico=Math.random()<0.12+critBonus+(invisivel>0?0.25:0);
+  const critico=Math.random()<0.12+critBonus+(invisivel>0?0.25:0)+(typeof chanceCriticoSkill==='function'?chanceCriticoSkill():0); // v18.5 olho-falcao
   const multElemento=e.resistencia===f.tipo?0.45:e.fraqueza===f.tipo?1.6:1; // E6 elite/chefe
   const danoFinal=(e.tipo==='cavaleiro'&&!f.perfurante?f.dano*0.35:f.dano)*(critico?2.2:1)*multElemento;
   if(f.splash&&ataqueExtraPermitido())explodir(e.x,e.y,f.splash,f.dano*0.55,e); // v18.3
-  e.vida-=danoFinal;e.pisca=0.1;somImpacto(f.tipo,critico,e.x);
+  e.vida-=danoFinal;e.pisca=0.1;somImpacto(f.tipo,critico,e.x);if(typeof aplicarGeadaSkill==='function')aplicarGeadaSkill(e); // v18.5 geada
   if(typeof impactoP4==='function')impactoP4(e.x,e.y,f.tipo,critico); // P4 anel+faiscas com teto
   if(ataqueExtraPermitido()&&temCombinacao('vorticePlasma')&&nivelMutacao('espiral')&&(f.tipo==='fogo'||f.tipo==='raio')&&Math.random()<0.35){
     explosaoVisual(e.x,e.y,'#f0abfc',22,320);
@@ -1705,7 +1705,7 @@ function atualizar(dt){
   const dir=direcaoMovimento();
   if(dir.x||dir.y){jogador.dirX=dir.x;jogador.dirY=dir.y;}
   jogador.teia=Math.max(0,(jogador.teia||0)-dt);
-  const velocidade=jogador.velocidade*(efeitosItem.velocidade>0?1.35:1)*(jogador.vida<jogador.vidaMax*0.25?1.15:1)*(jogador.rolando>0?3:1)*(carregando>0.1?0.45:1)*(jogador.teia>0&&jogador.rolando<=0?0.55:1);
+  const velocidade=jogador.velocidade*(typeof multiplicadorVelocidadeSkill==='function'?multiplicadorVelocidadeSkill():1)*(efeitosItem.velocidade>0?1.35:1)*(jogador.vida<jogador.vidaMax*0.25?1.15:1)*(jogador.rolando>0?3:1)*(carregando>0.1?0.45:1)*(jogador.teia>0&&jogador.rolando<=0?0.55:1);
   jogador.x+=dir.x*velocidade*dt;jogador.y+=dir.y*velocidade*dt;colidirObstaculos(jogador);if(jogador.vida>0&&jogador.vida<jogador.vidaMax*0.35&&typeof usarFrasco==='function')usarFrasco(); // v13.6 frasco automatico, sem botao a esquerda
   if(typeof atualizarExploracao==='function')atualizarExploracao(jogador);
   jogador.rolando-=dt;jogador.rolarRecarga-=dt;jogador.invencivel-=dt;

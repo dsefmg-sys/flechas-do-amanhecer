@@ -386,7 +386,10 @@ const FORMAS_ESPECIAL={chuva:['Tempestade de Flechas','Dilúvio Celeste'],
  enxame:['Enxame Real','Abelha Rainha'],aurora:['Aurora Viva','Portal Celestial'],
  ricochete:['Ricochete Vivo','Danca das Flechas'],serpente:['Serpentes do Rio','Hidra de Flechas'],
  eco:['Eco Duplo','Coro da Aurora'],amplifica:['Area Viva','Horizonte Roxo'],
- raizes:['Floresta que Prende','Mae das Raizes'],'escudo-amanhecer':['Sol no Peito','Muralha da Manha']};
+ raizes:['Floresta que Prende','Mae das Raizes'],'escudo-amanhecer':['Sol no Peito','Muralha da Manha'],
+ 'lanca-aurora':['Lanca do Meio-Dia','Lanca do Juizo'],geada:['Geada Profunda','Coracao de Inverno'],
+ 'olho-falcao':['Olho da Aguia','Olho do Destino'],'passo-vento':['Passo da Tempestade','Pisada Invisivel'],
+ 'brasa-viva':['Anel de Brasas','Coracao da Forja'],sentinela:['Sentinela Dupla','Guarda da Aurora']};
 function nivelEspecial(id){const n=perfil&&perfil.niveisEspeciais?perfil.niveisEspeciais[id]:1;
  return Math.min(3,Math.max(1,Number.isFinite(n)?n:1));}
 function nomeFormaEspecial(id){const nv=nivelEspecial(id);
@@ -440,7 +443,13 @@ const SINERGIAS_ESPECIAL=[
  {par:['eco','aurora'],nome:'Coro do Portal',cor:'#f9a8d4'},
  {par:['amplifica','meteoro'],nome:'Cratera Roxa',cor:'#c084fc'},
  {par:['raizes','nevasca'],nome:'Floresta Congelada',cor:'#4ade80'},
- {par:['escudo-amanhecer','solar'],nome:'Manha Blindada',cor:'#fbbf24'}];
+ {par:['escudo-amanhecer','solar'],nome:'Manha Blindada',cor:'#fbbf24'},
+ {par:['lanca-aurora','ricochete'],nome:'Lanca que Quica',cor:'#fde68a'},
+ {par:['geada','nevasca'],nome:'Inverno Profundo',cor:'#a5f3fc'},
+ {par:['olho-falcao','eco'],nome:'Eco Certeiro',cor:'#f59e0b'},
+ {par:['passo-vento','tornado'],nome:'Corre com o Vendaval',cor:'#6ee7b7'},
+ {par:['brasa-viva','meteoro'],nome:'Anel de Cratera',cor:'#f97316'},
+ {par:['sentinela','aurora'],nome:'Guarda do Portal',cor:'#e879f9'}];
 let especiaisLigados=[],poderCombinacaoEspecial=1,timerDesbloqueioEspecial=0,ultimoToqueEspecial={},ritmoEspecial={},sinergiasAnunciadas='';
 function sinergiasAtivas(){return SINERGIAS_ESPECIAL.filter(s=>s.par.every(id=>especiaisLigados.includes(id)));}
 function ressonanciasDaNoite(){const sem=(typeof mundo!=='undefined'&&mundo&&mundo.semente)||0;

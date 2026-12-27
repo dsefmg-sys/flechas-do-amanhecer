@@ -140,6 +140,12 @@ function somEspecial(id,nv){
   else if(id==='amplifica'){nota(392,0.7,0.05,'triangle',null,784);ruidoVarredura(0.6,0.04,300,1800,'bandpass');}
   else if(id==='raizes'){ruidoVarredura(0.5,0.06,500,120,'lowpass');nota(147,0.5,0.05,'triangle',null,98);}
   else if(id==='escudo-amanhecer'){nota(784,0.7,0.045,'sine',null,1175);nota(1175,0.7,0.03,'sine',null,1568);}
+  else if(id==='lanca-aurora'){nota(1175,0.4,0.045,'triangle',null,1760);ruidoVarredura(0.35,0.04,3000,6000,'bandpass');}
+  else if(id==='geada'){[3520,3135,2637].forEach((f,i)=>setTimeout(()=>nota(f,0.3,0.025,'sine',null,f*0.7),i*70));}
+  else if(id==='olho-falcao'){nota(1568,0.25,0.04,'sine',null,2093);setTimeout(()=>nota(2093,0.3,0.035,'sine',null,2637),110);}
+  else if(id==='passo-vento'){ruidoVarredura(0.55,0.05,700,2800,'bandpass');}
+  else if(id==='brasa-viva'){ruidoVarredura(0.6,0.06,500,140,'lowpass');nota(220,0.5,0.04,'triangle',null,165);}
+  else if(id==='sentinela'){[1047,1319,1568].forEach((f,i)=>setTimeout(()=>nota(f,0.35,0.035,'sine',null,f*1.2),i*80));}
   else beep(760,0.4,0.07);
   if(nv>=2)nota(2093,0.35,0.025,'sine',null,2637);
   if(nv>=3)nota(2637,0.45,0.025,'sine',null,3520);
