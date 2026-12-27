@@ -1,18 +1,25 @@
-// entrada.js v12.0 — tela inicial partida ao meio (Flechas x Party Games)
-// com login primeiro numa folha de vidro embaixo (sem cobrir as artes).
-// O nome salvo e o mesmo do Party Games (partyNome).
-// Login com Google: usa o Google Identity Services de verdade. Falta so o
-// ID do cliente OAuth do dono do jogo (criado no Google Cloud com a origem
-// https://dsefmg-sys.github.io autorizada); colar aqui liga o botao.
-// Sem o ID, o botao explica isso em vez de fingir que logou.
+// entrada.js v12.9 — entrada em carrossel lateral em loop, arte em tela
+// cheia (Flechas <-> Party Games, setas + arrastar + pontinhos) e login
+// discreto embaixo: so escrever o proprio nome (salvo no aparelho,
+// partyNome, o mesmo do Party Games) ou jogar como convidado.
+// Login com Google ADORMECIDO (decisao do Darlan 2026-12-26): o codigo
+// fica guardado abaixo, sem botao na tela. Para religar um dia: colar o
+// ID do cliente OAuth em GOOGLE_CLIENT_ID e trocar MOSTRAR_GOOGLE p/ true.
 var GOOGLE_CLIENT_ID = '';
+var MOSTRAR_GOOGLE = false;
 var entradaEl = null;
+var entradaTrilha = null;
 var entradaInput = null;
 var entradaSaudacao = null;
 var entradaAvatar = null;
 var entradaAviso = null;
 var entradaSair = null;
+var entradaEntrar = null;
+var entradaConvidadoBtn = null;
+var entradaPontos = [];
 var entradaConvidado = false;
+var entradaSlide = 0; // 0 = Flechas, 1 = Party (logico)
+var entradaPos = 1;   // posicao visual na trilha (0 e 3 sao clones p/ loop)
 
 function nomeJogadorEntrada() {
   try { return (localStorage.getItem('partyNome') || '').trim(); } catch (e) { return ''; }
@@ -23,7 +30,9 @@ function emailJogadorEntrada() {
 }
 function estadoEntrada() {
   return { montada: !!entradaEl, nome: nomeJogadorEntrada(), email: emailJogadorEntrada(),
-           liberada: entradaLiberada(), googlePronto: !!GOOGLE_CLIENT_ID,
+           liberada: entradaLiberada(), convidado: entradaConvidado,
+           slide: entradaSlide === 1 ? 'party' : 'flechas',
+           googlePronto: !!GOOGLE_CLIENT_ID, googleVisivel: MOSTRAR_GOOGLE,
            visivel: !!entradaEl && entradaEl.style.display !== 'none' };
 }
 function avisoEntrada(texto) { if (entradaAviso) entradaAviso.textContent = texto || ''; }
@@ -31,8 +40,11 @@ function atualizarEntrada() {
   if (!entradaEl) return;
   var nome = nomeJogadorEntrada();
   entradaEl.classList.toggle('entradaBloqueada', !entradaLiberada());
-  if (entradaSaudacao) entradaSaudacao.textContent = nome ? ('Olá, ' + nome + '!') : 'Quem vai jogar?';
-  if (entradaInput && nome && !entradaInput.value) entradaInput.value = nome;
+  if (entradaSaudacao) {
+    entradaSaudacao.textContent = nome ? ('Olá, ' + nome + '!')
+      : (entradaConvidado ? 'Jogando como convidado' : 'Quem vai jogar?');
+  }
+  if (entradaInput && nome && entradaInput.value !== nome) entradaInput.value = nome;
   if (entradaAvatar) {
     var foto = '';
     try { foto = localStorage.getItem('partyFoto') || ''; } catch (e) {}
@@ -40,13 +52,20 @@ function atualizarEntrada() {
     entradaAvatar.style.backgroundImage = foto ? ('url(' + foto + ')') : '';
     entradaAvatar.classList.toggle('comFoto', !!foto);
   }
-  if (entradaSair) entradaSair.style.display = nome ? '' : 'none';
+  if (entradaSair) entradaSair.style.display = (nome || entradaConvidado) ? '' : 'none';
+  if (entradaEntrar) entradaEntrar.textContent = nome ? 'Trocar nome' : 'Entrar';
+  if (entradaConvidadoBtn) entradaConvidadoBtn.style.display = entradaLiberada() ? 'none' : '';
 }
 function salvarNomeEntrada(nome) {
   nome = String(nome || '').trim().slice(0, 18);
-  if (!nome) { if (entradaInput && entradaInput.focus) entradaInput.focus(); return false; }
+  if (!nome) {
+    avisoEntrada('Escreva seu nome para entrar — ou jogue como convidado.');
+    if (entradaInput && entradaInput.focus) entradaInput.focus();
+    return false;
+  }
   try { localStorage.setItem('partyNome', nome); } catch (e) {}
   entradaConvidado = false;
+  avisoEntrada('');
   atualizarEntrada();
   return true;
 }
@@ -59,7 +78,36 @@ function sairDaConta() {
   atualizarEntrada();
   return true;
 }
+// --- carrossel em loop: [clone Party][Flechas][Party][clone Flechas] ---
+function mostrarSlideEntrada(pos, animar) {
+  entradaPos = pos;
+  if (entradaTrilha) {
+    entradaTrilha.style.transition = animar ? '' : 'none';
+    entradaTrilha.style.transform = 'translateX(' + (-pos * 100) + '%)';
+  }
+  for (var i = 0; i < entradaPontos.length; i++) {
+    entradaPontos[i].classList.toggle('ativo', i === entradaSlide);
+  }
+}
+function avancarEntrada(dir) {
+  if (entradaPos === 0) mostrarSlideEntrada(2, false);
+  if (entradaPos === 3) mostrarSlideEntrada(1, false);
+  entradaSlide = 1 - entradaSlide; // 2 slides: qualquer seta troca de jogo
+  var destino = entradaPos + (dir < 0 ? -1 : 1);
+  mostrarSlideEntrada(destino, true);
+  if (destino === 0 || destino === 3) {
+    // caiu num clone: depois da animacao, salta sem animar pro slide real
+    var real = destino === 0 ? 2 : 1;
+    setTimeout(function () { mostrarSlideEntrada(real, false); }, 460);
+  }
+  return estadoEntrada().slide;
+}
+function irParaSlideEntrada(indice) {
+  if (indice === entradaSlide) return estadoEntrada().slide;
+  return avancarEntrada(indice > entradaSlide ? 1 : -1);
+}
 // Recebe a credencial (JWT) do Google, le nome/email/foto e salva o perfil.
+// (adormecido: so roda se MOSTRAR_GOOGLE voltar a true um dia)
 function tratarCredencialGoogle(resposta) {
   try {
     var partes = String(resposta && resposta.credential || '').split('.');
@@ -103,8 +151,14 @@ function entrarComGoogle() {
   document.body.appendChild(script);
   return true;
 }
+function pedirNomeEntrada() {
+  atualizarEntrada();
+  avisoEntrada('Escreva seu nome para entrar — ou jogue como convidado.');
+  if (entradaInput && entradaInput.focus) entradaInput.focus();
+  return false;
+}
 function fecharEntradaFlechas() {
-  if (!entradaLiberada()) { atualizarEntrada(); if (entradaInput && entradaInput.focus) entradaInput.focus(); return false; }
+  if (!entradaLiberada()) return pedirNomeEntrada();
   if (entradaEl) entradaEl.style.display = 'none';
   return true;
 }
@@ -118,31 +172,74 @@ function elementoEntrada(tag, classe, texto) {
   if (texto) el.textContent = texto;
   return el;
 }
-function metadeEntrada(classe, titulo, sub, acao) {
-  var metade = elementoEntrada('button', 'entradaMetade ' + classe);
-  metade.setAttribute('type', 'button');
-  metade.appendChild(elementoEntrada('span', 'entradaTitulo', titulo));
-  metade.appendChild(elementoEntrada('span', 'entradaSub', sub));
-  metade.appendChild(elementoEntrada('span', 'entradaAcao', acao));
-  return metade;
+function slideEntrada(classe, titulo, sub, acao, aoClicar) {
+  var slide = elementoEntrada('section', 'entradaSlide ' + classe);
+  slide.appendChild(elementoEntrada('span', 'entradaTitulo', titulo));
+  slide.appendChild(elementoEntrada('span', 'entradaSub', sub));
+  var botao = elementoEntrada('button', 'entradaAcao', acao);
+  botao.setAttribute('type', 'button');
+  botao.onclick = aoClicar;
+  slide.appendChild(botao);
+  return slide;
 }
 function montarEntrada() {
   if (entradaEl || typeof document === 'undefined' || !document.body) return;
-  entradaEl = elementoEntrada('div', 'entradaPartida');
+  entradaEl = elementoEntrada('div', 'entradaPartida entradaCarrossel');
   entradaEl.id = 'entrada';
 
-  var flechas = metadeEntrada('entradaFlechas', 'Flechas do Amanhecer',
-    'Sobreviva à noite: arqueiro, orbes e evoluções no campo', 'Jogar');
-  flechas.onclick = function () { fecharEntradaFlechas(); };
-  entradaEl.appendChild(flechas);
-
-  var party = metadeEntrada('entradaParty', 'Party Games',
-    'Jogos sociais com a turma: crie a sala e chame por QR', 'Criar sala');
-  party.onclick = function () {
-    if (!entradaLiberada()) { fecharEntradaFlechas(); return; }
+  var irFlechas = function () { fecharEntradaFlechas(); };
+  var irParty = function () {
+    if (!entradaLiberada()) { pedirNomeEntrada(); return; }
     if (typeof location !== 'undefined') location.href = 'party.html';
   };
-  entradaEl.appendChild(party);
+  var fazerFlechas = function () {
+    return slideEntrada('entradaFlechas', 'Flechas do Amanhecer',
+      'Sobreviva à noite: arqueiro, orbes e evoluções no campo', 'Jogar', irFlechas);
+  };
+  var fazerParty = function () {
+    return slideEntrada('entradaParty', 'Party Games',
+      'Jogos sociais com a turma: crie a sala e chame por QR', 'Criar sala', irParty);
+  };
+  entradaTrilha = elementoEntrada('div', 'entradaTrilha');
+  entradaTrilha.appendChild(fazerParty());   // clone p/ loop
+  entradaTrilha.appendChild(fazerFlechas());
+  entradaTrilha.appendChild(fazerParty());
+  entradaTrilha.appendChild(fazerFlechas()); // clone p/ loop
+  entradaEl.appendChild(entradaTrilha);
+
+  var setaEsq = elementoEntrada('button', 'entradaSeta entradaSetaEsq', '‹');
+  setaEsq.setAttribute('type', 'button');
+  setaEsq.setAttribute('aria-label', 'Jogo anterior');
+  setaEsq.onclick = function () { avancarEntrada(-1); };
+  entradaEl.appendChild(setaEsq);
+  var setaDir = elementoEntrada('button', 'entradaSeta entradaSetaDir', '›');
+  setaDir.setAttribute('type', 'button');
+  setaDir.setAttribute('aria-label', 'Próximo jogo');
+  setaDir.onclick = function () { avancarEntrada(1); };
+  entradaEl.appendChild(setaDir);
+
+  var pontos = elementoEntrada('div', 'entradaPontos');
+  entradaPontos = [0, 1].map(function (i) {
+    var ponto = elementoEntrada('button', 'entradaPonto');
+    ponto.setAttribute('type', 'button');
+    ponto.setAttribute('aria-label', i === 0 ? 'Flechas do Amanhecer' : 'Party Games');
+    ponto.onclick = function () { irParaSlideEntrada(i); };
+    pontos.appendChild(ponto);
+    return ponto;
+  });
+  entradaEl.appendChild(pontos);
+
+  // arrastar pro lado troca de jogo (sem brigar com o toque nos botoes)
+  var toqueX = null;
+  entradaEl.addEventListener('touchstart', function (e) {
+    toqueX = e && e.touches && e.touches[0] ? e.touches[0].clientX : null;
+  }, { passive: true });
+  entradaEl.addEventListener('touchend', function (e) {
+    if (toqueX === null || !e || !e.changedTouches || !e.changedTouches[0]) return;
+    var dx = e.changedTouches[0].clientX - toqueX;
+    toqueX = null;
+    if (Math.abs(dx) > 48) avancarEntrada(dx < 0 ? 1 : -1);
+  }, { passive: true });
 
   var login = elementoEntrada('div', 'entradaLogin');
   var topo = elementoEntrada('div', 'entradaTopo');
@@ -155,36 +252,39 @@ function montarEntrada() {
   entradaSair.onclick = function () { sairDaConta(); };
   topo.appendChild(entradaSair);
   login.appendChild(topo);
-  var googleBtn = elementoEntrada('button', 'entradaGoogle');
-  googleBtn.setAttribute('type', 'button');
-  googleBtn.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>Continuar com Google</span>';
-  googleBtn.onclick = function () { entrarComGoogle(); };
-  /* Google adormecido (decisao do Darlan 2026-12-26 22:25): codigo fica, botao escondido; entrada e o nome salvo no aparelho. Para religar, trocar para true. */
-  var MOSTRAR_GOOGLE = false;
-  if (MOSTRAR_GOOGLE) { login.appendChild(googleBtn); login.appendChild(elementoEntrada('div', 'entradaOu', 'ou entre com seu nome')); }
+  if (MOSTRAR_GOOGLE) {
+    var googleBtn = elementoEntrada('button', 'entradaGoogle');
+    googleBtn.setAttribute('type', 'button');
+    googleBtn.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>Continuar com Google</span>';
+    googleBtn.onclick = function () { entrarComGoogle(); };
+    login.appendChild(googleBtn);
+    login.appendChild(elementoEntrada('div', 'entradaOu', 'ou entre com seu nome'));
+  }
   var linha = elementoEntrada('div', 'entradaLinha');
   entradaInput = elementoEntrada('input', 'entradaNome');
   entradaInput.id = 'entradaNome';
   entradaInput.setAttribute('placeholder', 'Seu nome');
   entradaInput.setAttribute('maxlength', '18');
   entradaInput.setAttribute('autocomplete', 'nickname');
+  entradaInput.setAttribute('enterkeyhint', 'go');
   entradaInput.onkeydown = function (e) { if (e && e.key === 'Enter') salvarNomeEntrada(entradaInput.value); };
   linha.appendChild(entradaInput);
-  var entrar = elementoEntrada('button', 'principal entradaEntrar', 'Entrar');
-  entrar.setAttribute('type', 'button');
-  entrar.onclick = function () { salvarNomeEntrada(entradaInput.value); };
-  linha.appendChild(entrar);
+  entradaEntrar = elementoEntrada('button', 'principal entradaEntrar', 'Entrar');
+  entradaEntrar.setAttribute('type', 'button');
+  entradaEntrar.onclick = function () { salvarNomeEntrada(entradaInput.value); };
+  linha.appendChild(entradaEntrar);
   login.appendChild(linha);
   entradaAviso = elementoEntrada('div', 'entradaAviso');
   entradaAviso.setAttribute('aria-live', 'polite');
   login.appendChild(entradaAviso);
-  var convidado = elementoEntrada('button', 'entradaConvidado', 'Jogar como convidado');
-  convidado.setAttribute('type', 'button');
-  convidado.onclick = function () { entrarComoConvidado(); };
-  login.appendChild(convidado);
+  entradaConvidadoBtn = elementoEntrada('button', 'entradaConvidado', 'Jogar como convidado');
+  entradaConvidadoBtn.setAttribute('type', 'button');
+  entradaConvidadoBtn.onclick = function () { entrarComoConvidado(); };
+  login.appendChild(entradaConvidadoBtn);
   entradaEl.appendChild(login);
 
   document.body.appendChild(entradaEl);
+  mostrarSlideEntrada(1, false);
   atualizarEntrada();
 }
 try { montarEntrada(); } catch (e) {}

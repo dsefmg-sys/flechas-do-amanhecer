@@ -27,25 +27,35 @@ button.sec:hover{border-color:rgba(250,204,21,.75);background:linear-gradient(16
 .gradeMenu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.caixa a{text-decoration:none}
 .efeitoBtn .icoEspecial{width:30px;height:30px;vertical-align:middle}
 .efeitoBtn.recargando .icoEspecial{filter:grayscale(1) brightness(.6)}
-/* v12.0 entrada partida + folha de login em vidro embaixo (nao cobre as artes) */
-.entradaPartida{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:#04120a}
-.entradaMetade{flex:1 1 50%;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;border:0;border-radius:0;cursor:pointer;color:#fff;text-align:center;padding:7vh 18px 18px;font-family:inherit;transition:filter .25s ease}
-.entradaParty{justify-content:flex-start;padding-top:4vh}
-.entradaFlechas{background:linear-gradient(rgba(3,20,10,.28),rgba(3,20,10,.72)),url(capa.webp) center 30%/cover no-repeat}
-.entradaParty{background:linear-gradient(rgba(24,6,44,.28),rgba(24,6,44,.74)),url(party-capa.webp) center 30%/cover no-repeat}
-.entradaMetade:hover,.entradaMetade:focus-visible{filter:brightness(1.18)}
-.entradaTitulo{font-size:clamp(26px,6vw,44px);font-weight:900;letter-spacing:.5px;text-shadow:0 3px 14px rgba(0,0,0,.85)}
+/* v12.9 entrada em carrossel lateral em loop: arte em tela cheia, setas,
+   pontinhos e folha de login discreta embaixo (nao cobre a arte) */
+.entradaPartida{position:fixed;inset:0;z-index:20;overflow:hidden;background:#04120a;font-family:inherit}
+.entradaTrilha{display:flex;height:100%;transition:transform .45s cubic-bezier(.22,.9,.3,1);will-change:transform}
+.entradaSlide{flex:0 0 100%;height:100%;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;color:#fff;text-align:center;padding:calc(6vh + env(safe-area-inset-top,0px)) 64px 18px;box-sizing:border-box}
+.entradaFlechas{background:linear-gradient(rgba(3,20,10,.18),rgba(3,20,10,.10) 45%,rgba(3,20,10,.78)),url(capa.webp) center 28%/cover no-repeat}
+.entradaParty{background:linear-gradient(rgba(24,6,44,.16),rgba(24,6,44,.08) 45%,rgba(24,6,44,.80)),url(party-capa.webp) center 28%/cover no-repeat}
+.entradaTitulo{font-size:clamp(30px,7.5vw,52px);font-weight:900;letter-spacing:.5px;line-height:1.05;text-shadow:0 3px 16px rgba(0,0,0,.9)}
 .entradaFlechas .entradaTitulo{color:var(--ouro-claro)}
 .entradaParty .entradaTitulo{color:#f5d0fe}
-.entradaSub{max-width:420px;font-size:15px;font-weight:600;color:rgba(255,255,255,.92);text-shadow:0 2px 8px rgba(0,0,0,.9)}
-.entradaAcao{margin-top:6px;padding:10px 34px;border-radius:999px;font-size:17px;font-weight:900;color:#422006;background:linear-gradient(180deg,var(--ouro-claro),var(--ouro) 45%,#f59e0b);box-shadow:0 8px 22px rgba(0,0,0,.55)}
+.entradaSub{max-width:430px;font-size:15.5px;font-weight:600;color:rgba(255,255,255,.95);text-shadow:0 2px 9px rgba(0,0,0,.95)}
+.entradaAcao{margin-top:auto;margin-bottom:calc(196px + env(safe-area-inset-bottom,0px));padding:13px 46px;border:0;border-radius:999px;font-size:19px;font-weight:900;font-family:inherit;cursor:pointer;color:#422006;background:linear-gradient(180deg,var(--ouro-claro),var(--ouro) 45%,#f59e0b);box-shadow:0 10px 26px rgba(0,0,0,.6);transition:transform .15s ease,filter .15s ease}
 .entradaParty .entradaAcao{color:#3b0764;background:linear-gradient(180deg,#fae8ff,#e879f9 55%,#a855f7)}
-.entradaBloqueada .entradaMetade{filter:saturate(.55) brightness(.72)}
-.entradaLogin{position:absolute;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2;width:min(94vw,420px);padding:14px 16px 10px;border-radius:24px;background:linear-gradient(165deg,rgba(10,38,22,.72),rgba(4,18,10,.80));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--borda-ouro);box-shadow:var(--sombra),inset 0 1px 0 rgba(255,255,255,.18);text-align:center;color:var(--texto)}
-.entradaTopo{display:flex;align-items:center;gap:10px;margin-bottom:10px;text-align:left}
-.entradaAvatar{flex:0 0 auto;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:900;color:#422006;background:linear-gradient(180deg,var(--ouro-claro),var(--ouro));background-size:cover;background-position:center;border:2px solid rgba(255,255,255,.65);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.entradaAcao:hover,.entradaAcao:focus-visible{filter:brightness(1.12)}
+.entradaAcao:active{transform:scale(.96)}
+.entradaBloqueada .entradaAcao{filter:saturate(.45) brightness(.8)}
+.entradaSeta{position:absolute;top:42%;z-index:3;width:46px;height:72px;border:1px solid rgba(255,255,255,.35);border-radius:16px;background:rgba(4,18,10,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;font-size:38px;line-height:1;font-family:inherit;cursor:pointer;animation:entradaSetaPulsa 1.8s ease-in-out infinite}
+.entradaSetaEsq{left:calc(8px + env(safe-area-inset-left,0px))}
+.entradaSetaDir{right:calc(8px + env(safe-area-inset-right,0px))}
+.entradaSeta:active{transform:scale(.93)}
+@keyframes entradaSetaPulsa{0%,100%{opacity:.75}50%{opacity:1}}
+.entradaPontos{position:absolute;left:50%;bottom:calc(178px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:3;display:flex;gap:9px}
+.entradaPonto{width:11px;height:11px;padding:0;border:1px solid rgba(255,255,255,.7);border-radius:999px;background:rgba(255,255,255,.28);cursor:pointer;transition:all .25s ease}
+.entradaPonto.ativo{width:30px;background:var(--ouro);border-color:var(--ouro-claro)}
+.entradaLogin{position:absolute;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2;width:min(94vw,410px);padding:12px 15px 8px;border-radius:24px;background:linear-gradient(165deg,rgba(10,38,22,.66),rgba(4,18,10,.76));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--borda-ouro);box-shadow:var(--sombra),inset 0 1px 0 rgba(255,255,255,.18);text-align:center;color:var(--texto);box-sizing:border-box}
+.entradaTopo{display:flex;align-items:center;gap:10px;margin-bottom:9px;text-align:left}
+.entradaAvatar{flex:0 0 auto;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:#422006;background:linear-gradient(180deg,var(--ouro-claro),var(--ouro));background-size:cover;background-position:center;border:2px solid rgba(255,255,255,.65);box-shadow:0 4px 14px rgba(0,0,0,.5)}
 .entradaAvatar.comFoto{color:transparent}
-.entradaSaudacao{flex:1;font-size:19px;font-weight:900;color:var(--ouro-claro)}
+.entradaSaudacao{flex:1;font-size:18px;font-weight:900;color:var(--ouro-claro)}
 .entradaSair{background:none;border:1px solid var(--borda-ouro);border-radius:999px;color:var(--texto-suave);font-size:13px;font-weight:700;padding:6px 14px;cursor:pointer;font-family:inherit}
 .entradaGoogle{width:100%;min-height:50px;border:0;border-radius:999px;background:#fff;color:#1f2937;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 .entradaGoogle svg{width:22px;height:22px;flex:0 0 auto}
@@ -53,13 +63,14 @@ button.sec:hover{border-color:rgba(250,204,21,.75);background:linear-gradient(16
 .entradaOu{display:flex;align-items:center;gap:10px;margin:11px 2px;color:var(--texto-suave);font-size:12.5px;font-weight:700}
 .entradaOu::before,.entradaOu::after{content:"";flex:1;height:1px;background:rgba(250,204,21,.30)}
 .entradaLinha{display:flex;gap:8px}
-.entradaNome{flex:1;min-width:0;min-height:48px;padding:10px 14px;border-radius:14px;border:1px solid var(--borda-ouro);background:rgba(255,255,255,.08);color:#fff;font-size:17px;font-family:inherit}
+.entradaNome{flex:1;min-width:0;min-height:48px;padding:10px 14px;border-radius:14px;border:1px solid var(--borda-ouro);background:rgba(255,255,255,.08);color:#fff;font-size:17px;font-family:inherit;box-sizing:border-box}
 .entradaNome::placeholder{color:rgba(255,255,255,.55)}
-.entradaEntrar{min-height:48px;padding:10px 22px;font-size:16px;font-weight:900;cursor:pointer}
+.entradaEntrar{min-height:48px;padding:10px 20px;font-size:16px;font-weight:900;cursor:pointer;white-space:nowrap}
 .entradaAviso{font-size:13px;line-height:1.4;color:#fde68a;margin-top:8px}
 .entradaAviso:empty{margin-top:0}
-.entradaConvidado{margin-top:6px;background:none;border:0;color:var(--texto-suave);font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px}
-@media(orientation:landscape){.entradaPartida{flex-direction:row}.entradaMetade{padding-top:9vh}.entradaLogin{width:min(92vw,460px);padding:10px 14px 6px}.entradaTopo{margin-bottom:7px}.entradaAvatar{width:34px;height:34px;font-size:16px}.entradaSaudacao{font-size:16px}.entradaGoogle{min-height:42px}.entradaOu{margin:7px 2px}.entradaNome,.entradaEntrar{min-height:42px}}
+.entradaConvidado{margin-top:4px;background:none;border:0;color:var(--texto-suave);font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px;font-family:inherit}
+@media(orientation:landscape){.entradaSlide{padding-top:4vh}.entradaTitulo{font-size:clamp(26px,5vw,40px)}.entradaSub{font-size:14px}.entradaAcao{margin-bottom:calc(148px + env(safe-area-inset-bottom,0px));padding:10px 38px;font-size:17px}.entradaSeta{top:36%;height:60px}.entradaPontos{bottom:calc(134px + env(safe-area-inset-bottom,0px))}.entradaLogin{width:min(92vw,450px);padding:9px 14px 5px}.entradaTopo{margin-bottom:6px}.entradaAvatar{width:32px;height:32px;font-size:15px}.entradaSaudacao{font-size:16px}.entradaNome,.entradaEntrar{min-height:42px}}
+@media(prefers-reduced-motion:reduce){.entradaTrilha{transition:none}.entradaSeta{animation:none}}
 
 .efeitoBtn .nivelEspecial{position:absolute;left:0;right:0;bottom:1px;z-index:3;font-size:7px;letter-spacing:2px;line-height:1;color:#fde68a;text-shadow:0 1px 2px #000;pointer-events:none}
 .efeitoBtn.nivel3{box-shadow:0 0 10px currentColor,inset 0 0 0 1px rgba(253,230,138,.75)}
