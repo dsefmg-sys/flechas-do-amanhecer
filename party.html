@@ -70,9 +70,17 @@ h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:te
 #favoritarAtual .icoParty{margin:0;width:26px;height:26px;color:rgba(255,255,255,.45)}
 #favoritarAtual.favAtivo .icoParty{color:#fde047}
 .mesa .icoParty{width:16px;height:16px;vertical-align:-3px;margin-right:4px;color:#fff}
+/* U6: telas de jogo sem emoji, icones desenhados */
+.pontoTime{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-2px;box-shadow:inset 0 2px 3px rgba(255,255,255,.55),0 2px 6px rgba(0,0,0,.45)}
+.pontoAzul{background:#3b82f6}.pontoVermelho{background:#ef4444}
+.icoGrande .icoParty{width:72px;height:72px;margin:0;color:#facc15}
+#vidasFluxo .icoParty,#dedos .icoParty{width:30px;height:30px;margin:0 2px;color:#f87171}
+#dedos .icoParty{color:#facc15}
+.icoForca .icoParty{width:46px;height:46px;margin:0;color:#facc15}
+.confetePeca{position:fixed;top:-24px;width:10px;height:16px;border-radius:3px;z-index:99;pointer-events:none}
 </style></head><body>
 <header class="topo"><h1><svg class="icoParty icoTituloParty" aria-hidden="true"><use href="icones-ui.svg#party"/></svg>Party Games</h1><a class="hubLink" href="jogos.html"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#gamepad"/></svg>Hub</a></header>
-<p class="slogan">1 SALA · MUITA RISADA · <span id="versaoParty">v13.2 · caixa de nome de verdade</span></p>
+<p class="slogan">1 SALA · MUITA RISADA · <span id="versaoParty">v13.3 · U6 Party sem emoji nas telas de jogo</span></p>
 <nav id="navJogo" class="oculto"><button class="sec" id="navSala">← Sala</button><a href="jogos.html" style="text-decoration:none"><button class="sec" type="button"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#gamepad"/></svg>Hub</button></a></nav>
 
 <div id="inicio" class="cartao">
@@ -117,29 +125,29 @@ h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:te
  </div>
 </div>
 <div id="jogo" class="cartao oculto">
- <div class="placar"><span>🔵 Azul: <span id="pontosAzul">0</span></span><span>🔴 Vermelho: <span id="pontosVermelho">0</span></span></div>
+ <div class="placar"><span><span class="pontoTime pontoAzul"></span>Azul: <span id="pontosAzul">0</span></span><span><span class="pontoTime pontoVermelho"></span>Vermelho: <span id="pontosVermelho">0</span></span></div>
  <p id="vezDe" style="font-size:19px;font-weight:800"></p>
- <div class="placar"><span>⭐ Rodada: <span id="pontos">0</span></span><span>⏭️ Puladas: <span id="puladas">0</span></span></div>
+ <div class="placar"><span><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#star"/></svg>Rodada: <span id="pontos">0</span></span><span><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#back"/></svg>Puladas: <span id="puladas">0</span></span></div>
  <div class="tempo" id="tempo">60</div>
  <div id="visaoDicas">
    <div class="palavra" id="palavra"></div>
    <div class="proibidas" id="proibidas"></div>
-   <button class="principal" id="acertou">✅ Acertaram!</button>
-   <button class="sec" id="pular">⏭️ Pular</button>
-   <button class="sec" id="buzina">🚨 Falou proibida! (-1)</button>
+   <button class="principal" id="acertou"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#check"/></svg>Acertaram!</button>
+   <button class="sec" id="pular"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#back"/></svg>Pular</button>
+   <button class="sec" id="buzina"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#proibido"/></svg>Falou proibida! (-1)</button>
  </div>
  <div id="visaoTime" class="oculto">
-   <div style="font-size:64px">🤔</div>
+   <div class="icoGrande"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#mask"/></svg></div>
    <p style="font-size:20px">Ouça as dicas e grite o palpite!<br>A palavra está só na tela de quem dá as dicas.</p>
  </div>
 </div>
 <div id="fluxo" class="cartao oculto">
- <p style="font-size:15px;color:#c4b5fd">🌊 Tema da rodada</p>
+ <p style="font-size:15px;color:#c4b5fd"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#onda"/></svg>Tema da rodada</p>
  <div class="palavra" id="temaFluxo" style="font-size:32px"></div>
  <p>Continue a história sem travar nem repetir!<br>Quem hesitar por mais de 5 segundos perde uma vida.</p>
  <div class="tempo" id="tempoFluxo">5</div>
- <button class="principal" id="passeiFluxo">✅ Falei! Próximo</button>
- <button class="sec" id="traveiFluxo">💥 Travei</button>
+ <button class="principal" id="passeiFluxo"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#check"/></svg>Falei! Próximo</button>
+ <button class="sec" id="traveiFluxo"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#spark"/></svg>Travei</button>
  <p id="vidasFluxo" style="font-size:20px"></p>
 </div>
 <div id="generico" class="cartao oculto">
@@ -149,26 +157,26 @@ h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:te
  <div class="tempo" id="genTempo"></div>
  <p id="genContador" style="font-size:20px;font-weight:800"></p>
  <div id="genModulo"></div>
- <p id="dedos" style="font-size:34px"></p><p id="iaFala" style="font-size:18px;color:#a5f3fc;min-height:24px"></p><button class="sec" id="iaBtn">🤖 IA joga comigo</button>
- <button class="principal" id="genAcao">✅</button>
- <button class="sec" id="genPular">⏭️ Pular</button>
+ <p id="dedos" style="font-size:34px"></p><p id="iaFala" style="font-size:18px;color:#a5f3fc;min-height:24px"></p><button class="sec" id="iaBtn"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#spark"/></svg>IA joga comigo</button>
+ <button class="principal" id="genAcao"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#check"/></svg>Acertou!</button>
+ <button class="sec" id="genPular"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#back"/></svg>Pular</button>
 </div>
 <div id="ito" class="cartao oculto">
- <p style="font-size:15px;color:#c4b5fd">🔢 Tema (1 = menor · 100 = maior)</p>
+ <p style="font-size:15px;color:#c4b5fd"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#escala"/></svg>Tema (1 = menor · 100 = maior)</p>
  <div class="palavra" id="temaIto" style="font-size:30px"></div>
  <p>Seu número secreto — não mostre pra ninguém!</p>
  <div class="tempo" id="numeroIto">?</div>
  <p>Dê uma dica que combine com seu número.<br>Depois o grupo ordena as dicas da menor pra maior e revela!</p>
- <button class="principal" id="revelarIto">👀 Revelar meu número</button>
+ <button class="principal" id="revelarIto"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#eye"/></svg>Revelar meu número</button>
  <button class="sec" id="novoIto">↻ Nova rodada</button>
- <button class="sec" id="desafioIto">🔥 Desafio: 2 números</button>
+ <button class="sec" id="desafioIto"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#fire"/></svg>Desafio: 2 números</button>
 </div>
 <div id="fim" class="cartao oculto">
- <h2>⏰ Tempo!</h2>
+ <h2><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#clock"/></svg>Tempo!</h2>
  <p style="font-size:22px">Pontos da rodada: <b id="pontosFim"></b></p>
  <p id="historico" style="font-size:14px;color:#c4b5fd"></p>
  <button class="principal" id="deNovo">↻ Nova rodada</button>
- <button class="sec" id="trocarPapel">🔄 Trocar quem dá dicas</button>
+ <button class="sec" id="trocarPapel"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#troca"/></svg>Trocar quem dá dicas</button>
 </div>
 <script>
 const CARTAS=[
@@ -259,10 +267,10 @@ window.addEventListener('load',()=>{
   const est=lerEstadoSala();
   if(convite&&codigoValido(convite)&&(!est||est.codigo!==convite)){
     $('codigoTopo').value=convite;
-    $('avisoSala').textContent='🎉 Você foi convidado pra sala '+convite+'! Digite seu nome e toque em Entrar.';
+    $('avisoSala').textContent='Você foi convidado pra sala '+convite+'! Digite seu nome e toque em Entrar.';
     if(!$('nomeTopo').value)$('nomeTopo').focus();
   }else if(est&&codigoValido(est.codigo)){
-    $('avisoSala').innerHTML='↩️ Você estava na sala <b>'+escapar(est.codigo)+'</b>. <button class="sec" id="reconectarBtn" type="button">Reconectar</button>';
+    $('avisoSala').innerHTML='Você estava na sala <b>'+escapar(est.codigo)+'</b>. <button class="sec" id="reconectarBtn" type="button">Reconectar</button>';
     $('reconectarBtn').onclick=()=>abrirSala(est.codigo,!!est.dicas,est);
   }
 });
@@ -285,7 +293,7 @@ function confete(){
   const cores=['#facc15','#ef4444','#3b82f6','#22c55e','#a855f7','#ec4899'];
   for(let i=0;i<50;i++){
     const d=document.createElement('div');
-    d.textContent='🎉';d.style.cssText='position:fixed;top:-40px;left:'+(Math.random()*100)+'vw;font-size:'+(16+Math.random()*22)+'px;z-index:99;pointer-events:none;transition:transform '+(1.6+Math.random())+'s ease-in,opacity 2s';
+    d.className='confetePeca';d.style.cssText='left:'+(Math.random()*100)+'vw;background:'+cores[i%cores.length]+';transform:rotate('+(Math.random()*360)+'deg);transition:transform '+(1.6+Math.random())+'s ease-in,opacity 2s'; /* U6 confete desenhado, sem emoji */
     document.body.appendChild(d);
     requestAnimationFrame(()=>{d.style.transform='translateY(110vh) rotate('+(Math.random()*720-360)+'deg)';d.style.opacity='0';});
     setTimeout(()=>d.remove(),2800);
@@ -297,30 +305,30 @@ function bip(f){try{if(navigator.vibrate)navigator.vibrate(15);}catch(e){}try{au
  o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.27);}catch(e){}}
 $('compartilharSala').onclick=async()=>{
   const link=$('linkSala').textContent;
-  const texto='🎉 Entra na minha sala do Party Games! Código '+sala+': '+link;
+  const texto='Entra na minha sala do Party Games! Código '+sala+': '+link;
   try{
     if(navigator.share)await navigator.share({title:'Party Games',text:texto,url:link});
-    else{await navigator.clipboard.writeText(texto);alert('Link copiado! Cola no grupo 📋');}
+    else{await navigator.clipboard.writeText(texto);alert('Link copiado! Cola no grupo.');}
   }catch(e){}
 };
 function registrar(texto){const r=$('registro');if(r)r.innerHTML='• '+texto+'<br>'+r.innerHTML;}
 function mostrar(id){for(const x of['inicio','escolher','jogo','fim','fluxo','generico','ito'])$(x).classList.toggle('oculto',x!==id);$('navJogo').classList.toggle('oculto',id==='inicio'||id==='escolher');$('navSala').textContent='← Sala '+(sala||'');window.scrollTo(0,0);}
 const MANUAIS={
- naopode:'📖 <b>Não Pode!</b> 👥 4+ · ⏱️ 15 min · 🎂 8+ · Mecânicas: comunicação limitada, times. 60s por rodada. Dê dicas sem falar a palavra nem as proibidas. Times alternam; 15 pontos vence.',
- fluxo:'📖 <b>Segue o Fluxo</b> 👥 3+ · ⏱️ 10 min · 🎂 8+ · Mecânicas: improvisação, eliminação. Continue a história sem travar nem repetir. 5s por vez, 3 vidas.',
- ito:'📖 <b>Ito</b> 👥 2-8 · ⏱️ 15 min · 🎂 8+ · Mecânicas: cooperativo, comunicação limitada, ordenação. Número secreto de 1 a 100, dica dentro do tema, grupo ordena e revela. Acertou a ordem, todos vencem!',
- quem:'📖 <b>Quem Sou Eu?</b> 👥 3+ · ⏱️ 10 min · 🎂 6+ · Mecânicas: dedução, sim/não. Celular na testa, perguntas de sim/não até adivinhar.',
- mimica:'📖 <b>Mímica</b> 👥 4+ · ⏱️ 15 min · 🎂 6+ · Mecânicas: atuação, times. Imite sem falar; o grupo adivinha contra o relógio.',
- provavel:'📖 <b>Mais Provável?</b> 👥 3+ · ⏱️ 10 min · 🎂 12+ · Mecânicas: votação, conhecimento do grupo. Todos apontam ao mesmo tempo; mais votos, mais risada.',
- impostor:'📖 <b>Impostor</b> 👥 4+ · ⏱️ 10 min · 🎂 8+ · Mecânicas: blefe, dedução social. Um recebe palavra parecida e blefa; conversem e votem.',
- artista:'📖 <b>Artista Falso</b> 👥 5-11 · ⏱️ 20 min · 🎂 8+ · Mecânicas: desenho, blefe. Um traço por vez no desenho; descubram quem não sabe a palavra.',
- insider:'📖 <b>Insider</b> 👥 4-8 · ⏱️ 15 min · 🎂 9+ · Mecânicas: dedução, papel secreto. Um guia as perguntas em segredo; adivinhem a palavra e o Insider.'
+ naopode:''+icoParty('book')+'<b>Não Pode!</b> Jogadores: 4+ · Tempo: 15 min · Idade: 8+ · Mecânicas: comunicação limitada, times. 60s por rodada. Dê dicas sem falar a palavra nem as proibidas. Times alternam; 15 pontos vence.',
+ fluxo:''+icoParty('book')+'<b>Segue o Fluxo</b> Jogadores: 3+ · Tempo: 10 min · Idade: 8+ · Mecânicas: improvisação, eliminação. Continue a história sem travar nem repetir. 5s por vez, 3 vidas.',
+ ito:''+icoParty('book')+'<b>Ito</b> Jogadores: 2-8 · Tempo: 15 min · Idade: 8+ · Mecânicas: cooperativo, comunicação limitada, ordenação. Número secreto de 1 a 100, dica dentro do tema, grupo ordena e revela. Acertou a ordem, todos vencem!',
+ quem:''+icoParty('book')+'<b>Quem Sou Eu?</b> Jogadores: 3+ · Tempo: 10 min · Idade: 6+ · Mecânicas: dedução, sim/não. Celular na testa, perguntas de sim/não até adivinhar.',
+ mimica:''+icoParty('book')+'<b>Mímica</b> Jogadores: 4+ · Tempo: 15 min · Idade: 6+ · Mecânicas: atuação, times. Imite sem falar; o grupo adivinha contra o relógio.',
+ provavel:''+icoParty('book')+'<b>Mais Provável?</b> Jogadores: 3+ · Tempo: 10 min · Idade: 12+ · Mecânicas: votação, conhecimento do grupo. Todos apontam ao mesmo tempo; mais votos, mais risada.',
+ impostor:''+icoParty('book')+'<b>Impostor</b> Jogadores: 4+ · Tempo: 10 min · Idade: 8+ · Mecânicas: blefe, dedução social. Um recebe palavra parecida e blefa; conversem e votem.',
+ artista:''+icoParty('book')+'<b>Artista Falso</b> Jogadores: 5-11 · Tempo: 20 min · Idade: 8+ · Mecânicas: desenho, blefe. Um traço por vez no desenho; descubram quem não sabe a palavra.',
+ insider:''+icoParty('book')+'<b>Insider</b> Jogadores: 4-8 · Tempo: 15 min · Idade: 9+ · Mecânicas: dedução, papel secreto. Um guia as perguntas em segredo; adivinhem a palavra e o Insider.'
 };
 function desenharMesa(){
   const nome=meuNomeSala()||'Você';
   $('mesa').innerHTML='<span style="background:#2563eb;padding:8px 14px;border-radius:999px;font-weight:800">'+icoParty(avatarSala)+escapar(nome)+(souHost?' · '+icoParty('trophy')+'anfitrião':'')+(estouPronto?' · '+icoParty('check')+'pronto':' · '+icoParty('clock')+'aguardando')+'</span><span style="background:rgba(255,255,255,.12);padding:8px 14px;border-radius:999px">'+icoParty('coop')+'amigos entram pelo QR/código</span>';
-  $('estadoLobby').textContent=estouPronto?'✅ Você está pronto! O anfitrião pode começar.':'⏳ Lobby da sala '+sala+' · rodada '+rodadaSala+' · toque em “Estou pronto” quando todos entrarem.';
-  $('prontoBtn').textContent=estouPronto?'↩️ Não estou pronto':'✋ Estou pronto';
+  $('estadoLobby').innerHTML=estouPronto?icoParty('check')+'Você está pronto! O anfitrião pode começar.':icoParty('clock')+'Lobby da sala '+escapar(sala)+' · rodada '+rodadaSala+' · toque em “Estou pronto” quando todos entrarem.';
+  $('prontoBtn').innerHTML=estouPronto?icoParty('back')+'Não estou pronto':icoParty('mao')+'Estou pronto';
 }
 function abrirSala(codigo,dicas,estado){
   sala=codigo;souDicas=dicas;souHost=estado?!!estado.host:dicas;
@@ -329,7 +337,7 @@ function abrirSala(codigo,dicas,estado){
   if(estado&&estado.avatar&&AVATARES_PARTY.includes(estado.avatar))avatarSala=estado.avatar;
   erroSala('');salvarEstadoSala();
   $('codigoSala').textContent=sala;
-  $('papel').textContent=(souHost?'anfitrião 👑 · ':'')+(souDicas?'jogador das dicas 🎤':'time que adivinha 🤔');
+  $('papel').innerHTML=(souHost?icoParty('coroa')+'anfitrião · ':'')+(souDicas?icoParty('mic')+'jogador das dicas':icoParty('mask')+'time que adivinha');
   const link=location.origin+location.pathname+'?sala='+sala;
   $('linkSala').textContent=link;
   $('qr').src='https://api.qrserver.com/v1/create-qr-code/?size=480x480&data='+encodeURIComponent(link);
@@ -337,9 +345,9 @@ function abrirSala(codigo,dicas,estado){
   registrar((estado?'Reconectado à':'Entrou na')+' sala '+sala+(souHost?' como anfitrião':''));
   mostrar('escolher');bip(784);
 }
-$('prontoBtn').onclick=()=>{estouPronto=!estouPronto;salvarEstadoSala();desenharMesa();registrar(estouPronto?'Você ficou pronto ✅':'Você voltou a aguardar ⏳');bip(estouPronto?990:440);};
+$('prontoBtn').onclick=()=>{estouPronto=!estouPronto;salvarEstadoSala();desenharMesa();registrar(estouPronto?'Você ficou pronto':'Você voltou a aguardar');bip(estouPronto?990:440);};
 $('sairSala').onclick=()=>sairDaSala(false);
-$('copiarCodigo').onclick=async()=>{try{await navigator.clipboard.writeText(sala);registrar('Código '+sala+' copiado 📋');bip(990);}catch(e){registrar('Código da sala: '+sala);}};
+$('copiarCodigo').onclick=async()=>{try{await navigator.clipboard.writeText(sala);registrar('Código '+sala+' copiado');bip(990);}catch(e){registrar('Código da sala: '+sala);}};
 function exigirNome(){
   if(meuNomeSala())return true;
   erroSala('Digite seu nome primeiro — é assim que a turma te reconhece na sala.');
@@ -362,12 +370,12 @@ $('entrarTopo').onclick=()=>{
 function cartaAtual(){
   const carta=CARTAS[ordem[indice%ordem.length]];
   $('palavra').textContent=carta[0];
-  $('proibidas').innerHTML='🚫 '+carta[1].join('<br>🚫 ');
+  $('proibidas').innerHTML=carta[1].map(p=>icoParty('proibido')+escapar(p)).join('<br>');
 }
 function comecarRodada(){
   ordem=embaralhar(sementeDe(sala)+rodadaSala*7919);/* mesma ordem em todos os aparelhos da sala */
   indice=0;pontos=0;puladas=0;
-  $('pontos').textContent=0;$('puladas').textContent=0;$('vezDe').textContent=timeDaVez==='azul'?'🔵 Vez do time Azul':'🔴 Vez do time Vermelho';
+  $('pontos').textContent=0;$('puladas').textContent=0;$('vezDe').innerHTML=timeDaVez==='azul'?'<span class="pontoTime pontoAzul"></span>Vez do time Azul':'<span class="pontoTime pontoVermelho"></span>Vez do time Vermelho';
   $('visaoDicas').classList.toggle('oculto',!souDicas);
   $('visaoTime').classList.toggle('oculto',souDicas);
   cartaAtual();mostrar('jogo');
@@ -379,18 +387,18 @@ function comecarRodada(){
     $('tempo').style.color=resta<=10?'#f87171':'#fff';
     if(resta<=0){clearInterval(timer);placar[timeDaVez]+=pontos;
       $('pontosAzul').textContent=placar.azul;$('pontosVermelho').textContent=placar.vermelho;
-      $('pontosFim').textContent=pontos+' · Placar: 🔵 '+placar.azul+' x '+placar.vermelho+' 🔴'+(Math.max(placar.azul,placar.vermelho)>=15?' · 🏆 '+(placar.azul>placar.vermelho?'Azul':'Vermelho')+' venceu a partida!':'');
+      $('pontosFim').innerHTML=pontos+' · Placar: <span class="pontoTime pontoAzul"></span>'+placar.azul+' x '+placar.vermelho+' <span class="pontoTime pontoVermelho"></span>'+(Math.max(placar.azul,placar.vermelho)>=15?' · '+icoParty('trophy')+(placar.azul>placar.vermelho?'Azul':'Vermelho')+' venceu a partida!':'');
       timeDaVez=timeDaVez==='azul'?'vermelho':'azul';rodadaSala++;salvarEstadoSala();bip(660);confete();
       const hist=JSON.parse(localStorage.getItem('partyHistorico')||'[]');
-      hist.unshift('Não Pode · 🔵 '+placar.azul+' x '+placar.vermelho+' 🔴');
+      hist.unshift('Não Pode · Azul '+placar.azul+' x '+placar.vermelho+' Vermelho');
       localStorage.setItem('partyHistorico',JSON.stringify(hist.slice(0,5)));
-      const vitorias={};for(const h of hist){const m=h.match(/🔵 (\d+) x (\d+) 🔴/);if(m){const v=+m[1]>+m[2]?'🔵 Azul':+m[2]>+m[1]?'🔴 Vermelho':null;if(v)vitorias[v]=(vitorias[v]||0)+1;}}
-      $('historico').innerHTML='🏆 Ranking da noite: '+Object.entries(vitorias).map(([k,v])=>k+' '+v+' vitória(s)').join(' · ')+'<br>🏁 Últimas partidas:<br>'+hist.slice(0,5).join('<br>');
+      const vitorias={};for(const h of hist){const m=h.match(/(\d+) x (\d+)/);if(m){const v=+m[1]>+m[2]?'Azul':+m[2]>+m[1]?'Vermelho':null;if(v)vitorias[v]=(vitorias[v]||0)+1;}} /* U6 le historico antigo e novo */
+      $('historico').innerHTML=icoParty('trophy')+'Ranking da noite: '+Object.entries(vitorias).map(([k,v])=>escapar(k)+' '+v+' vitória(s)').join(' · ')+'<br>'+icoParty('calendar')+'Últimas partidas:<br>'+hist.slice(0,5).map(escapar).join('<br>');
       mostrar('fim');}
   },200);
 }
 let jogoEscolhido='naopode',contraRelogio=true;
-function atualizarModo(){$('modoAtual').textContent=contraRelogio?'Modo: ⏱️ contra o relógio':'Modo: 🧘 sem pressa (treino/conversa)';}
+function atualizarModo(){$('modoAtual').innerHTML=contraRelogio?icoParty('clock')+'Modo: contra o relógio':icoParty('moon')+'Modo: sem pressa (treino/conversa)';}
 $('modoRelogio').onclick=()=>{contraRelogio=true;atualizarModo();};
 $('modoCalmo').onclick=()=>{contraRelogio=false;atualizarModo();};
 atualizarModo();
@@ -399,77 +407,77 @@ let vidas=3,timerFluxo=null;
 function comecarFluxo(){
   vidas=3;
   $('temaFluxo').textContent=TEMAS[sala?sequenciaDaSala('fluxo',TEMAS.length)[0]:Math.floor(Math.random()*TEMAS.length)];
-  $('vidasFluxo').textContent='❤️❤️❤️';
+  $('vidasFluxo').innerHTML=icoParty('heart').repeat(3);
   mostrar('fluxo');reiniciarTimerFluxo();
 }
 function reiniciarTimerFluxo(){
-  clearInterval(timerFluxo);if(!contraRelogio){$('tempoFluxo').textContent='🧘';return;}let resta=5;$('tempoFluxo').textContent=resta;
+  clearInterval(timerFluxo);if(!contraRelogio){$('tempoFluxo').textContent='—';return;}let resta=5;$('tempoFluxo').textContent=resta;
   timerFluxo=setInterval(()=>{resta--;$('tempoFluxo').textContent=Math.max(0,resta);
     if(resta<=2)bip(990);
     if(resta<=0)travarFluxo();},1000);
 }
 function travarFluxo(){
   vidas--;bip(220);
-  $('vidasFluxo').textContent='❤️'.repeat(Math.max(0,vidas))||'💀 Fim de jogo!';
+  $('vidasFluxo').innerHTML=vidas>0?icoParty('heart').repeat(vidas):icoParty('skull')+'Fim de jogo!';
   if(vidas<=0){clearInterval(timerFluxo);setTimeout(voltarParaSala,1600);}
   else reiniciarTimerFluxo();
 }
 $('passeiFluxo').onclick=()=>{bip(880);reiniciarTimerFluxo();};
 $('traveiFluxo').onclick=travarFluxo;
 const GENERICOS={
- quem:{icone:'mask',nome:'Quem Sou Eu?',desc:'Segure o celular na testa! O grupo vê quem você é e responde só sim ou não.',acao:'✅ Acertei!',itens:['Super-Homem','Papai Noel','Mickey','Shrek','Homem-Aranha','Cinderela','Batman','Bob Esponja','Harry Potter','Mulher-Maravilha','Sonic','Elsa','Hulk','Pikachu','Barbie','Mario','Moana','Thor','Branca de Neve','Goku','Peppa Pig','Capitão América','Minnie','Stitch','Wolverine','Ariel','Buzz Lightyear','Hermione','Pantera Negra','Patrulha Canina'],conta:'Perguntas'},
- mimica:{icone:'mao',nome:'Mímica Relâmpago',desc:'Imite sem falar nem fazer som. O grupo adivinha contra o relógio!',acao:'✅ Acertaram!',itens:['Escovar os dentes','Dirigir um carro','Pescar','Dançar balé','Comer espaguete','Andar de bicicleta','Tomar banho de chuva','Jogar futebol','Tocar bateria','Cortar cabelo','Nadar','Voar de avião','Plantar uma árvore','Jogar videogame','Fazer bolo','Passar roupa','Surfar','Jogar basquete','Tocar violão','Andar de skate','Fazer pipoca','Dirigir um ônibus','Jogar tênis','Escalar uma montanha','Andar a cavalo'],conta:'Acertos'},
- provavel:{icone:'aponta',nome:'Quem É Mais Provável?',desc:'Leia a pergunta e todos apontam pra alguém ao mesmo tempo. Quem receber mais votos perde... ou ganha!',acao:'➡️ Próxima',itens:['Quem é mais provável de esquecer o aniversário da mãe?','Quem dormiria numa festa?','Quem viraria milionário primeiro?','Quem choraria num filme de desenho?','Quem comeria a última fatia sem perguntar?','Quem se perderia no próprio bairro?','Quem falaria com plantas?','Quem dançaria na rua sem música?','Quem esqueceria onde estacionou?','Quem adotaria dez gatos?','Quem riria na hora errada?','Quem viraria meme?','Quem chegaria atrasado ao próprio casamento?','Quem ganharia um reality show?','Quem sobreviveria numa ilha deserta?','Quem pediria sobremesa antes do prato principal?','Quem falaria dormindo?','Quem viraria cantor famoso?','Quem esqueceria o celular em casa?','Quem comeria pimenta sem chorar?'],conta:'Rodadas'},
- artista:{icone:'palette',nome:'Artista Falso',desc:'Todos sabem a palavra, menos um artista falso. Cada um desenha um traço por vez no papel e o grupo descobre quem está blefando!',acao:'🗳️ Votar',itens:['Casa','Gato','Navio','Árvore','Bicicleta','Peixe','Castelo','Avião','Flor','Robô','Praia','Dragão'],conta:'Rodadas'},
- insider:{icone:'search',nome:'Insider',desc:'Um jogador sabe a palavra secreta e guia as perguntas sem se entregar. O grupo adivinha a palavra e depois descobre quem era o Insider!',acao:'🗳️ Votar',itens:['Chocolate','Futebol','Praia','Celular','Escola','Cachorro','Pizza','Avião','Música','Floresta','Relógio','Banana'],conta:'Rodadas'},
- impostor:{icone:'detetive',nome:'Impostor',desc:'Todos recebem a mesma palavra, menos um impostor com palavra parecida. Conversem e descubram quem blefa!',acao:'🗳️ Votar',itens:['Praia / Piscina','Café / Chá','Futebol / Futsal','Cinema / Teatro','Cachorro / Lobo','Pizza / Lasanha','Avião / Helicóptero','Escola / Faculdade','Neve / Gelo','Violão / Guitarra','Rei / Príncipe','Rio / Lago'],conta:'Rodadas'}
+ quem:{icone:'mask',nome:'Quem Sou Eu?',desc:'Segure o celular na testa! O grupo vê quem você é e responde só sim ou não.',acao:'Acertei!',itens:['Super-Homem','Papai Noel','Mickey','Shrek','Homem-Aranha','Cinderela','Batman','Bob Esponja','Harry Potter','Mulher-Maravilha','Sonic','Elsa','Hulk','Pikachu','Barbie','Mario','Moana','Thor','Branca de Neve','Goku','Peppa Pig','Capitão América','Minnie','Stitch','Wolverine','Ariel','Buzz Lightyear','Hermione','Pantera Negra','Patrulha Canina'],conta:'Perguntas'},
+ mimica:{icone:'mao',nome:'Mímica Relâmpago',desc:'Imite sem falar nem fazer som. O grupo adivinha contra o relógio!',acao:'Acertaram!',itens:['Escovar os dentes','Dirigir um carro','Pescar','Dançar balé','Comer espaguete','Andar de bicicleta','Tomar banho de chuva','Jogar futebol','Tocar bateria','Cortar cabelo','Nadar','Voar de avião','Plantar uma árvore','Jogar videogame','Fazer bolo','Passar roupa','Surfar','Jogar basquete','Tocar violão','Andar de skate','Fazer pipoca','Dirigir um ônibus','Jogar tênis','Escalar uma montanha','Andar a cavalo'],conta:'Acertos'},
+ provavel:{icone:'aponta',nome:'Quem É Mais Provável?',desc:'Leia a pergunta e todos apontam pra alguém ao mesmo tempo. Quem receber mais votos perde... ou ganha!',acao:'Próxima',itens:['Quem é mais provável de esquecer o aniversário da mãe?','Quem dormiria numa festa?','Quem viraria milionário primeiro?','Quem choraria num filme de desenho?','Quem comeria a última fatia sem perguntar?','Quem se perderia no próprio bairro?','Quem falaria com plantas?','Quem dançaria na rua sem música?','Quem esqueceria onde estacionou?','Quem adotaria dez gatos?','Quem riria na hora errada?','Quem viraria meme?','Quem chegaria atrasado ao próprio casamento?','Quem ganharia um reality show?','Quem sobreviveria numa ilha deserta?','Quem pediria sobremesa antes do prato principal?','Quem falaria dormindo?','Quem viraria cantor famoso?','Quem esqueceria o celular em casa?','Quem comeria pimenta sem chorar?'],conta:'Rodadas'},
+ artista:{icone:'palette',nome:'Artista Falso',desc:'Todos sabem a palavra, menos um artista falso. Cada um desenha um traço por vez no papel e o grupo descobre quem está blefando!',acao:'Votar',itens:['Casa','Gato','Navio','Árvore','Bicicleta','Peixe','Castelo','Avião','Flor','Robô','Praia','Dragão'],conta:'Rodadas'},
+ insider:{icone:'search',nome:'Insider',desc:'Um jogador sabe a palavra secreta e guia as perguntas sem se entregar. O grupo adivinha a palavra e depois descobre quem era o Insider!',acao:'Votar',itens:['Chocolate','Futebol','Praia','Celular','Escola','Cachorro','Pizza','Avião','Música','Floresta','Relógio','Banana'],conta:'Rodadas'},
+ impostor:{icone:'detetive',nome:'Impostor',desc:'Todos recebem a mesma palavra, menos um impostor com palavra parecida. Conversem e descubram quem blefa!',acao:'Votar',itens:['Praia / Piscina','Café / Chá','Futebol / Futsal','Cinema / Teatro','Cachorro / Lobo','Pizza / Lasanha','Avião / Helicóptero','Escola / Faculdade','Neve / Gelo','Violão / Guitarra','Rei / Príncipe','Rio / Lago'],conta:'Rodadas'}
 };
 
 const EXTRAS={
- rimas:{icone:'mic',nome:'Batalha de Rimas',desc:'A palavra aparece e cada um rima sem travar. Repetiu ou hesitou, saiu!',acao:'✅ Rimou!',conta:'Rimas',itens:['Coração','Festa','Praia','Amor','Futebol','Chocolate','Viagem','Amizade','Verão','Dança']},
- umapalavra:{icone:'peca',nome:'História em 1 Palavra',desc:'Cada jogador diz UMA palavra por vez e a história nasce. Quem quebrar o sentido perde vida!',acao:'✅ Próximo',conta:'Palavras',itens:['Era','uma','vez','um','dragão','que','adorava','pipoca','mas','tinha','medo','de']},
- descreva:{icone:'balaoCortado',nome:'Descreva Sem Falar',desc:'Descreva só com gestos e sons, sem palavras. O grupo adivinha!',acao:'✅ Acertaram!',conta:'Acertos',itens:['Elefante','Helicóptero','Escova de dentes','Pipoca estourando','Robô dançando','Gato tomando banho','Máquina de lavar','Tubarão','Palhaço','Foguete']},
- soletrando:{icone:'letras',nome:'Soletrando Maluco',desc:'Soletre a palavra de trás pra frente, sem errar. Errou, recomeça!',acao:'✅ Acertou!',conta:'Acertos',itens:['Borboleta','Chocolate','Arco-íris','Bicicleta','Elefante','Geladeira','Paralelepípedo','Otorrinolaringologista']},
- categoria:{icone:'pastas',nome:'Categoria Maluca',desc:'Fale itens da categoria um por vez, sem repetir. Travou, perdeu!',acao:'✅ Falou!',conta:'Itens',itens:['Frutas','Animais','Cidades do Brasil','Comidas de festa','Profissões','Filmes','Times de futebol','Coisas vermelhas','Instrumentos','Doces']},
- verdades:{icone:'scales',nome:'Duas Verdades e Uma Mentira',desc:'Cada um conta 3 frases sobre si: 2 verdades, 1 mentira. O grupo vota na mentira!',acao:'🗳️ Votar',conta:'Rodadas',itens:['Conte suas 3 frases!','Sua vez de blefar!','Capricha na mentira!']},
- eununca:{icone:'naovejo',nome:'Eu Nunca',desc:'Leia a frase: quem já fez, abaixa um dedo. Último com dedos vence!',acao:'➡️ Próxima',conta:'Rodadas',itens:['Eu nunca dormi numa festa','Eu nunca comi pizza no café da manhã','Eu nunca fingi estar no celular pra evitar alguém','Eu nunca cantei no chuveiro como se fosse show','Eu nunca esqueci o nome de alguém que acabei de conhecer','Eu nunca comi o último pedaço escondido','Eu nunca dancei sozinho em casa','Eu nunca mandei mensagem pra pessoa errada']},
- verdade:{icone:'dice',nome:'Verdade ou Desafio Leve',desc:'Escolha: responda a verdade ou cumpra o desafio leve. Sem vergonha!',acao:'✅ Cumpriu!',conta:'Rodadas',itens:['Verdade: qual seu maior mico?','Desafio: imite um animal por 10s','Verdade: o que você faria com 1 milhão?','Desafio: cante o refrão de uma música','Verdade: quem aqui você chamaria pra uma ilha deserta?','Desafio: fale com sotaque até a próxima rodada','Verdade: qual sua comida vergonha favorita?','Desafio: dance sem música por 15s']},
- mestremandou:{icone:'coroa',nome:'Mestre Mandou',desc:'Só obedeça se começar com Mestre mandou! Quem errar sai.',acao:'➡️ Próximo comando',conta:'Comandos',itens:['Mestre mandou pular','Mestre mandou bater palma','Girar','Mestre mandou sentar','Mestre mandou rir','Levantar a mão','Mestre mandou dançar','Mestre mandou congelar']},
- estatua:{icone:'estatua',nome:'Estátua Musical',desc:'Dance enquanto a música toca; quando parar, congele! Quem mexer sai.',acao:'🎵 Parou!',conta:'Rodadas',itens:['Dancem!','Mexendo!','Congelou?']},
- telefone:{icone:'celular',nome:'Telefone Sem Fio',desc:'Sussurre a frase no ouvido do próximo. O último fala em voz alta!',acao:'➡️ Próxima frase',conta:'Rodadas',itens:['O gato comeu o bolo de cenoura','A vovó dançou forró na feira','O foguete pousou no quintal','Três tigres tristes comeram trigo','A bicicleta do palhaço perdeu a roda']},
- som:{icone:'sound',nome:'Adivinhe o Som',desc:'Um jogador faz o som sem mostrar; o grupo adivinha o que é!',acao:'✅ Acertaram!',conta:'Acertos',itens:['Chuva','Motor de carro','Gato miando','Pipoca estourando','Sino','Cavalo galopando','Telefone tocando','Ondas do mar']},
- musica:{icone:'music',nome:'Qual é a Música?',desc:'Cante ou assobie só o refrão, sem falar o título. Quem adivinhar primeiro pontua!',acao:'✅ Acertaram!',conta:'Acertos',itens:['Parabéns pra você','Atirei o pau no gato','Ciranda cirandinha','Marcha soldado','O sapo não lava o pé','Borboletinha']},
- desenha:{icone:'lapis',nome:'Desenha e Adivinha',desc:'Desenhe no papel ou no celular sem escrever letras. O grupo chuta!',acao:'✅ Acertaram!',conta:'Acertos',itens:['Castelo','Tubarão','Bicicleta','Árvore de Natal','Robô','Praia','Dragão','Avião']},
- pose:{icone:'camera',nome:'Pose pra Foto',desc:'Todos fazem a pose ao mesmo tempo pra foto. A mais engraçada vence!',acao:'📸 Foto!',conta:'Fotos',itens:['Super-heróis','Estátuas','Careta máxima','Astros do rock','Pinguins','Zumbis dançando']},
- olhares:{icone:'eye',nome:'Duelo de Olhares',desc:'Dois jogadores se encaram sem rir nem piscar. Quem rir primeiro perde!',acao:'🏆 Venceu!',conta:'Duelos',itens:['Olho no olho!','Sem rir!','Quem pisca primeiro?']},
- quemdise:{icone:'balao',nome:'Quem Disse Isso?',desc:'Leia a frase famosa e o grupo adivinha quem disse. Vale blefar!',acao:'✅ Acertaram!',conta:'Acertos',itens:['Ser ou não ser, eis a questão','Eu tenho um sonho','Penso, logo existo','A imaginação é mais importante que o conhecimento']},
- mimidupla:{icone:'coop',nome:'Mímica em Dupla',desc:'Dois jogadores imitam juntos a cena. O grupo adivinha!',acao:'✅ Acertaram!',conta:'Acertos',itens:['Remando um barco','Dançando tango','Empurrando um carro','Jogando tênis','Carregando um piano','Pescando um peixe enorme']},
- relampago:{icone:'raio',nome:'Palavra Relâmpago',desc:'Diga uma palavra que comece com a última letra da anterior. Sem travar!',acao:'✅ Falou!',conta:'Palavras',itens:['Comece com: CASA','Comece com: PRAIA','Comece com: FESTA','Comece com: AMOR','Comece com: SOL']},
- adedanha:{icone:'papel',nome:'Adedanha',desc:'A letra sai e todos preenchem: nome, cidade, animal, comida, objeto e profissão. Quem terminar grita STOP! 10 pontos por resposta única, 5 se repetiu.',acao:'🛑 STOP!',conta:'Rodadas',itens:['Letra: A','Letra: B','Letra: C','Letra: D','Letra: F','Letra: G','Letra: L','Letra: M','Letra: P','Letra: R','Letra: S','Letra: T','Letra: V']},
- contagem:{icone:'hash',nome:'Contagem Coletiva',desc:'Contem até 20 em grupo, um número por pessoa, sem combinar. Falaram juntos? Recomeça!',acao:'🎉 Chegaram lá!',conta:'Vitórias',itens:['Contem até 20!','Agora até 30!','De trás pra frente, do 20 ao 1!']}
+ rimas:{icone:'mic',nome:'Batalha de Rimas',desc:'A palavra aparece e cada um rima sem travar. Repetiu ou hesitou, saiu!',acao:'Rimou!',conta:'Rimas',itens:['Coração','Festa','Praia','Amor','Futebol','Chocolate','Viagem','Amizade','Verão','Dança']},
+ umapalavra:{icone:'peca',nome:'História em 1 Palavra',desc:'Cada jogador diz UMA palavra por vez e a história nasce. Quem quebrar o sentido perde vida!',acao:'Próximo',conta:'Palavras',itens:['Era','uma','vez','um','dragão','que','adorava','pipoca','mas','tinha','medo','de']},
+ descreva:{icone:'balaoCortado',nome:'Descreva Sem Falar',desc:'Descreva só com gestos e sons, sem palavras. O grupo adivinha!',acao:'Acertaram!',conta:'Acertos',itens:['Elefante','Helicóptero','Escova de dentes','Pipoca estourando','Robô dançando','Gato tomando banho','Máquina de lavar','Tubarão','Palhaço','Foguete']},
+ soletrando:{icone:'letras',nome:'Soletrando Maluco',desc:'Soletre a palavra de trás pra frente, sem errar. Errou, recomeça!',acao:'Acertou!',conta:'Acertos',itens:['Borboleta','Chocolate','Arco-íris','Bicicleta','Elefante','Geladeira','Paralelepípedo','Otorrinolaringologista']},
+ categoria:{icone:'pastas',nome:'Categoria Maluca',desc:'Fale itens da categoria um por vez, sem repetir. Travou, perdeu!',acao:'Falou!',conta:'Itens',itens:['Frutas','Animais','Cidades do Brasil','Comidas de festa','Profissões','Filmes','Times de futebol','Coisas vermelhas','Instrumentos','Doces']},
+ verdades:{icone:'scales',nome:'Duas Verdades e Uma Mentira',desc:'Cada um conta 3 frases sobre si: 2 verdades, 1 mentira. O grupo vota na mentira!',acao:'Votar',conta:'Rodadas',itens:['Conte suas 3 frases!','Sua vez de blefar!','Capricha na mentira!']},
+ eununca:{icone:'naovejo',nome:'Eu Nunca',desc:'Leia a frase: quem já fez, abaixa um dedo. Último com dedos vence!',acao:'Próxima',conta:'Rodadas',itens:['Eu nunca dormi numa festa','Eu nunca comi pizza no café da manhã','Eu nunca fingi estar no celular pra evitar alguém','Eu nunca cantei no chuveiro como se fosse show','Eu nunca esqueci o nome de alguém que acabei de conhecer','Eu nunca comi o último pedaço escondido','Eu nunca dancei sozinho em casa','Eu nunca mandei mensagem pra pessoa errada']},
+ verdade:{icone:'dice',nome:'Verdade ou Desafio Leve',desc:'Escolha: responda a verdade ou cumpra o desafio leve. Sem vergonha!',acao:'Cumpriu!',conta:'Rodadas',itens:['Verdade: qual seu maior mico?','Desafio: imite um animal por 10s','Verdade: o que você faria com 1 milhão?','Desafio: cante o refrão de uma música','Verdade: quem aqui você chamaria pra uma ilha deserta?','Desafio: fale com sotaque até a próxima rodada','Verdade: qual sua comida vergonha favorita?','Desafio: dance sem música por 15s']},
+ mestremandou:{icone:'coroa',nome:'Mestre Mandou',desc:'Só obedeça se começar com Mestre mandou! Quem errar sai.',acao:'Próximo comando',conta:'Comandos',itens:['Mestre mandou pular','Mestre mandou bater palma','Girar','Mestre mandou sentar','Mestre mandou rir','Levantar a mão','Mestre mandou dançar','Mestre mandou congelar']},
+ estatua:{icone:'estatua',nome:'Estátua Musical',desc:'Dance enquanto a música toca; quando parar, congele! Quem mexer sai.',acao:'Parou!',conta:'Rodadas',itens:['Dancem!','Mexendo!','Congelou?']},
+ telefone:{icone:'celular',nome:'Telefone Sem Fio',desc:'Sussurre a frase no ouvido do próximo. O último fala em voz alta!',acao:'Próxima frase',conta:'Rodadas',itens:['O gato comeu o bolo de cenoura','A vovó dançou forró na feira','O foguete pousou no quintal','Três tigres tristes comeram trigo','A bicicleta do palhaço perdeu a roda']},
+ som:{icone:'sound',nome:'Adivinhe o Som',desc:'Um jogador faz o som sem mostrar; o grupo adivinha o que é!',acao:'Acertaram!',conta:'Acertos',itens:['Chuva','Motor de carro','Gato miando','Pipoca estourando','Sino','Cavalo galopando','Telefone tocando','Ondas do mar']},
+ musica:{icone:'music',nome:'Qual é a Música?',desc:'Cante ou assobie só o refrão, sem falar o título. Quem adivinhar primeiro pontua!',acao:'Acertaram!',conta:'Acertos',itens:['Parabéns pra você','Atirei o pau no gato','Ciranda cirandinha','Marcha soldado','O sapo não lava o pé','Borboletinha']},
+ desenha:{icone:'lapis',nome:'Desenha e Adivinha',desc:'Desenhe no papel ou no celular sem escrever letras. O grupo chuta!',acao:'Acertaram!',conta:'Acertos',itens:['Castelo','Tubarão','Bicicleta','Árvore de Natal','Robô','Praia','Dragão','Avião']},
+ pose:{icone:'camera',nome:'Pose pra Foto',desc:'Todos fazem a pose ao mesmo tempo pra foto. A mais engraçada vence!',acao:'Foto!',conta:'Fotos',itens:['Super-heróis','Estátuas','Careta máxima','Astros do rock','Pinguins','Zumbis dançando']},
+ olhares:{icone:'eye',nome:'Duelo de Olhares',desc:'Dois jogadores se encaram sem rir nem piscar. Quem rir primeiro perde!',acao:'Venceu!',conta:'Duelos',itens:['Olho no olho!','Sem rir!','Quem pisca primeiro?']},
+ quemdise:{icone:'balao',nome:'Quem Disse Isso?',desc:'Leia a frase famosa e o grupo adivinha quem disse. Vale blefar!',acao:'Acertaram!',conta:'Acertos',itens:['Ser ou não ser, eis a questão','Eu tenho um sonho','Penso, logo existo','A imaginação é mais importante que o conhecimento']},
+ mimidupla:{icone:'coop',nome:'Mímica em Dupla',desc:'Dois jogadores imitam juntos a cena. O grupo adivinha!',acao:'Acertaram!',conta:'Acertos',itens:['Remando um barco','Dançando tango','Empurrando um carro','Jogando tênis','Carregando um piano','Pescando um peixe enorme']},
+ relampago:{icone:'raio',nome:'Palavra Relâmpago',desc:'Diga uma palavra que comece com a última letra da anterior. Sem travar!',acao:'Falou!',conta:'Palavras',itens:['Comece com: CASA','Comece com: PRAIA','Comece com: FESTA','Comece com: AMOR','Comece com: SOL']},
+ adedanha:{icone:'papel',nome:'Adedanha',desc:'A letra sai e todos preenchem: nome, cidade, animal, comida, objeto e profissão. Quem terminar grita STOP! 10 pontos por resposta única, 5 se repetiu.',acao:'STOP!',conta:'Rodadas',itens:['Letra: A','Letra: B','Letra: C','Letra: D','Letra: F','Letra: G','Letra: L','Letra: M','Letra: P','Letra: R','Letra: S','Letra: T','Letra: V']},
+ contagem:{icone:'hash',nome:'Contagem Coletiva',desc:'Contem até 20 em grupo, um número por pessoa, sem combinar. Falaram juntos? Recomeça!',acao:'Chegaram lá!',conta:'Vitórias',itens:['Contem até 20!','Agora até 30!','De trás pra frente, do 20 ao 1!']}
 };
 Object.assign(GENERICOS,EXTRAS);
 
 
 const EXTRAS2={
- forca:{icone:'forca',nome:'Forca',desc:'Adivinhem a palavra letra por letra antes de completar o boneco!',acao:'✅ Acertaram!',conta:'Acertos',itens:['BORBOLETA','CHOCOLATE','BICICLETA','ELEFANTE','GELADEIRA','PIRATA','CASTELO','FOGUETE','TARTARUGA','ARCO-ÍRIS','DINOSSAURO','BIBLIOTECA','CHURRASCO','VIOLÃO','MONTANHA','OCEANO','FANTASMA','ROBÔ','SORVETE','CANGURU']},
- quiz:{icone:'lampada',nome:'Quiz Relâmpago',desc:'Pergunta rápida, quem gritar a resposta certa primeiro pontua!',acao:'✅ Acertou!',conta:'Acertos',itens:['Quantos lados tem um hexágono? (6)','Qual o maior planeta? (Júpiter)','Quantos minutos tem 2 horas? (120)','Qual a capital da França? (Paris)','Quantos jogadores tem um time de futebol em campo? (11)','Qual o animal mais rápido em terra? (Guepardo)','Quantas cores tem o arco-íris? (7)','Qual o maior oceano? (Pacífico)']},
- bandeira:{icone:'bandeira',nome:'Adivinhe a Bandeira',desc:'Um jogador descreve a bandeira sem dizer o país. O grupo adivinha!',acao:'✅ Acertaram!',conta:'Acertos',itens:['Brasil','Japão','Canadá','Itália','Argentina','França','Alemanha','Portugal']},
- emoji:{icone:'rosto',nome:'Filme em Emojis',desc:'Descreva o filme só com emojis no celular. O grupo adivinha!',acao:'✅ Acertaram!',conta:'Acertos',itens:['🦁👑 Rei Leão','🚢🧊 Titanic','🕷️🧑 Homem-Aranha','🧙⚡ Harry Potter','🦖🏝️ Jurassic Park','👽🚲 E.T.','❄️👸 Frozen','🏴‍☠️🚢 Piratas do Caribe','🐠🔍 Procurando Nemo','🤠🚀 Toy Story','🦇🌃 Batman','🍫🏭 Fantástica Fábrica de Chocolate','👻🚫 Caça-Fantasmas','🐼🥋 Kung Fu Panda']},
- palavraoculta:{icone:'esp-fantasmas',nome:'Palavra Oculta',desc:'Esconda a palavra na conversa sem ninguém perceber. Se desconfiarem, perdeu!',acao:'🎉 Ninguém percebeu!',conta:'Vitórias',itens:['Abacaxi','Astronauta','Pipoca','Dinossauro','Guarda-chuva','Chocolate','Foguete','Sereia']},
- simnao:{icone:'semaforo',nome:'Sim ou Não',desc:'Responda às perguntas sem falar sim nem não. Escapou, perdeu!',acao:'✅ Sobreviveu!',conta:'Rodadas',itens:['Você gosta de pizza?','Você já viajou de avião?','Seu nome começa com vogal?','Você está usando celular?','Hoje é fim de semana?','Você sabe nadar?']},
- memoria:{icone:'cartas',nome:'Jogo da Memória Falado',desc:'Fui à feira e comprei... cada um repete a lista e adiciona um item!',acao:'✅ Lembrou!',conta:'Itens',itens:['Fui à feira e comprei maçã','Fui à praia e levei protetor','Fui ao zoológico e vi leão','Fui à festa e comi bolo']},
- ritmo:{icone:'tambor',nome:'Ritmo e Palma',desc:'Repita o ritmo de palmas cada vez mais rápido. Errou, saiu!',acao:'✅ Acertou!',conta:'Ritmos',itens:['Palma-palma-pausa-palma','Palma-pé-palma-pé','Duas palmas, estalo, palma','Palma rápida x4, pausa']},
- espelho:{icone:'espelho',nome:'Espelho Humano',desc:'Um faz movimentos lentos, o outro copia como espelho. Quem rir perde!',acao:'🏆 Venceu!',conta:'Duelos',itens:['Movimentos lentos!','Careta espelhada!','Dança do espelho!']},
- sombra:{icone:'silhueta',nome:'Sombra',desc:'Siga o líder copiando tudo sem ele perceber quem está atrasado!',acao:'✅ Copiou!',conta:'Rodadas',itens:['Ande como robô','Pule num pé só','Dance devagar','Imite um pinguim']},
- trava:{icone:'boca',nome:'Trava-Língua',desc:'Repita o trava-língua 3 vezes rápido sem enrolar!',acao:'✅ Conseguiu!',conta:'Acertos',itens:['Três pratos de trigo para três tigres tristes','O rato roeu a roupa do rei de Roma','A aranha arranha a rã','Casa suja, chão sujo','O peito do pé de Pedro é preto']},
- sinomimo:{icone:'troca',nome:'Sinônimo Relâmpago',desc:'Diga um sinônimo da palavra em 5 segundos. Sem repetir!',acao:'✅ Falou!',conta:'Acertos',itens:['Feliz','Rápido','Bonito','Grande','Inteligente','Cansado','Bravo','Silencioso']},
- antonimo:{icone:'inverso',nome:'Antônimo Relâmpago',desc:'Diga o contrário da palavra em 5 segundos!',acao:'✅ Falou!',conta:'Acertos',itens:['Alto','Quente','Cheio','Rápido','Claro','Perto','Forte','Novo']},
- numero:{icone:'alvo',nome:'Adivinhe o Número',desc:'Pensei num número de 1 a 100. Perguntas de maior ou menor até acertar!',acao:'🎉 Acertaram!',conta:'Vitórias',itens:['Número pensado! Perguntem!','Novo número! Valendo!']},
- animal:{icone:'pata',nome:'Que Animal Sou?',desc:'Imite o animal só com som e gesto. O grupo adivinha!',acao:'✅ Acertaram!',conta:'Acertos',itens:['Elefante','Macaco','Pinguim','Canguru','Coruja','Tubarão','Cavalo','Sapo']},
- profissao:{icone:'capacete',nome:'Que Profissão É?',desc:'Imite a profissão sem falar. O grupo adivinha!',acao:'✅ Acertaram!',conta:'Acertos',itens:['Dentista','Bombeiro','Professor','Cozinheiro','Piloto','Médico','Pescador','Palhaço']},
- lugar:{icone:'pin',nome:'Onde Estou?',desc:'Descreva o lugar sem dizer o nome. O grupo adivinha!',acao:'✅ Acertaram!',conta:'Acertos',itens:['Praia','Cinema','Escola','Hospital','Aeroporto','Fazenda','Biblioteca','Estádio']},
- objeto:{icone:'presente',nome:'Que Objeto É?',desc:'Descreva o objeto sem dizer o nome nem pra que serve diretamente!',acao:'✅ Acertaram!',conta:'Acertos',itens:['Guarda-chuva','Relógio','Espelho','Tesoura','Chave','Óculos','Mochila','Vela']}
+ forca:{icone:'forca',nome:'Forca',desc:'Adivinhem a palavra letra por letra antes de completar o boneco!',acao:'Acertaram!',conta:'Acertos',itens:['BORBOLETA','CHOCOLATE','BICICLETA','ELEFANTE','GELADEIRA','PIRATA','CASTELO','FOGUETE','TARTARUGA','ARCO-ÍRIS','DINOSSAURO','BIBLIOTECA','CHURRASCO','VIOLÃO','MONTANHA','OCEANO','FANTASMA','ROBÔ','SORVETE','CANGURU']},
+ quiz:{icone:'lampada',nome:'Quiz Relâmpago',desc:'Pergunta rápida, quem gritar a resposta certa primeiro pontua!',acao:'Acertou!',conta:'Acertos',itens:['Quantos lados tem um hexágono? (6)','Qual o maior planeta? (Júpiter)','Quantos minutos tem 2 horas? (120)','Qual a capital da França? (Paris)','Quantos jogadores tem um time de futebol em campo? (11)','Qual o animal mais rápido em terra? (Guepardo)','Quantas cores tem o arco-íris? (7)','Qual o maior oceano? (Pacífico)']},
+ bandeira:{icone:'bandeira',nome:'Adivinhe a Bandeira',desc:'Um jogador descreve a bandeira sem dizer o país. O grupo adivinha!',acao:'Acertaram!',conta:'Acertos',itens:['Brasil','Japão','Canadá','Itália','Argentina','França','Alemanha','Portugal']},
+ emoji:{icone:'rosto',nome:'Filme em Pistas',desc:'Leia as pistas em palavras e o grupo adivinha o filme!',acao:'Acertaram!',conta:'Acertos',itens:['Leão + coroa — Rei Leão','Navio + gelo — Titanic','Aranha + homem — Homem-Aranha','Bruxo + raio — Harry Potter','Dinossauro + ilha — Jurassic Park','Alienígena + bicicleta — E.T.','Neve + princesa — Frozen','Pirata + navio — Piratas do Caribe','Peixe + lupa — Procurando Nemo','Cowboy + foguete — Toy Story','Morcego + noite — Batman','Chocolate + fábrica — Fantástica Fábrica de Chocolate','Fantasma + proibido — Caça-Fantasmas','Panda + luta — Kung Fu Panda']},
+ palavraoculta:{icone:'esp-fantasmas',nome:'Palavra Oculta',desc:'Esconda a palavra na conversa sem ninguém perceber. Se desconfiarem, perdeu!',acao:'Ninguém percebeu!',conta:'Vitórias',itens:['Abacaxi','Astronauta','Pipoca','Dinossauro','Guarda-chuva','Chocolate','Foguete','Sereia']},
+ simnao:{icone:'semaforo',nome:'Sim ou Não',desc:'Responda às perguntas sem falar sim nem não. Escapou, perdeu!',acao:'Sobreviveu!',conta:'Rodadas',itens:['Você gosta de pizza?','Você já viajou de avião?','Seu nome começa com vogal?','Você está usando celular?','Hoje é fim de semana?','Você sabe nadar?']},
+ memoria:{icone:'cartas',nome:'Jogo da Memória Falado',desc:'Fui à feira e comprei... cada um repete a lista e adiciona um item!',acao:'Lembrou!',conta:'Itens',itens:['Fui à feira e comprei maçã','Fui à praia e levei protetor','Fui ao zoológico e vi leão','Fui à festa e comi bolo']},
+ ritmo:{icone:'tambor',nome:'Ritmo e Palma',desc:'Repita o ritmo de palmas cada vez mais rápido. Errou, saiu!',acao:'Acertou!',conta:'Ritmos',itens:['Palma-palma-pausa-palma','Palma-pé-palma-pé','Duas palmas, estalo, palma','Palma rápida x4, pausa']},
+ espelho:{icone:'espelho',nome:'Espelho Humano',desc:'Um faz movimentos lentos, o outro copia como espelho. Quem rir perde!',acao:'Venceu!',conta:'Duelos',itens:['Movimentos lentos!','Careta espelhada!','Dança do espelho!']},
+ sombra:{icone:'silhueta',nome:'Sombra',desc:'Siga o líder copiando tudo sem ele perceber quem está atrasado!',acao:'Copiou!',conta:'Rodadas',itens:['Ande como robô','Pule num pé só','Dance devagar','Imite um pinguim']},
+ trava:{icone:'boca',nome:'Trava-Língua',desc:'Repita o trava-língua 3 vezes rápido sem enrolar!',acao:'Conseguiu!',conta:'Acertos',itens:['Três pratos de trigo para três tigres tristes','O rato roeu a roupa do rei de Roma','A aranha arranha a rã','Casa suja, chão sujo','O peito do pé de Pedro é preto']},
+ sinomimo:{icone:'troca',nome:'Sinônimo Relâmpago',desc:'Diga um sinônimo da palavra em 5 segundos. Sem repetir!',acao:'Falou!',conta:'Acertos',itens:['Feliz','Rápido','Bonito','Grande','Inteligente','Cansado','Bravo','Silencioso']},
+ antonimo:{icone:'inverso',nome:'Antônimo Relâmpago',desc:'Diga o contrário da palavra em 5 segundos!',acao:'Falou!',conta:'Acertos',itens:['Alto','Quente','Cheio','Rápido','Claro','Perto','Forte','Novo']},
+ numero:{icone:'alvo',nome:'Adivinhe o Número',desc:'Pensei num número de 1 a 100. Perguntas de maior ou menor até acertar!',acao:'Acertaram!',conta:'Vitórias',itens:['Número pensado! Perguntem!','Novo número! Valendo!']},
+ animal:{icone:'pata',nome:'Que Animal Sou?',desc:'Imite o animal só com som e gesto. O grupo adivinha!',acao:'Acertaram!',conta:'Acertos',itens:['Elefante','Macaco','Pinguim','Canguru','Coruja','Tubarão','Cavalo','Sapo']},
+ profissao:{icone:'capacete',nome:'Que Profissão É?',desc:'Imite a profissão sem falar. O grupo adivinha!',acao:'Acertaram!',conta:'Acertos',itens:['Dentista','Bombeiro','Professor','Cozinheiro','Piloto','Médico','Pescador','Palhaço']},
+ lugar:{icone:'pin',nome:'Onde Estou?',desc:'Descreva o lugar sem dizer o nome. O grupo adivinha!',acao:'Acertaram!',conta:'Acertos',itens:['Praia','Cinema','Escola','Hospital','Aeroporto','Fazenda','Biblioteca','Estádio']},
+ objeto:{icone:'presente',nome:'Que Objeto É?',desc:'Descreva o objeto sem dizer o nome nem pra que serve diretamente!',acao:'Acertaram!',conta:'Acertos',itens:['Guarda-chuva','Relógio','Espelho','Tesoura','Chave','Óculos','Mochila','Vela']}
 };
 Object.assign(GENERICOS,EXTRAS2);
 
@@ -583,23 +591,23 @@ function montarQuiz(item){
   const m=item.match(/^(.*)\s*\(([^)]+)\)\s*$/);
   if(!m)return;
   $('genPalavra').textContent=m[1];
-  const b=document.createElement('button');b.className='sec';b.textContent='👀 Revelar resposta';
-  b.onclick=()=>{b.textContent='✅ '+m[2];b.disabled=true;bip(880);};
+  const b=document.createElement('button');b.className='sec';b.innerHTML=icoParty('eye')+'Revelar resposta';
+  b.onclick=()=>{b.innerHTML=icoParty('check')+escapar(m[2]);b.disabled=true;bip(880);};
   $('genModulo').appendChild(b);
 }
 function montarForca(palavra){
   const letras=[...palavra],usadas=new Set();let erros=0;
   modEstado={tipo:'forca',palavra,erros:0};
-  const boneco=document.createElement('div');boneco.style.fontSize='44px';
+  const boneco=document.createElement('div');boneco.className='icoForca';boneco.style.fontSize='30px';boneco.style.fontWeight='900';
   const teclado=document.createElement('div');
   const aviso=document.createElement('p');aviso.style.fontWeight='800';
-  const caras=['😀','😐','😟','😨','😱','💀','☠️'];
+  const caras=['rosto','rosto','naovejo','naovejo','skull','skull','skull']; /* U6 boneco com icone desenhado */
   function desenhar(){
     $('genPalavra').textContent=letras.map(l=>l===' '||l==='-'?' ':usadas.has(semAcento(l))?l:'_').join(' ');
-    boneco.textContent=caras[Math.min(erros,6)]+' '+'❌'.repeat(erros);
+    boneco.innerHTML=icoParty(caras[Math.min(erros,6)])+' '+'X '.repeat(erros);
     const venceu=letras.every(l=>l===' '||l==='-'||usadas.has(semAcento(l)));
-    if(venceu){aviso.textContent='🎉 Vocês salvaram o boneco!';confete();}
-    else if(erros>=6){aviso.textContent='☠️ Era: '+palavra;bip(220);}
+    if(venceu){aviso.innerHTML=icoParty('trophy')+'Vocês salvaram o boneco!';confete();}
+    else if(erros>=6){aviso.innerHTML=icoParty('skull')+'Era: '+escapar(palavra);bip(220);}
     modEstado.erros=erros;modEstado.venceu=venceu;
   }
   for(const letra of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){
@@ -620,12 +628,12 @@ function montarAdedanha(item){
     rotulo.appendChild(inp);$('genModulo').appendChild(rotulo);return inp;
   });
   const resultado=document.createElement('p');resultado.style.fontWeight='800';
-  const stop=document.createElement('button');stop.className='principal';stop.textContent='🛑 STOP! Conferir pontos';
+  const stop=document.createElement('button');stop.className='principal';stop.innerHTML=icoParty('proibido')+'STOP! Conferir pontos';
   stop.onclick=()=>{
     let pontos=0;const detalhes=[];
     campos.forEach((inp,i)=>{const v=inp.value.trim();const vale=v.length>1&&semAcento(v).startsWith(letra);
-      if(vale)pontos+=10;detalhes.push(categorias[i]+': '+(vale?'✅ +10':'❌ 0'));inp.disabled=true;});
-    resultado.innerHTML=detalhes.join(' · ')+'<br>🏆 Total: '+pontos+' pontos (resposta repetida com amigo vale 5 — confiram juntos!)';
+      if(vale)pontos+=10;detalhes.push(categorias[i]+': '+(vale?'+10':'0'));inp.disabled=true;});
+    resultado.innerHTML=detalhes.join(' · ')+'<br>'+icoParty('trophy')+'Total: '+pontos+' pontos (resposta repetida com amigo vale 5 — confiram juntos!)';
     modEstado={tipo:'adedanha',pontos};stop.disabled=true;if(pontos>=40)confete();bip(990);
   };
   $('genModulo').append(stop,resultado);
@@ -640,9 +648,9 @@ function montarDesenho(){
   tela.onpointermove=e=>{if(!desenhando)return;const[x,y]=pos(e);ctx.lineTo(x,y);ctx.stroke();};
   tela.onpointerup=tela.onpointercancel=()=>{desenhando=false;};
   const barra=document.createElement('p');
-  const btnCor=document.createElement('button');btnCor.className='sec';btnCor.textContent='🎨 Trocar cor';
+  const btnCor=document.createElement('button');btnCor.className='sec';btnCor.innerHTML=icoParty('palette')+'Trocar cor';
   btnCor.onclick=()=>{cor=(cor+1)%cores.length;ctx.strokeStyle=cores[cor];bip(660);};
-  const btnLimpar=document.createElement('button');btnLimpar.className='sec';btnLimpar.textContent='🧽 Limpar';
+  const btnLimpar=document.createElement('button');btnLimpar.className='sec';btnLimpar.innerHTML=icoParty('back')+'Limpar';
   btnLimpar.onclick=()=>ctx.clearRect(0,0,320,300);
   barra.append(btnCor,btnLimpar);
   $('genModulo').append(tela,barra);
@@ -650,44 +658,44 @@ function montarDesenho(){
 }
 function montarSegredo(item){
   const id=jogoEscolhido;
-  $('genPalavra').textContent='🙈 Segredo no celular';
+  $('genPalavra').textContent='Segredo no celular';
   let jogadores=4;
   const caixa=document.createElement('div');caixa.className='segredoCaixa';
   const texto=document.createElement('p');texto.style.fontSize='19px';texto.style.fontWeight='800';
   const botoes=document.createElement('p');
   caixa.append(texto,botoes);$('genModulo').appendChild(caixa);
-  function botao(rotulo,fn,principal){const b=document.createElement('button');b.className=principal?'principal':'sec';b.textContent=rotulo;b.onclick=fn;botoes.appendChild(b);return b;}
+  function botao(rotulo,fn,principal){const b=document.createElement('button');b.className=principal?'principal':'sec';b.innerHTML=rotulo;b.onclick=fn;botoes.appendChild(b);return b;}
   function inicio(){
     texto.textContent='Passa-e-joga: quantos jogadores? ('+jogadores+')';botoes.innerHTML='';
-    botao('➖',()=>{jogadores=Math.max(3,jogadores-1);inicio();});
-    botao('➕',()=>{jogadores=Math.min(10,jogadores+1);inicio();});
-    botao('▶ Começar segredos',comecar,true);
+    botao('−',()=>{jogadores=Math.max(3,jogadores-1);inicio();});
+    botao('+',()=>{jogadores=Math.min(10,jogadores+1);inicio();});
+    botao(icoParty('play')+'Começar segredos',comecar,true);
   }
   function papelDe(i,especial){
     const partes=item.split('/').map(s=>s.trim());
-    if(id==='impostor')return i===especial?'🕵️ Você é o IMPOSTOR! Sua palavra é: '+partes[1]+'. Blefe sem se entregar!':'Sua palavra é: '+partes[0]+'. Um de vocês tem outra palavra...';
-    if(id==='insider')return i===especial?'🔍 Você é o INSIDER! A palavra é: '+item+'. Guie as perguntas sem se entregar!':'Adivinhem a palavra com perguntas de sim/não. Um de vocês já sabe a resposta...';
-    if(id==='artista')return i===especial?'🎨 Você é o ARTISTA FALSO! Você NÃO sabe a palavra. Desenhe um traço por vez e blefe!':'A palavra é: '+item+'. Cada um desenha um traço por vez no papel.';
-    return i===especial?'🫥 Sua missão secreta: esconda a palavra "'+item+'" na conversa sem ninguém perceber!':'Conversem normalmente... alguém tem uma palavra escondida na conversa!';
+    if(id==='impostor')return i===especial?'Você é o IMPOSTOR! Sua palavra é: '+partes[1]+'. Blefe sem se entregar!':'Sua palavra é: '+partes[0]+'. Um de vocês tem outra palavra...';
+    if(id==='insider')return i===especial?'Você é o INSIDER! A palavra é: '+item+'. Guie as perguntas sem se entregar!':'Adivinhem a palavra com perguntas de sim/não. Um de vocês já sabe a resposta...';
+    if(id==='artista')return i===especial?'Você é o ARTISTA FALSO! Você NÃO sabe a palavra. Desenhe um traço por vez e blefe!':'A palavra é: '+item+'. Cada um desenha um traço por vez no papel.';
+    return i===especial?'Sua missão secreta: esconda a palavra "'+item+'" na conversa sem ninguém perceber!':'Conversem normalmente... alguém tem uma palavra escondida na conversa!';
   }
   function comecar(){
     const especial=Math.floor(Math.random()*jogadores);let vez=0;
     modEstado={tipo:'segredo',jogadores,especial};
     function passar(){
       if(vez>=jogadores)return votar(especial);
-      texto.textContent='📱 Passe o celular pro Jogador '+(vez+1)+' (ninguém mais olhando!)';botoes.innerHTML='';
-      botao('👀 Sou o Jogador '+(vez+1)+', mostrar meu segredo',()=>{
+      texto.textContent='Passe o celular pro Jogador '+(vez+1)+' (ninguém mais olhando!)';botoes.innerHTML='';
+      botao(icoParty('eye')+'Sou o Jogador '+(vez+1)+', mostrar meu segredo',()=>{
         texto.textContent=papelDe(vez,especial);botoes.innerHTML='';
-        botao('🙈 Esconder e passar',()=>{vez++;passar();},true);
+        botao(icoParty('naovejo')+'Esconder e passar',()=>{vez++;passar();},true);
       },true);
     }
     function votar(especial){
-      texto.textContent=id==='palavraoculta'?'🗳️ Quem estava escondendo a palavra?':'🗳️ Conversem, depois votem: quem é o '+(id==='impostor'?'impostor':id==='insider'?'Insider':'artista falso')+'?';
+      texto.textContent=id==='palavraoculta'?'Quem estava escondendo a palavra?':'Conversem, depois votem: quem é o '+(id==='impostor'?'impostor':id==='insider'?'Insider':'artista falso')+'?';
       botoes.innerHTML='';
       for(let i=0;i<jogadores;i++)botao('Jogador '+(i+1),()=>{
         const acertou=i===especial;
-        texto.textContent=(acertou?'🎉 Acertaram! ':'😱 Erraram! ')+'Era o Jogador '+(especial+1)+'.';
-        botoes.innerHTML='';botao('↻ Jogar de novo',inicio,true);
+        texto.textContent=(acertou?'Acertaram! ':'Erraram! ')+'Era o Jogador '+(especial+1)+'.';
+        botoes.innerHTML='';botao(icoParty('rotate')+'Jogar de novo',inicio,true);
         if(acertou)confete();bip(acertou?990:220);
       });
     }
@@ -698,7 +706,7 @@ function montarSegredo(item){
 
 let genIndice=0,genConta=0,genOrdem=[],genPos=0,genVolta=0,genTimer=null;
 let dedosRestam=5;
-function mostrarDedos(){$('dedos').textContent=jogoEscolhido==='eununca'?'🖐️'.repeat(Math.max(0,dedosRestam))+(dedosRestam<=0?' 💀 Você saiu!':''):'';}
+function mostrarDedos(){$('dedos').innerHTML=jogoEscolhido==='eununca'?icoParty('mao').repeat(Math.max(0,dedosRestam))+(dedosRestam<=0?icoParty('skull')+'Você saiu!':''):'';}
 function comecarGenerico(){
   dedosRestam=5;
   const g=GENERICOS[jogoEscolhido];
@@ -707,7 +715,7 @@ function comecarGenerico(){
   $('genIcone').innerHTML=icoParty(g.icone); /* U5 */
   $('genPalavra').textContent=g.itens[genIndice];
   $('genTexto').textContent=g.desc;
-  $('genAcao').textContent=g.acao;
+  $('genAcao').innerHTML=icoParty('check')+escapar(g.acao); /* U6 */
   $('genContador').textContent=g.conta+': 0 · carta 1 da sala';mostrarDedos();montarModulo();
   clearInterval(genTimer);
   if(contraRelogio){
@@ -715,7 +723,7 @@ function comecarGenerico(){
     genTimer=setInterval(()=>{restaGen--;$('genTempo').textContent=Math.max(0,restaGen);
       if(restaGen<=5)bip(990);
       if(restaGen<=0){clearInterval(genTimer);bip(220);confete();}},1000);
-  }else $('genTempo').textContent='🧘';
+  }else $('genTempo').textContent='—';
   mostrar('generico');
 }
 function proximoGenerico(contar){
@@ -730,23 +738,23 @@ function proximoGenerico(contar){
 $('genAcao').onclick=()=>proximoGenerico(true);
 $('genPular').onclick=()=>proximoGenerico(false);
 let iaLigada=false,iaPontos=0;
-const IA_FALAS=['🤖 Zeca IA: acertei essa!','🤖 Zeca IA: quase! Minha vez de novo.','🤖 Zeca IA: boa! Você é rápido.','🤖 Zeca IA: hmm, essa foi difícil.','🤖 Zeca IA: ponto pra mim!','🤖 Zeca IA: vamos, próxima!','🦉 Lina IA: eu também quero!','🦉 Lina IA: essa eu sabia!'];
-$('iaBtn').onclick=()=>{iaLigada=!iaLigada;$('iaBtn').textContent=iaLigada?'🤖 IA ligada (toque pra desligar)':'🤖 IA joga comigo';$('iaFala').textContent=iaLigada?'🤖 Zeca IA entrou! Joga que eu acompanho e pontuo.':'';};
+const IA_FALAS=['Zeca IA: acertei essa!','Zeca IA: quase! Minha vez de novo.','Zeca IA: boa! Você é rápido.','Zeca IA: hmm, essa foi difícil.','Zeca IA: ponto pra mim!','Zeca IA: vamos, próxima!','Lina IA: eu também quero!','Lina IA: essa eu sabia!'];
+$('iaBtn').onclick=()=>{iaLigada=!iaLigada;$('iaBtn').innerHTML=icoParty('spark')+(iaLigada?'IA ligada (toque pra desligar)':'IA joga comigo');$('iaFala').textContent=iaLigada?'Zeca IA entrou! Joga que eu acompanho e pontuo.':'';};
 setInterval(()=>{if(iaLigada&&!$('generico').classList.contains('oculto')&&Math.random()<(iaPontos>genConta?0.35:0.65)){iaPontos++;$('iaFala').textContent=IA_FALAS[Math.floor(Math.random()*IA_FALAS.length)]+' (IA: '+iaPontos+' pts)';bip(660);}},6000);
 const TEMAS_ITO=['Coisas gostosas de comer','Coisas assustadoras','Tamanhos de animais','Coisas quentes','Filmes bons','Coisas barulhentas','Lugares pra viajar','Coisas pesadas','Superpoderes úteis','Coisas fofas','Cheiros bons','Coisas rápidas','Comidas de festa','Animais fofos','Coisas que dão medo','Profissões legais','Lugares bonitos','Coisas caras','Brinquedos','Coisas geladas','Músicas animadas','Coisas úteis em casa'];
 let meuNumero=0,meuNumero2=0,itoDesafio=false;
 function comecarIto(){
   $('temaIto').textContent=TEMAS_ITO[sala?sequenciaDaSala('ito',TEMAS_ITO.length)[0]:Math.floor(Math.random()*TEMAS_ITO.length)];
   meuNumero=1+Math.floor(Math.random()*100);meuNumero2=1+Math.floor(Math.random()*100);
-  $('numeroIto').textContent='🙈';
+  $('numeroIto').textContent='?';
   mostrar('ito');
 }
-$('revelarIto').onclick=()=>{$('numeroIto').textContent=$('numeroIto').textContent==='🙈'?(itoDesafio?meuNumero+' · '+meuNumero2:meuNumero):'🙈';bip(770);};
-$('desafioIto').onclick=()=>{itoDesafio=!itoDesafio;$('desafioIto').textContent=itoDesafio?'🔥 Desafio ligado (2 números)':'🔥 Desafio: 2 números';comecarIto();};
+$('revelarIto').onclick=()=>{$('numeroIto').textContent=$('numeroIto').textContent==='?'?(itoDesafio?meuNumero+' · '+meuNumero2:meuNumero):'?';bip(770);};
+$('desafioIto').onclick=()=>{itoDesafio=!itoDesafio;$('desafioIto').innerHTML=icoParty('fire')+(itoDesafio?'Desafio ligado (2 números)':'Desafio: 2 números');comecarIto();};
 $('novoIto').onclick=comecarIto;
 $('comecar').onclick=jogarEscolhido;
 $('deNovo').onclick=comecarRodada;
-$('trocarPapel').onclick=()=>{souDicas=!souDicas;$('papel').textContent=souDicas?'jogador das dicas 🎤':'time que adivinha 🤔';atualizarEscolher();mostrar('escolher');};
+$('trocarPapel').onclick=()=>{souDicas=!souDicas;$('papel').innerHTML=souDicas?icoParty('mic')+'jogador das dicas':icoParty('mask')+'time que adivinha';atualizarEscolher();mostrar('escolher');};
 $('acertou').onclick=()=>{pontos++;indice++;$('pontos').textContent=pontos;bip(880);cartaAtual();};
 $('buzina').onclick=()=>{pontos=Math.max(0,pontos-1);indice++;$('pontos').textContent=pontos;bip(180);if(navigator.vibrate)navigator.vibrate(120);cartaAtual();};
 $('pular').onclick=()=>{puladas++;indice++;$('puladas').textContent=puladas;bip(330);cartaAtual();};
