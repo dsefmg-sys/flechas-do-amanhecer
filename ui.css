@@ -27,11 +27,12 @@ button.sec:hover{border-color:rgba(250,204,21,.75);background:linear-gradient(16
 .gradeMenu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.caixa a{text-decoration:none}
 .efeitoBtn .icoEspecial{width:30px;height:30px;vertical-align:middle}
 .efeitoBtn.recargando .icoEspecial{filter:grayscale(1) brightness(.6)}
-/* v11.7 entrada partida: Flechas x Party, login primeiro (nome = partyNome) */
+/* v12.0 entrada partida + folha de login em vidro embaixo (nao cobre as artes) */
 .entradaPartida{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:#04120a}
-.entradaMetade{flex:1 1 50%;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:0;border-radius:0;cursor:pointer;color:#fff;text-align:center;padding:18px;font-family:inherit;transition:filter .25s ease}
-.entradaFlechas{background:linear-gradient(rgba(3,20,10,.35),rgba(3,20,10,.78)),url(capa.webp) center/cover no-repeat}
-.entradaParty{background:linear-gradient(rgba(24,6,44,.35),rgba(24,6,44,.80)),url(party-capa.webp) center/cover no-repeat}
+.entradaMetade{flex:1 1 50%;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;border:0;border-radius:0;cursor:pointer;color:#fff;text-align:center;padding:7vh 18px 18px;font-family:inherit;transition:filter .25s ease}
+.entradaParty{justify-content:flex-start;padding-top:4vh}
+.entradaFlechas{background:linear-gradient(rgba(3,20,10,.28),rgba(3,20,10,.72)),url(capa.webp) center 30%/cover no-repeat}
+.entradaParty{background:linear-gradient(rgba(24,6,44,.28),rgba(24,6,44,.74)),url(party-capa.webp) center 30%/cover no-repeat}
 .entradaMetade:hover,.entradaMetade:focus-visible{filter:brightness(1.18)}
 .entradaTitulo{font-size:clamp(26px,6vw,44px);font-weight:900;letter-spacing:.5px;text-shadow:0 3px 14px rgba(0,0,0,.85)}
 .entradaFlechas .entradaTitulo{color:var(--ouro-claro)}
@@ -39,12 +40,26 @@ button.sec:hover{border-color:rgba(250,204,21,.75);background:linear-gradient(16
 .entradaSub{max-width:420px;font-size:15px;font-weight:600;color:rgba(255,255,255,.92);text-shadow:0 2px 8px rgba(0,0,0,.9)}
 .entradaAcao{margin-top:6px;padding:10px 34px;border-radius:999px;font-size:17px;font-weight:900;color:#422006;background:linear-gradient(180deg,var(--ouro-claro),var(--ouro) 45%,#f59e0b);box-shadow:0 8px 22px rgba(0,0,0,.55)}
 .entradaParty .entradaAcao{color:#3b0764;background:linear-gradient(180deg,#fae8ff,#e879f9 55%,#a855f7)}
-.entradaBloqueada .entradaMetade{filter:saturate(.45) brightness(.62)}
-.entradaLogin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;width:min(92vw,380px);padding:16px;border-radius:20px;background:linear-gradient(165deg,rgba(10,38,22,.92),rgba(4,18,10,.94));border:1px solid var(--borda-ouro);box-shadow:var(--sombra);text-align:center;color:var(--texto)}
-.entradaSaudacao{font-size:20px;font-weight:900;color:var(--ouro-claro);margin-bottom:10px}
+.entradaBloqueada .entradaMetade{filter:saturate(.55) brightness(.72)}
+.entradaLogin{position:absolute;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2;width:min(94vw,420px);padding:14px 16px 10px;border-radius:24px;background:linear-gradient(165deg,rgba(10,38,22,.72),rgba(4,18,10,.80));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--borda-ouro);box-shadow:var(--sombra),inset 0 1px 0 rgba(255,255,255,.18);text-align:center;color:var(--texto)}
+.entradaTopo{display:flex;align-items:center;gap:10px;margin-bottom:10px;text-align:left}
+.entradaAvatar{flex:0 0 auto;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:900;color:#422006;background:linear-gradient(180deg,var(--ouro-claro),var(--ouro));background-size:cover;background-position:center;border:2px solid rgba(255,255,255,.65);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.entradaAvatar.comFoto{color:transparent}
+.entradaSaudacao{flex:1;font-size:19px;font-weight:900;color:var(--ouro-claro)}
+.entradaSair{background:none;border:1px solid var(--borda-ouro);border-radius:999px;color:var(--texto-suave);font-size:13px;font-weight:700;padding:6px 14px;cursor:pointer;font-family:inherit}
+.entradaGoogle{width:100%;min-height:50px;border:0;border-radius:999px;background:#fff;color:#1f2937;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.entradaGoogle svg{width:22px;height:22px;flex:0 0 auto}
+.entradaGoogle:active{transform:scale(.98)}
+.entradaOu{display:flex;align-items:center;gap:10px;margin:11px 2px;color:var(--texto-suave);font-size:12.5px;font-weight:700}
+.entradaOu::before,.entradaOu::after{content:"";flex:1;height:1px;background:rgba(250,204,21,.30)}
 .entradaLinha{display:flex;gap:8px}
 .entradaNome{flex:1;min-width:0;min-height:48px;padding:10px 14px;border-radius:14px;border:1px solid var(--borda-ouro);background:rgba(255,255,255,.08);color:#fff;font-size:17px;font-family:inherit}
 .entradaNome::placeholder{color:rgba(255,255,255,.55)}
 .entradaEntrar{min-height:48px;padding:10px 22px;font-size:16px;font-weight:900;cursor:pointer}
-.entradaConvidado{margin-top:10px;background:none;border:0;color:var(--texto-suave);font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px}
-@media(orientation:landscape){.entradaPartida{flex-direction:row}.entradaLogin{width:min(88vw,340px);padding:12px}.entradaSaudacao{font-size:17px;margin-bottom:8px}.entradaNome,.entradaEntrar{min-height:42px}}
+.entradaAviso{font-size:13px;line-height:1.4;color:#fde68a;margin-top:8px}
+.entradaAviso:empty{margin-top:0}
+.entradaConvidado{margin-top:6px;background:none;border:0;color:var(--texto-suave);font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px}
+@media(orientation:landscape){.entradaPartida{flex-direction:row}.entradaMetade{padding-top:9vh}.entradaLogin{width:min(92vw,460px);padding:10px 14px 6px}.entradaTopo{margin-bottom:7px}.entradaAvatar{width:34px;height:34px;font-size:16px}.entradaSaudacao{font-size:16px}.entradaGoogle{min-height:42px}.entradaOu{margin:7px 2px}.entradaNome,.entradaEntrar{min-height:42px}}
+
+.efeitoBtn .nivelEspecial{position:absolute;left:0;right:0;bottom:1px;z-index:3;font-size:7px;letter-spacing:2px;line-height:1;color:#fde68a;text-shadow:0 1px 2px #000;pointer-events:none}
+.efeitoBtn.nivel3{box-shadow:0 0 10px currentColor,inset 0 0 0 1px rgba(253,230,138,.75)}

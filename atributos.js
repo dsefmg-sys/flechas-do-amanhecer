@@ -109,7 +109,7 @@ function atualizarBotaoArma(){
   if(!b)return;
   b.innerHTML=iconeUI({arco:'bow',besta:'bow',cajado:'crystal',varinha:'spark',canhao:'fire',metralhadora:'star'}[a.id]||'bow','icoGrande')+'<small>'+a.nome.split(' ')[0]+'</small>';
   const prox=ARMAS_MAO.filter(x=>nivelHeroiAtual()<(x.nivelMin||1)).sort((x,y)=>x.nivelMin-y.nivelMin)[0];
-  b.title=a.nome+': '+a.desc+' (toque ou T para trocar)'+(prox?' · próxima: '+prox.icone+' '+prox.nome+' no nível '+prox.nivelMin:'');
+  b.title=a.nome+': '+a.desc+' (toque ou T para trocar)'+(prox?' · próxima: '+prox.icone+' '+prox.nome+' no nivel '+prox.nivelMin:'');
   b.style.borderColor=a.cor;
 }
 function trocarArma(){ // v10.9: so circula entre armas ja desbloqueadas
@@ -309,4 +309,97 @@ function desenharArqueiro3D(x,y,escala,tempoAnim,anguloMira,morto){
   ctx.restore();
 }
 
+
+
+// E5 (v11.8): especiais sobem de nível usando e mudam de forma (Nv2/Nv3).
+// Progresso fica no perfil; bau repetido evolui o especial mais fraco.
+const FORMAS_ESPECIAL={chuva:['Tempestade de Flechas','Dilúvio Celeste'],
+ meteoro:['Chuva de Meteoros','Queda do Céu'],tornado:['Fúria Giratoria','Fúria do Ceu'],
+ raio:['Julgamento','Tempestade Divina'],fantasmas:['Legião Fantasma','Exército do Além'],
+ solar:['Sol Nascente','Supernova'],nevasca:['Inverno Vivo','Era Glacial'],
+ enxame:['Enxame Real','Abelha Rainha'],aurora:['Aurora Viva','Portal Celestial']};
+function nivelEspecial(id){const n=perfil&&perfil.niveisEspeciais?perfil.niveisEspeciais[id]:1;
+ return Math.min(3,Math.max(1,Number.isFinite(n)?n:1));}
+function nomeFormaEspecial(id){const nv=nivelEspecial(id);
+ return nv>1&&FORMAS_ESPECIAL[id]?FORMAS_ESPECIAL[id][nv-2]:ESPECIAIS[id].nome;}
+function subirNivelEspecial(id){
+ if(nivelEspecial(id)>=3)return false;
+ perfil.niveisEspeciais=perfil.niveisEspeciais||{};
+ perfil.niveisEspeciais[id]=nivelEspecial(id)+1;
+ anunciar('ESPECIAL EVOLUIU: '+nomeFormaEspecial(id)+' (Nv '+nivelEspecial(id)+')',ESPECIAIS[id].cor);
+ explosaoDeRecompensa(jogador.x,jogador.y,ESPECIAIS[id].cor,42);
+ nota(784,0.35,0.055,'triangle');nota(1175,0.45,0.05,'sine');
+ salvarPerfil();atualizarBotoesEspeciais();return true;}
+function registrarUsoEspecial(id){
+ perfil.usosEspeciais=perfil.usosEspeciais||{};
+ perfil.usosEspeciais[id]=(perfil.usosEspeciais[id]||0)+1;
+ const usos=perfil.usosEspeciais[id];
+ if((usos>=3&&nivelEspecial(id)<2)||(usos>=8&&nivelEspecial(id)<3))subirNivelEspecial(id);
+ else salvarPerfil();}
+function evoluirEspecialRepetido(){
+ const candidatos=especiaisColetados.filter(id=>nivelEspecial(id)<3)
+  .sort((a,b)=>nivelEspecial(a)-nivelEspecial(b));
+ if(!candidatos.length)return false;
+ perfil.usosEspeciais=perfil.usosEspeciais||{};
+ const id=candidatos[0];
+ perfil.usosEspeciais[id]=Math.max(perfil.usosEspeciais[id]||0,nivelEspecial(id)===1?3:8);
+ return subirNivelEspecial(id);}
+function resumoEspeciaisNivel(){const r={};
+ for(const id of Object.keys(ESPECIAIS))r[id]=nivelEspecial(id);return r;}
+function atualizarBotoesEspeciais(){
+  const caixa=$('especiais');caixa.innerHTML='';
+  const teclas=['Q','E','R'];
+  (especiaisAtivos.length?especiaisAtivos:especiaisColetados.slice(0,1)).forEach(id=>{
+    const esp=ESPECIAIS[id],slot=especiaisAtivos.indexOf(id),nv=nivelEspecial(id);
+    const b=document.createElement('button');
+    b.className='efeitoBtn nivel'+nv;b.dataset.efeito=id;b.style.borderColor=esp.cor;b.style.color=esp.cor;
+    b.title=nomeFormaEspecial(id)+' Nv '+nv+' — '+esp.desc;
+    b.setAttribute('aria-label',nomeFormaEspecial(id)+' nível '+nv);
+    b.innerHTML='<span class="preenche" style="background:'+esp.cor+'"></span>'+
+      (slot>=0&&slot<3?'<span class="tecla">'+teclas[slot]+'</span>':'')+
+      '<span class="iconeEfeito">'+iconeUI(esp.icone,'icoEspecial')+'</span>'+
+      '<span class="nivelEspecial">'+'●'.repeat(nv)+'○'.repeat(3-nv)+'</span><span class="recargaNum"></span>';
+    b.onclick=e=>{e.preventDefault();usarEspecialId(id);};
+    caixa.appendChild(b);
+  });
+  atualizarProgressoEfeitos();
+}
+function atualizarProgressoEfeitos(){
+  const caixa=$('especiais');if(!caixa)return;
+  for(const b of caixa.children){
+    const id=b.dataset.efeito,esp=ESPECIAIS[id];
+    const restante=Math.max(0,recargasEspeciais[id]||0);
+    const recargaTotal=esp.recarga*(1-0.08*(nivelEspecial(id)-1));
+    const progresso=recargaTotal?1-restante/recargaTotal:1;
+    const preenche=b.children[0],numero=b.children[b.children.length-1];
+    if(preenche)preenche.style.height=Math.round(progresso*100)+'%';
+    if(numero)numero.textContent=restante>0?Math.ceil(restante):'';
+    b.classList.toggle('recargando',restante>0);
+    b.classList.toggle('pronto',restante<=0);
+  }
+}
+
+// E6: chefes e elites alimentam a build — afinidade visivel, fase 2 e recompensa.
+function afinidadeElite(elite){
+  const elementos=['fogo','gelo','raio','veneno','vento','luz','sombra'];
+  elite.afinidade=elementos[Math.floor(Math.random()*elementos.length)];
+  elite.resistencia=elite.afinidade;
+  elite.fraqueza=OPOSTOS[elite.afinidade];
+  return elite;
+}
+function verificarFaseChefe(e){
+  if(!e.chefe||e.fase2||e.vida>e.vidaMax*0.5)return;
+  e.fase2=true;e.velocidade*=1.25;e.dano*=1.2;
+  e.habilidadeTimer=Math.min(e.habilidadeTimer,1);
+  anunciar('🔥 FASE 2: '+(e.nome||'O chefe')+' enraiveceu!','#f87171');
+  aneis.push({x:e.x,y:e.y,raio:20,max:170,cor:'rgba(248,113,113,',vida:0.7});
+  for(let i=0;i<4&&inimigos.length<140;i++)nascerInimigo();
+}
+function pontosBuild(){return Object.values(mutacoes).reduce((s,n)=>s+n,0)+Object.values(jogador.armas).reduce((s,n)=>s+n,0);}
+function recompensaBuild(e){
+  if(e.tipo==='elite'){evoluirAutomaticamente('elite');return;}
+  if(!e.chefe)return;
+  evoluirAutomaticamente('chefe');evoluirAutomaticamente('chefe');
+  if(typeof evoluirEspecialRepetido==='function')evoluirEspecialRepetido();
+}
 
