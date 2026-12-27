@@ -205,10 +205,13 @@ function elementoEntrada(tag, classe, texto) {
   if (texto) el.textContent = texto;
   return el;
 }
-function slideEntrada(classe, titulo, sub, acao, aoClicar) {
+function slideEntrada(classe, titulo, sub, acao, aoClicar, rotulo) {
   var slide = elementoEntrada('section', 'entradaSlide ' + classe);
-  slide.appendChild(elementoEntrada('span', 'entradaTitulo', titulo));
-  slide.appendChild(elementoEntrada('span', 'entradaSub', sub));
+  // v17.1: a arte da capa do Flechas ja traz o titulo desenhado; titulo/sub
+  // vazios nao viram texto sobre a arte (o Party mantem, arte sem palavras).
+  slide.setAttribute('aria-label', rotulo || titulo);
+  if (titulo) slide.appendChild(elementoEntrada('span', 'entradaTitulo', titulo));
+  if (sub) slide.appendChild(elementoEntrada('span', 'entradaSub', sub));
   var botao = elementoEntrada('button', 'entradaAcao', acao);
   botao.setAttribute('type', 'button');
   botao.onclick = aoClicar;
@@ -226,8 +229,8 @@ function montarEntrada() {
     if (typeof location !== 'undefined') location.href = 'party.html';
   };
   var fazerFlechas = function () {
-    return slideEntrada('entradaFlechas', 'Flechas do Amanhecer',
-      'Sobreviva à noite: arqueiro, orbes e evoluções no campo', 'Jogar', irFlechas);
+    return slideEntrada('entradaFlechas', '', '', 'Jogar', irFlechas,
+      'Flechas do Amanhecer');
   };
   var fazerParty = function () {
     return slideEntrada('entradaParty', 'Party Games',

@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <title>Flechas do Amanhecer</title>
-<link rel="stylesheet" href="estilo.css?v=169">
-<link rel="stylesheet" href="ui.css?v=169">
+<link rel="stylesheet" href="estilo.css?v=171">
+<link rel="stylesheet" href="ui.css?v=171">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -25,10 +25,9 @@
   <button class="sec" id="telaCheiaBtn" aria-label="Tela cheia"><svg class="ico"><use href=icones-ui.svg#expand/></svg></button>
 </div></div>
 <div id="zonaBaixo"><div id="colunaEsquerda"><button id="armaBtn" aria-label="Trocar arma (tecla T)"><svg class="ico icoGrande"><use href=icones-ui.svg#bow/></svg><small>Arco</small></button><button id="frascoBtn" aria-label="Frasco de vida"><svg class="ico icoGrande"><use href=icones-ui.svg#flask/></svg><b>2</b></button><button id="rolar" aria-label="Rolar"><svg class="ico icoGrande"><use href=icones-ui.svg#sprint/></svg></button></div><div id="botoes"><div id="especiais"></div></div></div>
-<div class="painel" id="menu" style="background:linear-gradient(rgba(3,10,6,.55),rgba(3,10,6,.82)),url(capa.webp) center/cover no-repeat">
+<div class="painel" id="menu" aria-label="Flechas do Amanhecer" style="background:linear-gradient(rgba(3,10,6,.55),rgba(3,10,6,.82)),url(capa.webp) center/cover no-repeat">
   <div class="caixa">
-    <h1>Flechas do Amanhecer</h1>
-    <p class="subtituloMenu"><svg class="ico icoHud"><use href=icones-ui.svg#moon/></svg> Sobreviva à noite · arraste para mover · o arco atira sozinho</p>
+    <!-- v17.1: sem titulo/subtitulo em texto; a capa ja traz o titulo desenhado -->
     <button class="principal" id="comecar"><svg class="ico"><use href=icones-ui.svg#play/></svg> Começar a noite</button>
     <button class="principal oculto" id="continuarBtn"><svg class="ico"><use href=icones-ui.svg#moon/></svg> Continuar a noite salva</button>
     <div class="gradeMenu">
@@ -63,7 +62,7 @@
       <p id="recordeMenu"></p>
       <p id="statsMenu" style="font-size:13px"></p>
     </div>
-    <p id="versaoMenu">v16.9 · Sim ou Não, Pose, Ritmo e Sombra 105</p>
+    <p id="versaoMenu">v17.1 · Capa sem texto duplicado</p>
   </div>
 </div>
 
@@ -104,13 +103,13 @@
   </div>
 </div>
 
-<script src="sons.js?v=169"></script>
-<script src="mundo.js?v=169"></script>
-<script src="atributos.js?v=169"></script>
-<script src="combinacoes.js?v=169"></script>
-<script src="entrada.js?v=169"></script>
-<script src="builds.js?v=169"></script>
-<script src="falas.js?v=169"></script>
+<script src="sons.js?v=171"></script>
+<script src="mundo.js?v=171"></script>
+<script src="atributos.js?v=171"></script>
+<script src="combinacoes.js?v=171"></script>
+<script src="entrada.js?v=171"></script>
+<script src="builds.js?v=171"></script>
+<script src="falas.js?v=171"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
