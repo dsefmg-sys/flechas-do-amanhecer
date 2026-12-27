@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Flechas do Amanhecer</title>
-<link rel="stylesheet" href="estilo.css?v=121">
-<link rel="stylesheet" href="ui.css?v=121">
+<link rel="stylesheet" href="estilo.css?v=122">
+<link rel="stylesheet" href="ui.css?v=122">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -62,7 +62,7 @@
       <p id="recordeMenu"></p>
       <p id="statsMenu" style="font-size:13px"></p>
     </div>
-    <p id="versaoMenu">v12.1 · E7 builds sementes desafios</p>
+    <p id="versaoMenu">v12.2 · E8 Diretor da Noite</p>
   </div>
 </div>
 
@@ -103,11 +103,11 @@
   </div>
 </div>
 
-<script src="mundo.js?v=121"></script>
-<script src="atributos.js?v=121"></script>
-<script src="combinacoes.js?v=121"></script>
-<script src="entrada.js?v=121"></script>
-<script src="builds.js?v=121"></script>
+<script src="mundo.js?v=122"></script>
+<script src="atributos.js?v=122"></script>
+<script src="combinacoes.js?v=122"></script>
+<script src="entrada.js?v=122"></script>
+<script src="builds.js?v=122"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -650,10 +650,11 @@ function direcaoMovimento(){
   return m?{x:dx/m,y:dy/m}:{x:0,y:0};
 }
 
-function dificuldadeNoite(tempoTeste){ // v11.1 curva linear 0-600s: spawn, duplo, vida e dano sobem aos poucos
+function dificuldadeNoite(tempoTeste){ // v11.1 curva linear 0-600s; v12.2 Diretor ajusta +-12%
   const t=Math.min(600,Math.max(0,tempoTeste===undefined?tempo:tempoTeste));
-  return{intervalo:1.25-t*(0.93/600),duplo:Math.max(0,(t-120)/480)*0.5,
-    escalaVida:1+t/60*0.14,escalaDano:1+t/600*0.5};
+  const dir=(typeof diretorFatorAtual==='number'&&diretorFatorAtual>0)?diretorFatorAtual:1;
+  return{intervalo:(1.25-t*(0.93/600))/dir,duplo:Math.max(0,(t-120)/480)*0.5,
+    escalaVida:(1+t/60*0.14)*dir,escalaDano:(1+t/600*0.5)*dir};
 }
 function nascerInimigo(){
   if(inimigos.length>140)return;

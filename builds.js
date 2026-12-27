@@ -23,6 +23,9 @@ function desafioDaSemente(){
     bonus:base.bonus,desc:base.desc,codigo:codigoDaSemente(mundo.semente)};
 }
 function aplicarSementeNoite(retomando){
+  // E8: o Diretor fixa o ajuste da noite no comeco (nunca muda no meio);
+  // Desafio Diario fica igual para todos, sem ajuste pessoal.
+  diretorFatorAtual=(typeof modoDiario!=='undefined'&&modoDiario)?1:calcularFatorDiretor();
   desafioSementeAtual=desafioDaSemente();
   if(!desafioSementeAtual||!jogador)return null;
   const d=desafioSementeAtual;
@@ -69,11 +72,14 @@ function registrarBuild(vitoria){
   for(const id of combinacoesAtivas)perfil.combinacaoMortal[id]=(perfil.combinacaoMortal[id]||0)+1;
   let premio=0;
   if(d&&tempo>=d.meta){premio=d.premio;perfil.ouro+=premio;}
+  registrarPartidaDiretor({tempo:Math.floor(tempo),abates:abates,
+    nivel:jogador.nivel||1,combo:maiorCombo,vitoria:!!vitoria});
   const fim=document.getElementById('fimTexto');
   if(fim)fim.innerHTML+='<br><span style="font-size:14px">'+entrada.codigo+
     (d?' · '+d.nome+' ('+d.desc+')':'')+
     (premio?' — desafio cumprido: <b>+'+premio+' de ouro</b>':'')+
-    (posicao?' · build #'+posicao+' das suas melhores':'')+'</span>';
+    (posicao?' · build #'+posicao+' das suas melhores':'')+'</span>'+
+    '<br><span style="font-size:14px">'+textoDiretor()+'</span>';
   return entrada;
 }
 function combinacaoMaisMortal(){
@@ -98,6 +104,7 @@ function mostrarBuildsColecao(){
     'border-radius:12px;padding:9px 12px"><b>Suas melhores builds</b><br>'+
     '<span style="font-size:13px;color:#b7d8c2">'+
     (mortal?'Combinação mais mortal: <b>'+mortal.nome+'</b> ('+mortal.vezes+'x)<br>':'')+
+    textoDiretor()+'<br>'+
     (lista.length?'':'Nenhuma noite registrada ainda — termine uma noite para guardar a build.')+
     '</span></div>';
   html+=lista.map((b,i)=>'<div style="background:rgba(255,255,255,.06);border:1px solid '+
@@ -115,4 +122,61 @@ function mostrarBuildsColecao(){
 if(typeof mostrarColecao==='function'){
   const mostrarColecaoOriginal=mostrarColecao;
   mostrarColecao=function(){mostrarColecaoOriginal();mostrarBuildsColecao();};
+}
+
+// E8: Diretor da Noite — balanceamento com telemetria local.
+// Aprende com as ultimas 12 noites (tempo, vitoria) e ajusta a proxima em
+// ate +-12% (vida/dano/ritmo dos monstros), fixo durante a noite inteira.
+// Morreu cedo varias vezes: a floresta pega leve. Sobrevive facil: aperta.
+// Sem servidor e sem punir: o ajuste e pequeno, gradual e mostrado ao jogador.
+let diretorFatorAtual=1;
+function historicoDiretor(){
+  if(!perfil.telemetria||typeof perfil.telemetria!=='object')
+    perfil.telemetria={partidas:0,mortesPorMinuto:{}};
+  if(!Array.isArray(perfil.telemetria.historico))perfil.telemetria.historico=[];
+  return perfil.telemetria.historico;
+}
+function registrarPartidaDiretor(entrada){
+  const h=historicoDiretor();
+  h.push({tempo:Math.max(0,Math.floor(entrada.tempo||0)),
+    abates:Math.max(0,Math.floor(entrada.abates||0)),
+    nivel:Math.max(1,Math.floor(entrada.nivel||1)),
+    combo:Math.max(0,Math.floor(entrada.combo||0)),
+    vitoria:!!entrada.vitoria});
+  perfil.telemetria.historico=h.slice(-12);
+  return resumoDiretor();
+}
+function calcularFatorDiretor(historico){
+  const h=(historico||historicoDiretor()).slice(-8);
+  if(h.length<3)return 1; // ainda aprendendo o ritmo do jogador
+  // Media ponderada: noites recentes pesam mais que as antigas.
+  let soma=0,pesos=0,vitorias=0;
+  h.forEach((p,i)=>{const w=i+1;soma+=Math.min(600,p.tempo||0)*w;pesos+=w;
+    if(p.vitoria)vitorias++;});
+  const media=soma/pesos;
+  // Alvo: noites de ~6:00. Abaixo disso ajuda, acima aperta, teto +-12%.
+  let fator=1+(media-360)/1500+vitorias*0.015;
+  return Math.max(0.88,Math.min(1.12,Math.round(fator*100)/100));
+}
+function resumoDiretor(){
+  const h=historicoDiretor().slice(-8);
+  const media=h.length?Math.round(h.reduce((a,p)=>a+Math.min(600,p.tempo||0),0)/h.length):0;
+  const mortes=(perfil.telemetria&&perfil.telemetria.mortesPorMinuto)||{};
+  let minutoPico=null;
+  for(const m of Object.keys(mortes))
+    if(minutoPico===null||mortes[m]>mortes[minutoPico])minutoPico=m;
+  return {partidas:(perfil.telemetria&&perfil.telemetria.partidas)||0,
+    historico:h.length,media:media,fator:calcularFatorDiretor(),
+    fatorAtual:diretorFatorAtual,minutoPico:minutoPico};
+}
+function textoDiretor(){
+  const r=resumoDiretor();
+  if(r.historico<3)
+    return 'Diretor da Noite aprendendo seu ritmo ('+r.historico+'/3 noites).';
+  const pct=Math.round(Math.abs(r.fator-1)*100);
+  const ajuste=pct===0?'no ponto para o seu ritmo':
+    (r.fator<1?pct+'% mais leve para você respirar':pct+'% mais pesada, porque você está dominando');
+  return 'Diretor da Noite: próxima noite <b>'+ajuste+'</b> (média de '+
+    formatarTempo(r.media)+' nas últimas '+r.historico+' noites'+
+    (r.minutoPico!==null&&r.minutoPico!==undefined?', mortes mais no minuto '+r.minutoPico:'')+').';
 }
