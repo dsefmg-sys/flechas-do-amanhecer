@@ -1,4 +1,4 @@
-// entrada.js v13.0 — entrada em carrossel lateral em loop, arte em tela
+// entrada.js v13.1 — entrada em carrossel lateral em loop, arte em tela
 // cheia (Flechas <-> Party Games, setas + arrastar + pontinhos) e login
 // discreto embaixo: so escrever o proprio nome (salvo no aparelho,
 // partyNome, o mesmo do Party Games) ou jogar como convidado.
@@ -79,6 +79,7 @@ function salvarNomeEntrada(nome) {
 // salvava o nome e a pessoa ficava parada na tela de login).
 function entrarNoJogoAtual() {
   if (!entradaLiberada()) return pedirNomeEntrada();
+  if (entradaInput && entradaInput.blur) entradaInput.blur(); // fecha teclado e a folha some
   if (entradaSlide === 1) {
     if (typeof location !== 'undefined') location.href = 'party.html';
     return true;
