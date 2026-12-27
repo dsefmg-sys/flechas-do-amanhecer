@@ -27,3 +27,24 @@ button.sec:hover{border-color:rgba(250,204,21,.75);background:linear-gradient(16
 .gradeMenu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.caixa a{text-decoration:none}
 .efeitoBtn .icoEspecial{width:30px;height:30px;vertical-align:middle}
 .efeitoBtn.recargando .icoEspecial{filter:grayscale(1) brightness(.6)}
+/* v11.7 entrada partida: Flechas x Party, login primeiro (nome = partyNome) */
+.entradaPartida{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:#04120a}
+.entradaMetade{flex:1 1 50%;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:0;border-radius:0;cursor:pointer;color:#fff;text-align:center;padding:18px;font-family:inherit;transition:filter .25s ease}
+.entradaFlechas{background:linear-gradient(rgba(3,20,10,.35),rgba(3,20,10,.78)),url(capa.webp) center/cover no-repeat}
+.entradaParty{background:linear-gradient(rgba(24,6,44,.35),rgba(24,6,44,.80)),url(party-capa.webp) center/cover no-repeat}
+.entradaMetade:hover,.entradaMetade:focus-visible{filter:brightness(1.18)}
+.entradaTitulo{font-size:clamp(26px,6vw,44px);font-weight:900;letter-spacing:.5px;text-shadow:0 3px 14px rgba(0,0,0,.85)}
+.entradaFlechas .entradaTitulo{color:var(--ouro-claro)}
+.entradaParty .entradaTitulo{color:#f5d0fe}
+.entradaSub{max-width:420px;font-size:15px;font-weight:600;color:rgba(255,255,255,.92);text-shadow:0 2px 8px rgba(0,0,0,.9)}
+.entradaAcao{margin-top:6px;padding:10px 34px;border-radius:999px;font-size:17px;font-weight:900;color:#422006;background:linear-gradient(180deg,var(--ouro-claro),var(--ouro) 45%,#f59e0b);box-shadow:0 8px 22px rgba(0,0,0,.55)}
+.entradaParty .entradaAcao{color:#3b0764;background:linear-gradient(180deg,#fae8ff,#e879f9 55%,#a855f7)}
+.entradaBloqueada .entradaMetade{filter:saturate(.45) brightness(.62)}
+.entradaLogin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;width:min(92vw,380px);padding:16px;border-radius:20px;background:linear-gradient(165deg,rgba(10,38,22,.92),rgba(4,18,10,.94));border:1px solid var(--borda-ouro);box-shadow:var(--sombra);text-align:center;color:var(--texto)}
+.entradaSaudacao{font-size:20px;font-weight:900;color:var(--ouro-claro);margin-bottom:10px}
+.entradaLinha{display:flex;gap:8px}
+.entradaNome{flex:1;min-width:0;min-height:48px;padding:10px 14px;border-radius:14px;border:1px solid var(--borda-ouro);background:rgba(255,255,255,.08);color:#fff;font-size:17px;font-family:inherit}
+.entradaNome::placeholder{color:rgba(255,255,255,.55)}
+.entradaEntrar{min-height:48px;padding:10px 22px;font-size:16px;font-weight:900;cursor:pointer}
+.entradaConvidado{margin-top:10px;background:none;border:0;color:var(--texto-suave);font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px}
+@media(orientation:landscape){.entradaPartida{flex-direction:row}.entradaLogin{width:min(88vw,340px);padding:12px}.entradaSaudacao{font-size:17px;margin-bottom:8px}.entradaNome,.entradaEntrar{min-height:42px}}
