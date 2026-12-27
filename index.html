@@ -9,15 +9,15 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Flechas do Amanhecer</title>
-<link rel="stylesheet" href="estilo.css?v=125">
-<link rel="stylesheet" href="ui.css?v=125">
+<link rel="stylesheet" href="estilo.css?v=126">
+<link rel="stylesheet" href="ui.css?v=126">
 </head>
 <body>
 <canvas id="tela"></canvas>
 
 <div id="zonaTopo"><div id="hud">
   <div id="barrasLinha"><span class="rotuloBarra corVida"><svg class="ico icoHud"><use href=icones-ui.svg#heart/></svg></span><div id="barraVida"><div id="vida"></div></div><span class="rotuloBarra corXp"><svg class="ico icoHud"><use href=icones-ui.svg#spark/></svg></span><div id="barraXp"><div id="xp"></div></div><span class="infoFina"><svg class="ico icoHud"><use href=icones-ui.svg#bow/></svg><b id="nivel">1</b></span><span class="infoFina"><svg class="ico icoHud"><use href=icones-ui.svg#moon/></svg><b id="tempo">00:00</b></span><span class="infoFina someEstreito"><svg class="ico icoHud"><use href=icones-ui.svg#skull/></svg><b id="abates">0</b></span><span id="comboHud"></span><span id="missaoHud"></span><span class="soPausa"><svg class="ico icoHud"><use href=icones-ui.svg#trophy/></svg><b id="recorde">00:00</b></span></div>
-  <div id="chefeHud" class="oculto"><span id="chefeNome"></span><div id="chefeBarra"><div id="chefeVida"></div></div></div>
+  <div id="chefeHud" class="oculto"><span id="chefeNome"></span><div id="chefeBarra"><div id="chefeFantasma"></div><div id="chefeVida"></div></div><span id="chefePct"></span></div>
 </div>
 <div id="topoBotoes">
   <button class="sec" id="rotacionarBtn" aria-label="Rotacionar tela"><svg class="ico"><use href=icones-ui.svg#rotate/></svg></button><button class="sec" id="pausaBtn" aria-label="Pausar"><svg class="ico"><use href=icones-ui.svg#pause/></svg></button>
@@ -62,7 +62,7 @@
       <p id="recordeMenu"></p>
       <p id="statsMenu" style="font-size:13px"></p>
     </div>
-    <p id="versaoMenu">v12.5 · U3 painéis sem emoji</p>
+    <p id="versaoMenu">v12.6 · P6 chefes com presença</p>
   </div>
 </div>
 
@@ -103,11 +103,11 @@
   </div>
 </div>
 
-<script src="mundo.js?v=125"></script>
-<script src="atributos.js?v=125"></script>
-<script src="combinacoes.js?v=125"></script>
-<script src="entrada.js?v=125"></script>
-<script src="builds.js?v=125"></script>
+<script src="mundo.js?v=126"></script>
+<script src="atributos.js?v=126"></script>
+<script src="combinacoes.js?v=126"></script>
+<script src="entrada.js?v=126"></script>
+<script src="builds.js?v=126"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -1460,6 +1460,8 @@ function nascerChefe(tipo){
   adaptarChefe(chefe);
   inimigos.push(chefe);chefeAtual=chefe;
   $('chefeNome').textContent=base.nome+(chefe.fraqueza?' · fraqueza '+ARMAS[chefe.fraqueza].icone:'')+(chefe.resistencia?' · resiste '+ARMAS[chefe.resistencia].icone:'');$('chefeHud').classList.remove('oculto');
+  chefe.fantasma=1;$('chefeFantasma').style.width='100%';$('chefeVida').style.width='100%';$('chefePct').textContent='100%';$('chefeHud').classList.remove('fase2');
+  aneis.push({x:chefe.x,y:chefe.y,raio:20,max:230,cor:'rgba(239,68,68,',vida:0.9});tremida=Math.max(tremida,2.2); // P6 presenca: onda de entrada
   anunciar(base.nome+' chegou!','#fca5a5');somChefe();
 }
 function eventosDaNoite(){
@@ -2027,7 +2029,7 @@ function atualizarHud(){
   barraXp.style.width=Math.min(100,jogador.xp/jogador.xpProximo*100)+'%';
   barraVida.style.width=Math.max(0,jogador.vida/jogador.vidaMax*100)+'%';
   barraVida.style.background=jogador.vida/jogador.vidaMax<0.3?'#ef4444':'#22c55e';
-  if(chefeAtual)$('chefeVida').style.width=Math.max(0,chefeAtual.vida/chefeAtual.vidaMax*100)+'%';
+  if(chefeAtual&&typeof atualizarBarraChefeP6==='function')atualizarBarraChefeP6(); // P6 em mundo.js
   const efeitosAtivos=[];
   if(efeitosItem.velocidade>0)efeitosAtivos.push('👢 '+Math.ceil(efeitosItem.velocidade)+'s');
   if(efeitosItem.furia>0)efeitosAtivos.push('⭐ '+Math.ceil(efeitosItem.furia)+'s');
@@ -2363,12 +2365,7 @@ function desenhar(){
     if(e.x-camX<-90||e.x-camX>W+90||e.y-camY<-90||e.y-camY>H+90)continue; // fora da tela: nao desenha
     ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(e.x-camX,e.y-camY+e.raio*0.75,e.raio*0.85,e.raio*0.32,0,0,7);ctx.fill();
     desenharMonstro(e,e.x-camX,e.y-camY);
-    if(e.chefe){
-      ctx.font=(e.raio*0.72)+'px serif';
-      ctx.fillText({gorg:'🧌',bruxa:'🧙‍♀️',cavaleiro:'🎃',vharok:'🐉'}[e.tipo]||'👺',e.x-camX,e.y-camY-e.raio*0.55+Math.sin(tempo*9+e.x*0.05)*2.4);
-      ctx.strokeStyle='rgba(239,68,68,'+(0.35+0.3*Math.sin(tempo*7))+')';ctx.lineWidth=4;
-      ctx.beginPath();ctx.arc(e.x-camX,e.y-camY,e.raio+10+Math.sin(tempo*7)*4,0,7);ctx.stroke();
-    }
+    if(e.chefe&&typeof desenharAuraChefeP6==='function')desenharAuraChefeP6(e,camX,camY); // P6 em mundo.js
     if(e.pisca>0){ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.arc(e.x-camX,e.y-camY,e.raio+4,0,7);ctx.fill();}
     if(e.vida<e.vidaMax){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(e.x-camX-16,e.y-camY-e.raio-10,32,5);ctx.fillStyle='#ef4444';ctx.fillRect(e.x-camX-16,e.y-camY-e.raio-10,32*Math.max(0,e.vida/e.vidaMax),5);}
     desenharStatusInimigo(e,camX,camY);

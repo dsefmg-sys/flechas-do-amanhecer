@@ -341,3 +341,28 @@ function desenharLuzAmbienteP5(){
   ctx.fillStyle=g.luz;ctx.fillRect(0,0,W,H);      // poco de luz quente no heroi
   ctx.fillStyle=g.vinheta;ctx.fillRect(0,0,W,H);  // bordas escuras, foco no centro
 }
+
+// P6 v12.6 chefes com presenca (fora do index p/ respeitar a catraca de tamanho)
+function atualizarBarraChefeP6(){ // barra com dano fantasma: branco desce atras do dano
+  const pct=Math.max(0,chefeAtual.vida/chefeAtual.vidaMax);
+  if(chefeAtual.fantasma===undefined||chefeAtual.fantasma<pct)chefeAtual.fantasma=pct;
+  chefeAtual.fantasma=Math.max(pct,chefeAtual.fantasma-0.006);
+  $('chefeVida').style.width=(pct*100)+'%';$('chefeFantasma').style.width=(chefeAtual.fantasma*100)+'%';
+  $('chefePct').textContent=Math.ceil(pct*100)+'%';
+  $('chefeHud').classList.toggle('fase2',pct<=0.5);
+}
+function desenharAuraChefeP6(e,camX,camY){ // cor do chefe, runas girando, fase 2 mais viva
+  const corChefe={gorg:'74,222,128',bruxa:'192,132,252',cavaleiro:'251,146,60',vharok:'239,68,68'}[e.tipo]||'239,68,68';
+  const fase2=e.vida<=e.vidaMax*0.5,pulso=0.5+0.5*Math.sin(tempo*(fase2?9:5));
+  const bx=e.x-camX,by=e.y-camY,raioAura=e.raio+12+pulso*(fase2?7:4);
+  ctx.strokeStyle='rgba('+corChefe+','+(0.30+0.30*pulso)+')';ctx.lineWidth=fase2?4.5:3.5;
+  ctx.beginPath();ctx.ellipse(bx,by+e.raio*0.55,raioAura,raioAura*0.42,0,0,7);ctx.stroke(); // anel no chao
+  ctx.lineWidth=3;ctx.lineCap='round';
+  const giro=tempo*(fase2?1.5:0.8);
+  for(let rI=0;rI<8;rI++){const a0=giro+rI*Math.PI/4; // runas: 8 arcos curtos girando
+    ctx.beginPath();ctx.ellipse(bx,by+e.raio*0.55,raioAura+5,(raioAura+5)*0.42,0,a0,a0+0.38);ctx.stroke();}
+  ctx.font=(e.raio*0.72)+'px serif';
+  ctx.fillText({gorg:'🧌',bruxa:'🧙‍♀️',cavaleiro:'🎃',vharok:'🐉'}[e.tipo]||'👺',bx,by-e.raio*0.55+Math.sin(tempo*9+e.x*0.05)*2.4);
+}
+
+function chefeAtualRef(){return chefeAtual;} // P6 acesso p/ teste
