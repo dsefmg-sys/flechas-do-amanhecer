@@ -254,3 +254,20 @@ button{min-height:52px;touch-action:manipulation}/*botao52*/
   #chefeHud.fase2 #chefeVida{background:linear-gradient(90deg,#9a3412,#ea580c,#fde047)!important}
   #chefeHud.fase2 #chefeNome{color:#fdba74}
   @media(max-width:560px){#chefeNome{max-width:30%}#chefePct{min-width:28px}}
+
+  /* v13.6 telaLimpa: sem botoes a esquerda, topo e chefe em linha fina */
+  #colunaEsquerda{display:none!important}
+  #zonaBaixo{justify-content:flex-end}
+  #hud{background:none;border:0;box-shadow:none;padding:2px 4px;opacity:.95}
+  #barraVida,#barraXp{height:4px}
+  #barrasLinha{font-size:10px;gap:5px}
+  .infoFina{opacity:.85}
+  #comboHud,#missaoHud,.someEstreito{display:none!important}
+  #chefeHud{margin-top:2px;gap:6px}
+  #chefeNome{font-size:10px;max-width:none}
+  #chefeBarra{height:4px;min-width:90px;border:0;box-shadow:none}
+  #chefeBarra::after{display:none}
+  #chefePct{display:none}
+  #topoBotoes{grid-template-columns:repeat(2,30px);opacity:.8}
+  #topoBotoes button{width:30px;height:30px;min-height:30px;border-radius:9px}
+  @media(orientation:landscape){#topoBotoes{grid-template-columns:repeat(2,30px)}}

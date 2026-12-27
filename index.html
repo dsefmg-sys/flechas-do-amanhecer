@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <title>Flechas do Amanhecer</title>
-<link rel="stylesheet" href="estilo.css?v=135">
-<link rel="stylesheet" href="ui.css?v=135">
+<link rel="stylesheet" href="estilo.css?v=138">
+<link rel="stylesheet" href="ui.css?v=138">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -62,7 +62,7 @@
       <p id="recordeMenu"></p>
       <p id="statsMenu" style="font-size:13px"></p>
     </div>
-    <p id="versaoMenu">v13.5 · ímã, presente aberto e chefe a cada 2 min</p>
+    <p id="versaoMenu">v13.8 · fendas e baús guardados</p>
   </div>
 </div>
 
@@ -103,12 +103,12 @@
   </div>
 </div>
 
-<script src="sons.js?v=135"></script>
-<script src="mundo.js?v=135"></script>
-<script src="atributos.js?v=135"></script>
-<script src="combinacoes.js?v=135"></script>
-<script src="entrada.js?v=135"></script>
-<script src="builds.js?v=135"></script>
+<script src="sons.js?v=138"></script>
+<script src="mundo.js?v=138"></script>
+<script src="atributos.js?v=138"></script>
+<script src="combinacoes.js?v=138"></script>
+<script src="entrada.js?v=138"></script>
+<script src="builds.js?v=138"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -1352,8 +1352,9 @@ function nascerChefe(tipo,escalaChefe){ // v13.5 chefe a cada 2 min
     lento:0,queimando:0,veneno:0,venenoDano:0,magiaTimer:0,habilidadeTimer:3,investida:0,invX:0,invY:0,chefe:true};
   adaptarChefe(chefe);
   inimigos.push(chefe);chefeAtual=chefe;
-  $('chefeNome').textContent=base.nome+(chefe.fraqueza?' · fraqueza '+ARMAS[chefe.fraqueza].icone:'')+(chefe.resistencia?' · resiste '+ARMAS[chefe.resistencia].icone:'');$('chefeHud').classList.remove('oculto');
-  chefe.fantasma=1;$('chefeFantasma').style.width='100%';$('chefeVida').style.width='100%';$('chefePct').textContent='100%';$('chefeHud').classList.remove('fase2');
+  $('chefeNome').textContent=base.nome; // v13.6 barra do chefe minimalista, so nome e linha fina
+  $('chefeHud').classList.remove('oculto');
+  chefe.fantasma=1;$('chefeFantasma').style.width='100%';$('chefeVida').style.width='100%';$('chefePct').textContent='';$('chefeHud').classList.remove('fase2');
   aneis.push({x:chefe.x,y:chefe.y,raio:20,max:230,cor:'rgba(239,68,68,',vida:0.9});tremida=Math.max(tremida,2.2); // P6 presenca: onda de entrada
   anunciar(base.nome+' chegou!','#fca5a5');somChefe();
 }
@@ -1757,7 +1758,8 @@ function atualizar(dt){
   if(dir.x||dir.y){jogador.dirX=dir.x;jogador.dirY=dir.y;}
   jogador.teia=Math.max(0,(jogador.teia||0)-dt);
   const velocidade=jogador.velocidade*(efeitosItem.velocidade>0?1.35:1)*(jogador.vida<jogador.vidaMax*0.25?1.15:1)*(jogador.rolando>0?3:1)*(carregando>0.1?0.45:1)*(jogador.teia>0&&jogador.rolando<=0?0.55:1);
-  jogador.x+=dir.x*velocidade*dt;jogador.y+=dir.y*velocidade*dt;colidirObstaculos(jogador);if(typeof atualizarExploracao==='function')atualizarExploracao(jogador);
+  jogador.x+=dir.x*velocidade*dt;jogador.y+=dir.y*velocidade*dt;colidirObstaculos(jogador);if(jogador.vida>0&&jogador.vida<jogador.vidaMax*0.35&&typeof usarFrasco==='function')usarFrasco(); // v13.6 frasco automatico, sem botao a esquerda
+  if(typeof atualizarExploracao==='function')atualizarExploracao(jogador);
   jogador.rolando-=dt;jogador.rolarRecarga-=dt;jogador.invencivel-=dt;
 
   spawnTimer-=dt;
@@ -2088,31 +2090,15 @@ function desenharCenario(camX,camY){
     const p=pseudoAleatorio(gx,gy),p2=pseudoAleatorio(gy,gx+7);
     const wx=gx*cel+p*130,wy=gy*cel+p2*130;
     const biomaCel=(capitulo<3&&typeof biomaNoPonto==='function')?biomaNoPonto(wx,wy):null;
-    // v11.6 fundo limpo: sem elipses decorativas no chao
-    ctx.fillStyle=capitulo>=3?'rgba(214,211,209,.16)':'rgba(134,239,172,.2)';
-    for(let k=0;k<7;k++){
-      const tx=wx+((p*997+k*53)%150)-75,ty=wy+((p2*887+k*37)%110)-55;
-      ctx.fillRect(tx-camX,ty-camY,2.5,2.5);
-    }
-    ctx.strokeStyle=capitulo>=3?'rgba(168,162,158,.55)':'rgba(74,222,128,.6)';ctx.lineWidth=2;ctx.lineCap='round';
-    for(let k=0;k<4;k++){
-      const tx=wx+((p*613+k*41)%120)-60,ty=wy+((p2*521+k*29)%90)-45;
-      ctx.beginPath();
-      ctx.moveTo(tx-camX,ty-camY);ctx.quadraticCurveTo(tx-camX-4,ty-camY-8,tx-camX-7,ty-camY-13);
-      ctx.moveTo(tx-camX,ty-camY);ctx.quadraticCurveTo(tx-camX,ty-camY-10,tx-camX+1,ty-camY-15);
-      ctx.moveTo(tx-camX,ty-camY);ctx.quadraticCurveTo(tx-camX+4,ty-camY-8,tx-camX+8,ty-camY-12);
-      ctx.stroke();
-    }
-    if(p>0.66)decoracoes.push({x:wx+40,y:wy+30,p,bioma:biomaCel});
+    // v13.6 ambiente limpo: sem matos, tufos nem pontinhos atrapalhando a visao
+    if(p>0.9)decoracoes.push({x:wx+40,y:wy+30,p,bioma:biomaCel});
   }
   decoracoes.sort((a,b)=>a.y-b.y);
   for(let di=0;di<decoracoes.length;di++){const d=decoracoes[di];if(qualidade<0.6&&di%2)continue;
     const x=d.x-camX,y=d.y-camY;
     if(capitulo===4){if(d.p>0.8)desenharPedra(x,y,0.9);else{ctx.fillStyle='rgba(249,115,22,.75)';ctx.beginPath();ctx.arc(x,y,3.5,0,7);ctx.fill();}}
-    else if(capitulo===3){if(d.p>0.78)desenharPedra(x,y,1);else desenharArbusto(x,y,0.75);}
-    else if(d.p>0.88)desenharDecoracaoProcedural(x,y,d.p,d.bioma);
-    else if(d.p>0.78)desenharArbusto(x,y,0.95);
-    else desenharPedra(x,y,0.8);
+    else if(capitulo===3){desenharPedra(x,y,0.9);} // v13.6 sem arbusto/mato
+    else desenharDecoracaoProcedural(x,y,d.p,d.bioma); // v13.6 decoracao rara e coerente com o bioma
   }
   for(let k=0;k<Math.floor(26*qualidade);k++){
     const fx=((k*173+tempo*14)%(W+80))-40;
@@ -2329,6 +2315,7 @@ function desenhar(){
     ctx.restore();
   }
   if(typeof desenharLuzAmbienteP5==='function')desenharLuzAmbienteP5(); // P5 luz+vinheta em cache
+  if(typeof desenharEspetaculo==='function')desenharEspetaculo(); // v13.7 clima+aurora da semente
   if(jogando&&jogador.vida>0&&jogador.vida<jogador.vidaMax*0.3){
     const pulso=0.35+0.3*Math.sin(tempo*7);
     const gradP=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.3,W/2,H/2,Math.max(W,H)*0.72);

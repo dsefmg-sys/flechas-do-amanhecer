@@ -43,6 +43,20 @@ const ASSINATURAS=[
   {elemento:'luz',nome:'Aurora Viva',cor:'#fef08a'},
   {elemento:'sombra',nome:'Noite Faminta',cor:'#c084fc'}
 ];
+// v13.7 espetaculo procedural: cada semente define clima, cor e nome da
+// noite (vagalumes, petalas, cinzas...). Particulas deterministicas por
+// hash, teto pela qualidade, zero entidade nova no loop do jogo.
+const CLIMAS=[
+  {id:'vagalumes',nome:'Vagalumes',forma:'ponto',vel:14,balanco:26},
+  {id:'polen',nome:'Pólen Dourado',forma:'ponto',vel:22,balanco:18},
+  {id:'petalas',nome:'Pétalas ao Vento',forma:'petala',vel:34,balanco:42},
+  {id:'cinzas',nome:'Cinzas Mornas',forma:'ponto',vel:28,balanco:14},
+  {id:'neve',nome:'Neve Serena',forma:'floco',vel:30,balanco:24},
+  {id:'chuva',nome:'Chuva Fina',forma:'risco',vel:260,balanco:4},
+  {id:'estrelas',nome:'Estrelas Cadentes',forma:'risco',vel:150,balanco:8},
+  {id:'nevoa',nome:'Névoa Baixa',forma:'nevoa',vel:10,balanco:30}
+];
+const CORES_NOITE=['Violeta','Dourada','Esmeralda','Carmesim','Celeste','Âmbar','Turquesa','Rosa','Índigo','Jade'];
 let mundo=null;
 function rngSemente(semente){
   let estado=semente>>>0||1;
@@ -67,14 +81,19 @@ function gerarMundo(semente){
     bioma:bioma,
     densidade:0.7+rng()*0.8,
     modificadores:mods,
-    assinatura:ASSINATURAS[Math.floor(rng()*ASSINATURAS.length)]
+    assinatura:ASSINATURAS[Math.floor(rng()*ASSINATURAS.length)],
+    espetaculo:null
   };
+  const clima=CLIMAS[Math.floor(rng()*CLIMAS.length)];
+  mundo.espetaculo={clima:clima,matiz:Math.floor(rng()*360),
+    intensidade:0.55+rng()*0.45,
+    nome:'Noite de '+clima.nome+' '+CORES_NOITE[Math.floor(rng()*CORES_NOITE.length)]};
   regioesVisitadas=new Set(['0,0']);poisColetados=new Set();regiaoAtual='0,0';
   return mundo;
 }
 function anunciarMundo(){
   if(!mundo)return;
-  anunciar(mundo.bioma.icone+' '+mundo.bioma.nome.toUpperCase()+' · '+mundo.assinatura.nome,mundo.bioma.cor);
+  anunciar(mundo.bioma.icone+' '+mundo.bioma.nome.toUpperCase()+' · '+mundo.assinatura.nome+' · '+(mundo.espetaculo?mundo.espetaculo.nome:''),mundo.bioma.cor);
   textos.push({x:jogador.x,y:jogador.y-92,
     texto:'Inimigos '+mundo.modificadores.map(m=>m.icone+' '+m.nome).join(' · '),
     cor:'#e7f5ec',vida:2.2,grande:true});
@@ -108,7 +127,9 @@ const POIS=[
   {id:'santuario',icone:'⛩️',nome:'Santuário de Evolução'},
   {id:'bau',icone:'🎁',nome:'Baú Escondido'},
   {id:'fonte',icone:'💧',nome:'Fonte da Vida'},
-  {id:'ruina',icone:'🏛️',nome:'Ruína Dourada'}
+  {id:'ruina',icone:'🏛️',nome:'Ruína Dourada'},
+  {id:'fenda',icone:'',nome:'Fenda do Abismo'},
+  {id:'bauForte',icone:'',nome:'Baú Guardado'}
 ];
 function poiDaRegiao(rx,ry){
   if((rx===0&&ry===0)||hashRegiao(rx,ry,2)>0.5)return null;
@@ -125,7 +146,56 @@ function restaurarRegioes(lista,pois){
   if(Array.isArray(lista))regioesVisitadas=new Set(lista.slice(0,400));
   if(Array.isArray(pois))poisColetados=new Set(pois.slice(0,400));
 }
+
+// v13.8 fendas e baus guardados (Diablo/PoE): lugar especial nao entrega
+// de graca - guardioes nascem ao redor e a recompensa so vem ao limpar.
+// Um evento por vez, teto de guardioes, sem emoji novo.
+let eventoGuardado=null;
+function nascerGuardiao(x,y,tipo,escala){
+  const base={goblin:{raio:17,vida:26,vel:86,dano:11},orc:{raio:26,vida:320,vel:52,dano:24},
+    elite:{raio:34,vida:950,vel:68,dano:28}}[tipo];
+  const g={x:x,y:y,tipo:tipo,raio:base.raio,vida:base.vida*escala,vidaMax:base.vida*escala,
+    velocidade:base.vel,dano:base.dano,ataqueTimer:0,pisca:0,fase:Math.random()*10,
+    lento:0,queimando:0,veneno:0,venenoDano:0,magiaTimer:2,guardiaoEvento:true};
+  if(tipo==='elite'&&typeof afinidadeElite==='function')afinidadeElite(g);
+  inimigos.push(g);return g;
+}
+function abrirEventoGuardado(poi){
+  if(eventoGuardado||inimigos.length>120)return false;
+  const escala=1+tempo/240,guardioes=[];
+  if(poi.tipo.id==='fenda'){
+    for(let i=0;i<6;i++){const a=i/6*Math.PI*2;
+      guardioes.push(nascerGuardiao(poi.x+Math.cos(a)*150,poi.y+Math.sin(a)*150,i%3===0?'orc':'goblin',escala));}
+    anunciar('A Fenda do Abismo se abriu: derrote os 6 guardiões!','#c084fc');
+  }else{
+    guardioes.push(nascerGuardiao(poi.x,poi.y-120,'elite',escala));
+    for(let i=0;i<4;i++){const a=i/4*Math.PI*2+0.7;
+      guardioes.push(nascerGuardiao(poi.x+Math.cos(a)*130,poi.y+Math.sin(a)*130,'goblin',escala));}
+    anunciar('Baú Guardado: um elite protege o tesouro!','#facc15');
+  }
+  eventoGuardado={tipo:poi.tipo.id,x:poi.x,y:poi.y,guardioes:guardioes};
+  aneis.push({x:poi.x,y:poi.y,raio:16,max:210,cor:poi.tipo.id==='fenda'?'rgba(192,132,252,':'rgba(250,204,21,',vida:0.9});
+  return true;
+}
+function atualizarEventoGuardado(){
+  if(!eventoGuardado)return;
+  const vivos=eventoGuardado.guardioes.filter(g=>g.vida>0&&inimigos.includes(g));
+  if(vivos.length)return;
+  const ev=eventoGuardado;eventoGuardado=null;
+  if(ev.tipo==='fenda'){ouroExtra+=120;tentarLoot({x:ev.x,y:ev.y,tipo:'elite'});
+    if(typeof evoluirAutomaticamente==='function'){evoluirAutomaticamente('fenda');evoluirAutomaticamente('fenda');}
+    anunciar('Fenda fechada! +120 ouro, loot e 2 evoluções','#c084fc');
+  }else{ouroExtra+=150;tentarLoot({x:ev.x,y:ev.y,tipo:'elite'});
+    if(typeof evoluirAutomaticamente==='function')evoluirAutomaticamente('bauForte');
+    anunciar('Baú Guardado aberto! +150 ouro, loot e evolução','#facc15');}
+  aneis.push({x:ev.x,y:ev.y,raio:16,max:240,cor:'rgba(253,224,71,',vida:1});
+}
+function eventoGuardadoTeste(){return eventoGuardado?{tipo:eventoGuardado.tipo,
+  vivos:eventoGuardado.guardioes.filter(g=>g.vida>0).length}:null;}
+function matarGuardioesTeste(){if(eventoGuardado)for(const g of eventoGuardado.guardioes)g.vida=0;}
+function abrirFendaTeste(){return abrirEventoGuardado({tipo:{id:'fenda'},x:jogador.x+200,y:jogador.y});}
 function atualizarExploracao(entidade){
+  atualizarEventoGuardado();
   if(!mundo||!entidade)return;
   const rx=Math.floor(entidade.x/TAM_REGIAO),ry=Math.floor(entidade.y/TAM_REGIAO);
   const chave=rx+','+ry;
@@ -141,35 +211,87 @@ function atualizarExploracao(entidade){
   const poi=poiDaRegiao(rx,ry);
   if(poi&&!poisColetados.has(poi.chave)&&Math.hypot(entidade.x-poi.x,entidade.y-poi.y)<74){
     poisColetados.add(poi.chave);
-    if(poi.tipo.id==='santuario'&&typeof evoluirAutomaticamente==='function')evoluirAutomaticamente('fonte');
+    if(poi.tipo.id==='fenda'||poi.tipo.id==='bauForte'){if(!abrirEventoGuardado(poi)){poisColetados.delete(poi.chave);return;}}
+    else if(poi.tipo.id==='santuario'&&typeof evoluirAutomaticamente==='function')evoluirAutomaticamente('fonte');
     else if(poi.tipo.id==='bau'){ouroExtra+=60;if(typeof evoluirAutomaticamente==='function')evoluirAutomaticamente('bau');}
     else if(poi.tipo.id==='fonte'){entidade.vida=Math.min(entidade.vidaMax,entidade.vida+Math.round(entidade.vidaMax*0.4));frascoCargas=Math.min(3,frascoCargas+1);atualizarBotaoFrasco();}
     else{ouroExtra+=90;tentarLoot({x:poi.x,y:poi.y,tipo:'elite'});}
-    anunciar(poi.tipo.icone+' '+poi.tipo.nome+' descoberto explorando!','#fde68a');
+    if(poi.tipo.id!=='fenda'&&poi.tipo.id!=='bauForte')anunciar(poi.tipo.icone+' '+poi.tipo.nome+' descoberto explorando!','#fde68a');
     aneis.push({x:poi.x,y:poi.y,raio:16,max:170,cor:'rgba(253,224,71,',vida:0.8});
   }
+}
+// v13.6 caminhos com sentido: cada regiao tem um marco central e trilhas
+// curvas ligando marco->marco vizinho e marco->lugar especial da regiao.
+// Nada de objeto aleatorio: so lugares de fantasia desenhados (circulo de
+// pedras, bau, fonte, arco quebrado), rotulo so quando o heroi esta perto.
+function centroRegiao(rx,ry){return{x:rx*TAM_REGIAO+TAM_REGIAO/2+(hashRegiao(rx,ry,6)-0.5)*220,
+  y:ry*TAM_REGIAO+TAM_REGIAO/2+(hashRegiao(rx,ry,7)-0.5)*220};}
+function trilhaCurva(a,b,camX,camY,sal){
+  const mx=(a.x+b.x)/2+(hashRegiao(Math.round(a.x/10),Math.round(b.y/10),sal)-0.5)*260;
+  const my=(a.y+b.y)/2+(hashRegiao(Math.round(b.x/10),Math.round(a.y/10),sal+1)-0.5)*260;
+  ctx.beginPath();ctx.moveTo(a.x-camX,a.y-camY);
+  ctx.quadraticCurveTo(mx-camX,my-camY,b.x-camX,b.y-camY);ctx.stroke();
+}
+function desenharPoi(poi,camX,camY){
+  const x=poi.x-camX,y=poi.y-camY,perto=Math.hypot(jogador.x-poi.x,jogador.y-poi.y)<340;
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,y+14,34,10,0,0,7);ctx.fill();
+  if(poi.tipo.id==='fonte'){ // poco de agua luminosa entre pedras
+    ctx.fillStyle='rgba(56,189,248,.5)';ctx.beginPath();ctx.ellipse(x,y+6,30,13,0,0,7);ctx.fill();
+    ctx.fillStyle='rgba(186,230,253,.85)';ctx.beginPath();ctx.ellipse(x-6,y+3,15,6,0,0,7);ctx.fill();
+    ctx.fillStyle='#78716c';for(const dx of[-32,-14,16,32]){ctx.beginPath();ctx.arc(x+dx,y+12,7,0,7);ctx.fill();}
+  }else if(poi.tipo.id==='bau'){ // bau de madeira com ferragens douradas
+    ctx.fillStyle='#7c4a21';ctx.fillRect(x-22,y-8,44,24);
+    ctx.fillStyle='#96602c';ctx.beginPath();ctx.arc(x,y-8,22,Math.PI,0);ctx.fill();
+    ctx.fillStyle='#facc15';ctx.fillRect(x-3,y-24,6,40);ctx.fillRect(x-22,y-10,44,4);
+    ctx.beginPath();ctx.arc(x,y-2,5,0,7);ctx.fill();
+  }else if(poi.tipo.id==='ruina'){ // arco de pedra quebrado com hera
+    ctx.fillStyle='#a8a29e';ctx.fillRect(x-30,y-34,12,50);ctx.fillRect(x+18,y-22,12,38);
+    ctx.fillStyle='#d6d3d1';ctx.fillRect(x-34,y-42,44,10);
+    ctx.strokeStyle='rgba(74,222,128,.8)';ctx.lineWidth=2.5;ctx.beginPath();
+    ctx.moveTo(x-24,y-40);ctx.quadraticCurveTo(x-16,y-14,x-26,y+8);ctx.stroke();
+  }else if(poi.tipo.id==='fenda'){ // rasgo vertical roxo pulsante, sem emoji
+    const pulso=0.7+0.3*Math.sin(tempo*4);
+    ctx.fillStyle='rgba(88,28,135,'+(0.55*pulso)+')';ctx.beginPath();
+    ctx.ellipse(x,y-16,26*pulso,44,0,0,7);ctx.fill();
+    ctx.fillStyle='rgba(216,180,254,.95)';ctx.beginPath();
+    ctx.moveTo(x,y-52);ctx.lineTo(x+7,y-16);ctx.lineTo(x-3,y+2);ctx.lineTo(x+5,y+22);
+    ctx.lineTo(x-6,y+2);ctx.lineTo(x+2,y-18);ctx.lineTo(x-7,y-34);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(192,132,252,.8)';ctx.lineWidth=2;ctx.beginPath();
+    ctx.ellipse(x,y+16,34,10,0,0,7);ctx.stroke();
+  }else if(poi.tipo.id==='bauForte'){ // bau maior com correntes e runa
+    ctx.fillStyle='#5b3413';ctx.fillRect(x-28,y-10,56,30);
+    ctx.fillStyle='#7c4a21';ctx.beginPath();ctx.arc(x,y-10,28,Math.PI,0);ctx.fill();
+    ctx.strokeStyle='#d6d3d1';ctx.lineWidth=3;ctx.beginPath();
+    ctx.moveTo(x-28,y-26);ctx.lineTo(x+28,y+16);ctx.moveTo(x+28,y-26);ctx.lineTo(x-28,y+16);ctx.stroke();
+    ctx.fillStyle='#facc15';ctx.fillRect(x-4,y-34,8,54);
+    ctx.beginPath();ctx.arc(x,y-4,7,0,7);ctx.fill();
+    ctx.fillStyle='#451a03';ctx.beginPath();ctx.arc(x,y-4,3,0,7);ctx.fill();
+  }else{ // santuario: circulo de pedras com cristal de luz no centro
+    ctx.fillStyle='#78716c';
+    for(let i=0;i<7;i++){const a=i/7*Math.PI*2;ctx.beginPath();
+      ctx.ellipse(x+Math.cos(a)*30,y+10+Math.sin(a)*11,6,9,0,0,7);ctx.fill();}
+    const pulso=0.75+0.25*Math.sin(tempo*3);
+    ctx.fillStyle='rgba(253,224,71,'+(0.85*pulso)+')';
+    ctx.beginPath();ctx.moveTo(x,y-34);ctx.lineTo(x+9,y-2);ctx.lineTo(x,y+8);ctx.lineTo(x-9,y-2);ctx.fill();
+  }
+  if(perto){ctx.font='bold 12px system-ui';ctx.fillStyle='#fde68a';
+    ctx.fillText(poi.tipo.nome,x,y+38);}
 }
 function desenharMapaExploravel(camX,camY){
   if(!mundo)return;
   const rx0=Math.floor(camX/TAM_REGIAO)-1,rx1=Math.floor((camX+W/Math.max(zoom,0.4))/TAM_REGIAO)+1;
   const ry0=Math.floor(camY/TAM_REGIAO)-1,ry1=Math.floor((camY+H/Math.max(zoom,0.4))/TAM_REGIAO)+1;
-  // trilhas de terra ligando o centro das regioes (leitura de caminho, sem parede)
-  ctx.strokeStyle='rgba(180,140,90,.16)';ctx.lineWidth=52;ctx.lineCap='round';
+  ctx.strokeStyle='rgba(196,154,96,.13)';ctx.lineWidth=30;ctx.lineCap='round';
   for(let rx=rx0;rx<=rx1;rx++)for(let ry=ry0;ry<=ry1;ry++){
-    const cx=rx*TAM_REGIAO+TAM_REGIAO/2+(hashRegiao(rx,ry,6)-0.5)*260;
-    const cy=ry*TAM_REGIAO+TAM_REGIAO/2+(hashRegiao(rx,ry,7)-0.5)*260;
-    ctx.beginPath();ctx.moveTo(cx-TAM_REGIAO/2-camX,cy-camY);ctx.lineTo(cx+TAM_REGIAO/2-camX,cy-camY);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(cx-camX,cy-TAM_REGIAO/2-camY);ctx.lineTo(cx-camX,cy+TAM_REGIAO/2-camY);ctx.stroke();
+    const c=centroRegiao(rx,ry);
+    trilhaCurva(c,centroRegiao(rx+1,ry),camX,camY,11); // liga ao vizinho leste
+    trilhaCurva(c,centroRegiao(rx,ry+1),camX,camY,13); // liga ao vizinho sul
+    const poi=poiDaRegiao(rx,ry);
+    if(poi&&!poisColetados.has(poi.chave))trilhaCurva(c,poi,camX,camY,17); // trilha ate o lugar
   }
   for(let rx=rx0;rx<=rx1;rx++)for(let ry=ry0;ry<=ry1;ry++){
     const poi=poiDaRegiao(rx,ry);
-    if(!poi||poisColetados.has(poi.chave))continue;
-    const x=poi.x-camX,y=poi.y-camY;
-    ctx.strokeStyle='rgba(253,224,71,'+(0.5+0.3*Math.sin(tempo*4))+')';ctx.lineWidth=3;
-    ctx.beginPath();ctx.arc(x,y,38+Math.sin(tempo*4)*4,0,7);ctx.stroke();
-    ctx.font='40px serif';ctx.fillText(poi.tipo.icone,x,y);
-    ctx.font='bold 12px system-ui';ctx.fillStyle='#fde68a';
-    ctx.fillText(poi.tipo.nome,x,y+34);
+    if(poi&&!poisColetados.has(poi.chave))desenharPoi(poi,camX,camY);
   }
 }
 function desenharDecoracaoProcedural(x,y,p,bioma){
@@ -188,8 +310,8 @@ function desenharDecoracaoProcedural(x,y,p,bioma){
     ctx.fillStyle='rgba(255,255,255,.85)';
     ctx.beginPath();ctx.arc(x-7,y-17,3.4,0,7);ctx.arc(x+6,y-21,2.6,0,7);ctx.fill();
   }else if(tipo==='ruina'){
-    ctx.fillStyle='#78716c';ctx.fillRect(x-9,y-38,18,48);
-    ctx.fillStyle='#a8a29e';ctx.fillRect(x-14,y-46,28,10);ctx.fillRect(x-14,y+6,28,8);
+    ctx.fillStyle='#78716c';ctx.fillRect(x-16,y-30,9,40);ctx.fillRect(x+8,y-18,9,28);
+    ctx.fillStyle='#a8a29e';ctx.fillRect(x-19,y-37,30,8); // v13.6 arco quebrado, nao painel
     ctx.strokeStyle=cor;ctx.lineWidth=2;
     ctx.beginPath();ctx.moveTo(x-5,y-30);ctx.lineTo(x+4,y-8);ctx.lineTo(x-3,y+4);ctx.stroke();
   }else if(tipo==='pedra'){
@@ -321,10 +443,10 @@ function desenharProfundidadeP5(camX,camY){
   if(typeof qualidade==='number'&&qualidade<0.45)return 0; // economia: sem camada extra
   const cel=360,px=camX*0.45,py=camY*0.45;let desenhadas=0;
   const tipo=capitulo===4?'pedra':capitulo===3?'ruina':(mundo?mundo.bioma.decoracao:'pinheiro');
-  ctx.fillStyle=capitulo===4?'rgba(0,0,0,.30)':'rgba(2,12,8,.34)';
-  for(let i=-1;i<W/cel+2&&desenhadas<24;i++)for(let j=-1;j<H/cel+2&&desenhadas<24;j++){
+  ctx.fillStyle=capitulo===4?'rgba(0,0,0,.30)':'rgba(2,12,8,.22)';
+  for(let i=-1;i<W/cel+2&&desenhadas<12;i++)for(let j=-1;j<H/cel+2&&desenhadas<12;j++){
     const gx=Math.floor(px/cel)+i,gy=Math.floor(py/cel)+j,p=hashP5(gx,gy);
-    if(p<0.42)continue;
+    if(p<0.62)continue; // v13.6 fundo limpo, silhuetas raras
     const x=gx*cel+p*220-px,y=gy*cel+hashP5(gy,gx+3)*220-py,s=0.8+p*0.9;
     ctx.beginPath();
     if(tipo==='cristal'){ctx.moveTo(x-16*s,y);ctx.lineTo(x,y-74*s);ctx.lineTo(x+16*s,y);}
@@ -348,7 +470,7 @@ function atualizarBarraChefeP6(){ // barra com dano fantasma: branco desce atras
   if(chefeAtual.fantasma===undefined||chefeAtual.fantasma<pct)chefeAtual.fantasma=pct;
   chefeAtual.fantasma=Math.max(pct,chefeAtual.fantasma-0.006);
   $('chefeVida').style.width=(pct*100)+'%';$('chefeFantasma').style.width=(chefeAtual.fantasma*100)+'%';
-  $('chefePct').textContent=Math.ceil(pct*100)+'%';
+  $('chefePct').textContent=''; // v13.6 sem numero na barra do chefe
   $('chefeHud').classList.toggle('fase2',pct<=0.5);
 }
 function desenharAuraChefeP6(e,camX,camY){ // cor do chefe, runas girando, fase 2 mais viva
@@ -373,3 +495,45 @@ function cairPresenteTeste(){inimigos.push({x:jogador.x+40,y:jogador.y,tipo:'eli
 function qtdPresenteTeste(){return bau?(bau.qtd||2):0;}
 function abrirPresenteTeste(){if(bau){bau.x=jogador.x;bau.y=jogador.y;}}
 function tempoTeste(t){tempo=t;}
+function vidaHeroiTeste(){return jogador.vida;} // v13.6
+function cargasFrascoTeste(){return frascoCargas;}
+
+// v13.7 desenho do espetaculo: aurora fina na cor da noite + clima da
+// semente. Deterministico (hash por indice), teto 26 particulas e some
+// no modo economia. Sem alocacao por frame alem de strings de cor.
+function desenharEspetaculo(){
+  if(!mundo||!mundo.espetaculo)return 0;
+  if(typeof qualidade==='number'&&qualidade<0.3)return 0;
+  const esp=mundo.espetaculo,clima=esp.clima,t=(typeof tempo==='number'?tempo:0);
+  // aurora: duas fitas senoidais bem transparentes no topo da tela
+  if(typeof qualidade!=='number'||qualidade>=0.45){
+    for(let f=0;f<2;f++){
+      ctx.fillStyle='hsla('+((esp.matiz+f*36)%360)+',85%,65%,'+(0.045-f*0.015)+')';
+      ctx.beginPath();ctx.moveTo(0,0);
+      for(let x=0;x<=W;x+=48)ctx.lineTo(x,34+f*30+Math.sin(x*0.004+t*0.25+f*1.7)*20);
+      ctx.lineTo(W,0);ctx.closePath();ctx.fill();
+    }
+  }
+  const teto=Math.round(26*esp.intensidade*(typeof qualidade==='number'?Math.max(0.4,qualidade):1));
+  let desenhadas=0;
+  for(let i=0;i<teto;i++){
+    const h1=hashP5(i*3+1,mundo.semente%997),h2=hashP5(i*7+2,mundo.semente%991);
+    const queda=(h2*H+t*clima.vel*(0.6+h1*0.7))%(H+60)-30;
+    const x=((h1*(W+80)+Math.sin(t*0.7+i*1.9)*clima.balanco)%(W+80)+(W+80))%(W+80)-40;
+    const y=clima.id==='vagalumes'?((h2*H+Math.sin(t*0.5+i*2.3)*36)%H+H)%H:queda;
+    const brilho=clima.id==='vagalumes'?0.35+0.6*Math.abs(Math.sin(t*1.6+i*2.1)):0.5;
+    ctx.fillStyle='hsla('+esp.matiz+',90%,78%,'+(0.28*brilho+0.12)+')';
+    ctx.strokeStyle=ctx.fillStyle;
+    if(clima.forma==='risco'){ctx.lineWidth=1.6;ctx.beginPath();
+      ctx.moveTo(x,y);ctx.lineTo(x-(clima.id==='chuva'?3:16),y+(clima.id==='chuva'?15:7));ctx.stroke();}
+    else if(clima.forma==='petala'){ctx.save();ctx.translate(x,y);ctx.rotate(t*1.3+i);
+      ctx.beginPath();ctx.ellipse(0,0,5.5,2.8,0,0,7);ctx.fill();ctx.restore();}
+    else if(clima.forma==='nevoa'){ctx.beginPath();ctx.ellipse(x,H-40-h1*90,90+h2*70,16,0,0,7);ctx.fill();}
+    else{ctx.beginPath();ctx.arc(x,y,clima.forma==='floco'?2.6:2.2,0,7);ctx.fill();
+      if(clima.id==='vagalumes'){ctx.beginPath();ctx.arc(x,y,6.5,0,7);
+        ctx.fillStyle='hsla('+esp.matiz+',95%,80%,'+(0.10*brilho)+')';ctx.fill();}}
+    desenhadas++;
+  }
+  return desenhadas;
+}
+function espetaculoTeste(){return mundo&&mundo.espetaculo?{nome:mundo.espetaculo.nome,clima:mundo.espetaculo.clima.id,matiz:mundo.espetaculo.matiz}:null;}
