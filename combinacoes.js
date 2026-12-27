@@ -119,7 +119,6 @@ function verificarCombinacoes(){
   }
   verificarFormaLendaria();
 }
-
 const FORMAS_LENDARIAS={
   equilibrado:{icone:'🌅',nome:'Lenda do Amanhecer',cor:'#fde047'},
   agressivo:{icone:'⚔️',nome:'Deus da Guerra',cor:'#f87171'},
@@ -152,7 +151,6 @@ function verificarFormaLendaria(){
   nota(784,0.6,0.05,'sine');nota(1175,0.7,0.045,'triangle');
   if(typeof navigator!=='undefined'&&navigator.vibrate)navigator.vibrate(25);
 }
-
 function atualizarFormaLendaria(dt){
   if(formaLendaria){
     formaTimer-=dt;
@@ -187,7 +185,6 @@ function desenharAuraLendaria(px,py){
     ctx.closePath();ctx.fill();
   }
 }
-
 const OPOSTOS={fogo:'gelo',gelo:'fogo',raio:'veneno',veneno:'raio',vento:'fogo',luz:'sombra',sombra:'luz'};
 function adaptarChefe(chefe){
   const elementos=['fogo','gelo','raio','veneno','vento','luz','sombra']
@@ -213,7 +210,6 @@ function adaptarChefe(chefe){
       (chefe.fraqueza?' — fraqueza: '+ARMAS[chefe.fraqueza].icone+' '+ARMAS[chefe.fraqueza].nome:''),'#fca5a5'),900);
   }
 }
-
 function registrarNaColecao(combinacao){
   if(!perfil.colecaoCombinacoes)perfil.colecaoCombinacoes=[];
   if(perfil.colecaoCombinacoes.includes(combinacao.id))return;
@@ -240,7 +236,6 @@ function mostrarColecao(){
       (tem?combinacao.desc:'ainda não despertou em nenhuma noite')+'</span></div>';
   }).join('');
 }
-
 // desenharStatusInimigo mora em mundo.js (catraca de tamanho)
 
 function aplicarElementoE2(f,e,danoFinal){
@@ -283,22 +278,21 @@ function desenharProjetilE2(f){
     ctx.beginPath();ctx.arc(3.5,0,6.5,0,7);ctx.fill();
   }
 }
-
 let efeitosDuracao=[];
 const DURACAO_ESPECIAL={chuva:2.6,tornado:4.5,nevasca:4,enxame:7,aurora:5};
 function iniciarEspecialDuracao(id,nivel){
   efeitosDuracao=efeitosDuracao.filter(e=>e.id!==id);
   if(efeitosDuracao.length>=4)efeitosDuracao.shift();
   const nv=nivel||1,durTotal=DURACAO_ESPECIAL[id]*(1+0.18*(nv-1))*(typeof multiplicadorDuracao==='function'?multiplicadorDuracao():1);
-  const ef={id,x:jogador.x,y:jogador.y,vida:durTotal,total:durTotal,
+  const ef={id,x:jogador.x,y:jogador.y,vida:durTotal,total:durTotal,continuo:false,
     nivel:nv,tick:0,angulo:Math.random()*7,feixes:[],abelhas:null};
   if(id==='enxame'){
     ef.abelhas=[];
-    const nb=14+4*(nv-1);for(let i=0;i<nb;i++){const a=i/nb*Math.PI*2;
+    const nb=10+3*(nv-1);for(let i=0;i<nb;i++){const a=i/nb*Math.PI*2;
       ef.abelhas.push({x:jogador.x+Math.cos(a)*46,y:jogador.y+Math.sin(a)*46,
         angulo:a,fase:Math.random()*7,ferrao:Math.random()*0.5});}
   }
-  efeitosDuracao.push(ef);
+  efeitosDuracao.push(ef);return ef;
 }
 function resumoEspeciaisDuracao(){
   let abelhas=0;for(const e of efeitosDuracao)if(e.abelhas)abelhas+=e.abelhas.length;
@@ -312,10 +306,10 @@ function alvoDoEfeito(x,y,alcance){
 function atualizarEspeciaisDuracao(dt){
   atualizarSuportes(dt);
   for(const ef of efeitosDuracao){
-    ef.vida-=dt;ef.tick-=dt;ef.angulo+=dt*3;
+    if(!ef.continuo)ef.vida-=dt;ef.tick-=dt;ef.angulo+=dt*3;
     if(ef.id==='chuva'){
       ef.x=jogador.x;ef.y=jogador.y;
-      if(ef.tick<=0){ef.tick=0.45;danoEmArea(ef.x,ef.y,440+40*(ef.nivel-1),0.55+0.2*(ef.nivel-1));
+      if(ef.tick<=0){ef.tick=0.45;danoEmArea(ef.x,ef.y,440+40*(ef.nivel-1),0.34+0.13*(ef.nivel-1));
         for(let i=0;i<10;i++){const a=Math.random()*7,d=Math.random()*400;
           particulas.push({x:ef.x+Math.cos(a)*d,y:ef.y+Math.sin(a)*d-180,vx:70,vy:560,vida:0.32,cor:'#fde68a',tamanho:3});}}
     }else if(ef.id==='tornado'){
@@ -330,13 +324,13 @@ function atualizarEspeciaisDuracao(dt){
           e.x+=dx/dist*puxa-dy/dist*puxa*0.9;e.y+=dy/dist*puxa+dx/dist*puxa*0.9;}
       }
       if(ef.tick<=0){ef.tick=0.35;
-        danoEmArea(ef.x,ef.y,155+28*(ef.nivel-1),0.85+0.28*(ef.nivel-1),e=>{
+        danoEmArea(ef.x,ef.y,155+28*(ef.nivel-1),0.55+0.18*(ef.nivel-1),e=>{
           if(temCombinacao('tornadoToxico')){e.veneno=Math.max(e.veneno,4);
             e.venenoDano=Math.max(e.venenoDano,danoAtual()*0.35);}});}
     }else if(ef.id==='nevasca'){
       ef.x=jogador.x;ef.y=jogador.y;
       if(ef.tick<=0){ef.tick=0.5;
-        danoEmArea(ef.x,ef.y,340+45*(ef.nivel-1),0.4+0.16*(ef.nivel-1),e=>{e.lento=Math.max(e.lento||0,1.4+0.5*(ef.nivel-1));});}
+        danoEmArea(ef.x,ef.y,340+45*(ef.nivel-1),0.26+0.11*(ef.nivel-1),e=>{e.lento=Math.max(e.lento||0,1.4+0.5*(ef.nivel-1));});}
     }else if(ef.id==='enxame'){
       ef.x=jogador.x;ef.y=jogador.y;
       ef.abelhas.forEach((b,i)=>{
@@ -351,7 +345,7 @@ function atualizarEspeciaisDuracao(dt){
         b.y+=(dy/dist*430+dx/dist*zigue)*dt;
         b.angulo=Math.atan2(dy,dx);
         if(perto&&dist<30&&b.ferrao<=0){
-          b.ferrao=0.9;alvo.vida-=danoAtual()*(0.7+0.28*(ef.nivel-1));alvo.pisca=0.12;
+          b.ferrao=0.9;alvo.vida-=danoAtual()*(0.5+0.2*(ef.nivel-1));alvo.pisca=0.12;
           alvo.veneno=Math.max(alvo.veneno||0,5);
           alvo.venenoDano=Math.max(alvo.venenoDano||0,danoAtual()*(0.4+0.16*(ef.nivel-1)));
         }
@@ -361,7 +355,7 @@ function atualizarEspeciaisDuracao(dt){
       if(ef.tick<=0){ef.tick=0.7-0.12*(ef.nivel-1);
         let alvo=null;for(const e of inimigos)
           if(Math.hypot(e.x-jogador.x,e.y-jogador.y)<640&&(!alvo||e.vida>alvo.vida))alvo=e;
-        if(alvo){alvo.vida-=danoAtual()*(1.7+0.65*(ef.nivel-1));alvo.pisca=0.16;
+        if(alvo){alvo.vida-=danoAtual()*(1.15+0.45*(ef.nivel-1));alvo.pisca=0.16;
           ef.feixes.push({x:alvo.x,y:alvo.y,vida:0.24,
             cor:['#f0abfc','#7dd3fc','#a7f3d0','#fde047'][ef.feixes.length%4]});
           explosaoVisual(alvo.x,alvo.y,'#f0abfc',8,190);}}
@@ -438,7 +432,6 @@ function desenharEspeciaisDuracao(camX,camY){
     }
   }
 }
-
 let ecosPendentes=[],rouboJanela=0,rouboCurado=0;
 function multiplicadorDuracao(){return 1+0.35*(typeof nivelMutacao==='function'?nivelMutacao('duracao'):0);}
 function aplicarSuportes(f,e,danoFinal){
@@ -515,7 +508,6 @@ function desenharItens(camX,camY){
     ctx.fillStyle=info.cor;ctx.fillText(rotulo,ix,iy+30); // v13.5 item identificado no chao
   }
 }
-
 let estruturasE4=[],auraTimerE4=0,bencaoTimerE4=6,minaTimerE4=2,muralhaTimerE4=5,totemTimerE4=8;
 function reiniciarE4(){estruturasE4=[];auraTimerE4=0;bencaoTimerE4=6;minaTimerE4=2;muralhaTimerE4=5;totemTimerE4=8;}
 function corAuraE4(){const cores={fogo:'#fb923c',gelo:'#7dd3fc',raio:'#facc15',veneno:'#4ade80',vento:'#a7f3d0',luz:'#fde68a',sombra:'#c084fc',certeira:'#fde68a'};

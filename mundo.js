@@ -652,7 +652,7 @@ function alfaTextoTeste(idade,vida){return alfaTextoP8({idade:idade,vida:vida});
 
 function protegerHeroiTeste(){jogador.vida=jogador.vidaMax=99999;jogador.invencivel=9999;}
 function liberarEspecialTeste(id){recargasEspeciais[id]=0;pausado=false;escolhendo=false;jogando=true;}
-function desligarEspeciaisTeste(){if(typeof especiaisLigados!=='undefined')especiaisLigados.length=0;pausado=false;escolhendo=false;jogando=true;} // cenario v10: ligados redisparam sozinhos (v15.6) e o efeito nunca termina // cenario deterministico: disparo automatico nao consome a recarga antes da assercao // cenario deterministico: heroi nao morre no meio do teste
+function desligarEspeciaisTeste(){if(typeof especiaisLigados!=='undefined')especiaisLigados.length=0;if(typeof efeitosDuracao!=='undefined')efeitosDuracao.length=0;pausado=false;escolhendo=false;jogando=true;} // v17.2 continuo tambem sai // cenario v10: ligados redisparam sozinhos (v15.6) e o efeito nunca termina // cenario deterministico: disparo automatico nao consome a recarga antes da assercao // cenario deterministico: heroi nao morre no meio do teste
 function estadoTeste(){return {jogando,pausado,escolhendo,tempo,vida:jogador.vida,efeitos:resumoEspeciaisDuracao()};}
 
 // P10 leitura final: qualidade adaptativa cai rapido sob pressao e

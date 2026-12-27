@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <title>Flechas do Amanhecer</title>
-<link rel="stylesheet" href="estilo.css?v=171">
-<link rel="stylesheet" href="ui.css?v=171">
+<link rel="stylesheet" href="estilo.css?v=172">
+<link rel="stylesheet" href="ui.css?v=172">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -62,7 +62,7 @@
       <p id="recordeMenu"></p>
       <p id="statsMenu" style="font-size:13px"></p>
     </div>
-    <p id="versaoMenu">v17.1 · Capa sem texto duplicado</p>
+    <p id="versaoMenu">v17.2 · Especiais contínuos e noite mais dura</p>
   </div>
 </div>
 
@@ -103,13 +103,13 @@
   </div>
 </div>
 
-<script src="sons.js?v=171"></script>
-<script src="mundo.js?v=171"></script>
-<script src="atributos.js?v=171"></script>
-<script src="combinacoes.js?v=171"></script>
-<script src="entrada.js?v=171"></script>
-<script src="builds.js?v=171"></script>
-<script src="falas.js?v=171"></script>
+<script src="sons.js?v=172"></script>
+<script src="mundo.js?v=172"></script>
+<script src="atributos.js?v=172"></script>
+<script src="combinacoes.js?v=172"></script>
+<script src="entrada.js?v=172"></script>
+<script src="builds.js?v=172"></script>
+<script src="falas.js?v=172"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -545,8 +545,8 @@ function direcaoMovimento(){
 function dificuldadeNoite(tempoTeste){ // v11.1 curva linear 0-600s; v12.2 Diretor ajusta +-12%
   const t=Math.min(600,Math.max(0,tempoTeste===undefined?tempo:tempoTeste));
   const dir=(typeof diretorFatorAtual==='number'&&diretorFatorAtual>0)?diretorFatorAtual:1;
-  return{intervalo:(1.05-t*(0.78/600))/dir,duplo:Math.max(0,(t-90)/510)*0.65,
-    escalaVida:(1+t/60*0.20)*dir,escalaDano:(1.15+t/600*0.85)*dir}; // v13.5 dificuldade de verdade
+  return{intervalo:(0.92-t*(0.66/600))/dir,duplo:Math.max(0,(t-60)/540)*0.8,
+    escalaVida:(1+t/60*0.26)*dir,escalaDano:(1.25+t/600*1.05)*dir}; // v17.2 mais pesada (relato: facil demais)
 }
 function nascerInimigo(){
   if(inimigos.length>140)return;
@@ -566,7 +566,7 @@ function nascerInimigo(){
   inimigos.push(aplicarModificadorProcedural({
     x:jogador.x+Math.cos(angulo)*distancia,y:jogador.y+Math.sin(angulo)*distancia,
     tipo:tipo,raio:base.raio,vida:base.vida*escala,vidaMax:base.vida*escala,
-    velocidade:(base.vel+Math.random()*22)*(1+tempo/600*0.18)*(maldicao===1?1.3:1),dano:base.dano*dif.escalaDano,ataqueTimer:0,pisca:0,fase:Math.random()*10,
+    velocidade:(base.vel+Math.random()*22)*(1+tempo/600*0.24)*(maldicao===1?1.3:1),dano:base.dano*dif.escalaDano,ataqueTimer:0,pisca:0,fase:Math.random()*10,
     lento:0,queimando:0,veneno:0,venenoDano:0,magiaTimer:2+Math.random()*2
   }));
 }
@@ -588,7 +588,7 @@ function alvoMaisProximo(){
 }
 function nivelMutacao(id){return mutacoes[id]||0;}
 function criarProjetil(x,y,angulo,velocidade,dano,tipo,nivel,extra){
-  if(flechas.length>=140)flechas.shift();
+  if(flechas.length>=90)flechas.shift(); // v17.2 teto de projeteis de verdade
   const projetil={x:x,y:y,vx:Math.cos(angulo)*velocidade,vy:Math.sin(angulo)*velocidade,
     vida:1.15,dano:dano,tipo:tipo,nivel:nivel||1,idade:0,fase:Math.random()*6.28,
     raio:5+nivelMutacao('gigante')*2.2,tamanho:1+nivelMutacao('gigante')*0.28,
@@ -601,9 +601,10 @@ function atirarTipo(tipo,nivelArma){
   const alvo=alvoMaisProximo();if(!alvo)return;
   const base=Math.atan2(alvo.y-jogador.y,alvo.x-jogador.x);
   const bifurcacao=nivelMutacao('bifurcacao'),mao=armaAtualInfo();
-  const total=(tipo==='vento'?2+nivelArma:1+jogador.flechasExtra)+bifurcacao+(mao.rajada||0)+(tipo==='fogo'&&temCombinacao('lequeChamas')?2:0);
+  const totalBruto=(tipo==='vento'?2+nivelArma:1+jogador.flechasExtra)+bifurcacao+(mao.rajada||0)+(tipo==='fogo'&&temCombinacao('lequeChamas')?2:0);
+  const total=Math.min(totalBruto,7); // v17.2 menos projeteis: o excedente vira dano, nao tela cheia
   const danoBase=danoAtual()*(0.8+nivelArma*0.45)*(tipo==='fogo'?1.3:tipo==='raio'||tipo==='luz'?1.2:tipo==='sombra'?1.1:1)
-    *1.3*Math.pow(0.9,bifurcacao)*mao.dano;
+    *1.3*Math.pow(0.94,bifurcacao)*mao.dano*(1+0.22*Math.max(0,totalBruto-total));
   const velFlecha=(clima==='vento'?920:640)*Math.pow(1.18,nivelMutacao('veloz'))*mao.vel;
   somTiro(tipo);somArma(mao.id);
   if(mao.id==='canhao'){tremida=Math.max(tremida,1);clarao=Math.max(clarao,0.12);} // v11.5: impacto visual, sem empurrar o heroi
@@ -619,10 +620,10 @@ function atirarTipo(tipo,nivelArma){
         raio:5+nivelMutacao('gigante')*2.2+(mao.splash?4:0),
         perfuraRestante:nivelMutacao('perfuracao')+(mao.perfura||0)});
   }
-  for(let i=0;i<cone*2;i++){
+  for(let i=0;i<cone;i++){ // v17.2 cone: 1 projetil forte por nivel, lados alternados
     const lado=i%2?1:-1,passo=Math.floor(i/2)+1;
     criarProjetil(jogador.x,jogador.y,base+lado*(0.34+passo*0.17),velFlecha*0.82,
-      danoBase*0.55,tipo,nivelArma,{forma:'cone',vida:0.62,tamanho:0.85,armaMao:mao.id,corMao:mao.cor});
+      danoBase*0.85,tipo,nivelArma,{forma:'cone',vida:0.62,tamanho:0.85,armaMao:mao.id,corMao:mao.cor});
   }
   beep(tipo==='raio'?980:720,0.05,0.02);
 }
@@ -643,9 +644,9 @@ function aplicarEfeito(f,e){
   const divide=nivelMutacao('divide');
   if(divide&&!f.filho&&f.tipo!=='fantasma'){
     const baseAng=Math.atan2(f.vy,f.vx);
-    for(let i=0;i<1+divide;i++){
-      const desvio=(i-divide/2)*0.62;
-      criarProjetil(e.x,e.y,baseAng+desvio,560,f.dano*0.42,f.tipo,f.nivel,
+    for(let i=0;i<divide;i++){ // v17.2 menos filhos, mais fortes
+      const desvio=(i-(divide-1)/2)*0.62;
+      criarProjetil(e.x,e.y,baseAng+desvio,560,f.dano*0.6,f.tipo,f.nivel,
         {forma:'filho',filho:true,vida:0.7,tamanho:0.72,atingidos:new Set([e])});
     }
     if(qualidade>0.45)explosaoVisual(e.x,e.y,'#f0abfc',8,190);
@@ -755,7 +756,7 @@ const ITENS={
   furia:{icone:'⭐',nome:'Fúria',desc:'+50% dano 9s',cor:'#f0abfc'},
   ima:{icone:'🧲',nome:'Ímã',desc:'puxa orbes e itens 9s',cor:'#fca5a5'},
   escudo:{icone:'🛡️',nome:'Escudo',desc:'invencível 5s',cor:'#a7f3d0'},
-  energia:{icone:'🔋',nome:'Energia',desc:'especiais prontos',cor:'#67e8f9'}
+  energia:{icone:'🔋',nome:'Energia',desc:'fúria e escudo',cor:'#67e8f9'}
 };
 function danoAtual(){const adrenalina=jogador.vida>0&&jogador.vida<jogador.vidaMax*0.25?1.2:1;return jogador.dano*(efeitosItem.furia>0?1.5:1)*adrenalina;}
 function soltarItem(x,y,tipo,doMundo){
@@ -802,7 +803,7 @@ function nascerItemDoMundo(){
 }
 function podeColetarItem(item){
   if(item.tipo==='vida')return jogador.vida<jogador.vidaMax-1;
-  if(item.tipo==='energia')return Object.values(recargasEspeciais).some(recarga=>recarga>0.5);
+  if(item.tipo==='energia')return efeitosItem.furia<4;
   if(item.tipo==='escudo')return jogador.invencivel<2;
   return true;
 }
@@ -818,8 +819,8 @@ function coletarItem(item){
   else if(item.tipo==='furia'){efeitosItem.furia=9;detalhe='+50% de dano por 9s';}
   else if(item.tipo==='ima'){efeitosItem.ima=9;detalhe='orbes vêm de longe por 9s';}
   else if(item.tipo==='escudo'){jogador.invencivel=Math.max(jogador.invencivel,5);detalhe='invencível por 5s';}
-  else if(item.tipo==='energia'){
-    recargasEspeciais={};atualizarBotoesEspeciais();detalhe='especiais prontos!';
+  else if(item.tipo==='energia'){ // v17.2 sem recarga: energia vira furia + escudo
+    efeitosItem.furia=9;escudo=Math.max(escudo,30);detalhe='fúria e escudo!';
   }
   if(item.tipo==='ouro')textos.push({x:jogador.x,y:jogador.y-44,texto:'+14 🪙',cor:info.cor,vida:1.1});
   else textos.push({x:jogador.x,y:jogador.y-54,texto:info.icone+' '+info.nome+' · '+detalhe,cor:info.cor,vida:1.9,grande:true});
@@ -1200,8 +1201,8 @@ function atualizarEvolucoes(dt){
     if(auroraTimer<=0){
       auroraTimer=9;
       const tipos=['fogo','gelo','raio','veneno','luz','sombra'];
-      for(let i=0;i<16;i++){
-        criarProjetil(jogador.x,jogador.y,i/16*Math.PI*2,620,danoAtual()*1.25,tipos[i%tipos.length],3,{vida:0.85});
+      for(let i=0;i<12;i++){
+        criarProjetil(jogador.x,jogador.y,i/12*Math.PI*2,620,danoAtual()*1.6,tipos[i%tipos.length],3,{vida:0.85});
       }
       anunciar('🌈 ELEMENTAL COMPLETO!','#f0abfc');
     }
@@ -1375,7 +1376,7 @@ function eventosDaNoite(){
       if(quando===540)for(let i=0;i<28;i++)sementes.push({x:jogador.x+(Math.random()-0.5)*700,y:jogador.y+(Math.random()-0.5)*700,valor:1});}
   }
   const chefeCap=capitulo===3?'cavaleiro':capitulo===2?'bruxa':'gorg';
-  const agendaChefes=[[120,chefeCap,0.32],[240,'bruxa',0.5],[360,'cavaleiro',0.72],[480,chefeCap,0.95]]; // v13.5 um chefe a cada 2 minutos
+  const agendaChefes=[[120,chefeCap,0.4],[240,'bruxa',0.62],[360,'cavaleiro',0.88],[480,chefeCap,1.15]]; // v17.2 chefes mais duros // v13.5 um chefe a cada 2 minutos
   for(const [quando,tipoChefe,escalaChefe] of agendaChefes){
     if(tempo>=quando-10&&tempo<quando&&!eventosFeitos['aviso'+quando]){eventosFeitos['aviso'+quando]=true;anunciar('⚠️ Um chefe chega em 10 segundos!','#fca5a5');}
     if(tempo>=quando&&!eventosFeitos['chefe'+quando]){eventosFeitos['chefe'+quando]=true;nascerChefe(tipoChefe,escalaChefe);}
@@ -1475,15 +1476,15 @@ function progredirMissao(tipo,valor){
   }
 }
 const ESPECIAIS={
-  chuva:{icone:'esp-chuva',nome:'Chuva de Flechas',cor:'#bae6fd',recarga:32,desc:'Flechas caem por 2,6s em toda a tela'},
-  meteoro:{icone:'esp-meteoro',nome:'Meteoro',cor:'#fb923c',recarga:36,desc:'Explosão gigante no maior grupo'},
-  tornado:{icone:'esp-tornado',nome:'Tornado de Flechas',cor:'#a7f3d0',recarga:30,desc:'Tornado vivo por 4,5s que caça, puxa e corta'},
-  raio:{icone:'esp-raio',nome:'Raio Divino',cor:'#fde047',recarga:28,desc:'Raios nos 12 mais fortes'},
-  fantasmas:{icone:'esp-fantasmas',nome:'Flechas Fantasmas',cor:'#c4b5fd',recarga:34,desc:'20 flechas que perseguem'},
-  solar:{icone:'esp-solar',nome:'Explosão Solar',cor:'#facc15',recarga:40,desc:'Onda de luz que empurra tudo'},
-  nevasca:{icone:'esp-nevasca',nome:'Nevasca',cor:'#7dd3fc',recarga:36,desc:'Nevasca ao redor por 4s, congelando sem parar'},
-  enxame:{icone:'esp-enxame',nome:'Enxame Venenoso',cor:'#a3e635',recarga:30,desc:'14 abelhas caçam e ferroam por 7s'},
-  aurora:{icone:'esp-aurora',nome:'Portal da Aurora',cor:'#f0abfc',recarga:45,desc:'Portal aberto por 5s disparando feixes da aurora'}
+  chuva:{icone:'esp-chuva',nome:'Chuva de Flechas',cor:'#bae6fd',desc:'Enquanto ligado, flechas caem sem parar ao redor'},
+  meteoro:{icone:'esp-meteoro',nome:'Meteoro',cor:'#fb923c',desc:'Enquanto ligado, meteoros caem no maior grupo'},
+  tornado:{icone:'esp-tornado',nome:'Tornado de Flechas',cor:'#a7f3d0',desc:'Enquanto ligado, um tornado vivo caça, puxa e corta'},
+  raio:{icone:'esp-raio',nome:'Raio Divino',cor:'#fde047',desc:'Enquanto ligado, raios caem nos mais fortes'},
+  fantasmas:{icone:'esp-fantasmas',nome:'Flechas Fantasmas',cor:'#c4b5fd',desc:'Enquanto ligado, flechas fantasmas perseguem a horda'},
+  solar:{icone:'esp-solar',nome:'Explosão Solar',cor:'#facc15',desc:'Enquanto ligado, ondas de luz empurram a horda'},
+  nevasca:{icone:'esp-nevasca',nome:'Nevasca',cor:'#7dd3fc',desc:'Enquanto ligado, nevasca ao redor congela sem parar'},
+  enxame:{icone:'esp-enxame',nome:'Enxame Venenoso',cor:'#a3e635',desc:'Enquanto ligado, abelhas visíveis caçam e ferroam'},
+  aurora:{icone:'esp-aurora',nome:'Portal da Aurora',cor:'#f0abfc',desc:'Enquanto ligado, o portal dispara feixes da aurora'}
 };
 function danoEmArea(x,y,raio,mult,extra){
   for(const e of inimigos){
@@ -1509,13 +1510,11 @@ function desbloquearEspeciaisDaNoite(){
   if(mudou)atualizarBotoesEspeciais();
 }
 function usarEspecial(slot){usarEspecialId(especiaisAtivos[slot]);}
-function usarEspecialId(id){
-  if(!ESPECIAIS[id]||!jogando||pausado||escolhendo||(recargasEspeciais[id]||0)>0)return;
+function usarEspecialId(id){ // v17.2 pulso do especial ligado: sem recarga, sem contagem
+  if(!ESPECIAIS[id]||!jogando||pausado||escolhendo)return;
   const esp=ESPECIAIS[id],nv=typeof nivelEspecial==='function'?nivelEspecial(id):1,poderComb=typeof poderCombinacaoEspecial==='number'?poderCombinacaoEspecial:1;
-  recargasEspeciais[id]=esp.recarga*(1-0.08*(nv-1));
-  anunciar((typeof nomeFormaEspecial==='function'?nomeFormaEspecial(id):esp.nome).toUpperCase()+'!',esp.cor);
   if(typeof somEspecial==='function')somEspecial(id,nv);
-  clarao=Math.max(clarao,0.35);tremida=Math.min(1,tremida+0.35);
+  clarao=Math.max(clarao,0.18);tremida=Math.min(1,tremida+0.15);
   const px=jogador.x,py=jogador.y;
   if(id==='chuva'){
     if(typeof iniciarEspecialDuracao==='function')iniciarEspecialDuracao('chuva',nv);
@@ -1525,25 +1524,25 @@ function usarEspecialId(id){
     for(const e of inimigos){let c=0;for(const o of inimigos)if(Math.hypot(o.x-e.x,o.y-e.y)<190)c++;if(c>melhor){melhor=c;alvo=e;}}
     const x=alvo?alvo.x:px,y=alvo?alvo.y:py;
     explosaoVisual(x,y,'#fb923c',70,420);explosaoVisual(x,y,'#fde047',40,260);
-    danoEmArea(x,y,215+35*(nv-1),(6+1.5*(nv-1))*poderComb,e=>{e.queimando=3;});
-    if(nv>=3)for(const lado of[-170,170]){explosaoVisual(x+lado,y+60,'#fb923c',34,320);danoEmArea(x+lado,y+60,135,3,e=>{e.queimando=3;});}
+    danoEmArea(x,y,215+35*(nv-1),(1.9+0.5*(nv-1))*poderComb,e=>{e.queimando=3;});
+    if(nv>=3)for(const lado of[-170,170]){explosaoVisual(x+lado,y+60,'#fb923c',34,320);danoEmArea(x+lado,y+60,135,1,e=>{e.queimando=3;});}
     if(temCombinacao('meteoroVulcanico'))criarZona(x,y,'fogo');
     tremida=1;
   }else if(id==='tornado'){
     if(typeof iniciarEspecialDuracao==='function')iniciarEspecialDuracao('tornado',nv);
     
   }else if(id==='raio'){
-    const fortes=[...inimigos].sort((a,b)=>b.vida-a.vida).slice(0,12+4*(nv-1));
-    for(const e of fortes){explosaoVisual(e.x,e.y,'#fde047',14,240);e.vida-=danoAtual()*(5+1.2*(nv-1))*poderComb;e.pisca=0.16;}
+    const fortes=[...inimigos].sort((a,b)=>b.vida-a.vida).slice(0,6+2*(nv-1)+(typeof temSinergia==='function'&&temSinergia('chuva','raio')?4:0));
+    for(const e of fortes){explosaoVisual(e.x,e.y,'#fde047',14,240);e.vida-=danoAtual()*(1.8+0.5*(nv-1))*poderComb;e.pisca=0.16;}
     
   }else if(id==='fantasmas'){
-    const qtdFant=20+8*(nv-1);for(let i=0;i<qtdFant;i++){const a=i/qtdFant*Math.PI*2;
-      criarProjetil(px,py,a,520,danoAtual()*(2.6+0.5*(nv-1))*poderComb,'fantasma',3,{vida:2.2,perfurante:true,raio:9+nv,tamanho:1.15+0.16*(nv-1)});}
+    const qtdFant=8+3*(nv-1);for(let i=0;i<qtdFant;i++){const a=i/qtdFant*Math.PI*2; // v17.2 menos fantasmas, mais fortes
+      criarProjetil(px,py,a,520,danoAtual()*(1.9+0.4*(nv-1))*poderComb,'fantasma',3,{vida:2.2,perfurante:true,raio:9+nv,tamanho:1.15+0.16*(nv-1)});}
     if(temCombinacao('fantasmasInvisiveis'))invisivel=Math.max(invisivel,2.6);
     
   }else if(id==='solar'){
     explosaoVisual(px,py,'#facc15',80,480);clarao=0.9;
-    danoEmArea(px,py,400+60*(nv-1),(3.6+0.9*(nv-1))*poderComb,(e,d)=>{const a=Math.atan2(e.y-py,e.x-px);e.x+=Math.cos(a)*(170+35*(nv-1));e.y+=Math.sin(a)*(170+35*(nv-1));});
+    danoEmArea(px,py,400+60*(nv-1),(1.3+0.35*(nv-1))*poderComb,(e,d)=>{const a=Math.atan2(e.y-py,e.x-px);e.x+=Math.cos(a)*(120+25*(nv-1));e.y+=Math.sin(a)*(120+25*(nv-1));});
     if(nv>=3){jogador.vida=Math.min(jogador.vidaMax,jogador.vida+22);escudo=Math.max(escudo,34);}
     if(temCombinacao('solarEscudado')){escudo=nivelMutacao('escudo')*28;jogador.vida=Math.min(jogador.vidaMax,jogador.vida+18);}
     
@@ -1559,8 +1558,7 @@ function usarEspecialId(id){
     if(temCombinacao('portalOrbital'))orbeTimer=0;
     clarao=1;tremida=1;
   }
-  if(typeof registrarUsoEspecial==='function')registrarUsoEspecial(id);
-  atualizarBotoesEspeciais();
+  atualizarBotoesEspeciais(); // uso conta ao ligar (atributos.js), nao a cada pulso
 }
 function coletarEspecial(){
   const faltam=Object.keys(ESPECIAIS).filter(id=>!especiaisColetados.includes(id));
@@ -1746,7 +1744,7 @@ function atualizarElite(dt){
 function atualizar(dt){
   if(particulas.length>170)particulas.splice(0,particulas.length-170);
   if(textos.length>18)textos.splice(0,textos.length-18);if(aneis.length>10)aneis.splice(0,aneis.length-10);
-  if(flechas.length>120)flechas.splice(0,flechas.length-120);
+  if(flechas.length>90)flechas.splice(0,flechas.length-90);
   tempo+=dt;processarAnuncios(dt);
   if(Math.floor(tempo/5)!==Math.floor((tempo-dt)/5))salvarPartida();
   if(Math.random()<dt*0.5)nota(4200+Math.random()*600,0.09,0.006,'sine'); // grilo

@@ -412,33 +412,76 @@ function evoluirEspecialRepetido(){
  return subirNivelEspecial(id);}
 function resumoEspeciaisNivel(){const r={};
  for(const id of Object.keys(ESPECIAIS))r[id]=nivelEspecial(id);return r;}
-// v15.6 especiais liga/desliga (pedido 23:55): toque liga/desliga, ate 4 ligados,
-// a quinta ligacao desliga a primeira (FIFO); ligados disparam sozinhos ao recarregar
-// e a combinacao aumenta o poder (+12% por especial extra, teto +36%).
-let especiaisLigados=[],poderCombinacaoEspecial=1,timerEspecialLigado=0,timerDesbloqueioEspecial=0,ultimoToqueEspecial={};
-function recalcularPoderCombinacao(){poderCombinacaoEspecial=1+0.12*Math.max(0,Math.min(4,especiaisLigados.length)-1);return poderCombinacaoEspecial;}
+// v17.2 especiais continuos (pedido 07:48): ligado = efeito permanente enquanto
+// ligado, sem recarga nem contagem no botao; desligado = some. O desenho e o
+// CONJUNTO ligado (ate 4, FIFO): pares nomeados geram sinergia (+8% de poder
+// cada) e a semente da noite escolhe 2 pares em ressonancia (+8% extra), entao
+// cada noite pede uma combinacao diferente: rejogabilidade pelo conjunto.
+const ESPECIAIS_CONTINUOS=['chuva','tornado','nevasca','enxame','aurora'];
+const RITMO_ESPECIAL={meteoro:6.5,raio:5,fantasmas:7,solar:8}; // cadencia interna do pulso, nao e contagem exibida
+const SINERGIAS_ESPECIAL=[
+ {par:['chuva','raio'],nome:'Tempestade Eletrica',cor:'#fde047'},
+ {par:['chuva','nevasca'],nome:'Granizo do Amanhecer',cor:'#bae6fd'},
+ {par:['meteoro','solar'],nome:'Juizo do Sol',cor:'#fb923c'},
+ {par:['meteoro','tornado'],nome:'Furacao de Brasas',cor:'#fdba74'},
+ {par:['tornado','enxame'],nome:'Vendaval de Ferroes',cor:'#a3e635'},
+ {par:['enxame','nevasca'],nome:'Abelhas de Gelo',cor:'#7dd3fc'},
+ {par:['fantasmas','aurora'],nome:'Legiao da Aurora',cor:'#f0abfc'},
+ {par:['fantasmas','nevasca'],nome:'Cortejo do Inverno',cor:'#c4b5fd'},
+ {par:['solar','aurora'],nome:'Amanhecer Eterno',cor:'#facc15'},
+ {par:['raio','aurora'],nome:'Ceu Rasgado',cor:'#fde68a'},
+ {par:['chuva','enxame'],nome:'Chuva de Ferroes',cor:'#bef264'},
+ {par:['tornado','nevasca'],nome:'Ciclone Polar',cor:'#a7f3d0'}];
+let especiaisLigados=[],poderCombinacaoEspecial=1,timerDesbloqueioEspecial=0,ultimoToqueEspecial={},ritmoEspecial={},sinergiasAnunciadas='';
+function sinergiasAtivas(){return SINERGIAS_ESPECIAL.filter(s=>s.par.every(id=>especiaisLigados.includes(id)));}
+function ressonanciasDaNoite(){const sem=(typeof mundo!=='undefined'&&mundo&&mundo.semente)||0;
+  const i=Math.abs(sem)%SINERGIAS_ESPECIAL.length,j=(Math.abs(sem>>4)+5)%SINERGIAS_ESPECIAL.length;
+  return i===j?[SINERGIAS_ESPECIAL[i]]:[SINERGIAS_ESPECIAL[i],SINERGIAS_ESPECIAL[j]];}
+function temSinergia(a,b){return especiaisLigados.includes(a)&&especiaisLigados.includes(b);}
+function recalcularPoderCombinacao(){
+  const sin=sinergiasAtivas(),res=ressonanciasDaNoite();
+  poderCombinacaoEspecial=1+0.10*Math.max(0,Math.min(4,especiaisLigados.length)-1)
+    +0.08*sin.length+0.08*sin.filter(s=>res.includes(s)).length;
+  const chave=sin.map(s=>s.nome).join('|');
+  if(chave&&chave!==sinergiasAnunciadas&&typeof anunciar==='function'&&jogando){
+    const nova=sin[sin.length-1];
+    anunciar('SINERGIA: '+nova.nome+(res.includes(nova)?' (ressonancia da noite!)':''),nova.cor);}
+  sinergiasAnunciadas=chave;
+  return poderCombinacaoEspecial;}
 function ligarEspecial(id,disparar){
   if(!especiaisAtivos.includes(id)||especiaisLigados.includes(id))return false;
   especiaisLigados.push(id);
-  while(especiaisLigados.length>4)especiaisLigados.shift(); // FIFO: quinta desliga a primeira
+  while(especiaisLigados.length>4){const saiu=especiaisLigados.shift(); // FIFO: quinta desliga a primeira
+    if(typeof removerEspecialDuracao==='function')removerEspecialDuracao(saiu);}
   recalcularPoderCombinacao();atualizarBotoesEspeciais();
-  if(disparar&&(recargasEspeciais[id]||0)<=0&&typeof usarEspecialId==='function')usarEspecialId(id);
+  if(disparar){ritmoEspecial[id]=RITMO_ESPECIAL[id]||0;
+    if(typeof registrarUsoEspecial==='function')registrarUsoEspecial(id);
+    if(typeof usarEspecialId==='function')usarEspecialId(id);}
   return true;}
 function alternarEspecial(id){
   if(!especiaisAtivos.includes(id))return false;
   const i=especiaisLigados.indexOf(id);
-  if(i>=0){especiaisLigados.splice(i,1);recalcularPoderCombinacao();atualizarBotoesEspeciais();return false;}
+  if(i>=0){especiaisLigados.splice(i,1);
+    if(typeof removerEspecialDuracao==='function')removerEspecialDuracao(id);
+    recalcularPoderCombinacao();atualizarBotoesEspeciais();return false;}
   return ligarEspecial(id,true);}
-function reiniciarEspeciaisLigados(){especiaisLigados=[];timerEspecialLigado=20;recalcularPoderCombinacao();} // nao dispara no segundo zero da noite
+function reiniciarEspeciaisLigados(){especiaisLigados=[];ritmoEspecial={};sinergiasAnunciadas='';recalcularPoderCombinacao();}
 function atualizarEspeciaisLigados(dt){
   timerDesbloqueioEspecial-=dt;
   if(timerDesbloqueioEspecial<=0){timerDesbloqueioEspecial=1;
     if(typeof desbloquearEspeciaisDaNoite==='function')desbloquearEspeciaisDaNoite();}
-  timerEspecialLigado-=dt;
-  if(timerEspecialLigado>0||!jogando||pausado)return;
+  if(!jogando||pausado||escolhendo)return;
   for(const id of [...especiaisLigados]){
-    if((recargasEspeciais[id]||0)<=0){usarEspecialId(id);timerEspecialLigado=0.45;break;}}}
-function resumoEspeciaisLigados(){return{ligados:[...especiaisLigados],poder:poderCombinacaoEspecial,maximo:4};}
+    if(ESPECIAIS_CONTINUOS.includes(id)){ // efeito vivo enquanto ligado, sem prazo
+      if(typeof garantirEspecialContinuo==='function')garantirEspecialContinuo(id,nivelEspecial(id));
+    }else{ritmoEspecial[id]=(ritmoEspecial[id]||0)-dt;
+      if(ritmoEspecial[id]<=0){ritmoEspecial[id]=RITMO_ESPECIAL[id]||6;usarEspecialId(id);}}}}
+function garantirEspecialContinuo(id,nivel){let ef=efeitosDuracao.find(e=>e.id===id);
+  if(!ef)ef=iniciarEspecialDuracao(id,nivel);
+  ef.continuo=true;ef.nivel=nivel||ef.nivel;ef.vida=Math.max(ef.vida,ef.total);return ef;}
+function removerEspecialDuracao(id){efeitosDuracao=efeitosDuracao.filter(e=>e.id!==id);}
+function resumoEspeciaisLigados(){return{ligados:[...especiaisLigados],poder:poderCombinacaoEspecial,maximo:4,
+  sinergias:sinergiasAtivas().map(s=>s.nome),ressonancias:ressonanciasDaNoite().map(s=>s.nome)};}
 function atualizarBotoesEspeciais(){
   const caixa=$('especiais');caixa.innerHTML='';
   const teclas=['Q','E','R'];
@@ -448,7 +491,7 @@ function atualizarBotoesEspeciais(){
     const ligado=especiaisLigados.includes(id);
     b.className='efeitoBtn nivel'+nv+(ligado?' ligado':' desligado');b.dataset.efeito=id;b.style.borderColor=esp.cor;b.style.color=esp.cor;
     b.setAttribute('aria-pressed',ligado?'true':'false');
-    b.title=nomeFormaEspecial(id)+' Nv '+nv+' — '+esp.desc+' (toque: liga/desliga, ate 4 juntos)';
+    b.title=nomeFormaEspecial(id)+' Nv '+nv+' — '+esp.desc+' (toque: liga/desliga, efeito continuo, ate 4 juntos com sinergias)';
     b.setAttribute('aria-label',nomeFormaEspecial(id)+' nível '+nv);
     b.innerHTML='<span class="preenche" style="background:'+esp.cor+'"></span>'+
       (slot>=0&&slot<3?'<span class="tecla">'+teclas[slot]+'</span>':'')+
@@ -466,14 +509,12 @@ function atualizarProgressoEfeitos(){
   const caixa=$('especiais');if(!caixa)return;
   for(const b of caixa.children){
     const id=b.dataset.efeito,esp=ESPECIAIS[id];
-    const restante=Math.max(0,recargasEspeciais[id]||0);
-    const recargaTotal=esp.recarga*(1-0.08*(nivelEspecial(id)-1));
-    const progresso=recargaTotal?1-restante/recargaTotal:1;
+    const ligado=especiaisLigados.includes(id); // v17.2 sem contagem: ligado cheio, desligado vazio
     const preenche=b.children[0],numero=b.children[b.children.length-1];
-    if(preenche)preenche.style.height=Math.round(progresso*100)+'%';
-    if(numero)numero.textContent=restante>0?Math.ceil(restante):'';
-    b.classList.toggle('recargando',restante>0);
-    b.classList.toggle('pronto',restante<=0);
+    if(preenche)preenche.style.height=ligado?'100%':'0%';
+    if(numero)numero.textContent='';
+    b.classList.toggle('ligado',ligado);
+    b.classList.toggle('desligado',!ligado);
   }
 }
 
