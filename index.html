@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <title>Flechas do Amanhecer</title>
-<link rel="stylesheet" href="estilo.css?v=177">
-<link rel="stylesheet" href="ui.css?v=177">
+<link rel="stylesheet" href="estilo.css?v=178">
+<link rel="stylesheet" href="ui.css?v=178">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -24,6 +24,7 @@
   <button class="sec" id="casaBtn" aria-label="Tela inicial"><svg class="ico"><use href=icones-ui.svg#village/></svg></button><button class="sec" id="somBtn" aria-label="Som"><svg class="ico"><use href=icones-ui.svg#sound/></svg></button>
   <button class="sec" id="telaCheiaBtn" aria-label="Tela cheia"><svg class="ico"><use href=icones-ui.svg#expand/></svg></button>
 </div></div>
+<div id="pausaPainel" class="oculto" role="dialog" aria-label="Jogo pausado"><div class="pausaCaixa"><h2><svg class="ico"><use href=icones-ui.svg#pause/></svg> Pausado</h2><p id="pausaResumo"></p><button class="principal" id="pausaContinuar"><svg class="ico"><use href=icones-ui.svg#play/></svg> Continuar</button><button class="sec" id="pausaReiniciar"><svg class="ico"><use href=icones-ui.svg#rotate/></svg> Reiniciar a noite</button><button class="sec" id="pausaMenu"><svg class="ico"><use href=icones-ui.svg#home/></svg> Menu inicial</button></div></div>
 <div id="zonaBaixo"><div id="colunaEsquerda"><button id="armaBtn" aria-label="Trocar arma (tecla T)"><svg class="ico icoGrande"><use href=icones-ui.svg#bow/></svg><small>Arco</small></button><button id="frascoBtn" aria-label="Frasco de vida"><svg class="ico icoGrande"><use href=icones-ui.svg#flask/></svg><b>2</b></button><button id="rolar" aria-label="Rolar"><svg class="ico icoGrande"><use href=icones-ui.svg#sprint/></svg></button></div><div id="botoes"><div id="especiais"></div></div></div>
 <div class="painel" id="menu" aria-label="Flechas do Amanhecer" style="background:linear-gradient(rgba(3,10,6,.55),rgba(3,10,6,.82)),url(capa.webp) center/cover no-repeat">
   <div class="caixa">
@@ -62,7 +63,7 @@
       <p id="recordeMenu"></p>
       <p id="statsMenu" style="font-size:13px"></p>
     </div>
-    <p id="versaoMenu">v17.7 · Motor do pool de skills</p>
+    <p id="versaoMenu">v17.8 · Hub em retrato e pausa de verdade</p>
   </div>
 </div>
 
@@ -103,15 +104,15 @@
   </div>
 </div>
 
-<script src="sons.js?v=177"></script>
-<script src="mundo.js?v=177"></script>
-<script src="skills.js?v=177"></script>
-<script src="atributos.js?v=177"></script>
-<script src="combinacoes.js?v=177"></script>
-<script src="campo.js?v=177"></script>
-<script src="entrada.js?v=177"></script>
-<script src="builds.js?v=177"></script>
-<script src="falas.js?v=177"></script>
+<script src="sons.js?v=178"></script>
+<script src="mundo.js?v=178"></script>
+<script src="skills.js?v=178"></script>
+<script src="atributos.js?v=178"></script>
+<script src="combinacoes.js?v=178"></script>
+<script src="campo.js?v=178"></script>
+<script src="entrada.js?v=178"></script>
+<script src="builds.js?v=178"></script>
+<script src="falas.js?v=178"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -288,7 +289,7 @@ function novoJogo(semBonus){
     setTimeout(()=>anunciar('🏹 Seu arco atira sozinho!','#fde68a'),4200);
     setTimeout(()=>anunciar('✨ Colete os orbes dourados e suba de nível','#f0abfc'),8000);
     setTimeout(()=>anunciar('💨 Role para escapar · especiais evoluem sozinhos','#a7f3d0'),12000);
-    setTimeout(()=>anunciar('🎁 Monstros e a floresta deixam itens: vida, ouro e bônus!','#a7f3d0'),16000);}pausado=false;iniciarMusica();escolhendo=false;
+    setTimeout(()=>anunciar('🎁 Monstros e a floresta deixam itens: vida, ouro e bônus!','#a7f3d0'),16000);}definirPausa(false);iniciarMusica();escolhendo=false;
   aleatorio=modoDiario?sementeDoDia():Math.random;
   gerarMundo(modoDiario?Math.floor(aleatorio()*1e9):Math.floor(Math.random()*1e9));
   desbloquearEspeciaisDaNoite();atualizarBotoesEspeciais(); // v17.7 mao sorteada pela semente da noite
@@ -388,8 +389,10 @@ $('compartilharBtn').onclick=async()=>{
   else{await navigator.clipboard.writeText(texto);rotuloBotao('compartilharBtn','share','Copiado! Cole onde quiser');}}catch(e){}
 };
 $('voltarMenu').onclick=()=>{tentarEntradaVertical();$('fim').classList.add('oculto');$('menu').classList.remove('oculto');atualizarMenu();};
-$('casaBtn').onclick=()=>{salvarPartida();jogando=false;tentarEntradaVertical();pausado=false;escolhendo=false;$('menu').classList.remove('oculto');$('fim').classList.add('oculto');atualizarMenu();};
-$('pausaBtn').onclick=()=>{if(jogando&&!escolhendo){pausado=!pausado;document.body.classList.toggle('pausado',pausado);$('pausaBtn').innerHTML=iconeUI(pausado?'play':'pause');}};
+$('casaBtn').onclick=()=>{salvarPartida();jogando=false;tentarEntradaVertical();definirPausa(false);escolhendo=false;$('menu').classList.remove('oculto');$('fim').classList.add('oculto');atualizarMenu();};
+function definirPausa(v){pausado=v;document.body.classList.toggle('pausado',v);$('pausaBtn').innerHTML=iconeUI(v?'play':'pause');$('pausaPainel').classList.toggle('oculto',!v);if(v)$('pausaResumo').textContent='Nível '+jogador.nivel+' · '+formatarTempo(tempo)+' · '+abates+' abates';} // v17.8 pausa com botoes de verdade
+$('pausaBtn').onclick=()=>{if(jogando&&!escolhendo)definirPausa(!pausado);};
+$('pausaContinuar').onclick=()=>definirPausa(false);$('pausaReiniciar').onclick=()=>{definirPausa(false);novoJogo();};$('pausaMenu').onclick=()=>$('casaBtn').click();
 
 addEventListener('keydown',e=>{
   if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))return;
@@ -1973,7 +1976,7 @@ function continuarPartida(){
     fang=null;armaMao=Number.isInteger(d.armaMao)?Math.abs(d.armaMao)%ARMAS_MAO.length:0;atualizarBotaoArma();if(typeof limitarArmaAoNivel==='function')limitarArmaAoNivel();
     armadura=Math.min(5,Math.floor((jogador.nivel-1)/3));jogador.tamanho=1;jogador.raio=18;desbloquearEspeciaisDaNoite();
     inimigos=[];flechas=[];magias=[];chefeAtual=null;spawnTimer=0.5;novaMissao();atualizarBotoesEspeciais();atualizarHud();
-    pausado=false;escolhendo=false;jogando=true;
+    definirPausa(false);escolhendo=false;jogando=true;
     $('menu').classList.add('oculto');$('pausaBtn').innerHTML=iconeUI('pause');
     anunciar('⏵ Noite retomada em '+formatarTempo(tempo),'#7dd3fc');
   }catch(e){novoJogo();}
@@ -2387,19 +2390,7 @@ function desenhar(){
   }
   if(clarao>0){clarao=Math.max(0,clarao-0.016);if(conforto===2)clarao=0;ctx.fillStyle='rgba(253,224,71,'+(clarao*0.5)+')';ctx.fillRect(0,0,canvas.width,canvas.height);}
   /* v17.5 joystick invisivel: arrastar move, nada desenhado na tela (pedido do Darlan) */
-  if(pausado){
-    ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);
-    ctx.fillStyle='#fff';ctx.font='bold 36px system-ui';ctx.fillText('Pausado',W/2,H/2-52);
-    ctx.font='18px system-ui';ctx.fillStyle='#fde68a';
-    ctx.fillText('Nível '+jogador.nivel+' · '+formatarTempo(tempo)+' · '+abates+' abates',W/2,H/2-14);
-    ctx.fillStyle='#e7e5e4';ctx.font='17px system-ui';
-    ctx.fillText(Object.entries(jogador.armas).map(([t,n])=>ARMAS[t].nome+' nv '+n).join('   '),W/2,H/2+18);
-    ctx.fillStyle='#a8a29e';ctx.font='14px system-ui';
-    ctx.font='13px system-ui';ctx.fillStyle='#bae6fd';
-    ctx.fillText(semEmoji(resumoAtributos())+(reliquias.length?' · '+reliquias.length+' relíquias':'')+(combinacoesAtivas.length?' · '+combinacoesAtivas.length+' combinações':'')+(mundo?' · '+mundo.bioma.nome:''),W/2,H/2+52);
-    ctx.fillStyle='#a8a29e';ctx.font='14px system-ui';
-    ctx.fillText('Toque na tela para continuar',W/2,H/2+76);
-  }
+  /* v17.8 pausa e painel DOM com botoes, sem texto solto no canvas */
 }
 
 function laco(agora){
@@ -2410,7 +2401,7 @@ function laco(agora){
   escolhendo=false;
   if(jogando&&!pausado&&!escolhendo)atualizar(dt);
   desenhar();errosLaco=0;
-  }catch(e){errosLaco++;if(errosLaco>30&&jogando){pausado=true;$('pausaBtn').innerHTML=iconeUI('play');}}
+  }catch(e){errosLaco++;if(errosLaco>30&&jogando){definirPausa(true);}}
 }
 jogador={x:0,y:0,raio:18,vida:100,vidaMax:100,nivel:1,xp:0,xpProximo:9,rolarRecarga:0,invencivel:0};
 let economia=!!perfil.economia;if(economia)qualidade=0.4;rotuloBotao('bateriaBtn','battery','Economia: '+(economia?'ligada':'desligada'));$('bateriaBtn').onclick=()=>{economia=!economia;perfil.economia=economia;salvarPerfil();qualidade=economia?0.4:1;rotuloBotao('bateriaBtn','battery','Economia: '+(economia?'ligada':'desligada'));};
@@ -2421,8 +2412,8 @@ if(perfil.volMusica!==undefined)$('volMusica').value=perfil.volMusica;
 if(perfil.volEfeitos!==undefined)$('volEfeitos').value=perfil.volEfeitos;
 recompensaDiaria();atualizarMenu();
 try{const c=$('comecar'),ct=$('continuarBtn'),h=document.querySelector('#menu h1');if(h&&h.after){h.after(ct);h.after(c);}}catch(e){}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&jogando&&!escolhendo){pausado=true;$('pausaBtn').innerHTML=iconeUI('play');joystick=null;teclas={};}});
-document.addEventListener('pointerdown',e=>{if(pausado&&jogando&&!(e.target&&e.target.closest&&e.target.closest('button'))){pausado=false;document.body.classList.remove('pausado');$('pausaBtn').innerHTML=iconeUI('pause');}},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&jogando&&!escolhendo){definirPausa(true);joystick=null;teclas={};}});
+document.addEventListener('pointerdown',e=>{if(pausado&&jogando&&!(e.target&&e.target.closest&&e.target.closest('button'))){definirPausa(false);}},true);
 if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&typeof location!=='undefined'&&location.protocol.startsWith('http')){const tinhaControle=!!navigator.serviceWorker.controller;let recarregou=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(tinhaControle&&!recarregou){recarregou=true;location.reload();}});navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});}
 requestAnimationFrame(laco);
 </script>

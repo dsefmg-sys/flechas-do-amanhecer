@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1026">
 <title>Plataforma de Jogos</title>
 <style>
-/* U7 v14.0 hub da plataforma: vidro dourado, zero emoji, icones do sprite */
+/* U7 hub da plataforma: vidro dourado, zero emoji, icones do sprite */
 *{box-sizing:border-box}
 body{margin:0;min-height:100dvh;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff8e7;
  background:radial-gradient(120% 70% at 50% -10%,#3b2a6b 0%,#141a3d 45%,#07130c 100%);
@@ -31,7 +31,7 @@ h1{margin:6px 0 2px;text-align:center;font-size:clamp(26px,7vw,38px);letter-spac
  background:linear-gradient(180deg,#fcd34d,#d97706);color:#2a1503;font-weight:900;font-size:15px;
  box-shadow:0 6px 16px rgba(217,119,6,.4)}
 footer{text-align:center;margin-top:22px;font-size:12px;line-height:1.6;opacity:.62}
-footer a{color:#fcd34d}
+footer a{color:#fcd34d;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){.cartao{transition:none}}
 </style>
 </head>
@@ -56,10 +56,18 @@ footer a{color:#fcd34d}
 </span>
 </a>
 <footer>
-<p>v14.0 · hub da plataforma</p>
+<p>v17.8 · Hub em retrato e pausa de verdade</p>
 <p>Ícones desenhados de <a href="https://game-icons.net" rel="noopener">game-icons.net</a> (CC BY 3.0), créditos em CREDITOS-ICONES.md.<br>
 Artes das capas geradas para estes jogos.</p>
 </footer>
 </main>
+<script>
+// v17.8 relato do Darlan 09:19: ao clicar em Hub a tela voltava pra paisagem.
+// A trava de paisagem da partida sobrevive a navegacao no PWA em tela cheia e
+// o hub nunca soltava. Hub e sempre retrato: solta a trava e pede retrato.
+function hubRetrato(){try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(e){}
+ try{if(screen.orientation&&screen.orientation.lock){var p=screen.orientation.lock('portrait');if(p&&p.catch)p.catch(function(){});}}catch(e){}}
+hubRetrato();addEventListener('pageshow',hubRetrato);
+</script>
 </body>
 </html>
