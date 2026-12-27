@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <title>Flechas do Amanhecer</title>
-<link rel="stylesheet" href="estilo.css?v=179">
-<link rel="stylesheet" href="ui.css?v=179">
+<link rel="stylesheet" href="estilo.css?v=180">
+<link rel="stylesheet" href="ui.css?v=180">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -62,7 +62,7 @@
       <p id="recordeMenu"></p>
       <p id="statsMenu" style="font-size:13px"></p>
     </div>
-    <p id="versaoMenu">v17.9 · Primeiro lote de skills novas</p>
+    <p id="versaoMenu">v18.0 · Um ataque básico apenas</p>
   </div>
 </div>
 <div class="painel oculto" id="colecao">
@@ -99,15 +99,15 @@
     <p id="rankingDiario" style="font-size:13px"></p>
   </div>
 </div>
-<script src="sons.js?v=179"></script>
-<script src="mundo.js?v=179"></script>
-<script src="skills.js?v=179"></script>
-<script src="atributos.js?v=179"></script>
-<script src="combinacoes.js?v=179"></script>
-<script src="campo.js?v=179"></script>
-<script src="entrada.js?v=179"></script>
-<script src="builds.js?v=179"></script>
-<script src="falas.js?v=179"></script>
+<script src="sons.js?v=180"></script>
+<script src="mundo.js?v=180"></script>
+<script src="skills.js?v=180"></script>
+<script src="atributos.js?v=180"></script>
+<script src="combinacoes.js?v=180"></script>
+<script src="campo.js?v=180"></script>
+<script src="entrada.js?v=180"></script>
+<script src="builds.js?v=180"></script>
+<script src="falas.js?v=180"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -449,7 +449,8 @@ function atualizarOrbes(dt){
     (temCombinacao('escudoOrbital')&&escudo>=nivelMutacao('escudo')*28?0.62:1);
   const alvo=alvoMaisProximo();
   if(!alvo)return;
-  const total=2+nivelMutacao('orbes');
+  const total=nivelMutacao('orbes');
+  if(!total)return;
   const tipos=['certeira','fogo','gelo','raio','veneno','vento','luz','sombra'].filter(tipo=>jogador.armas[tipo]);
   for(let i=0;i<total;i++){
     const anguloOrbe=orbeAngulo+i*Math.PI*2/total;
@@ -462,7 +463,7 @@ function atualizarOrbes(dt){
   nota(1047,0.16,0.03,'sine');
 }
 function desenharOrbes(camX,camY){
-  const total=2+nivelMutacao('orbes');
+  const total=nivelMutacao('orbes'); /* v18.0 sem evolucao, sem orbes no campo */
   const cores=['#c084fc','#7dd3fc','#f0abfc','#fde047','#4ade80'];
   for(let i=0;i<total;i++){
     const angulo=orbeAngulo+i*Math.PI*2/total;
@@ -575,7 +576,7 @@ function alvoMaisProximo(){
 }
 function nivelMutacao(id){return mutacoes[id]||0;}
 function criarProjetil(x,y,angulo,velocidade,dano,tipo,nivel,extra){
-  if(flechas.length>=90)flechas.shift();   const projetil={x:x,y:y,vx:Math.cos(angulo)*velocidade,vy:Math.sin(angulo)*velocidade,
+  if(flechas.length>=60)flechas.shift();const projetil={x:x,y:y,vx:Math.cos(angulo)*velocidade,vy:Math.sin(angulo)*velocidade,
     vida:1.15,dano:dano,tipo:tipo,nivel:nivel||1,idade:0,fase:Math.random()*6.28,
     raio:5+nivelMutacao('gigante')*2.2,tamanho:1+nivelMutacao('gigante')*0.28,
     perfuraRestante:nivelMutacao('perfuracao'),atingidos:new Set()};
@@ -588,13 +589,14 @@ function atirarTipo(tipo,nivelArma){
   const alvo=alvoMaisProximo();if(!alvo)return;
   const base=Math.atan2(alvo.y-jogador.y,alvo.x-jogador.x);
   const bifurcacao=nivelMutacao('bifurcacao'),mao=armaAtualInfo();
-  const totalBruto=(tipo==='vento'?2+nivelArma:1+jogador.flechasExtra)+bifurcacao+(mao.rajada||0)+(tipo==='fogo'&&temCombinacao('lequeChamas')?2:0);
-  const total=Math.min(totalBruto,7);   const danoBase=danoAtual()*(0.8+nivelArma*0.45)*(tipo==='fogo'?1.3:tipo==='raio'||tipo==='luz'?1.2:tipo==='sombra'?1.1:1)
-    *1.3*Math.pow(0.94,bifurcacao)*mao.dano*(1+0.22*Math.max(0,totalBruto-total));
+  /* v18.0 ataque basico apenas: UM projetil por tiro; excedente vira dano */
+  const excedente=jogador.flechasExtra+bifurcacao+(mao.rajada||0)+(tipo==='vento'?1+nivelArma:0)+(tipo==='fogo'&&temCombinacao('lequeChamas')?2:0)+nivelMutacao('cone');
+  const total=1;   const danoBase=danoAtual()*(0.8+nivelArma*0.45)*(tipo==='fogo'?1.3:tipo==='raio'||tipo==='luz'?1.2:tipo==='sombra'?1.1:1)
+    *1.3*mao.dano*(1+0.55*excedente);
   const velFlecha=(clima==='vento'?920:640)*Math.pow(1.18,nivelMutacao('veloz'))*mao.vel;
   somTiro(tipo);somArma(mao.id);
   if(mao.id==='canhao'){tremida=Math.max(tremida,1);clarao=Math.max(clarao,0.12);} // v11.5: impacto visual, sem empurrar o heroi
-  const cone=nivelMutacao('cone'),linha=nivelMutacao('linha');
+  const linha=nivelMutacao('linha');
   for(let i=0;i<total;i++){
     const angulo=base+(i-(total-1)/2)*(tipo==='vento'?0.16:tipo==='fogo'&&temCombinacao('lequeChamas')?0.22:0.12)+(mao.dispersao?(Math.random()-0.5)*2*mao.dispersao:0);
     const ehLinha=linha&&i===Math.floor((total-1)/2);
@@ -606,10 +608,7 @@ function atirarTipo(tipo,nivelArma){
         raio:5+nivelMutacao('gigante')*2.2+(mao.splash?4:0),
         perfuraRestante:nivelMutacao('perfuracao')+(mao.perfura||0)});
   }
-  for(let i=0;i<cone;i++){     const lado=i%2?1:-1,passo=Math.floor(i/2)+1;
-    criarProjetil(jogador.x,jogador.y,base+lado*(0.34+passo*0.17),velFlecha*0.82,
-      danoBase*0.85,tipo,nivelArma,{forma:'cone',vida:0.62,tamanho:0.85,armaMao:mao.id,corMao:mao.cor});
-  }
+  /* v18.0 cone sem flechas laterais */
  dispararEcoSkill(tipo,nivelArma,danoBase,base);
   beep(tipo==='raio'?980:720,0.05,0.02);
 }
@@ -630,8 +629,8 @@ function aplicarEfeito(f,e){
   const divide=nivelMutacao('divide');
   if(divide&&!f.filho&&f.tipo!=='fantasma'){
     const baseAng=Math.atan2(f.vy,f.vx);
-    for(let i=0;i<divide;i++){       const desvio=(i-(divide-1)/2)*0.62;
-      criarProjetil(e.x,e.y,baseAng+desvio,560,f.dano*0.6,f.tipo,f.nivel,
+    for(let i=0;i<Math.min(divide,1);i++){
+      criarProjetil(e.x,e.y,baseAng,560,f.dano*(0.6+0.35*(divide-1)),f.tipo,f.nivel,
         {forma:'filho',filho:true,vida:0.7,tamanho:0.72,atingidos:new Set([e])});
     }
     if(qualidade>0.45)explosaoVisual(e.x,e.y,'#f0abfc',8,190);
@@ -728,7 +727,7 @@ const PASSIVAS=[
   {icone:'👢',nome:'Botas do Vento',desc:'+15% de velocidade',aplicar:()=>jogador.velocidade*=1.15},
   {icone:'❤️',nome:'Coração de Carvalho',desc:'+25 vida máxima e cura 25',aplicar:()=>{jogador.vidaMax+=25;jogador.vida=Math.min(jogador.vidaMax,jogador.vida+25);}},
   {icone:'🧲',nome:'Ímã de Sementes',desc:'Coleta sementes de mais longe',aplicar:()=>jogador.ima+=55},
-  {icone:'🎯',nome:'Flecha Extra',desc:'+1 flecha por tiro',aplicar:()=>jogador.flechasExtra++},
+  {icone:'🎯',nome:'Tiro Pesado',desc:'+55% de dano no tiro básico, sem flecha a mais',aplicar:()=>jogador.flechasExtra++},
   {icone:'🌿',nome:'Bênção da Floresta',desc:'Cura 40 de vida agora',aplicar:()=>jogador.vida=Math.min(jogador.vidaMax,jogador.vida+40)},
   {icone:'🔮',nome:'Orbes Furiosos',desc:'Orbes arcanos causam 60% mais dano',aplicar:()=>orbeDano*=1.6}
 ];
@@ -1708,7 +1707,7 @@ function atualizarElite(dt){
 function atualizar(dt){
   if(particulas.length>170)particulas.splice(0,particulas.length-170);
   if(textos.length>18)textos.splice(0,textos.length-18);if(aneis.length>10)aneis.splice(0,aneis.length-10);
-  if(flechas.length>90)flechas.splice(0,flechas.length-90);
+  if(flechas.length>60)flechas.splice(0,flechas.length-60); /* v18.0 */
   tempo+=dt;processarAnuncios(dt);
   if(Math.floor(tempo/5)!==Math.floor((tempo-dt)/5))salvarPartida();
   if(Math.random()<dt*0.5)nota(4200+Math.random()*600,0.09,0.006,'sine'); // grilo

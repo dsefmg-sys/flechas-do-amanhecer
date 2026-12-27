@@ -459,7 +459,7 @@ function aplicarSuportes(f,e,danoFinal){
         particulas.push({x:jogador.x+(Math.random()-0.5)*26,y:jogador.y+8,
           vx:0,vy:-46,vida:0.5,cor:'#f87171',tamanho:2.6});}}
   const eco=nivelMutacao('eco');
-  if(eco&&!f.eco&&!f.filho&&ecosPendentes.length<12&&Math.random()<0.12+0.08*eco)
+  if(eco&&!f.eco&&!f.filho&&ecosPendentes.length<4 /* v18.0 teto de ecos menor */&&Math.random()<0.12+0.08*eco)
     ecosPendentes.push({tempo:0.28,angulo:Math.atan2(f.vy,f.vx),
       dano:f.dano*0.6,tipo:f.tipo,nivel:f.nivel});
 }
