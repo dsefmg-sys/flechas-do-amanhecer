@@ -1,6 +1,7 @@
 // v17.7 Motor do pool de skills (pedidos do Darlan 07:54): catalogo unico
 // das skills liga/desliga estilo gemas, rumo a ~100 com qualidade em todas.
-// Nesta rodada o pool honesto e 9/100: os 9 especiais existentes convertidos
+// v17.9 primeiro lote novo (suporte/trajetoria/defesa): pool honesto 15/100.
+// Antes, 9/100: os 9 especiais existentes convertidos
 // em fichas completas (familia, etiquetas, icone, som, custo, sinergias).
 // A mao da partida (10-12 quando o pool crescer; hoje min(12,pool)=9) e
 // sorteada sem reposicao pela semente da noite: mesma semente, mesma mao,
@@ -73,7 +74,43 @@ const POOL_SKILLS=[
   icone:'esp-aurora',som:'somEspecial:aurora',cor:'#f0abfc',
   visualCampo:'portal rosa-violeta flutuando e disparando feixes da aurora',
   integracao:'efeito continuo de duracao (combinacoes.js)',
-  custo:{entidades:1,particulasFrame:5,vozes:2,projeteis:6},sinergias:['luz','invocacao','projetil']}
+  custo:{entidades:1,particulasFrame:5,vozes:2,projeteis:6},sinergias:['luz','invocacao','projetil']} ,
+ {id:'ricochete',nome:'Ricochete Ancestral',familia:'trajetoria',etiquetas:['projetil','flecha','cadeia'],
+  descricao:'Enquanto ligado, toda flecha ricocheteia duas vezes para o inimigo mais perto.',
+  icone:'esp-ricochete',som:'somEspecial:ricochete',cor:'#38bdf8',
+  visualCampo:'flecha azul-celeste quicando de inimigo em inimigo com rastro curto',
+  integracao:'colisao de projetil (index.html), ate 2 ricochetes por flecha',
+  custo:{entidades:0,particulasFrame:3,vozes:1,projeteis:0},sinergias:['projetil','cadeia','flecha']},
+ {id:'serpente',nome:'Flechas Serpente',familia:'trajetoria',etiquetas:['projetil','vento','controle'],
+  descricao:'Enquanto ligadas, as flechas voam ondulando como serpentes e batem mais forte.',
+  icone:'esp-serpente',som:'somEspecial:serpente',cor:'#2dd4bf',
+  visualCampo:'flechas turquesa ondulando no ar com trilha em S',
+  integracao:'prepararProjetilSkill + atualizarProjeteis (index.html)',
+  custo:{entidades:0,particulasFrame:4,vozes:1,projeteis:0},sinergias:['projetil','vento','controle']},
+ {id:'eco',nome:'Eco da Aurora',familia:'suporte',etiquetas:['luz','projetil','eco'],
+  descricao:'Enquanto ligado, a cada tres tiros uma flecha eco repete o disparo.',
+  icone:'esp-eco',som:'somEspecial:eco',cor:'#f9a8d4',
+  visualCampo:'flecha rosa translucida repetindo o tiro logo atras da original',
+  integracao:'dispararEcoSkill em atirarTipo (index.html), dentro do teto de 90',
+  custo:{entidades:0,particulasFrame:3,vozes:1,projeteis:3},sinergias:['luz','eco','projetil']},
+ {id:'amplifica',nome:'Amplificar Área',familia:'suporte',etiquetas:['area','impacto','amplifica'],
+  descricao:'Enquanto ligado, toda area das outras skills fica um terco maior.',
+  icone:'esp-amplifica',som:'somEspecial:amplifica',cor:'#c084fc',
+  visualCampo:'anel violeta expandindo do heroi e areas visivelmente maiores',
+  integracao:'raioAreaSkill em danoEmArea (index.html)',
+  custo:{entidades:0,particulasFrame:4,vozes:1,projeteis:0},sinergias:['area','amplifica','impacto']},
+ {id:'raizes',nome:'Raízes Ancestrais',familia:'defesa',etiquetas:['terra','controle','area'],
+  descricao:'Enquanto ligadas, raizes prendem e ferem quem chega perto do arqueiro.',
+  icone:'esp-raizes',som:'somEspecial:raizes',cor:'#4ade80',
+  visualCampo:'raizes verdes brotando do chao e segurando a horda perto',
+  integracao:'atualizarSkillsPassivas (skills.js), pulso interno sem contagem',
+  custo:{entidades:0,particulasFrame:5,vozes:1,projeteis:0},sinergias:['terra','controle','area']},
+ {id:'escudo-amanhecer',nome:'Escudo do Amanhecer',familia:'defesa',etiquetas:['luz','escudo','defesa'],
+  descricao:'Enquanto ligado, um escudo dourado se refaz sozinho ao redor do arqueiro.',
+  icone:'esp-escudo-amanhecer',som:'somEspecial:escudo-amanhecer',cor:'#fbbf24',
+  visualCampo:'anel dourado pulsando ao redor do heroi conforme o escudo volta',
+  integracao:'atualizarSkillsPassivas (skills.js), regenera ate o teto declarado',
+  custo:{entidades:0,particulasFrame:3,vozes:1,projeteis:0},sinergias:['luz','escudo','defesa']}
 ];
 function fichaSkill(id){return POOL_SKILLS.find(s=>s.id===id)||null;}
 function idsPoolSkills(){return POOL_SKILLS.map(s=>s.id);}
@@ -159,3 +196,50 @@ function resumoPoolSkills(){
     mao:maoAtualDaNoite(),tamanhoMao:Math.min(TAMANHO_MAO_SKILLS,POOL_SKILLS.length),
     maximoLigadas:MAXIMO_SKILLS_LIGADAS};
 }
+
+// v17.9 lote 1: skills passivas de suporte/trajetoria/defesa. Ligada muda o
+// comportamento das flechas e do campo; desligada some no mesmo frame, sem
+// residuo e sem contagem no botao. Custo declarado nas fichas acima.
+const SKILLS_PASSIVAS=['ricochete','serpente','eco','amplifica','raizes','escudo-amanhecer'];
+function skillLigada(id){return typeof especiaisLigados!=='undefined'&&especiaisLigados.includes(id);}
+function prepararProjetilSkill(projetil){
+  if(skillLigada('serpente')&&projetil.tipo!=='fantasma'&&!projetil.ecoSkill){
+    projetil.serpente=true;projetil.dano*=1.25;projetil.corMao='#2dd4bf';}
+  return projetil;}
+let tirosEcoSkill=0;
+function dispararEcoSkill(tipo,nivelArma,danoBase,angulo){
+  if(!skillLigada('eco'))return false;
+  tirosEcoSkill++;
+  if(tirosEcoSkill%3!==0)return false;
+  criarProjetil(jogador.x,jogador.y,angulo,640,danoBase*0.6,tipo,nivelArma,
+    {forma:'eco',ecoSkill:true,vida:1.15,tamanho:0.9,corMao:'#f9a8d4'});
+  return true;}
+function raioAreaSkill(raio){return skillLigada('amplifica')?raio*1.35:raio;}
+let timerRaizesSkill=0,timerAnelEscudoSkill=0;
+function atualizarSkillsPassivas(dt){
+  if(skillLigada('escudo-amanhecer')&&typeof escudo!=='undefined'){
+    const teto=60;
+    if(escudo<teto)escudo=Math.min(teto,escudo+4*dt);
+    timerAnelEscudoSkill-=dt;
+    if(timerAnelEscudoSkill<=0){timerAnelEscudoSkill=1.6;
+      if(typeof aneis!=='undefined')aneis.push({x:jogador.x,y:jogador.y,raio:26,max:64,cor:'rgba(251,191,36,',vida:0.7});}}
+  if(skillLigada('raizes')){
+    timerRaizesSkill-=dt;
+    if(timerRaizesSkill<=0){timerRaizesSkill=2.2;
+      let presos=0;
+      for(const e of inimigos){
+        if(e.vida>0&&Math.hypot(e.x-jogador.x,e.y-jogador.y)<250){presos++;
+          e.lento=Math.max(e.lento||0,1.6);e.vida-=danoAtual()*0.55;e.pisca=0.14;
+          if(typeof particulas!=='undefined'&&particulas.length<400)
+            particulas.push({x:e.x,y:e.y+e.raio,vx:0,vy:-90,vida:0.5,cor:'#4ade80',tamanho:3.4});}}
+      if(presos&&typeof aneis!=='undefined')
+        aneis.push({x:jogador.x,y:jogador.y,raio:40,max:250,cor:'rgba(74,222,128,',vida:0.6});}}}
+function resumoSkillsPassivas(){return {passivas:[...SKILLS_PASSIVAS],ligadas:SKILLS_PASSIVAS.filter(skillLigada),escudo:typeof escudo!=='undefined'?escudo:0,tirosEco:tirosEcoSkill};}
+
+function podeRicochetearSkill(f){return skillLigada('ricochete')&&(f.ricochetesSkill||0)<2;}
+function atualizarSerpenteSkill(f,dt){
+  const vel=Math.hypot(f.vx,f.vy)||1;
+  const curva=Math.sin(f.idade*14+(f.fase||0))*2.4*dt,ang=Math.atan2(f.vy,f.vx)+curva;
+  f.vx=Math.cos(ang)*vel;f.vy=Math.sin(ang)*vel;
+  if(typeof qualidade!=='undefined'&&qualidade>0.45&&Math.random()<0.6&&particulas.length<400)
+    particulas.push({x:f.x,y:f.y,vx:0,vy:16,vida:0.3,cor:'#2dd4bf',tamanho:2.6});}

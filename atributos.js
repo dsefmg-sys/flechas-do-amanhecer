@@ -383,7 +383,10 @@ const FORMAS_ESPECIAL={chuva:['Tempestade de Flechas','Dilúvio Celeste'],
  meteoro:['Chuva de Meteoros','Queda do Céu'],tornado:['Fúria Giratoria','Fúria do Ceu'],
  raio:['Julgamento','Tempestade Divina'],fantasmas:['Legião Fantasma','Exército do Além'],
  solar:['Sol Nascente','Supernova'],nevasca:['Inverno Vivo','Era Glacial'],
- enxame:['Enxame Real','Abelha Rainha'],aurora:['Aurora Viva','Portal Celestial']};
+ enxame:['Enxame Real','Abelha Rainha'],aurora:['Aurora Viva','Portal Celestial'],
+ ricochete:['Ricochete Vivo','Danca das Flechas'],serpente:['Serpentes do Rio','Hidra de Flechas'],
+ eco:['Eco Duplo','Coro da Aurora'],amplifica:['Area Viva','Horizonte Roxo'],
+ raizes:['Floresta que Prende','Mae das Raizes'],'escudo-amanhecer':['Sol no Peito','Muralha da Manha']};
 function nivelEspecial(id){const n=perfil&&perfil.niveisEspeciais?perfil.niveisEspeciais[id]:1;
  return Math.min(3,Math.max(1,Number.isFinite(n)?n:1));}
 function nomeFormaEspecial(id){const nv=nivelEspecial(id);
@@ -431,7 +434,13 @@ const SINERGIAS_ESPECIAL=[
  {par:['solar','aurora'],nome:'Amanhecer Eterno',cor:'#facc15'},
  {par:['raio','aurora'],nome:'Ceu Rasgado',cor:'#fde68a'},
  {par:['chuva','enxame'],nome:'Chuva de Ferroes',cor:'#bef264'},
- {par:['tornado','nevasca'],nome:'Ciclone Polar',cor:'#a7f3d0'}];
+ {par:['tornado','nevasca'],nome:'Ciclone Polar',cor:'#a7f3d0'},
+ {par:['ricochete','fantasmas'],nome:'Quique do Alem',cor:'#38bdf8'},
+ {par:['serpente','tornado'],nome:'Serpente do Vendaval',cor:'#2dd4bf'},
+ {par:['eco','aurora'],nome:'Coro do Portal',cor:'#f9a8d4'},
+ {par:['amplifica','meteoro'],nome:'Cratera Roxa',cor:'#c084fc'},
+ {par:['raizes','nevasca'],nome:'Floresta Congelada',cor:'#4ade80'},
+ {par:['escudo-amanhecer','solar'],nome:'Manha Blindada',cor:'#fbbf24'}];
 let especiaisLigados=[],poderCombinacaoEspecial=1,timerDesbloqueioEspecial=0,ultimoToqueEspecial={},ritmoEspecial={},sinergiasAnunciadas='';
 function sinergiasAtivas(){return SINERGIAS_ESPECIAL.filter(s=>s.par.every(id=>especiaisLigados.includes(id)));}
 function ressonanciasDaNoite(){const sem=(typeof mundo!=='undefined'&&mundo&&mundo.semente)||0;
@@ -472,9 +481,11 @@ function atualizarEspeciaisLigados(dt){
   if(timerDesbloqueioEspecial<=0){timerDesbloqueioEspecial=1;
     if(typeof desbloquearEspeciaisDaNoite==='function')desbloquearEspeciaisDaNoite();}
   if(!jogando||pausado||escolhendo)return;
+  if(typeof atualizarSkillsPassivas==='function')atualizarSkillsPassivas(dt); // v17.9 passivas continuas
   for(const id of [...especiaisLigados]){
     if(ESPECIAIS_CONTINUOS.includes(id)){ // efeito vivo enquanto ligado, sem prazo
       if(typeof garantirEspecialContinuo==='function')garantirEspecialContinuo(id,nivelEspecial(id));
+    }else if(typeof SKILLS_PASSIVAS!=='undefined'&&SKILLS_PASSIVAS.includes(id)){/* passiva: efeito no comportamento, sem pulso */
     }else{ritmoEspecial[id]=(ritmoEspecial[id]||0)-dt;
       if(ritmoEspecial[id]<=0){ritmoEspecial[id]=RITMO_ESPECIAL[id]||6;usarEspecialId(id);}}}}
 function garantirEspecialContinuo(id,nivel){let ef=efeitosDuracao.find(e=>e.id===id);

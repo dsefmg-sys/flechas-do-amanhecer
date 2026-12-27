@@ -134,6 +134,12 @@ function somEspecial(id,nv){
   else if(id==='nevasca'){ruidoVarredura(0.9,0.05,7000,9000,'highpass');[2637,3135,3520].forEach((f,i)=>setTimeout(()=>nota(f,0.4,0.02,'sine',null,f*0.8),i*110));}
   else if(id==='enxame'){for(let i=0;i<5;i++)setTimeout(()=>nota(196+Math.random()*60,0.18,0.035,'sawtooth',null,147),i*90);}
   else if(id==='aurora'){[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>nota(f,0.8,0.045,'sine',null,f*1.25),i*95));ruidoVarredura(0.8,0.035,500,2600,'bandpass');}
+  else if(id==='ricochete'){[1568,2093,2637].forEach((f,i)=>setTimeout(()=>nota(f,0.16,0.035,'triangle',null,f*1.4),i*65));}
+  else if(id==='serpente'){ruidoVarredura(0.6,0.045,600,2400,'bandpass');nota(587,0.5,0.03,'sine',null,880);}
+  else if(id==='eco'){[1047,1047,1047].forEach((f,i)=>setTimeout(()=>nota(f,0.35,0.04-i*0.01,'sine',null,f),i*130));}
+  else if(id==='amplifica'){nota(392,0.7,0.05,'triangle',null,784);ruidoVarredura(0.6,0.04,300,1800,'bandpass');}
+  else if(id==='raizes'){ruidoVarredura(0.5,0.06,500,120,'lowpass');nota(147,0.5,0.05,'triangle',null,98);}
+  else if(id==='escudo-amanhecer'){nota(784,0.7,0.045,'sine',null,1175);nota(1175,0.7,0.03,'sine',null,1568);}
   else beep(760,0.4,0.07);
   if(nv>=2)nota(2093,0.35,0.025,'sine',null,2637);
   if(nv>=3)nota(2637,0.45,0.025,'sine',null,3520);
