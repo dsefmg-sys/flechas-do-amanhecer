@@ -299,19 +299,20 @@ function desenharProjetilE2(f){
   }
 }
 
-// Especiais vivos (v10.0/E5): parecem o que são, escalam com o nível,
-// teto de 4 simultâneos e entidades fixas: bonito sem pesar.
+// Especiais vivos com duração (v10.0): cada um PARECE o que é — abelhas
+// desenhadas caçando, tornado que anda, nevasca/chuva/portal que duram.
+// Teto de 4 efeitos simultâneos e entidades fixas: bonito sem pesar.
 let efeitosDuracao=[];
 const DURACAO_ESPECIAL={chuva:2.6,tornado:4.5,nevasca:4,enxame:7,aurora:5};
-function iniciarEspecialDuracao(id,nivel){
+function iniciarEspecialDuracao(id){
   efeitosDuracao=efeitosDuracao.filter(e=>e.id!==id);
   if(efeitosDuracao.length>=4)efeitosDuracao.shift();
-  const nv=nivel||1,durTotal=DURACAO_ESPECIAL[id]*(1+0.18*(nv-1))*(typeof multiplicadorDuracao==='function'?multiplicadorDuracao():1);
+  const durTotal=DURACAO_ESPECIAL[id]*(typeof multiplicadorDuracao==='function'?multiplicadorDuracao():1);
   const ef={id,x:jogador.x,y:jogador.y,vida:durTotal,total:durTotal,
-    nivel:nv,tick:0,angulo:Math.random()*7,feixes:[],abelhas:null};
+    tick:0,angulo:Math.random()*7,feixes:[],abelhas:null};
   if(id==='enxame'){
     ef.abelhas=[];
-    const nb=14+4*(nv-1);for(let i=0;i<nb;i++){const a=i/nb*Math.PI*2;
+    for(let i=0;i<14;i++){const a=i/14*Math.PI*2;
       ef.abelhas.push({x:jogador.x+Math.cos(a)*46,y:jogador.y+Math.sin(a)*46,
         angulo:a,fase:Math.random()*7,ferrao:Math.random()*0.5});}
   }
@@ -332,7 +333,7 @@ function atualizarEspeciaisDuracao(dt){
     ef.vida-=dt;ef.tick-=dt;ef.angulo+=dt*3;
     if(ef.id==='chuva'){
       ef.x=jogador.x;ef.y=jogador.y;
-      if(ef.tick<=0){ef.tick=0.45;danoEmArea(ef.x,ef.y,440+40*(ef.nivel-1),0.55+0.2*(ef.nivel-1));
+      if(ef.tick<=0){ef.tick=0.45;danoEmArea(ef.x,ef.y,440,0.55);
         for(let i=0;i<10;i++){const a=Math.random()*7,d=Math.random()*400;
           particulas.push({x:ef.x+Math.cos(a)*d,y:ef.y+Math.sin(a)*d-180,vx:70,vy:560,vida:0.32,cor:'#fde68a',tamanho:3});}}
     }else if(ef.id==='tornado'){
@@ -343,17 +344,17 @@ function atualizarEspeciaisDuracao(dt){
       ef.x+=(tx-ef.x)/d*vel;ef.y+=(ty-ef.y)/d*vel;
       for(const e of inimigos){
         const dx=ef.x-e.x,dy=ef.y-e.y,dist=Math.hypot(dx,dy);
-        if(dist<250+30*(ef.nivel-1)&&dist>34){const puxa=(e.chefe?26:120)*dt;
+        if(dist<250&&dist>34){const puxa=(e.chefe?26:120)*dt;
           e.x+=dx/dist*puxa-dy/dist*puxa*0.9;e.y+=dy/dist*puxa+dx/dist*puxa*0.9;}
       }
       if(ef.tick<=0){ef.tick=0.35;
-        danoEmArea(ef.x,ef.y,155+28*(ef.nivel-1),0.85+0.28*(ef.nivel-1),e=>{
+        danoEmArea(ef.x,ef.y,155,0.85,e=>{
           if(temCombinacao('tornadoToxico')){e.veneno=Math.max(e.veneno,4);
             e.venenoDano=Math.max(e.venenoDano,danoAtual()*0.35);}});}
     }else if(ef.id==='nevasca'){
       ef.x=jogador.x;ef.y=jogador.y;
       if(ef.tick<=0){ef.tick=0.5;
-        danoEmArea(ef.x,ef.y,340+45*(ef.nivel-1),0.4+0.16*(ef.nivel-1),e=>{e.lento=Math.max(e.lento||0,1.4+0.5*(ef.nivel-1));});}
+        danoEmArea(ef.x,ef.y,340,0.4,e=>{e.lento=Math.max(e.lento||0,1.4);});}
     }else if(ef.id==='enxame'){
       ef.x=jogador.x;ef.y=jogador.y;
       ef.abelhas.forEach((b,i)=>{
@@ -368,17 +369,17 @@ function atualizarEspeciaisDuracao(dt){
         b.y+=(dy/dist*430+dx/dist*zigue)*dt;
         b.angulo=Math.atan2(dy,dx);
         if(perto&&dist<30&&b.ferrao<=0){
-          b.ferrao=0.9;alvo.vida-=danoAtual()*(0.7+0.28*(ef.nivel-1));alvo.pisca=0.12;
+          b.ferrao=0.9;alvo.vida-=danoAtual()*0.7;alvo.pisca=0.12;
           alvo.veneno=Math.max(alvo.veneno||0,5);
-          alvo.venenoDano=Math.max(alvo.venenoDano||0,danoAtual()*(0.4+0.16*(ef.nivel-1)));
+          alvo.venenoDano=Math.max(alvo.venenoDano||0,danoAtual()*0.4);
         }
       });
     }else if(ef.id==='aurora'){
       ef.x=jogador.x;ef.y=jogador.y-138;
-      if(ef.tick<=0){ef.tick=0.7-0.12*(ef.nivel-1);
+      if(ef.tick<=0){ef.tick=0.7;
         let alvo=null;for(const e of inimigos)
           if(Math.hypot(e.x-jogador.x,e.y-jogador.y)<640&&(!alvo||e.vida>alvo.vida))alvo=e;
-        if(alvo){alvo.vida-=danoAtual()*(1.7+0.65*(ef.nivel-1));alvo.pisca=0.16;
+        if(alvo){alvo.vida-=danoAtual()*1.7;alvo.pisca=0.16;
           ef.feixes.push({x:alvo.x,y:alvo.y,vida:0.24,
             cor:['#f0abfc','#7dd3fc','#a7f3d0','#fde047'][ef.feixes.length%4]});
           explosaoVisual(alvo.x,alvo.y,'#f0abfc',8,190);}}
@@ -388,10 +389,10 @@ function atualizarEspeciaisDuracao(dt){
   }
   efeitosDuracao=efeitosDuracao.filter(e=>e.vida>0);
 }
-function desenharAbelha(b,camX,camY,escala){
+function desenharAbelha(b,camX,camY){
   const x=b.x-camX,y=b.y-camY+Math.sin(tempo*19+b.fase)*2.4;
   ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+13,9,3.4,0,0,7);ctx.fill();
-  ctx.save();ctx.translate(x,y);ctx.rotate(b.angulo);if(escala)ctx.scale(escala,escala);
+  ctx.save();ctx.translate(x,y);ctx.rotate(b.angulo);
   const asa=Math.sin(tempo*46+b.fase)*0.55;
   ctx.fillStyle='rgba(224,242,254,.75)';
   for(const lado of[-1,1]){ctx.save();ctx.rotate(lado*(0.7+asa*0.4));
@@ -410,14 +411,14 @@ function desenharEspeciaisDuracao(camX,camY){
     const x=ef.x-camX,y=ef.y-camY,fracao=Math.max(0,ef.vida/ef.total);
     if(ef.id==='chuva'){
       ctx.strokeStyle='rgba(253,230,138,.85)';ctx.lineWidth=2.4;ctx.lineCap='round';
-      for(let i=0;i<20+7*(ef.nivel-1);i++){
+      for(let i=0;i<20;i++){
         const px=x+((i*173)%760)-380,py=y+(((i*211)+tempo*620)%560)-330;
         ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+7,py+34);ctx.stroke();
         ctx.fillStyle='#fffbeb';ctx.beginPath();ctx.arc(px+7,py+36,2.2,0,7);ctx.fill();}
     }else if(ef.id==='tornado'){
       ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+8,52,14,0,0,7);ctx.fill();
       for(let i=0;i<6;i++){
-        const yy=y+6-i*23,largura=(54-i*6.4)*(1+0.2*(ef.nivel-1))+Math.sin(tempo*11+i*1.4)*5;
+        const yy=y+6-i*23,largura=54-i*6.4+Math.sin(tempo*11+i*1.4)*5;
         ctx.strokeStyle='rgba(167,243,208,'+(0.34+i*0.07)+')';ctx.lineWidth=7-i*0.7;
         ctx.beginPath();ctx.ellipse(x+Math.sin(tempo*7+i)*6,yy,largura,largura*0.3,0,0,7);ctx.stroke();}
       ctx.fillStyle='#d9f99d';
@@ -425,16 +426,16 @@ function desenharEspeciaisDuracao(camX,camY){
         ctx.beginPath();ctx.arc(x+Math.cos(a)*rr,y-((tempo*90+i*37)%118),2.6,0,7);ctx.fill();}
     }else if(ef.id==='nevasca'){
       ctx.strokeStyle='rgba(125,211,252,.22)';ctx.lineWidth=2;
-      ctx.beginPath();ctx.arc(x,y,318+45*(ef.nivel-1),0,7);ctx.stroke();
+      ctx.beginPath();ctx.arc(x,y,318,0,7);ctx.stroke();
       ctx.strokeStyle='rgba(224,242,254,.9)';ctx.lineWidth=1.6;ctx.lineCap='round';
-      for(let i=0;i<34+11*(ef.nivel-1);i++){
+      for(let i=0;i<34;i++){
         const px=x+((i*197+Math.sin(tempo*2+i)*22)%620)-310;
         const py=y+(((i*149)+tempo*130)%620)-310,s=3.6+(i%3);
         ctx.beginPath();ctx.moveTo(px-s,py);ctx.lineTo(px+s,py);
         ctx.moveTo(px,py-s);ctx.lineTo(px,py+s);
         ctx.moveTo(px-s*0.7,py-s*0.7);ctx.lineTo(px+s*0.7,py+s*0.7);ctx.stroke();}
     }else if(ef.id==='enxame'){
-      ef.abelhas.forEach((b,i)=>desenharAbelha(b,camX,camY,ef.nivel>=3&&i===0?1.75:1));
+      for(const b of ef.abelhas)desenharAbelha(b,camX,camY);
     }else if(ef.id==='aurora'){
       for(const f of ef.feixes){
         ctx.strokeStyle=f.cor;ctx.globalAlpha=Math.min(1,f.vida*4);ctx.lineWidth=4.5;ctx.lineCap='round';
@@ -444,7 +445,7 @@ function desenharEspeciaisDuracao(camX,camY){
       const cores=['#f0abfc','#7dd3fc','#a7f3d0','#fde047'];
       cores.forEach((cor,i)=>{
         ctx.strokeStyle=cor;ctx.globalAlpha=0.85-i*0.16;ctx.lineWidth=4.6-i*0.7;
-        ctx.beginPath();ctx.ellipse(x,y,(74-i*13)*(1+0.16*(ef.nivel-1)),(30-i*5)*(1+0.16*(ef.nivel-1)),Math.sin(tempo*2.4+i)*0.14,
+        ctx.beginPath();ctx.ellipse(x,y,74-i*13,30-i*5,Math.sin(tempo*2.4+i)*0.14,
           ef.angulo*(i%2? -1:1),ef.angulo*(i%2? -1:1)+4.6);ctx.stroke();});
       ctx.globalAlpha=1;
       ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.ellipse(x,y,26,10,0,0,7);ctx.fill();
@@ -500,10 +501,10 @@ function atualizarSuportes(dt){
       {eco:true,forma:'eco',vida:1,tamanho:0.82,raio:4.6});
 }
 function concederMutacao(id,nivel){mutacoes[id]=nivel;}
-function ferirHeroiTeste(dano){jogador.vida=Math.max(1,jogador.vida-dano);}
 function resumoSuportes(){return{ecos:ecosPendentes.length,rouboCurado,
   vida:jogador.vida,vidaMax:jogador.vidaMax,multDuracao:multiplicadorDuracao()};}
 
+// v10.7: desenho do projetil fantasma + itens no chao (fora do index, anti-monolito)
 function desenharFantasma(){
   ctx.fillStyle='rgba(237,233,254,.92)';ctx.strokeStyle='#a78bfa';ctx.lineWidth=1.8;
   ctx.beginPath();ctx.arc(2,0,10,Math.PI*0.5,Math.PI*1.5);
