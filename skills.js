@@ -202,6 +202,26 @@ function resumoPoolSkills(){
 // residuo e sem contagem no botao. Custo declarado nas fichas acima.
 const SKILLS_PASSIVAS=['ricochete','serpente','eco','amplifica','raizes','escudo-amanhecer'];
 function skillLigada(id){return typeof especiaisLigados!=='undefined'&&especiaisLigados.includes(id);}
+// v18.3 relato do Darlan 10:52: "ainda tem ataques que nao tem skill ativada
+// acontecendo". Regra unica: sem nenhuma skill ligada, o unico ataque do
+// campo e o tiro basico. Toda fonte extra (evolucao automatica, orbes,
+// totem, torre, anel, chuva passiva, laminas, aura, mina, forma lendaria,
+// companheiro, combinacao...) so ataca com pelo menos uma skill ativa;
+// fonte de skill so ataca com aquela skill ligada. Desligar a ultima
+// skill limpa projeteis extras, zonas e ecos em voo no mesmo toque.
+const FONTES_ATAQUE_EXTRA=['orbes','totem','torre','anel','chuva-passiva','orbital','aura','mina','praga','forma-lendaria','companheiro','divide','eco-mutacao','nova','marca','elemental-completo','bumerangue-espiral','zona','cadeia','splash','combinacao'];
+function algumaSkillLigada(){return typeof especiaisLigados!=='undefined'&&especiaisLigados.length>0;}
+function ataqueExtraPermitido(){return algumaSkillLigada();}
+function fonteAtaqueAutorizada(fonte){
+  if(!fonte||fonte==='basico')return true;
+  if(fonte.startsWith('extra:'))return ataqueExtraPermitido();
+  return skillLigada(fonte);}
+function tipoArmaBasica(){ // v18.3 uma arma atira; as outras viram dano concentrado
+  let melhor=null,nivel=-1;
+  for(const t of Object.keys(jogador.armas))if(jogador.armas[t]>nivel){nivel=jogador.armas[t];melhor=t;}
+  return melhor;}
+function resumoFontesAtaque(){return{extraPermitido:ataqueExtraPermitido(),fontes:[...FONTES_ATAQUE_EXTRA],
+  ligadas:(typeof especiaisLigados!=='undefined')?[...especiaisLigados]:[]};}
 function corSkillDominante(){ // v18.1 cor da ultima skill ligada: o tiro basico mostra o conjunto ativo
   const ligadas=(typeof especiaisLigados!=='undefined')?especiaisLigados:[];
   const ficha=ligadas.length?fichaSkill(ligadas[ligadas.length-1]):null;
@@ -226,7 +246,11 @@ function sincronizarProjeteisSkills(){
   flechas=flechas.filter(f=>{
     if(f.ecoSkill&&!skillLigada('eco')){removidos++;return false;}
     if(f.tipo==='fantasma'&&!skillLigada('fantasmas')){removidos++;return false;}
+    if(f.fonte&&!fonteAtaqueAutorizada(f.fonte)){removidos++;return false;} // v18.3 extra em voo some sem skill ativa
     return true;});
+  if(!algumaSkillLigada()){ // v18.3 desligou a ultima: campo volta ao tiro basico
+    if(typeof zonas!=='undefined')zonas.length=0;
+    if(typeof ecosPendentes!=='undefined')ecosPendentes.length=0;}
   for(const f of flechas){
     if(f.tipo!=='fantasma'&&!f.ecoSkill){
       if(serpente&&!f.serpente){f.serpente=true;f.dano*=1.25;}
@@ -242,7 +266,7 @@ function dispararEcoSkill(tipo,nivelArma,danoBase,angulo){
   tirosEcoSkill++;
   if(tirosEcoSkill%3!==0)return false;
   criarProjetil(jogador.x,jogador.y,angulo,640,danoBase*0.6,tipo,nivelArma,
-    {forma:'eco',ecoSkill:true,vida:1.15,tamanho:0.9,corMao:'#f9a8d4'});
+    {forma:'eco',ecoSkill:true,fonte:'eco',vida:1.15,tamanho:0.9,corMao:'#f9a8d4'});
   return true;}
 function raioAreaSkill(raio){return skillLigada('amplifica')?raio*1.35:raio;}
 let timerRaizesSkill=0,timerAnelEscudoSkill=0;

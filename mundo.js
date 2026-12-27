@@ -620,6 +620,7 @@ function ligarEspecialTeste(id){if(typeof especiaisLigados!=='undefined'&&!espec
 function desligarEspeciaisTeste(){if(typeof especiaisLigados!=='undefined')especiaisLigados.length=0;if(typeof efeitosDuracao!=='undefined')efeitosDuracao.length=0;pausado=false;escolhendo=false;jogando=true;} // v17.2 continuo tambem sai
 function empilharFontesTeste(){jogador.flechasExtra=3;mutacoes.bifurcacao=2;mutacoes.cone=2;if(!inimigos.length)inimigos.push({x:jogador.x+200,y:jogador.y,raio:17,vida:9999,vidaMax:9999,velocidade:0,dano:0,tipo:'goblin',pisca:0,fase:0,lento:0,queimando:0,veneno:0});} // v18.0
 function contarFlechasTeste(){return flechas.length;}
+function contarExtrasTeste(){return flechas.filter(f=>f.fonte&&f.fonte!=='basico').length;} // v18.3
 function ultimaFlechaTeste(){return flechas[flechas.length-1];}
 function forcarOrbesTeste(nivel){if(nivel>0)mutacoes.orbes=nivel;else delete mutacoes.orbes;orbeTimer=0;atualizarOrbes(0.01);}
 function estadoTeste(){return {jogando,pausado,escolhendo,tempo,vida:jogador.vida,efeitos:resumoEspeciaisDuracao()};}

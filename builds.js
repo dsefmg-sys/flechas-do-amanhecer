@@ -272,7 +272,7 @@ function atualizarConstrucoes(dt){
       for(const e of inimigos){const d=Math.hypot(e.x-158,e.y+72);if(d<menor){menor=d;alvo=e;}}
       if(alvo&&typeof criarProjetil==='function')
         criarProjetil(158,-96,Math.atan2(alvo.y+96,alvo.x-158),620,
-          (typeof danoAtual==='function'?danoAtual():12)*0.9,'luz',2);
+          (typeof danoAtual==='function'?danoAtual():12)*0.9,'luz',2,{fonte:'extra:torre'}); // v18.3 torre so atira com skill ativa
     }
   }
   defesaTimer-=dt;

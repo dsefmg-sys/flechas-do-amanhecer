@@ -152,7 +152,7 @@ function verificarFormaLendaria(){
   if(typeof navigator!=='undefined'&&navigator.vibrate)navigator.vibrate(25);
 }
 function atualizarFormaLendaria(dt){
-  if(formaLendaria){
+  if(formaLendaria&&ataqueExtraPermitido()){ // v18.3
     formaTimer-=dt;
     if(formaTimer<=0){
       formaTimer=5;
@@ -240,7 +240,7 @@ function mostrarColecao(){
 
 function aplicarElementoE2(f,e,danoFinal){
   if(f.tipo==='luz'){
-    if(e.marcadoLuz>0){
+    if(e.marcadoLuz>0&&ataqueExtraPermitido()){ // v18.3
       e.marcadoLuz=0;
       const raio=92+nivelMutacao('area')*24;
       aneis.push({x:e.x,y:e.y,raio:10,max:raio,cor:'rgba(254,240,138,',vida:0.45});
@@ -259,7 +259,7 @@ function aplicarElementoE2(f,e,danoFinal){
     e.medo=Math.max(e.medo||0,(e.chefe?0.8:2.2)*(manto?1.6:1));
     const dreno=Math.min(manto?4:2.2,danoFinal*(manto?0.06:0.035));
     jogador.vida=Math.min(jogador.vidaMax,jogador.vida+dreno);
-    if(e.marcadoLuz>0&&temCombinacao('eclipse')){e.marcadoLuz=0;e.vida-=f.dano*1.2;
+    if(e.marcadoLuz>0&&ataqueExtraPermitido()&&temCombinacao('eclipse')){e.marcadoLuz=0;e.vida-=f.dano*1.2;
       textos.push({x:e.x,y:e.y-40,texto:'☀️🌑 ECLIPSE!',cor:'#f0abfc',vida:0.9,critico:true});}
   }
 }
@@ -470,7 +470,7 @@ function atualizarSuportes(dt){
   ecosPendentes=ecosPendentes.filter(e=>e.tempo>0);
   for(const eco of prontos)
     criarProjetil(jogador.x,jogador.y,eco.angulo,620,eco.dano,eco.tipo,eco.nivel,
-      {eco:true,forma:'eco',vida:1,tamanho:0.82,raio:4.6});
+      {eco:true,forma:'eco',fonte:'extra:eco-mutacao',vida:1,tamanho:0.82,raio:4.6});
 }
 function concederMutacao(id,nivel){mutacoes[id]=nivel;}
 function ferirHeroiTeste(dano){jogador.vida=Math.max(1,jogador.vida-dano);}
@@ -491,6 +491,7 @@ function reiniciarE4(){estruturasE4=[];auraTimerE4=0;bencaoTimerE4=6;minaTimerE4
 function corAuraE4(){const cores={fogo:'#fb923c',gelo:'#7dd3fc',raio:'#facc15',veneno:'#4ade80',vento:'#a7f3d0',luz:'#fde68a',sombra:'#c084fc',certeira:'#fde68a'};
   let melhor='certeira',nivel=0;for(const t in cores)if((jogador.armas[t]||0)>nivel){nivel=jogador.armas[t];melhor=t;}return cores[melhor];}
 function aplicarE4(f,e){
+  if(!ataqueExtraPermitido())return; // v18.3
   const marca=nivelMutacao('marca');
   if(marca&&e.vida>0){e.marcaE4=(e.marcaE4||0)+1;
     if(e.marcaE4>=3){e.marcaE4=0;const raio=86+marca*22+nivelMutacao('area')*18;
@@ -520,7 +521,7 @@ function erguerTotemE4(){const totens=estruturasE4.filter(s=>s.tipo==='totem');
   aneis.push({x:jogador.x+Math.cos(a)*86,y:jogador.y+Math.sin(a)*86,raio:8,max:58,cor:'rgba(253,224,71,',vida:0.5});}
 function atualizarAuraBencaoE4(dt){
   const aura=nivelMutacao('aura');
-  if(aura){auraTimerE4-=dt;
+  if(aura&&ataqueExtraPermitido()){auraTimerE4-=dt; // v18.3
     if(auraTimerE4<=0){auraTimerE4=0.5;const raio=96+aura*16;
       for(const e of inimigos)if(e.vida>0&&Math.hypot(e.x-jogador.x,e.y-jogador.y)<raio+e.raio){
         e.vida-=danoAtual()*(0.16+aura*0.10);e.pisca=Math.max(e.pisca||0,0.06);
@@ -536,7 +537,7 @@ function atualizarAuraBencaoE4(dt){
       nota(1319,0.28,0.035,'sine');}}
 }
 function atualizarEstruturasE4(dt){
-  if(nivelMutacao('mina')){minaTimerE4-=dt;
+  if(nivelMutacao('mina')&&ataqueExtraPermitido()){minaTimerE4-=dt; // v18.3
     if(minaTimerE4<=0){minaTimerE4=Math.max(2.2,4.6-nivelMutacao('mina')*0.7);
       plantarMinaE4(jogador.x-(jogador.dirX||0)*30,jogador.y-(jogador.dirY||0)*30+18);}}
   if(nivelMutacao('muralha')){muralhaTimerE4-=dt;
@@ -544,7 +545,7 @@ function atualizarEstruturasE4(dt){
   if(nivelMutacao('totem')){totemTimerE4-=dt;
     if(totemTimerE4<=0){totemTimerE4=Math.max(13,20-nivelMutacao('totem')*2.5);erguerTotemE4();}}
   for(const s of estruturasE4){s.vida-=dt;
-    if(s.tipo==='mina'){for(const e of inimigos)if(e.vida>0&&Math.hypot(e.x-s.x,e.y-s.y)<48+e.raio){
+    if(s.tipo==='mina'&&ataqueExtraPermitido()){for(const e of inimigos)if(e.vida>0&&Math.hypot(e.x-s.x,e.y-s.y)<48+e.raio){
       s.vida=0;const raio=92+nivelMutacao('mina')*20+nivelMutacao('area')*16;
       explosaoVisual(s.x,s.y,'#fbbf24',18,300);
       for(const o of inimigos)if(o.vida>0&&Math.hypot(o.x-s.x,o.y-s.y)<raio+o.raio){o.vida-=danoAtual()*(1.1+nivelMutacao('mina')*0.4);o.pisca=0.14;}
@@ -556,11 +557,11 @@ function atualizarEstruturasE4(dt){
       if(s.tiro<=0){s.tiro=Math.max(0.55,1.05-nivelMutacao('totem')*0.14);
         let alvo=null,md=520;for(const e of inimigos){const d=Math.hypot(e.x-s.x,e.y-s.y);if(e.vida>0&&d<md){md=d;alvo=e;}}
         if(alvo)criarProjetil(s.x,s.y-34,Math.atan2(alvo.y-(s.y-34),alvo.x-s.x),560,
-          danoAtual()*(0.7+nivelMutacao('totem')*0.25),'luz',2,{vida:1,tamanho:0.85});}}}
+          danoAtual()*(0.7+nivelMutacao('totem')*0.25),'luz',2,{vida:1,tamanho:0.85,fonte:'extra:totem'});}}}
   estruturasE4=estruturasE4.filter(s=>s.vida>0);
 }
 function atualizarPragaE4(dt){
-  if(!nivelMutacao('praga'))return;
+  if(!nivelMutacao('praga')||!ataqueExtraPermitido())return; // v18.3
   for(const e of inimigos){if(!(e.pragaE4>0))continue;e.pragaE4-=dt;
     e.vida-=danoAtual()*0.22*dt*(1+nivelMutacao('praga')*0.3);
     e.pragaSpreadE4=(e.pragaSpreadE4||1.1)-dt;
