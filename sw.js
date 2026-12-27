@@ -1,7 +1,7 @@
 // Flechas do Amanhecer — funciona offline depois da primeira visita
-const CACHE = 'flechas-v59';
+const CACHE = 'flechas-v60';
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './manifest.json','./capa.webp','./party.html','./party-capa.webp','./jogos.html','./mundo.js?v=117','./estilo.css?v=117','./ui.css?v=117','./icones-ui.svg','./atributos.js?v=117','./combinacoes.js?v=117','./entrada.js?v=117'])).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './manifest.json','./capa.webp','./party.html','./party-capa.webp','./jogos.html','./mundo.js?v=118','./estilo.css?v=118','./ui.css?v=118','./icones-ui.svg','./atributos.js?v=118','./combinacoes.js?v=118','./entrada.js?v=118'])).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(chaves => Promise.all(chaves.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
