@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>🎉 Party Games — Não Pode!</title>
+<title>Party Games — Não Pode!</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:linear-gradient(rgba(11,6,24,.72),rgba(11,6,24,.88)),url(party-capa.webp) center/cover fixed no-repeat;color:#fff;min-height:100dvh;padding:18px;text-align:center}
 h1{font-family:Georgia,serif;filter:drop-shadow(0 3px 14px rgba(250,204,21,.4));background:linear-gradient(180deg,#fef9c3,#facc15,#b45309);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:34px}
@@ -61,50 +61,59 @@ h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:te
 .barraJogar #iconeJogo{font-size:28px}.barraJogar #nomeJogo{flex:1;text-align:left}
 .barraJogar .principal{margin:0;flex:0 0 auto}
 @media (max-width:360px){.grade{grid-template-columns:1fr 1fr}.jogoCard{font-size:15px}}
+/* U4: icones desenhados na interface do Party (sem emoji no chrome) */
+.icoParty{width:20px;height:20px;vertical-align:-4px;margin-right:7px;color:#facc15;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.principal .icoParty{color:#713f12}.icoTituloParty{width:32px;height:32px;vertical-align:-6px;margin-right:8px}
+.soIcone .icoParty{margin-right:0;width:24px;height:24px;vertical-align:-6px}
+#avatarBtn .icoParty{width:28px;height:28px;margin:0;vertical-align:middle}
+.chip .icoParty{width:17px;height:17px;vertical-align:-3px;margin-right:5px}
+#favoritarAtual .icoParty{margin:0;width:26px;height:26px;color:rgba(255,255,255,.45)}
+#favoritarAtual.favAtivo .icoParty{color:#fde047}
+.mesa .icoParty{width:16px;height:16px;vertical-align:-3px;margin-right:4px;color:#fff}
 </style></head><body>
-<header class="topo"><h1>🎉 Party Games</h1><a class="hubLink" href="jogos.html">🎮 Hub</a></header>
-<p class="slogan">1 SALA · MUITA RISADA · <span id="versaoParty">v11.2 · Party fluxo limpo</span></p>
-<nav id="navJogo" class="oculto"><button class="sec" id="navSala">← Sala</button><a href="jogos.html" style="text-decoration:none"><button class="sec" type="button">🎮 Hub</button></a></nav>
+<header class="topo"><h1><svg class="icoParty icoTituloParty" aria-hidden="true"><use href="icones-ui.svg#party"/></svg>Party Games</h1><a class="hubLink" href="jogos.html"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#gamepad"/></svg>Hub</a></header>
+<p class="slogan">1 SALA · MUITA RISADA · <span id="versaoParty">v12.7 · U4 Party sem emoji na interface</span></p>
+<nav id="navJogo" class="oculto"><button class="sec" id="navSala">← Sala</button><a href="jogos.html" style="text-decoration:none"><button class="sec" type="button"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#gamepad"/></svg>Hub</button></a></nav>
 
 <div id="inicio" class="cartao">
- <div class="linhaNome"><button class="sec" id="avatarBtn" type="button" title="Trocar avatar" aria-label="Trocar avatar">🦊</button><input id="nomeTopo" placeholder="Seu nome" maxlength="18" autocomplete="nickname"></div>
+ <div class="linhaNome"><button class="sec" id="avatarBtn" type="button" title="Trocar avatar" aria-label="Trocar avatar"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#party"/></svg></button><input id="nomeTopo" placeholder="Seu nome" maxlength="18" autocomplete="nickname"></div>
  <p id="avisoSala" class="aviso"></p>
  <p id="erroSala" class="erro" role="alert"></p>
- <button class="principal largo" id="criarTopo">➕ Criar sala</button>
+ <button class="principal largo" id="criarTopo"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#plus"/></svg>Criar sala</button>
  <p class="divisor">já tem código?</p>
  <div class="linhaCodigo"><input id="codigoTopo" placeholder="CÓDIGO" maxlength="5" autocapitalize="characters" autocomplete="off"><button class="sec" id="entrarTopo">Entrar</button></div>
- <p class="atalhos"><button class="linkBtn" id="sortearTopo">🎲 Sortear um jogo</button> · <button class="linkBtn" id="verJogos">👀 Ver os jogos</button></p>
+ <p class="atalhos"><button class="linkBtn" id="sortearTopo"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#dice"/></svg>Sortear um jogo</button> · <button class="linkBtn" id="verJogos"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#eye"/></svg>Ver os jogos</button></p>
 </div>
 
 <div id="escolher" class="cartao oculto">
  <div class="cabSala"><button class="linkBtn" id="voltarInicio">← Início</button><h2 id="tituloEscolher">Escolha o jogo</h2></div>
  <details id="convite" class="oculto">
-  <summary>📤 Convidar a turma · sala <b id="codigoSala"></b></summary>
+  <summary><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#share"/></svg>Convidar a turma · sala <b id="codigoSala"></b></summary>
   <img id="qr" alt="QR code da sala">
   <p id="linkSala" class="linkSala"></p>
-  <p><button class="sec" id="compartilharSala">📤 Compartilhar</button> <button class="sec" id="copiarCodigo">📋 Copiar código</button></p>
+  <p><button class="sec" id="compartilharSala"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#share"/></svg>Compartilhar</button> <button class="sec" id="copiarCodigo"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#copy"/></svg>Copiar código</button></p>
   <p id="estadoLobby" class="aviso"></p>
   <p>Você é o <b id="papel"></b>.</p>
   <div id="mesa" class="mesa"></div>
   <div id="registro" class="registro"></div>
-  <p><button class="sec" id="prontoBtn">✋ Estou pronto</button> <button class="linkBtn perigo" id="sairSala">Sair da sala</button></p>
+  <p><button class="sec" id="prontoBtn"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#check"/></svg>Estou pronto</button> <button class="linkBtn perigo" id="sairSala">Sair da sala</button></p>
  </details>
- <div class="linhaBusca"><input id="buscaJogo" type="search" placeholder="🔎 Buscar jogo…" aria-label="Buscar jogo"><button class="sec" id="sortearJogo" title="Sortear dentro do filtro atual">🎲</button></div>
+ <div class="linhaBusca"><input id="buscaJogo" type="search" placeholder="Buscar jogo…" aria-label="Buscar jogo"><button class="sec" id="sortearJogo" class="sec soIcone" title="Sortear dentro do filtro atual" aria-label="Sortear dentro do filtro atual"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#dice"/></svg></button></div>
  <div id="chipsCat" class="chips" role="group" aria-label="Categorias"></div>
  <div id="gradeJogos" class="grade"></div>
- <p id="gradeVazia" class="oculto">Nada por aqui 😅 <button class="linkBtn" id="limparFiltro">Limpar busca e filtros</button></p>
+ <p id="gradeVazia" class="oculto">Nada por aqui. <button class="linkBtn" id="limparFiltro">Limpar busca e filtros</button></p>
  <details id="detalheJogo">
-  <summary>📖 Como jogar</summary>
+  <summary><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#book"/></svg>Como jogar</summary>
   <p id="descJogo"></p>
   <p id="manual" class="manual"></p>
-  <p><button class="sec" id="modoRelogio">⏱️ Contra o relógio</button> <button class="sec" id="modoCalmo">🧘 Sem pressa</button></p>
+  <p><button class="sec" id="modoRelogio"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#clock"/></svg>Contra o relógio</button> <button class="sec" id="modoCalmo"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#moon"/></svg>Sem pressa</button></p>
   <p id="modoAtual" class="aviso"></p>
  </details>
  <div class="barraJogar">
   <span id="iconeJogo">🚫</span>
   <b id="nomeJogo">Não Pode!</b>
-  <button class="linkBtn" id="favoritarAtual" aria-label="Favoritar jogo escolhido">☆</button>
-  <button class="principal" id="comecar">▶ Jogar</button>
+  <button class="linkBtn" id="favoritarAtual" aria-label="Favoritar jogo escolhido"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#star"/></svg></button>
+  <button class="principal" id="comecar"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#play"/></svg>Jogar</button>
  </div>
 </div>
 <div id="jogo" class="cartao oculto">
@@ -215,7 +224,9 @@ const CARTAS=[
 ['VIAGEM',['mala','estrada','hotel','férias']],['ANIVERSÁRIO',['bolo','vela','parabéns','presente']],
 ['FUTEBOL DE BOTÃO',['mesa','botão','jogar','gol']],['CASA NA ÁRVORE',['madeira','subir','criança','galho']]
 ];
-let sala='',souDicas=false,souHost=false,estouPronto=false,rodadaSala=1,avatarSala='🦊',ordem=[],indice=0,pontos=0,puladas=0,fimEm=0,timer=null,timeDaVez='azul',placar={azul:0,vermelho:0},audio=null;
+function icoParty(nome){return '<svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#'+nome+'"/></svg>';} /* U4 */
+const AVATARES_PARTY=['party','gamepad','palette','music','crystal','demon','spark','trophy'];
+let sala='',souDicas=false,souHost=false,estouPronto=false,rodadaSala=1,avatarSala='party',ordem=[],indice=0,pontos=0,puladas=0,fimEm=0,timer=null,timeDaVez='azul',placar={azul:0,vermelho:0},audio=null;
 const $=id=>document.getElementById(id);
 function escapar(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function normalizarCodigo(c){return String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');}
@@ -234,9 +245,9 @@ function sairDaSala(silencioso){
   mostrar('inicio');bip(440);
 }
 window.addEventListener('load',()=>{
-  try{$('nomeTopo').value=localStorage.getItem('partyNome')||'';avatarSala=localStorage.getItem('partyAvatar')||'🦊';}catch(e){}
-  $('avatarBtn').textContent=avatarSala;
-  $('avatarBtn').onclick=()=>{const av=['🦊','🐼','🦉','🐸','🦁','🐙','🦄','🐺'];avatarSala=av[(av.indexOf(avatarSala)+1)%av.length];$('avatarBtn').textContent=avatarSala;try{localStorage.setItem('partyAvatar',avatarSala);}catch(e){}bip(880);};
+  try{$('nomeTopo').value=localStorage.getItem('partyNome')||'';avatarSala=localStorage.getItem('partyAvatar')||'party';if(!AVATARES_PARTY.includes(avatarSala))avatarSala='party'; /* migra avatar emoji antigo */}catch(e){}
+  $('avatarBtn').innerHTML=icoParty(avatarSala);
+  $('avatarBtn').onclick=()=>{avatarSala=AVATARES_PARTY[(AVATARES_PARTY.indexOf(avatarSala)+1)%AVATARES_PARTY.length];$('avatarBtn').innerHTML=icoParty(avatarSala);try{localStorage.setItem('partyAvatar',avatarSala);}catch(e){}bip(880);};
   $('navSala').onclick=voltarParaSala;
   $('sortearTopo').onclick=()=>{filtroCat='todos';filtroBusca='';$('buscaJogo').value='';renderChips();renderGrade();sortearJogo();atualizarEscolher();mostrar('escolher');};
   $('verJogos').onclick=()=>{atualizarEscolher();mostrar('escolher');};
@@ -307,7 +318,7 @@ const MANUAIS={
 };
 function desenharMesa(){
   const nome=meuNomeSala()||'Você';
-  $('mesa').innerHTML='<span style="background:#2563eb;padding:8px 14px;border-radius:999px;font-weight:800">🟢 '+escapar(avatarSala)+' '+escapar(nome)+(souHost?' 👑 anfitrião':'')+(estouPronto?' · ✅ pronto':' · ⏳ aguardando')+'</span><span style="background:rgba(255,255,255,.12);padding:8px 14px;border-radius:999px">📱 amigos entram pelo QR/código</span>';
+  $('mesa').innerHTML='<span style="background:#2563eb;padding:8px 14px;border-radius:999px;font-weight:800">'+icoParty(avatarSala)+escapar(nome)+(souHost?' · '+icoParty('trophy')+'anfitrião':'')+(estouPronto?' · '+icoParty('check')+'pronto':' · '+icoParty('clock')+'aguardando')+'</span><span style="background:rgba(255,255,255,.12);padding:8px 14px;border-radius:999px">'+icoParty('coop')+'amigos entram pelo QR/código</span>';
   $('estadoLobby').textContent=estouPronto?'✅ Você está pronto! O anfitrião pode começar.':'⏳ Lobby da sala '+sala+' · rodada '+rodadaSala+' · toque em “Estou pronto” quando todos entrarem.';
   $('prontoBtn').textContent=estouPronto?'↩️ Não estou pronto':'✋ Estou pronto';
 }
@@ -315,7 +326,7 @@ function abrirSala(codigo,dicas,estado){
   sala=codigo;souDicas=dicas;souHost=estado?!!estado.host:dicas;
   estouPronto=estado?!!estado.pronto:false;rodadaSala=estado&&estado.rodada?estado.rodada:1;
   if(estado&&estado.nome&&!meuNomeSala())$('nomeTopo').value=estado.nome;
-  if(estado&&estado.avatar)avatarSala=estado.avatar;
+  if(estado&&estado.avatar&&AVATARES_PARTY.includes(estado.avatar))avatarSala=estado.avatar;
   erroSala('');salvarEstadoSala();
   $('codigoSala').textContent=sala;
   $('papel').textContent=(souHost?'anfitrião 👑 · ':'')+(souDicas?'jogador das dicas 🎤':'time que adivinha 🤔');
@@ -472,13 +483,13 @@ const ESPECIAIS={
 };
 const CATALOGO={...ESPECIAIS,...GENERICOS};
 const CATEGORIAS=[
- {id:'todos',rotulo:'🎉 Todos',jogos:Object.keys(CATALOGO)},
- {id:'palavras',rotulo:'💬 Palavras',jogos:['naopode','adedanha','rimas','umapalavra','soletrando','categoria','relampago','quemdise','forca','trava','sinomimo','antonimo']},
- {id:'adivinhar',rotulo:'🎭 Adivinhar',jogos:['quem','mimica','descreva','desenha','som','musica','bandeira','emoji','animal','profissao','lugar','objeto','numero','quiz']},
- {id:'blefe',rotulo:'🕵️ Blefe',jogos:['impostor','artista','insider','verdades','palavraoculta']},
- {id:'risada',rotulo:'😂 Risada',jogos:['provavel','eununca','verdade','pose','olhares','espelho','telefone','estatua','mestremandou','sombra','contagem']},
- {id:'emroda',rotulo:'🔄 Em roda',jogos:['fluxo','ito','mimidupla','memoria','ritmo','simnao']},
- {id:'favoritos',rotulo:'⭐ Favoritos',jogos:null} /* dinâmico */
+ {id:'todos',icone:'party',rotulo:'Todos',jogos:Object.keys(CATALOGO)},
+ {id:'palavras',icone:'book',rotulo:'Palavras',jogos:['naopode','adedanha','rimas','umapalavra','soletrando','categoria','relampago','quemdise','forca','trava','sinomimo','antonimo']},
+ {id:'adivinhar',icone:'eye',rotulo:'Adivinhar',jogos:['quem','mimica','descreva','desenha','som','musica','bandeira','emoji','animal','profissao','lugar','objeto','numero','quiz']},
+ {id:'blefe',icone:'demon',rotulo:'Blefe',jogos:['impostor','artista','insider','verdades','palavraoculta']},
+ {id:'risada',icone:'spark',rotulo:'Risada',jogos:['provavel','eununca','verdade','pose','olhares','espelho','telefone','estatua','mestremandou','sombra','contagem']},
+ {id:'emroda',icone:'rotate',rotulo:'Em roda',jogos:['fluxo','ito','mimidupla','memoria','ritmo','simnao']},
+ {id:'favoritos',icone:'star',rotulo:'Favoritos',jogos:null} /* dinâmico */
 ];
 let favoritos=[];try{favoritos=JSON.parse(localStorage.getItem('partyFavoritos')||'[]');}catch(e){}
 let filtroCat='todos',filtroBusca='';
@@ -491,7 +502,7 @@ function renderChips(){
  $('chipsCat').innerHTML='';
  for(const c of CATEGORIAS){
   const b=document.createElement('button');b.className='chip';b.dataset.cat=c.id;
-  b.textContent=c.rotulo+' · '+jogosDaCategoria(c.id).length;
+  b.innerHTML=icoParty(c.icone)+escapar(c.rotulo)+' · '+jogosDaCategoria(c.id).length;
   b.setAttribute('aria-pressed',String(filtroCat===c.id));
   b.onclick=()=>{filtroCat=c.id;renderChips();renderGrade();bip(660);};
   $('chipsCat').appendChild(b);
@@ -511,8 +522,8 @@ function renderGrade(){
 function selecionarJogo(id){
  jogoEscolhido=id;const g=CATALOGO[id];
  $('iconeJogo').textContent=g.icone;$('nomeJogo').textContent=g.nome;$('descJogo').textContent=g.desc;
- $('manual').innerHTML=MANUAIS[id]||('📖 <b>'+escapar(g.nome)+'</b> '+escapar(g.desc));
- $('favoritarAtual').textContent=favoritos.includes(id)?'⭐':'☆';
+ $('manual').innerHTML=MANUAIS[id]||(icoParty('book')+'<b>'+escapar(g.nome)+'</b> '+escapar(g.desc));
+ $('favoritarAtual').classList.toggle('favAtivo',favoritos.includes(id));$('favoritarAtual').setAttribute('aria-pressed',String(favoritos.includes(id)));
  document.querySelectorAll('.jogoCard').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===id)));
  if(sala)salvarEstadoSala(); /* sem sala, salvar apagaria a sala lembrada (reconectar) */
  bip(660);
@@ -533,7 +544,7 @@ $('favoritarAtual').onclick=()=>{
 function atualizarEscolher(){ /* cabeçalho/CTA conforme tem sala ou não */
  $('tituloEscolher').textContent=sala?'Sala '+sala+' · escolha o jogo':'Escolha o jogo';
  $('convite').classList.toggle('oculto',!sala);
- $('comecar').textContent=sala?'▶ Jogar':'▶ Criar sala e jogar';
+ $('comecar').innerHTML=icoParty('play')+(sala?'Jogar':'Criar sala e jogar');
 }
 function jogarEscolhido(){
  if(!sala){
