@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <title>Flechas do Amanhecer</title>
-<link rel="stylesheet" href="estilo.css?v=176">
-<link rel="stylesheet" href="ui.css?v=176">
+<link rel="stylesheet" href="estilo.css?v=177">
+<link rel="stylesheet" href="ui.css?v=177">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -62,7 +62,7 @@
       <p id="recordeMenu"></p>
       <p id="statsMenu" style="font-size:13px"></p>
     </div>
-    <p id="versaoMenu">v17.6 · Duas linhas de skills e enxames</p>
+    <p id="versaoMenu">v17.7 · Motor do pool de skills</p>
   </div>
 </div>
 
@@ -103,14 +103,15 @@
   </div>
 </div>
 
-<script src="sons.js?v=176"></script>
-<script src="mundo.js?v=176"></script>
-<script src="atributos.js?v=176"></script>
-<script src="combinacoes.js?v=176"></script>
-<script src="campo.js?v=176"></script>
-<script src="entrada.js?v=176"></script>
-<script src="builds.js?v=176"></script>
-<script src="falas.js?v=176"></script>
+<script src="sons.js?v=177"></script>
+<script src="mundo.js?v=177"></script>
+<script src="skills.js?v=177"></script>
+<script src="atributos.js?v=177"></script>
+<script src="combinacoes.js?v=177"></script>
+<script src="campo.js?v=177"></script>
+<script src="entrada.js?v=177"></script>
+<script src="builds.js?v=177"></script>
+<script src="falas.js?v=177"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -281,7 +282,7 @@ function novoJogo(semBonus){
   jogador={x:0,y:0,raio:18,tamanho:1,vida:100,vidaMax:100,velocidade:225,dano:12,cadencia:0.45,tiroTimer:0,ima:150,rolando:0,rolarRecarga:0,tempoRecargaRolar:2.2,invencivel:0,nivel:1,xp:0,xpProximo:9,dirX:1,dirY:0,flechasExtra:0,armas:{certeira:1},timers:{}};
   fang=null;bau=null;eliteTimer=110;magias=[];eventosFeitos={};chefeAtual=null;$('chefeHud').classList.add('oculto');habilidadeRecarga=0;clima=null;climaTimer=0;proximoClima=100;ouroExtra=0;carregando=0;proximoChefeInfinito=720;cicloInfinito=0;novaMissao();
   inimigos=[];flechas=[];sementes=[];particulas=[];textos=[];itens=[];itemMundoTimer=16;efeitosItem={velocidade:0,furia:0,ima:0};comboAbates=0;comboTimer=0;marcosCombo={};fimProcessado=false;comboOuroFracao=0;eventoNoite=null;eventoTimer=55;desafio=null;desafioTimer=90;reliquias=[];critBonus=0;maiorCombo=0;santuario=null;santuarioTimer=135;pactoXp=1;pactoCura=1;mutacoes={};chuvaPassivaTimer=6;orbitalAngulo=0;combinacoesAtivas=[];formaLendaria=null;formaTimer=0;auroraTimer=9;zonas=[];zonaTimer=0;if(typeof efeitosDuracao!=='undefined')efeitosDuracao=[];if(typeof reiniciarE4==='function')reiniciarE4();filaAnuncios=[];anuncioTimer=0;atributos={forca:0,vitalidade:0,agilidade:0,precisao:0,arcano:0,sorte:0};anelTimer=4;orbeAngulo=0;orbeTimer=0.8;orbeDano=1;invisivel=0;invisivelRecarga=0;escudo=0;escudoRecarga=0;armadura=0;if(typeof armaMao!=='undefined'){armaMao=0;atualizarBotaoArma();}
-  tempo=0;abates=0;spawnTimer=0;jogando=true;camSuaveX=null;camSuaveY=null;try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{});}catch(e){}recargasEspeciais={};especiaisAtivos=[];if(typeof reiniciarEspeciaisLigados==='function')reiniciarEspeciaisLigados();desbloquearEspeciaisDaNoite();atualizarBotoesEspeciais();
+  tempo=0;abates=0;spawnTimer=0;jogando=true;camSuaveX=null;camSuaveY=null;try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{});}catch(e){}recargasEspeciais={};especiaisAtivos=[];if(typeof reiniciarEspeciaisLigados==='function')reiniciarEspeciaisLigados();
   if(!perfil.jaJogou){perfil.jaJogou=true;salvarPerfil();
     setTimeout(()=>anunciar('👆 Arraste o dedo para andar','#bae6fd'),700);
     setTimeout(()=>anunciar('🏹 Seu arco atira sozinho!','#fde68a'),4200);
@@ -290,6 +291,7 @@ function novoJogo(semBonus){
     setTimeout(()=>anunciar('🎁 Monstros e a floresta deixam itens: vida, ouro e bônus!','#a7f3d0'),16000);}pausado=false;iniciarMusica();escolhendo=false;
   aleatorio=modoDiario?sementeDoDia():Math.random;
   gerarMundo(modoDiario?Math.floor(aleatorio()*1e9):Math.floor(Math.random()*1e9));
+  desbloquearEspeciaisDaNoite();atualizarBotoesEspeciais(); // v17.7 mao sorteada pela semente da noite
   melhorLoot=0;frascoCargas=2;atualizarBotaoFrasco();
   setTimeout(anunciarMundo,400);
   const arq=ARQUEIROS[perfil.arqueiro];
@@ -1498,8 +1500,9 @@ function explosaoVisual(x,y,cor,qtd,vel){
 function desbloquearEspeciaisDaNoite(){
   const cota=Math.min(especiaisColetados.length,Math.max(1+Math.floor(((jogador?jogador.nivel:1)-1)/3),1+Math.floor((typeof tempo==='number'?tempo:0)/60))); // v15.6 ~1 especial novo por minuto
   let mudou=false;
-  for(let i=0;i<Math.min(cota,especiaisColetados.length);i++){
-    const id=especiaisColetados[i];
+  const ordem=typeof ordemDesbloqueioSkills==='function'?ordemDesbloqueioSkills(especiaisColetados):especiaisColetados; // v17.7 ordem = mao da noite
+  for(let i=0;i<Math.min(cota,ordem.length);i++){
+    const id=ordem[i];
     if(!especiaisAtivos.includes(id)){especiaisAtivos.push(id);mudou=true;if(typeof ligarEspecial==='function')ligarEspecial(id,false);
       if(especiaisAtivos.length>1)anunciar('Habilidade desbloqueada: '+ESPECIAIS[id].nome,ESPECIAIS[id].cor);}
   }
@@ -1557,7 +1560,7 @@ function usarEspecialId(id){   if(!ESPECIAIS[id]||!jogando||pausado||escolhendo)
 function coletarEspecial(){
   const faltam=Object.keys(ESPECIAIS).filter(id=>!especiaisColetados.includes(id));
   if(!faltam.length){if(typeof evoluirEspecialRepetido==='function')evoluirEspecialRepetido();return;}
-  const id=faltam[Math.floor(Math.random()*faltam.length)];
+  const id=(typeof proximaSkillDaMao==='function'&&proximaSkillDaMao(especiaisColetados))||faltam[Math.floor(Math.random()*faltam.length)]; // v17.7 bau segue a mao
   especiaisColetados.push(id);
   let slot=0;
   for(let i=1;i<3;i++)if((recargasEspeciais[especiaisEquipados[i]]||0)>(recargasEspeciais[especiaisEquipados[slot]]||0))slot=i;

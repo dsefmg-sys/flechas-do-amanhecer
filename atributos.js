@@ -440,8 +440,9 @@ function ressonanciasDaNoite(){const sem=(typeof mundo!=='undefined'&&mundo&&mun
 function temSinergia(a,b){return especiaisLigados.includes(a)&&especiaisLigados.includes(b);}
 function recalcularPoderCombinacao(){
   const sin=sinergiasAtivas(),res=ressonanciasDaNoite();
+  const porEtiqueta=typeof bonusSinergiaEtiquetas==='function'?bonusSinergiaEtiquetas(especiaisLigados).bonus:0; // v17.7 sinergia por etiqueta
   poderCombinacaoEspecial=1+0.10*Math.max(0,Math.min(4,especiaisLigados.length)-1)
-    +0.08*sin.length+0.08*sin.filter(s=>res.includes(s)).length;
+    +0.08*sin.length+0.08*sin.filter(s=>res.includes(s)).length+porEtiqueta;
   const chave=sin.map(s=>s.nome).join('|');
   if(chave&&chave!==sinergiasAnunciadas&&typeof anunciar==='function'&&jogando){
     const nova=sin[sin.length-1];
@@ -480,8 +481,13 @@ function garantirEspecialContinuo(id,nivel){let ef=efeitosDuracao.find(e=>e.id==
   if(!ef)ef=iniciarEspecialDuracao(id,nivel);
   ef.continuo=true;ef.nivel=nivel||ef.nivel;ef.vida=Math.max(ef.vida,ef.total);return ef;}
 function removerEspecialDuracao(id){efeitosDuracao=efeitosDuracao.filter(e=>e.id!==id);}
-function resumoEspeciaisLigados(){return{ligados:[...especiaisLigados],poder:poderCombinacaoEspecial,maximo:4,
-  sinergias:sinergiasAtivas().map(s=>s.nome),ressonancias:ressonanciasDaNoite().map(s=>s.nome)};}
+function resumoEspeciaisLigados(){const et=typeof bonusSinergiaEtiquetas==='function'?bonusSinergiaEtiquetas(especiaisLigados):{etiquetas:[],bonus:0};
+  return{ligados:[...especiaisLigados],poder:poderCombinacaoEspecial,maximo:4,
+  sinergias:sinergiasAtivas().map(s=>s.nome),ressonancias:ressonanciasDaNoite().map(s=>s.nome),
+  etiquetasSinergia:et.etiquetas,bonusEtiquetas:et.bonus,
+  custo:typeof custoSkillsLigadas==='function'?custoSkillsLigadas(especiaisLigados):null,
+  mao:typeof maoAtualDaNoite==='function'?maoAtualDaNoite():[],
+  pool:typeof resumoPoolSkills==='function'?resumoPoolSkills():null};}
 function atualizarBotoesEspeciais(){
   const caixa=$('especiais');caixa.innerHTML='';
   const teclas=['Q','E','R'];
