@@ -1,4 +1,3 @@
-// Combinações da build — despertam sozinhas quando os ingredientes entram.
 const COMBINACOES=[
   {id:'plasma',icone:'⚡🔥',nome:'Plasma',cor:'#f0abfc',desc:'fogo e raio explodem juntos',
     tem:()=>jogador.armas.fogo&&jogador.armas.raio},
@@ -299,7 +298,6 @@ function desenharProjetilE2(f){
 }
 
 // Especiais vivos (v10.0/E5): parecem o que são, escalam com o nível,
-// teto de 4 simultâneos e entidades fixas: bonito sem pesar.
 let efeitosDuracao=[];
 const DURACAO_ESPECIAL={chuva:2.6,tornado:4.5,nevasca:4,enxame:7,aurora:5};
 function iniciarEspecialDuracao(id,nivel){
@@ -457,7 +455,6 @@ function desenharEspeciaisDuracao(camX,camY){
 
 
 // E3 suportes (v10.4): gemas de suporte estilo PoE — duração, execução,
-// roubo de vida e eco de projétil. Tetos próprios: bonito sem pesar.
 let ecosPendentes=[],rouboJanela=0,rouboCurado=0;
 function multiplicadorDuracao(){return 1+0.35*(typeof nivelMutacao==='function'?nivelMutacao('duracao'):0);}
 function aplicarSuportes(f,e,danoFinal){
@@ -528,11 +525,13 @@ function desenharItens(camX,camY){
     ctx.beginPath();ctx.arc(ix,iy,15,0,7);ctx.fill();
     ctx.strokeStyle=info.cor;ctx.lineWidth=item.doMundo?4:3;ctx.stroke();
     ctx.font='17px serif';ctx.fillText(info.icone,ix,iy+1);
+    ctx.font='bold 10px system-ui';const rotulo=info.nome+' · '+info.desc;const larg=ctx.measureText(rotulo).width+10;
+    ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(ix-larg/2,iy+22,larg,15);
+    ctx.fillStyle=info.cor;ctx.fillText(rotulo,ix,iy+30); // v13.5 item identificado no chao
   }
 }
 
 // E4 (v11.0): aura, marca, praga, bencao, muralha, minas e totem.
-// Tudo automatico, com tetos proprios e desenho discreto (faxina vale).
 let estruturasE4=[],auraTimerE4=0,bencaoTimerE4=6,minaTimerE4=2,muralhaTimerE4=5,totemTimerE4=8;
 function reiniciarE4(){estruturasE4=[];auraTimerE4=0;bencaoTimerE4=6;minaTimerE4=2;muralhaTimerE4=5;totemTimerE4=8;}
 function corAuraE4(){const cores={fogo:'#fb923c',gelo:'#7dd3fc',raio:'#facc15',veneno:'#4ade80',vento:'#a7f3d0',luz:'#fde68a',sombra:'#c084fc',certeira:'#fde68a'};

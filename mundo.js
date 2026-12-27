@@ -366,3 +366,10 @@ function desenharAuraChefeP6(e,camX,camY){ // cor do chefe, runas girando, fase 
 }
 
 function chefeAtualRef(){return chefeAtual;} // P6 acesso p/ teste
+// v13.5 acessos p/ teste: ima, presente e agenda de chefes
+function ativarImaTeste(){efeitosItem.ima=9;sementes=[{x:jogador.x+600,y:jogador.y,valor:5,grande:true}];}
+function distanciaOrbeTeste(){return sementes.length?Math.hypot(sementes[0].x-jogador.x,sementes[0].y-jogador.y):0;}
+function cairPresenteTeste(){inimigos.push({x:jogador.x+40,y:jogador.y,tipo:'elite',raio:34,vida:0,vidaMax:10,velocidade:0,dano:1,ataqueTimer:9,pisca:0,fase:0,lento:0,queimando:0,veneno:0,venenoDano:0,magiaTimer:9});}
+function qtdPresenteTeste(){return bau?(bau.qtd||2):0;}
+function abrirPresenteTeste(){if(bau){bau.x=jogador.x;bau.y=jogador.y;}}
+function tempoTeste(t){tempo=t;}
