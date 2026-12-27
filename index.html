@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <title>Flechas do Amanhecer</title>
-<link rel="stylesheet" href="estilo.css?v=172">
-<link rel="stylesheet" href="ui.css?v=172">
+<link rel="stylesheet" href="estilo.css?v=173">
+<link rel="stylesheet" href="ui.css?v=173">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -34,7 +34,7 @@
       <button class="sec" id="abrirVila"><svg class="ico"><use href=icones-ui.svg#village/></svg> Vila</button>
       <a href="party.html"><button class="sec" type="button"><svg class="ico"><use href=icones-ui.svg#party/></svg> Party Games</button></a>
       <button class="sec" id="colecaoBtn"><svg class="ico"><use href=icones-ui.svg#book/></svg> Coleção</button>
-      <button class="sec" id="maisBtn"><svg class="ico"><use href=icones-ui.svg#gear/></svg> Mais opções</button>
+      <button class="sec" id="maisBtn"><svg class="ico"><use href=icones-ui.svg#gear/></svg> Ajustes</button>
     </div>
     <div id="menuMais" class="oculto">
       <p id="natalMenu"></p>
@@ -62,7 +62,7 @@
       <p id="recordeMenu"></p>
       <p id="statsMenu" style="font-size:13px"></p>
     </div>
-    <p id="versaoMenu">v17.2 · Especiais contínuos e noite mais dura</p>
+    <p id="versaoMenu">v17.3 · Entrada limpa, ajustes e retrato</p>
   </div>
 </div>
 
@@ -103,20 +103,20 @@
   </div>
 </div>
 
-<script src="sons.js?v=172"></script>
-<script src="mundo.js?v=172"></script>
-<script src="atributos.js?v=172"></script>
-<script src="combinacoes.js?v=172"></script>
-<script src="entrada.js?v=172"></script>
-<script src="builds.js?v=172"></script>
-<script src="falas.js?v=172"></script>
+<script src="sons.js?v=173"></script>
+<script src="mundo.js?v=173"></script>
+<script src="atributos.js?v=173"></script>
+<script src="combinacoes.js?v=173"></script>
+<script src="entrada.js?v=173"></script>
+<script src="builds.js?v=173"></script>
+<script src="falas.js?v=173"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
 addEventListener('resize',redimensionar);redimensionar();
 
 const $=id=>document.getElementById(id);
-window.addEventListener('error',e=>{try{if(document.getElementById('avisoErro'))return;const d=document.createElement('div');d.id='avisoErro';d.style.cssText='position:fixed;inset:auto 12px 12px 12px;z-index:99;background:#7f1d1d;color:#fff;padding:14px;border-radius:14px;font-weight:700';d.innerHTML='Algo travou: '+(e.message||'erro')+'<br><button onclick="location.reload()" style="margin-top:8px;width:100%">Recarregar o jogo</button>';document.body.appendChild(d);}catch(_){}});
+window.addEventListener('error',e=>{try{if(document.getElementById('avisoErro'))return;const d=document.createElement('div');d.id='avisoErro';d.style.cssText='position:fixed;inset:auto 12px 12px 12px;z-index:99;background:#7f1d1d;color:#fff;padding:14px;border-radius:14px;font-weight:700';d.innerHTML='Algo travou: '+(e.message||'erro')+'<br><button onclick="location.reload()" style="margin-top:8px;width:100%"><svg class="ico" aria-hidden="true"><use href="icones-ui.svg#rotate"/></svg> Recarregar o jogo</button>';document.body.appendChild(d);}catch(_){}});
 const _hoje=new Date();const EH_NATAL=_hoje.getMonth()===11&&_hoje.getDate()>=20&&_hoje.getDate()<=26;
 if(EH_NATAL)$('natalMenu').innerHTML=iconePainel('🎄')+' Noite de Natal: neve caindo sobre a Clareira — boa caçada, guardião!';
 const hudNivel=$('nivel'),hudTempo=$('tempo'),hudAbates=$('abates'),hudRecorde=$('recorde'),comboHud=$('comboHud');
@@ -263,11 +263,12 @@ function telaCheia(){
     else if(document.documentElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();
   }catch(e){}
 }
-async function rotacionarTela(){ // v10.8: alterna retrato/paisagem (precisa de tela cheia no Android)
+async function rotacionarTela(){ // v17.3: paisagem e opcao so com a partida do arqueiro em andamento
+  if(!jogando){tentarEntradaVertical();return;}
   try{
     if(!document.fullscreenElement&&document.documentElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();
     await screen.orientation.lock(innerWidth>innerHeight?'portrait':'landscape');
-  }catch(e){anunciar('📱 Gire o aparelho para rotacionar a tela');}
+  }catch(e){anunciar('Gire o aparelho para rotacionar a tela');}
 }
 $('rotacionarBtn').onclick=rotacionarTela;
 $('telaCheiaBtn').onclick=telaCheia;
@@ -383,8 +384,8 @@ $('compartilharBtn').onclick=async()=>{
   try{if(navigator.share)await navigator.share({title:'Flechas do Amanhecer',text:texto});
   else{await navigator.clipboard.writeText(texto);rotuloBotao('compartilharBtn','share','Copiado! Cole onde quiser');}}catch(e){}
 };
-$('voltarMenu').onclick=()=>{$('fim').classList.add('oculto');$('menu').classList.remove('oculto');atualizarMenu();};
-$('casaBtn').onclick=()=>{salvarPartida();jogando=false;pausado=false;escolhendo=false;$('menu').classList.remove('oculto');$('fim').classList.add('oculto');atualizarMenu();};
+$('voltarMenu').onclick=()=>{tentarEntradaVertical();$('fim').classList.add('oculto');$('menu').classList.remove('oculto');atualizarMenu();};
+$('casaBtn').onclick=()=>{salvarPartida();jogando=false;tentarEntradaVertical();pausado=false;escolhendo=false;$('menu').classList.remove('oculto');$('fim').classList.add('oculto');atualizarMenu();};
 $('pausaBtn').onclick=()=>{if(jogando&&!escolhendo){pausado=!pausado;document.body.classList.toggle('pausado',pausado);$('pausaBtn').innerHTML=iconeUI(pausado?'play':'pause');}};
 
 addEventListener('keydown',e=>{
@@ -546,8 +547,7 @@ function dificuldadeNoite(tempoTeste){ // v11.1 curva linear 0-600s; v12.2 Diret
   const t=Math.min(600,Math.max(0,tempoTeste===undefined?tempo:tempoTeste));
   const dir=(typeof diretorFatorAtual==='number'&&diretorFatorAtual>0)?diretorFatorAtual:1;
   return{intervalo:(0.92-t*(0.66/600))/dir,duplo:Math.max(0,(t-60)/540)*0.8,
-    escalaVida:(1+t/60*0.26)*dir,escalaDano:(1.25+t/600*1.05)*dir}; // v17.2 mais pesada (relato: facil demais)
-}
+    escalaVida:(1+t/60*0.26)*dir,escalaDano:(1.25+t/600*1.05)*dir}; }
 function nascerInimigo(){
   if(inimigos.length>140)return;
   const angulo=aleatorio()*Math.PI*2;
@@ -588,8 +588,7 @@ function alvoMaisProximo(){
 }
 function nivelMutacao(id){return mutacoes[id]||0;}
 function criarProjetil(x,y,angulo,velocidade,dano,tipo,nivel,extra){
-  if(flechas.length>=90)flechas.shift(); // v17.2 teto de projeteis de verdade
-  const projetil={x:x,y:y,vx:Math.cos(angulo)*velocidade,vy:Math.sin(angulo)*velocidade,
+  if(flechas.length>=90)flechas.shift();   const projetil={x:x,y:y,vx:Math.cos(angulo)*velocidade,vy:Math.sin(angulo)*velocidade,
     vida:1.15,dano:dano,tipo:tipo,nivel:nivel||1,idade:0,fase:Math.random()*6.28,
     raio:5+nivelMutacao('gigante')*2.2,tamanho:1+nivelMutacao('gigante')*0.28,
     perfuraRestante:nivelMutacao('perfuracao'),atingidos:new Set()};
@@ -602,8 +601,7 @@ function atirarTipo(tipo,nivelArma){
   const base=Math.atan2(alvo.y-jogador.y,alvo.x-jogador.x);
   const bifurcacao=nivelMutacao('bifurcacao'),mao=armaAtualInfo();
   const totalBruto=(tipo==='vento'?2+nivelArma:1+jogador.flechasExtra)+bifurcacao+(mao.rajada||0)+(tipo==='fogo'&&temCombinacao('lequeChamas')?2:0);
-  const total=Math.min(totalBruto,7); // v17.2 menos projeteis: o excedente vira dano, nao tela cheia
-  const danoBase=danoAtual()*(0.8+nivelArma*0.45)*(tipo==='fogo'?1.3:tipo==='raio'||tipo==='luz'?1.2:tipo==='sombra'?1.1:1)
+  const total=Math.min(totalBruto,7);   const danoBase=danoAtual()*(0.8+nivelArma*0.45)*(tipo==='fogo'?1.3:tipo==='raio'||tipo==='luz'?1.2:tipo==='sombra'?1.1:1)
     *1.3*Math.pow(0.94,bifurcacao)*mao.dano*(1+0.22*Math.max(0,totalBruto-total));
   const velFlecha=(clima==='vento'?920:640)*Math.pow(1.18,nivelMutacao('veloz'))*mao.vel;
   somTiro(tipo);somArma(mao.id);
@@ -620,8 +618,7 @@ function atirarTipo(tipo,nivelArma){
         raio:5+nivelMutacao('gigante')*2.2+(mao.splash?4:0),
         perfuraRestante:nivelMutacao('perfuracao')+(mao.perfura||0)});
   }
-  for(let i=0;i<cone;i++){ // v17.2 cone: 1 projetil forte por nivel, lados alternados
-    const lado=i%2?1:-1,passo=Math.floor(i/2)+1;
+  for(let i=0;i<cone;i++){     const lado=i%2?1:-1,passo=Math.floor(i/2)+1;
     criarProjetil(jogador.x,jogador.y,base+lado*(0.34+passo*0.17),velFlecha*0.82,
       danoBase*0.85,tipo,nivelArma,{forma:'cone',vida:0.62,tamanho:0.85,armaMao:mao.id,corMao:mao.cor});
   }
@@ -644,8 +641,7 @@ function aplicarEfeito(f,e){
   const divide=nivelMutacao('divide');
   if(divide&&!f.filho&&f.tipo!=='fantasma'){
     const baseAng=Math.atan2(f.vy,f.vx);
-    for(let i=0;i<divide;i++){ // v17.2 menos filhos, mais fortes
-      const desvio=(i-(divide-1)/2)*0.62;
+    for(let i=0;i<divide;i++){       const desvio=(i-(divide-1)/2)*0.62;
       criarProjetil(e.x,e.y,baseAng+desvio,560,f.dano*0.6,f.tipo,f.nivel,
         {forma:'filho',filho:true,vida:0.7,tamanho:0.72,atingidos:new Set([e])});
     }
@@ -819,8 +815,7 @@ function coletarItem(item){
   else if(item.tipo==='furia'){efeitosItem.furia=9;detalhe='+50% de dano por 9s';}
   else if(item.tipo==='ima'){efeitosItem.ima=9;detalhe='orbes vêm de longe por 9s';}
   else if(item.tipo==='escudo'){jogador.invencivel=Math.max(jogador.invencivel,5);detalhe='invencível por 5s';}
-  else if(item.tipo==='energia'){ // v17.2 sem recarga: energia vira furia + escudo
-    efeitosItem.furia=9;escudo=Math.max(escudo,30);detalhe='fúria e escudo!';
+  else if(item.tipo==='energia'){     efeitosItem.furia=9;escudo=Math.max(escudo,30);detalhe='fúria e escudo!';
   }
   if(item.tipo==='ouro')textos.push({x:jogador.x,y:jogador.y-44,texto:'+14 🪙',cor:info.cor,vida:1.1});
   else textos.push({x:jogador.x,y:jogador.y-54,texto:info.icone+' '+info.nome+' · '+detalhe,cor:info.cor,vida:1.9,grande:true});
@@ -1376,8 +1371,7 @@ function eventosDaNoite(){
       if(quando===540)for(let i=0;i<28;i++)sementes.push({x:jogador.x+(Math.random()-0.5)*700,y:jogador.y+(Math.random()-0.5)*700,valor:1});}
   }
   const chefeCap=capitulo===3?'cavaleiro':capitulo===2?'bruxa':'gorg';
-  const agendaChefes=[[120,chefeCap,0.4],[240,'bruxa',0.62],[360,'cavaleiro',0.88],[480,chefeCap,1.15]]; // v17.2 chefes mais duros // v13.5 um chefe a cada 2 minutos
-  for(const [quando,tipoChefe,escalaChefe] of agendaChefes){
+  const agendaChefes=[[120,chefeCap,0.4],[240,'bruxa',0.62],[360,'cavaleiro',0.88],[480,chefeCap,1.15]];   for(const [quando,tipoChefe,escalaChefe] of agendaChefes){
     if(tempo>=quando-10&&tempo<quando&&!eventosFeitos['aviso'+quando]){eventosFeitos['aviso'+quando]=true;anunciar('⚠️ Um chefe chega em 10 segundos!','#fca5a5');}
     if(tempo>=quando&&!eventosFeitos['chefe'+quando]){eventosFeitos['chefe'+quando]=true;nascerChefe(tipoChefe,escalaChefe);}
   }
@@ -1510,8 +1504,7 @@ function desbloquearEspeciaisDaNoite(){
   if(mudou)atualizarBotoesEspeciais();
 }
 function usarEspecial(slot){usarEspecialId(especiaisAtivos[slot]);}
-function usarEspecialId(id){ // v17.2 pulso do especial ligado: sem recarga, sem contagem
-  if(!ESPECIAIS[id]||!jogando||pausado||escolhendo)return;
+function usarEspecialId(id){   if(!ESPECIAIS[id]||!jogando||pausado||escolhendo)return;
   const esp=ESPECIAIS[id],nv=typeof nivelEspecial==='function'?nivelEspecial(id):1,poderComb=typeof poderCombinacaoEspecial==='number'?poderCombinacaoEspecial:1;
   if(typeof somEspecial==='function')somEspecial(id,nv);
   clarao=Math.max(clarao,0.18);tremida=Math.min(1,tremida+0.15);
@@ -1536,8 +1529,7 @@ function usarEspecialId(id){ // v17.2 pulso do especial ligado: sem recarga, sem
     for(const e of fortes){explosaoVisual(e.x,e.y,'#fde047',14,240);e.vida-=danoAtual()*(1.8+0.5*(nv-1))*poderComb;e.pisca=0.16;}
     
   }else if(id==='fantasmas'){
-    const qtdFant=8+3*(nv-1);for(let i=0;i<qtdFant;i++){const a=i/qtdFant*Math.PI*2; // v17.2 menos fantasmas, mais fortes
-      criarProjetil(px,py,a,520,danoAtual()*(1.9+0.4*(nv-1))*poderComb,'fantasma',3,{vida:2.2,perfurante:true,raio:9+nv,tamanho:1.15+0.16*(nv-1)});}
+    const qtdFant=8+3*(nv-1);for(let i=0;i<qtdFant;i++){const a=i/qtdFant*Math.PI*2;       criarProjetil(px,py,a,520,danoAtual()*(1.9+0.4*(nv-1))*poderComb,'fantasma',3,{vida:2.2,perfurante:true,raio:9+nv,tamanho:1.15+0.16*(nv-1)});}
     if(temCombinacao('fantasmasInvisiveis'))invisivel=Math.max(invisivel,2.6);
     
   }else if(id==='solar'){
@@ -1931,7 +1923,7 @@ function atualizar(dt){
 function atualizarHud(){
   if(!jogador)return;
   hudNivel.textContent=jogador.nivel;hudTempo.textContent=(modoInfinito?'♾️ ':'')+formatarTempo(tempo);hudAbates.textContent=abates;
-  comboHud.textContent=comboAbates>=5?'🔥x'+comboAbates+' ×'+String(multiplicadorCombo()).replace('.',',')+(comboTimer<0.8?' ⏳':''):'';
+  comboHud.textContent=comboAbates>=5?'x'+comboAbates+' ×'+String(multiplicadorCombo()).replace('.',','):'';
   comboHud.style.transform=comboAbates>=5&&comboTimer<0.8?'scale(1.18)':'scale(1)';
   barraXp.style.width=Math.min(100,jogador.xp/jogador.xpProximo*100)+'%';
   barraVida.style.width=Math.max(0,jogador.vida/jogador.vidaMax*100)+'%';
@@ -2320,7 +2312,7 @@ function desenhar(){
   if(carregando>0.1){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(px-30,py-42,60,8);ctx.fillStyle=carregando>0.95?'#ef4444':'#facc15';ctx.fillRect(px-30,py-42,60*Math.min(1,carregando/1.1),8);}
   ctx.font='bold 15px system-ui';
   if(typeof desenharTextosP8==='function')desenharTextosP8(camX,camY); // P8 anuncios com fade e pilula
-  else for(const t of textos){ctx.fillStyle=t.cor;ctx.font='bold 12px system-ui';ctx.fillText(t.texto,t.x-camX,t.y-camY);}
+  else for(const t of textos){ctx.fillStyle=t.cor;ctx.font='bold 12px system-ui';ctx.fillText(semEmoji(t.texto),t.x-camX,t.y-camY);}
   { // obstaculos do mapa exploravel desenhados em todo capitulo
     ctx.font='52px serif';
     for(const o of obstaculosPerto(jogador.x,jogador.y)){

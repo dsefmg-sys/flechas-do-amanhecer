@@ -158,3 +158,33 @@ button.sec:hover{border-color:rgba(250,204,21,.75);background:linear-gradient(16
 #rankingDiario{line-height:1.6;opacity:.92}
 @media(max-width:400px){.acoesFim{grid-template-columns:1fr 1fr;gap:6px}.acoesFim button.sec{font-size:12.5px;padding:9px 5px}}
 @media(orientation:landscape) and (max-height:430px){#fim .caixa h1{font-size:26px}#fimTexto{line-height:1.45;padding:9px 12px}}
+
+/* v17.3 entrada limpa + ajustes + icones (relatos 08:03/08:05/08:07):
+   nome salvo -> sem folha de nome, so arte, botoes com icone e engrenagem;
+   nome mora nos Ajustes. Pontinhos com alvo de toque de verdade. */
+.entradaComNome .entradaLogin{display:none}
+.entradaComNome .entradaAcao{margin-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+.entradaComNome .entradaPontos{bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+.entradaEngrenagem{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));z-index:4;width:52px;height:52px;min-height:0;border:1px solid var(--borda-ouro);border-radius:16px;background:rgba(4,18,10,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--ouro);cursor:pointer}
+.entradaEngrenagem .ico{width:28px;height:28px}
+.entradaEngrenagem:active{transform:scale(.94)}
+.entradaAcao .ico{width:24px;height:24px;color:inherit}
+.entradaSeta .ico{width:30px;height:30px;color:#fff}
+.entradaSetaDir .ico{transform:scaleX(-1)}
+.entradaPonto{width:38px;height:38px;padding:13px;background-clip:content-box}
+.entradaPonto.ativo{width:56px;height:38px}
+.entradaSair{min-height:40px}
+.entradaConvidado{min-height:44px;text-decoration:none}
+.entradaAjustesFundo{position:absolute;inset:0;z-index:6;display:flex;align-items:flex-end;justify-content:center;background:rgba(2,10,5,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.entradaAjustes{width:min(96vw,440px);max-height:92dvh;overflow-y:auto;box-sizing:border-box;padding:18px 18px calc(16px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;background:linear-gradient(165deg,rgba(10,38,22,.94),rgba(4,18,10,.97));border:1px solid var(--borda-ouro);box-shadow:var(--sombra);color:var(--texto);text-align:left}
+.entradaAjustesTitulo{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:900;color:var(--ouro-claro);margin-bottom:14px}
+.entradaAjustesTitulo .ico{width:30px;height:30px;color:var(--ouro)}
+.entradaAjustes .entradaEntrar{margin-top:10px}
+.entradaAjustesGrade{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.entradaAjustesGrade button.sec{min-height:54px;font-size:14px;padding:8px}
+.entradaAjustesVolume{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:800;color:var(--texto-suave)}
+.entradaAjustesVolume .ico{color:var(--ouro)}
+.entradaAjustesFaixa{flex:1;accent-color:var(--ouro);height:36px}
+.entradaAjustesNota{font-size:13px;line-height:1.5;color:var(--texto-suave);margin:14px 2px 0}
+.entradaAjustesSair{width:100%;min-height:50px;margin-top:14px}
+@media(orientation:landscape){.entradaAjustesFundo{align-items:center}.entradaAjustes{border-radius:26px}}

@@ -16,6 +16,12 @@ var entradaAviso = null;
 var entradaSair = null;
 var entradaEntrar = null;
 var entradaConvidadoBtn = null;
+var entradaLoginEl = null;
+var entradaAjustesEl = null;
+var entradaAjustesInput = null;
+var entradaAjustesAviso = null;
+var entradaEntrarRotulo = null;
+var entradaAjustesRotulos = {};
 var entradaPontos = [];
 var entradaConvidado = false;
 var entradaNomeMemoria = ''; // reserva se o localStorage falhar no aparelho
@@ -35,6 +41,8 @@ function estadoEntrada() {
            liberada: entradaLiberada(), convidado: entradaConvidado,
            slide: entradaSlide === 1 ? 'party' : 'flechas',
            googlePronto: !!GOOGLE_CLIENT_ID, googleVisivel: MOSTRAR_GOOGLE,
+           folhaNomeVisivel: !nomeJogadorEntrada(),
+           ajustesAberto: !!entradaAjustesEl && entradaAjustesEl.style.display !== 'none',
            visivel: !!entradaEl && entradaEl.style.display !== 'none' };
 }
 function avisoEntrada(texto) { if (entradaAviso) entradaAviso.textContent = texto || ''; }
@@ -42,11 +50,19 @@ function atualizarEntrada() {
   if (!entradaEl) return;
   var nome = nomeJogadorEntrada();
   entradaEl.classList.toggle('entradaBloqueada', !entradaLiberada());
+  // v17.3: nome ja salvo -> entrada limpa, sem folha de escrever nome;
+  // o nome mora na tela de Ajustes (engrenagem no canto).
+  entradaEl.classList.toggle('entradaComNome', !!nome);
   if (entradaSaudacao) {
     entradaSaudacao.textContent = nome ? ('Olá, ' + nome + '!')
       : (entradaConvidado ? 'Jogando como convidado' : 'Quem vai jogar?');
   }
-  if (entradaInput && nome && entradaInput.value !== nome) entradaInput.value = nome;
+  // v17.3 correcao: nunca sobrescrever o campo enquanto a pessoa digita
+  // (era isso que impedia editar o nome: cada tecla voltava pro salvo).
+  var digitando = typeof document !== 'undefined' && document.activeElement === entradaInput;
+  if (entradaInput && nome && !digitando && entradaInput.value !== nome) entradaInput.value = nome;
+  var digitandoAjustes = typeof document !== 'undefined' && document.activeElement === entradaAjustesInput;
+  if (entradaAjustesInput && nome && !digitandoAjustes && entradaAjustesInput.value !== nome) entradaAjustesInput.value = nome;
   if (entradaAvatar) {
     var foto = '';
     try { foto = localStorage.getItem('partyFoto') || ''; } catch (e) {}
@@ -57,7 +73,9 @@ function atualizarEntrada() {
   if (entradaSair) entradaSair.style.display = (nome || entradaConvidado) ? '' : 'none';
   if (entradaEntrar) {
     var digitado = entradaInput ? String(entradaInput.value || '').trim() : '';
-    entradaEntrar.textContent = (nome && digitado && digitado !== nome) ? 'Salvar e entrar' : 'Entrar';
+    var rotuloEntrar = (nome && digitado && digitado !== nome) ? 'Salvar e entrar' : 'Entrar';
+    if (entradaEntrarRotulo) entradaEntrarRotulo.textContent = rotuloEntrar;
+    else entradaEntrar.textContent = rotuloEntrar;
   }
   if (entradaConvidadoBtn) entradaConvidadoBtn.style.display = entradaLiberada() ? 'none' : '';
 }
@@ -97,6 +115,8 @@ function sairDaConta() {
   entradaConvidado = false;
   entradaNomeMemoria = '';
   if (entradaInput) entradaInput.value = '';
+  if (entradaAjustesInput) entradaAjustesInput.value = '';
+  fecharAjustesEntrada();
   avisoEntrada('');
   atualizarEntrada();
   return true;
@@ -205,19 +225,167 @@ function elementoEntrada(tag, classe, texto) {
   if (texto) el.textContent = texto;
   return el;
 }
-function slideEntrada(classe, titulo, sub, acao, aoClicar, rotulo) {
+function slideEntrada(classe, titulo, sub, acao, aoClicar, rotulo, icone) {
   var slide = elementoEntrada('section', 'entradaSlide ' + classe);
   // v17.1: a arte da capa do Flechas ja traz o titulo desenhado; titulo/sub
   // vazios nao viram texto sobre a arte (o Party mantem, arte sem palavras).
   slide.setAttribute('aria-label', rotulo || titulo);
   if (titulo) slide.appendChild(elementoEntrada('span', 'entradaTitulo', titulo));
   if (sub) slide.appendChild(elementoEntrada('span', 'entradaSub', sub));
-  var botao = elementoEntrada('button', 'entradaAcao', acao);
+  var botao = elementoEntrada('button', 'entradaAcao');
   botao.setAttribute('type', 'button');
+  botao.innerHTML = iconeEntrada(icone || 'play') + '<span>' + acao + '</span>';
   botao.onclick = aoClicar;
   slide.appendChild(botao);
   return slide;
 }
+
+// v17.3: icones desenhados do sprite nos botoes da entrada (zero botao
+// so-texto na primeira tela) e tela de Ajustes caprichada.
+function iconeEntrada(nome) {
+  return '<svg class="ico" aria-hidden="true"><use href="icones-ui.svg#' + nome + '"/></svg>';
+}
+function botaoIconeEntrada(classe, icone, texto) {
+  var b = elementoEntrada('button', classe);
+  b.setAttribute('type', 'button');
+  b.innerHTML = iconeEntrada(icone) + '<span>' + texto + '</span>';
+  return b;
+}
+function perfilAjustesEntrada() {
+  try { return JSON.parse(localStorage.getItem('flechasPerfil')) || {}; } catch (e) { return {}; }
+}
+function atualizarAjustesEntrada() {
+  var p = perfilAjustesEntrada();
+  var r = entradaAjustesRotulos;
+  if (r.falas) r.falas.textContent = 'Falas com humor: ' + (p.falasHumor === false ? 'desligadas' : 'ligadas');
+  if (r.economia) r.economia.textContent = 'Economia de bateria: ' + (p.economia ? 'ligada' : 'desligada');
+  if (r.conforto) r.conforto.textContent = 'Conforto: ' + ['normal', 'sem tremida', 'sem flashes', 'botões grandes'][p.conforto || 0];
+  if (r.volMusica && p.volMusica !== undefined) r.volMusica.value = p.volMusica;
+  if (r.volEfeitos && p.volEfeitos !== undefined) r.volEfeitos.value = p.volEfeitos;
+}
+function alternarAjusteEntrada(botaoMenu, campo, valorPadrao) {
+  // clica no botao do menu quando existe (mantem o estado do jogo junto);
+  // sem menu (teste), grava direto no perfil salvo.
+  var b = typeof document !== 'undefined' && document.getElementById ? document.getElementById(botaoMenu) : null;
+  if (b && b.onclick) { b.click(); }
+  else {
+    var p = perfilAjustesEntrada();
+    p[campo] = p[campo] === undefined ? !valorPadrao : !p[campo];
+    try { localStorage.setItem('flechasPerfil', JSON.stringify(p)); } catch (e) {}
+  }
+  atualizarAjustesEntrada();
+}
+function abrirAjustesEntrada() {
+  if (!entradaAjustesEl) return false;
+  entradaAjustesEl.style.display = '';
+  if (entradaAjustesInput) entradaAjustesInput.value = nomeJogadorEntrada();
+  if (entradaAjustesAviso) entradaAjustesAviso.textContent = '';
+  atualizarAjustesEntrada();
+  return true;
+}
+function fecharAjustesEntrada() {
+  if (entradaAjustesEl) entradaAjustesEl.style.display = 'none';
+  return true;
+}
+function salvarNomeAjustes() {
+  var nome = entradaAjustesInput ? entradaAjustesInput.value : '';
+  if (!String(nome || '').trim()) {
+    if (entradaAjustesAviso) entradaAjustesAviso.textContent = 'Escreva um nome para salvar.';
+    return false;
+  }
+  if (!salvarNomeEntrada(nome)) return false;
+  if (entradaAjustesAviso) entradaAjustesAviso.textContent = 'Nome salvo: ' + nomeJogadorEntrada() + '. Vale no Flechas e no Party.';
+  atualizarEntrada();
+  return true;
+}
+function montarAjustesEntrada() {
+  var fundo = elementoEntrada('div', 'entradaAjustesFundo');
+  fundo.style.display = 'none';
+  var caixa = elementoEntrada('div', 'entradaAjustes');
+  caixa.setAttribute('role', 'dialog');
+  caixa.setAttribute('aria-label', 'Ajustes');
+  var titulo = elementoEntrada('div', 'entradaAjustesTitulo');
+  titulo.innerHTML = iconeEntrada('gear') + '<span>Ajustes</span>';
+  caixa.appendChild(titulo);
+  caixa.appendChild(elementoEntrada('label', 'entradaRotulo', 'Seu nome'));
+  entradaAjustesInput = elementoEntrada('input', 'entradaNome');
+  entradaAjustesInput.id = 'ajustesNome';
+  entradaAjustesInput.setAttribute('placeholder', 'Digite seu nome aqui');
+  entradaAjustesInput.setAttribute('aria-label', 'Seu nome');
+  entradaAjustesInput.setAttribute('maxlength', '18');
+  entradaAjustesInput.setAttribute('type', 'text');
+  entradaAjustesInput.setAttribute('autocomplete', 'name');
+  entradaAjustesInput.setAttribute('autocapitalize', 'words');
+  entradaAjustesInput.setAttribute('enterkeyhint', 'done');
+  entradaAjustesInput.onkeydown = function (ev) { if (ev && ev.key === 'Enter') { ev.preventDefault(); salvarNomeAjustes(); } };
+  caixa.appendChild(entradaAjustesInput);
+  var salvar = botaoIconeEntrada('principal entradaEntrar', 'check', 'Salvar nome');
+  salvar.onclick = function () { salvarNomeAjustes(); };
+  caixa.appendChild(salvar);
+  entradaAjustesAviso = elementoEntrada('div', 'entradaAviso');
+  entradaAjustesAviso.setAttribute('aria-live', 'polite');
+  caixa.appendChild(entradaAjustesAviso);
+  var grade = elementoEntrada('div', 'entradaAjustesGrade');
+  var falas = botaoIconeEntrada('sec', 'sound', '');
+  entradaAjustesRotulos.falas = falas.children[1];
+  falas.onclick = function () { alternarAjusteEntrada('falasBtn', 'falasHumor', true); };
+  grade.appendChild(falas);
+  var economia = botaoIconeEntrada('sec', 'battery', '');
+  entradaAjustesRotulos.economia = economia.children[1];
+  economia.onclick = function () { alternarAjusteEntrada('bateriaBtn', 'economia', false); };
+  grade.appendChild(economia);
+  var conforto = botaoIconeEntrada('sec', 'access', '');
+  entradaAjustesRotulos.conforto = conforto.children[1];
+  conforto.onclick = function () {
+    var b = typeof document !== 'undefined' && document.getElementById ? document.getElementById('acessBtn') : null;
+    if (b && b.onclick) b.click();
+    atualizarAjustesEntrada();
+  };
+  grade.appendChild(conforto);
+  var telaCheia = botaoIconeEntrada('sec', 'expand', 'Tela cheia');
+  telaCheia.onclick = function () {
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (document.documentElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+    } catch (e) {}
+  };
+  grade.appendChild(telaCheia);
+  caixa.appendChild(grade);
+  [['volMusica', 'music', 'Música', 50], ['volEfeitos', 'sound', 'Efeitos', 90]].forEach(function (cfg) {
+    var linha = elementoEntrada('label', 'entradaAjustesVolume');
+    linha.innerHTML = iconeEntrada(cfg[1]) + '<span>' + cfg[2] + '</span>';
+    var faixa = elementoEntrada('input', 'entradaAjustesFaixa');
+    faixa.setAttribute('type', 'range');
+    faixa.setAttribute('min', '0');
+    faixa.setAttribute('max', '100');
+    faixa.value = cfg[3];
+    faixa.oninput = function () {
+      var menu = typeof document !== 'undefined' && document.getElementById ? document.getElementById(cfg[0]) : null;
+      if (menu) { menu.value = faixa.value; if (menu.oninput) menu.oninput({ target: menu }); }
+      else {
+        var p = perfilAjustesEntrada(); p[cfg[0]] = +faixa.value;
+        try { localStorage.setItem('flechasPerfil', JSON.stringify(p)); } catch (e) {}
+      }
+    };
+    entradaAjustesRotulos[cfg[0]] = faixa;
+    linha.appendChild(faixa);
+    caixa.appendChild(linha);
+  });
+  caixa.appendChild(elementoEntrada('p', 'entradaAjustesNota',
+    'Retrato é o padrão. Paisagem só se você girar durante a partida do arqueiro (ou nos Party de desenho e tabela).'));
+  caixa.appendChild(elementoEntrada('p', 'entradaAjustesNota',
+    'Ícones: game-icons.net (CC BY 3.0). Nome salvo só neste aparelho.'));
+  var sair = botaoIconeEntrada('sec entradaAjustesSair', 'back', 'Sair / trocar de nome');
+  sair.onclick = function () { sairDaConta(); };
+  caixa.appendChild(sair);
+  var fechar = botaoIconeEntrada('principal entradaEntrar', 'check', 'Pronto');
+  fechar.onclick = function () { fecharAjustesEntrada(); };
+  caixa.appendChild(fechar);
+  fundo.appendChild(caixa);
+  fundo.addEventListener('touchstart', function (ev) { ev.stopPropagation(); }, { passive: true });
+  return fundo;
+}
+
 function montarEntrada() {
   if (entradaEl || typeof document === 'undefined' || !document.body) return;
   entradaEl = elementoEntrada('div', 'entradaPartida entradaCarrossel');
@@ -230,11 +398,11 @@ function montarEntrada() {
   };
   var fazerFlechas = function () {
     return slideEntrada('entradaFlechas', '', '', 'Jogar', irFlechas,
-      'Flechas do Amanhecer');
+      'Flechas do Amanhecer', 'play');
   };
   var fazerParty = function () {
     return slideEntrada('entradaParty', 'Party Games',
-      'Jogos sociais com a turma: crie a sala e chame por QR', 'Criar sala', irParty);
+      'Jogos sociais com a turma: crie a sala e chame por QR', 'Criar sala', irParty, 'Party Games', 'plus');
   };
   entradaTrilha = elementoEntrada('div', 'entradaTrilha');
   entradaTrilha.appendChild(fazerParty());   // clone p/ loop
@@ -243,12 +411,14 @@ function montarEntrada() {
   entradaTrilha.appendChild(fazerFlechas()); // clone p/ loop
   entradaEl.appendChild(entradaTrilha);
 
-  var setaEsq = elementoEntrada('button', 'entradaSeta entradaSetaEsq', '‹');
+  var setaEsq = elementoEntrada('button', 'entradaSeta entradaSetaEsq');
+  setaEsq.innerHTML = iconeEntrada('back');
   setaEsq.setAttribute('type', 'button');
   setaEsq.setAttribute('aria-label', 'Jogo anterior');
   setaEsq.onclick = function () { avancarEntrada(-1); };
   entradaEl.appendChild(setaEsq);
-  var setaDir = elementoEntrada('button', 'entradaSeta entradaSetaDir', '›');
+  var setaDir = elementoEntrada('button', 'entradaSeta entradaSetaDir');
+  setaDir.innerHTML = iconeEntrada('back');
   setaDir.setAttribute('type', 'button');
   setaDir.setAttribute('aria-label', 'Próximo jogo');
   setaDir.onclick = function () { avancarEntrada(1); };
@@ -280,13 +450,13 @@ function montarEntrada() {
   }, { passive: true });
 
   var login = elementoEntrada('div', 'entradaLogin');
+  entradaLoginEl = login;
   var topo = elementoEntrada('div', 'entradaTopo');
   entradaAvatar = elementoEntrada('div', 'entradaAvatar', '?');
   topo.appendChild(entradaAvatar);
   entradaSaudacao = elementoEntrada('div', 'entradaSaudacao', 'Quem vai jogar?');
   topo.appendChild(entradaSaudacao);
-  entradaSair = elementoEntrada('button', 'entradaSair', 'Sair');
-  entradaSair.setAttribute('type', 'button');
+  entradaSair = botaoIconeEntrada('entradaSair', 'back', 'Sair');
   entradaSair.onclick = function () { sairDaConta(); };
   topo.appendChild(entradaSair);
   login.appendChild(topo);
@@ -316,19 +486,26 @@ function montarEntrada() {
   entradaInput.onfocus = function () { entradaEl.classList.add('entradaTeclado'); };
   entradaInput.onblur = function () { entradaEl.classList.remove('entradaTeclado'); };
   linha.appendChild(entradaInput);
-  entradaEntrar = elementoEntrada('button', 'principal entradaEntrar', 'Entrar');
-  entradaEntrar.setAttribute('type', 'button');
+  entradaEntrar = botaoIconeEntrada('principal entradaEntrar', 'play', 'Entrar');
+  entradaEntrarRotulo = entradaEntrar.children[1];
   entradaEntrar.onclick = function () { confirmarNomeEntrada(); };
   linha.appendChild(entradaEntrar);
   login.appendChild(linha);
   entradaAviso = elementoEntrada('div', 'entradaAviso');
   entradaAviso.setAttribute('aria-live', 'polite');
   login.appendChild(entradaAviso);
-  entradaConvidadoBtn = elementoEntrada('button', 'entradaConvidado', 'Jogar como convidado');
-  entradaConvidadoBtn.setAttribute('type', 'button');
+  entradaConvidadoBtn = botaoIconeEntrada('entradaConvidado', 'mask', 'Jogar como convidado');
   entradaConvidadoBtn.onclick = function () { entrarComoConvidado(); };
   login.appendChild(entradaConvidadoBtn);
   entradaEl.appendChild(login);
+  var engrenagem = elementoEntrada('button', 'entradaEngrenagem');
+  engrenagem.setAttribute('type', 'button');
+  engrenagem.setAttribute('aria-label', 'Ajustes');
+  engrenagem.innerHTML = iconeEntrada('gear');
+  engrenagem.onclick = function () { abrirAjustesEntrada(); };
+  entradaEl.appendChild(engrenagem);
+  entradaAjustesEl = montarAjustesEntrada();
+  entradaEl.appendChild(entradaAjustesEl);
 
   document.body.appendChild(entradaEl);
   tentarEntradaVertical();

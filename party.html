@@ -89,8 +89,8 @@ h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:te
 .barraJogar{border-color:var(--cat,rgba(250,204,21,.45))}.barraJogar #iconeJogo .icoParty{color:var(--cat,#facc15)}
 </style></head><body>
 <header class="topo"><h1><svg class="icoParty icoTituloParty" aria-hidden="true"><use href="icones-ui.svg#party"/></svg>Party Games</h1><a class="hubLink" href="jogos.html"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#gamepad"/></svg>Hub</a></header>
-<p class="slogan">1 SALA · MUITA RISADA · <span id="versaoParty">v17.1 · Capa sem texto duplicado</span></p>
-<nav id="navJogo" class="oculto"><button class="sec" id="navSala">← Sala</button><a href="jogos.html" style="text-decoration:none"><button class="sec" type="button"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#gamepad"/></svg>Hub</button></a></nav>
+<p class="slogan">1 SALA · MUITA RISADA · <span id="versaoParty">v17.3 · Entrada limpa, ajustes e retrato</span></p>
+<nav id="navJogo" class="oculto"><button class="sec oculto" id="girarParty" type="button" aria-label="Girar a tela"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#rotate"/></svg>Girar</button><button class="sec" id="navSala"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#back"/></svg>Sala</button><a href="jogos.html" style="text-decoration:none"><button class="sec" type="button"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#gamepad"/></svg>Hub</button></a></nav>
 
 <div id="inicio" class="cartao">
  <div class="linhaNome"><button class="sec" id="avatarBtn" type="button" title="Trocar avatar" aria-label="Trocar avatar"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#party"/></svg></button><input id="nomeTopo" placeholder="Seu nome" maxlength="18" autocomplete="nickname"></div>
@@ -98,12 +98,12 @@ h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:te
  <p id="erroSala" class="erro" role="alert"></p>
  <button class="principal largo" id="criarTopo"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#plus"/></svg>Criar sala</button>
  <p class="divisor">já tem código?</p>
- <div class="linhaCodigo"><input id="codigoTopo" placeholder="CÓDIGO" maxlength="5" autocapitalize="characters" autocomplete="off"><button class="sec" id="entrarTopo">Entrar</button></div>
+ <div class="linhaCodigo"><input id="codigoTopo" placeholder="CÓDIGO" maxlength="5" autocapitalize="characters" autocomplete="off"><button class="sec" id="entrarTopo"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#play"/></svg>Entrar</button></div>
  <p class="atalhos"><button class="linkBtn" id="sortearTopo"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#dice"/></svg>Sortear um jogo</button> · <button class="linkBtn" id="verJogos"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#eye"/></svg>Ver os jogos</button></p>
 </div>
 
 <div id="escolher" class="cartao oculto">
- <div class="cabSala"><button class="linkBtn" id="voltarInicio">← Início</button><h2 id="tituloEscolher">Escolha o jogo</h2></div>
+ <div class="cabSala"><button class="linkBtn" id="voltarInicio"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#home"/></svg>Início</button><h2 id="tituloEscolher">Escolha o jogo</h2></div>
  <details id="convite" class="oculto">
   <summary><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#share"/></svg>Convidar a turma · sala <b id="codigoSala"></b></summary>
   <img id="qr" alt="QR code da sala">
@@ -114,12 +114,12 @@ h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:te
   <div id="mesa" class="mesa"></div>
   <div id="aoVivo" class="oculto"></div>
   <div id="registro" class="registro"></div>
-  <p><button class="sec" id="prontoBtn"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#check"/></svg>Estou pronto</button> <button class="linkBtn perigo" id="sairSala">Sair da sala</button></p>
+  <p><button class="sec" id="prontoBtn"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#check"/></svg>Estou pronto</button> <button class="linkBtn perigo" id="sairSala"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#back"/></svg>Sair da sala</button></p>
  </details>
- <div class="linhaBusca"><input id="buscaJogo" type="search" placeholder="Buscar jogo…" aria-label="Buscar jogo"><button class="sec" id="sortearJogo" class="sec soIcone" title="Sortear dentro do filtro atual" aria-label="Sortear dentro do filtro atual"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#dice"/></svg></button></div>
+ <div class="linhaBusca"><input id="buscaJogo" type="search" placeholder="Buscar jogo…" aria-label="Buscar jogo"><button class="sec soIcone" id="sortearJogo" title="Sortear dentro do filtro atual" aria-label="Sortear dentro do filtro atual"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#dice"/></svg></button></div>
  <div id="chipsCat" class="chips" role="group" aria-label="Categorias"></div>
  <div id="gradeJogos" class="grade"></div>
- <p id="gradeVazia" class="oculto">Nada por aqui. <button class="linkBtn" id="limparFiltro">Limpar busca e filtros</button></p>
+ <p id="gradeVazia" class="oculto">Nada por aqui. <button class="linkBtn" id="limparFiltro"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#back"/></svg>Limpar busca e filtros</button></p>
  <details id="detalheJogo">
   <summary><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#book"/></svg>Como jogar</summary>
   <p id="descJogo"></p>
@@ -159,7 +159,7 @@ h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:te
  <button class="principal" id="passeiFluxo"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#check"/></svg>Falei! Próximo</button>
  <button class="sec" id="traveiFluxo"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#spark"/></svg>Travei</button>
  <p id="vidasFluxo" style="font-size:20px"></p>
- <button class="sec" id="encerrarFluxo">Encerrar partida</button>
+ <button class="sec" id="encerrarFluxo"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#check"/></svg>Encerrar partida</button>
 </div>
 <div id="generico" class="cartao oculto">
  <div id="genIcone"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#mask"/></svg></div>
@@ -170,7 +170,7 @@ h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:te
  <div id="genModulo"></div>
  <p id="dedos" style="font-size:34px"></p><p id="iaFala" style="font-size:18px;color:#a5f3fc;min-height:24px"></p><button class="sec" id="iaBtn"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#spark"/></svg>IA joga comigo</button>
  <button class="principal" id="genAcao"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#check"/></svg>Acertou!</button>
- <button class="sec" id="encerrarGenerico">Encerrar partida</button>
+ <button class="sec" id="encerrarGenerico"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#check"/></svg>Encerrar partida</button>
  <button class="sec" id="genPular"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#back"/></svg>Pular</button>
 </div>
 <div id="ito" class="cartao oculto">
@@ -180,25 +180,25 @@ h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:te
  <div class="tempo" id="numeroIto">?</div>
  <p>Dê uma dica que combine com seu número.<br>Depois o grupo ordena as dicas da menor pra maior e revela!</p>
  <button class="principal" id="revelarIto"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#eye"/></svg>Revelar meu número</button>
- <button class="sec" id="novoIto">↻ Nova rodada</button>
- <button class="sec" id="encerrarIto">Encerrar partida</button>
+ <button class="sec" id="novoIto"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#rotate"/></svg>Nova rodada</button>
+ <button class="sec" id="encerrarIto"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#check"/></svg>Encerrar partida</button>
  <button class="sec" id="desafioIto"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#fire"/></svg>Desafio: 2 números</button>
 </div>
 <div id="fim" class="cartao oculto">
  <h2><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#clock"/></svg>Tempo!</h2>
  <p style="font-size:22px">Pontos da rodada: <b id="pontosFim"></b></p>
  <p id="historico" style="font-size:14px;color:#c4b5fd"></p>
- <button class="principal" id="deNovo">↻ Nova rodada</button>
+ <button class="principal" id="deNovo"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#rotate"/></svg>Nova rodada</button>
  <button class="sec" id="trocarPapel"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#troca"/></svg>Trocar quem dá dicas</button>
 </div>
 <div id="fimParty" class="cartao oculto">
  <h2 id="fimPartyTitulo">Fim da partida</h2>
  <p id="fimPartyResumo" style="font-size:20px"></p>
  <div id="rankingNoite" style="text-align:left;font-size:16px;line-height:1.7"></div>
- <button class="principal" id="revancheParty">Revanche: jogar de novo</button>
- <button class="sec" id="trocarJogoParty">Trocar de jogo</button>
+ <button class="principal" id="revancheParty"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#rotate"/></svg>Revanche: jogar de novo</button>
+ <button class="sec" id="trocarJogoParty"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#troca"/></svg>Trocar de jogo</button>
 </div>
-<script src="party-online.js?v=172"></script>
+<script src="party-online.js?v=173"></script>
 <script>
 const CARTAS=[
 ['MONTANHA-RUSSA',['parque','looping','medo','carrinho']],
@@ -303,9 +303,11 @@ window.addEventListener('load',()=>{
   $('avatarBtn').innerHTML=icoParty(avatarSala);
   $('avatarBtn').onclick=()=>{avatarSala=AVATARES_PARTY[(AVATARES_PARTY.indexOf(avatarSala)+1)%AVATARES_PARTY.length];$('avatarBtn').innerHTML=icoParty(avatarSala);try{localStorage.setItem('partyAvatar',avatarSala);}catch(e){}bip(880);};
   $('navSala').onclick=voltarParaSala;
+  $('girarParty').onclick=async()=>{try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();await screen.orientation.lock(innerWidth>innerHeight?'portrait':'landscape');}catch(e){}};
+  pedirRetratoParty(); // v17.3 Party abre em retrato, nunca vira sozinho
   $('sortearTopo').onclick=()=>{filtroCat='todos';filtroBusca='';$('buscaJogo').value='';renderChips();renderGrade();sortearJogo();atualizarEscolher();mostrar('escolher');};
   $('verJogos').onclick=()=>{atualizarEscolher();mostrar('escolher');};
-  $('voltarInicio').onclick=()=>{mostrar('inicio');if(sala){$('avisoSala').innerHTML='Você está na sala <b>'+escapar(sala)+'</b>. <button class="sec" id="voltarSalaBtn" type="button">Voltar pra sala</button>';$('voltarSalaBtn').onclick=()=>{atualizarEscolher();mostrar('escolher');};}};
+  $('voltarInicio').onclick=()=>{mostrar('inicio');if(sala){$('avisoSala').innerHTML='Você está na sala <b>'+escapar(sala)+'</b>. <button class="sec" id="voltarSalaBtn" type="button">'+icoParty('back')+'Voltar pra sala</button>';$('voltarSalaBtn').onclick=()=>{atualizarEscolher();mostrar('escolher');};}};
   $('codigoTopo').addEventListener('input',e=>{e.target.value=normalizarCodigo(e.target.value);erroSala('');});
   $('codigoTopo').addEventListener('keydown',e=>{if(e.key==='Enter')$('entrarTopo').click();});
   $('nomeTopo').addEventListener('keydown',e=>{if(e.key==='Enter')($('codigoTopo').value?$('entrarTopo'):$('criarTopo')).click();});
@@ -358,7 +360,9 @@ $('compartilharSala').onclick=async()=>{
   }catch(e){}
 };
 function registrar(texto){const r=$('registro');if(r)r.innerHTML='• '+texto+'<br>'+r.innerHTML;}
-function mostrar(id){for(const x of['inicio','escolher','jogo','fim','fimParty','fluxo','generico','ito'])$(x).classList.toggle('oculto',x!==id);$('navJogo').classList.toggle('oculto',id==='inicio'||id==='escolher');$('navSala').textContent='← Sala '+(sala||'');window.scrollTo(0,0);}
+const GIRAR_PARTY=['artista','desenha','adedanha','forca']; // v17.3 desenho/tabela ganham em paisagem; o resto e retrato
+function pedirRetratoParty(){try{if(screen.orientation&&screen.orientation.lock){const q=screen.orientation.lock('portrait');if(q&&q.catch)q.catch(()=>{});}}catch(e){}}
+function mostrar(id){for(const x of['inicio','escolher','jogo','fim','fimParty','fluxo','generico','ito'])$(x).classList.toggle('oculto',x!==id);$('navJogo').classList.toggle('oculto',id==='inicio'||id==='escolher');$('navSala').innerHTML=icoParty('back')+'Sala '+(sala||'');const emJogo=id==='generico'||id==='jogo'||id==='fluxo'||id==='ito';$('girarParty').classList.toggle('oculto',!(emJogo&&GIRAR_PARTY.includes(jogoEscolhido)));if(!emJogo)pedirRetratoParty();window.scrollTo(0,0);}
 const MANUAIS={
  naopode:''+icoParty('book')+'<b>Não Pode!</b> Jogadores: 4+ · Tempo: 15 min · Idade: 8+ · Mecânicas: comunicação limitada, times. 60s por rodada. Dê dicas sem falar a palavra nem as proibidas. Times alternam; 15 pontos vence.',
  fluxo:''+icoParty('book')+'<b>Segue o Fluxo</b> Jogadores: 3+ · Tempo: 10 min · Idade: 8+ · Mecânicas: improvisação, eliminação. Continue a história sem travar nem repetir. 5s por vez, 3 vidas.',
