@@ -653,7 +653,7 @@ const TEMAS_ENXAME=[
   {nome:'Barrils rolando',tipo:'barril',cor:'#fdba74',desde:170},
   {nome:'Cerco de xamas',tipo:'xama',cor:'#67e8f9',desde:200},
   {nome:'Orcs em marcha',tipo:'orc',cor:'#fde68a',desde:150}];
-function tamanhoEnxame(t){return Math.min(16,6+Math.floor((t===undefined?tempo:t)/45));}
+function tamanhoEnxame(t){const extra=(typeof modoDiario!=='undefined'&&!modoDiario&&typeof modoInfinito!=='undefined'&&!modoInfinito&&typeof multiplicadoresCampanha==='function')?multiplicadoresCampanha().enxame:0;return Math.min(24,6+Math.floor((t===undefined?tempo:t)/45)+extra);} // v18.6 enxame cresce com a noite
 function soltarEnxame(){
   const temas=TEMAS_ENXAME.filter(x=>tempo>=x.desde);
   const tema=temas[Math.floor(Math.random()*temas.length)];

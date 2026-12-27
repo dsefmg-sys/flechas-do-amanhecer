@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <title>Flechas do Amanhecer</title>
-<link rel="stylesheet" href="estilo.css?v=185">
-<link rel="stylesheet" href="ui.css?v=185">
+<link rel="stylesheet" href="estilo.css?v=186">
+<link rel="stylesheet" href="ui.css?v=186">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -23,14 +23,15 @@
   <button class="sec" id="casaBtn" aria-label="Tela inicial"><svg class="ico"><use href=icones-ui.svg#village/></svg></button><button class="sec" id="somBtn" aria-label="Som"><svg class="ico"><use href=icones-ui.svg#sound/></svg></button>
   <button class="sec" id="telaCheiaBtn" aria-label="Tela cheia"><svg class="ico"><use href=icones-ui.svg#expand/></svg></button>
 </div></div>
-<div id="pausaPainel" class="oculto" role="dialog" aria-label="Jogo pausado"><div class="pausaCaixa"><h2><svg class="ico"><use href=icones-ui.svg#pause/></svg> Pausado</h2><p id="pausaResumo"></p><button class="principal" id="pausaContinuar"><svg class="ico"><use href=icones-ui.svg#play/></svg> Continuar</button><button class="sec" id="pausaReiniciar"><svg class="ico"><use href=icones-ui.svg#rotate/></svg> Reiniciar a noite</button><button class="sec" id="pausaMenu"><svg class="ico"><use href=icones-ui.svg#home/></svg> Menu inicial</button></div></div>
+<div id="pausaPainel" class="oculto" role="dialog" aria-label="Jogo pausado"><div class="pausaCaixa"><h2><svg class="ico"><use href=icones-ui.svg#pause/></svg> Pausado</h2><p id="pausaResumo"></p><button class="principal" id="pausaContinuar"><svg class="ico"><use href=icones-ui.svg#play/></svg> Continuar</button><button class="sec" id="pausaReiniciar"><svg class="ico"><use href=icones-ui.svg#rotate/></svg> Reiniciar a noite</button><button class="sec" id="pausaSalvar"><svg class="ico"><use href=icones-ui.svg#save/></svg> Salvar jogo</button><button class="sec" id="pausaMenu"><svg class="ico"><use href=icones-ui.svg#home/></svg> Menu inicial</button></div></div>
 <div id="zonaBaixo"><div id="colunaEsquerda"><button id="armaBtn" aria-label="Trocar arma (tecla T)"><svg class="ico icoGrande"><use href=icones-ui.svg#bow/></svg><small>Arco</small></button><button id="frascoBtn" aria-label="Frasco de vida"><svg class="ico icoGrande"><use href=icones-ui.svg#flask/></svg><b>2</b></button><button id="rolar" aria-label="Rolar"><svg class="ico icoGrande"><use href=icones-ui.svg#sprint/></svg></button></div><div id="botoes"><div id="especiais"></div></div></div>
 <div class="painel" id="menu" aria-label="Flechas do Amanhecer" style="background:linear-gradient(rgba(3,10,6,.55),rgba(3,10,6,.82)),url(capa.webp) center/cover no-repeat">
   <div class="caixa">
-    <!-- v17.1: sem titulo/subtitulo em texto; a capa ja traz o titulo desenhado -->
     <button class="principal" id="comecar"><svg class="ico"><use href=icones-ui.svg#play/></svg> Começar a noite</button>
     <button class="principal oculto" id="continuarBtn"><svg class="ico"><use href=icones-ui.svg#moon/></svg> Continuar a noite salva</button>
     <div class="gradeMenu">
+      <button class="sec" id="salvarCampanhaBtn"><svg class="ico"><use href=icones-ui.svg#save/></svg> Salvar jogo</button>
+      <button class="sec" id="zeroCampanhaBtn"><svg class="ico"><use href=icones-ui.svg#sunrise/></svg> Começar do zero</button>
       <button class="sec" id="abrirVila"><svg class="ico"><use href=icones-ui.svg#village/></svg> Vila</button>
       <a href="party.html"><button class="sec" type="button"><svg class="ico"><use href=icones-ui.svg#party/></svg> Party Games</button></a>
       <button class="sec" id="colecaoBtn"><svg class="ico"><use href=icones-ui.svg#book/></svg> Coleção</button>
@@ -62,7 +63,7 @@
       <p id="recordeMenu"></p>
       <p id="statsMenu" style="font-size:13px"></p>
     </div>
-    <p id="versaoMenu">v18.5 · Lote 2 de skills (21/100)</p>
+    <p id="versaoMenu">v18.6 · Campanha que aperta a cada amanhecer</p>
   </div>
 </div>
 <div class="painel oculto" id="colecao">
@@ -99,15 +100,15 @@
     <p id="rankingDiario" style="font-size:13px"></p>
   </div>
 </div>
-<script src="sons.js?v=185"></script>
-<script src="mundo.js?v=185"></script>
-<script src="skills.js?v=185"></script>
-<script src="atributos.js?v=185"></script>
-<script src="combinacoes.js?v=185"></script>
-<script src="campo.js?v=185"></script>
-<script src="entrada.js?v=185"></script>
-<script src="builds.js?v=185"></script>
-<script src="falas.js?v=185"></script>
+<script src="sons.js?v=186"></script>
+<script src="mundo.js?v=186"></script>
+<script src="skills.js?v=186"></script>
+<script src="atributos.js?v=186"></script>
+<script src="combinacoes.js?v=186"></script>
+<script src="campo.js?v=186"></script>
+<script src="entrada.js?v=186"></script>
+<script src="builds.js?v=186"></script>
+<script src="falas.js?v=186"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -162,12 +163,6 @@ const MELHORIAS_VILA=[
   {id:'reviver',icone:'🌅',nome:'Bênção do Amanhecer',desc:'Revive 1x por noite com metade da vida (nível 1 basta)'}
 ];
 function precoMelhoria(id){return Math.round(40*Math.pow(1.8,perfil.melhorias[id]||0));}
-const HISTORIAS={
-  1:'Capítulo 1 — Clareira: a Árvore-Mãe adoeceu e a noite ficou longa demais. Rowan acende a última fogueira e espera a horda.',
-  2:'Capítulo 2 — Floresta Sussurrante: Morwen, a Bruxa da Névoa, roubou os nomes das árvores. Sem nomes, a floresta não sabe quem proteger.',
-  3:'Capítulo 3 — Ruínas do Reino: sob as pedras dorme o Cavaleiro Sem Cabeça, guardião do arco Aurora. Ele só entrega a quem sobreviver.',
-  4:'Capítulo 4 — Pico das Cinzas: Vharok fez ninho no coração da montanha. Se o sol nascer aqui, nasce para sempre.'
-};
 function recompensaDiaria(){
   const hoje=new Date().toISOString().slice(0,10);
   if(perfil.ultimoDia===hoje)return;
@@ -180,6 +175,7 @@ function recompensaDiaria(){
 }
 function atualizarMenu(){
   $('historiaCapitulo').textContent=HISTORIAS[capitulo];
+  if(typeof nivelNoiteCampanha==='function')rotuloBotao('comecar','play','Começar a Noite '+nivelNoiteCampanha()+' da campanha');
   const salvo=localStorage.getItem('flechasPartidaSalva');
   $('continuarBtn').classList.toggle('oculto',!salvo);
   if(salvo){try{const d=JSON.parse(salvo);rotuloBotao('continuarBtn','play','Continuar noite salva ('+formatarTempo(d.tempo)+', nível '+d.jogador.nivel+')');}catch(e){}}
@@ -188,7 +184,7 @@ function atualizarMenu(){
   const hoje=new Date().toISOString().slice(0,10);
   const conquistasFeitas=Object.keys(perfil.conquistas||{}).length;
   $('statsMenu').innerHTML=iconePainel('📊')+' Melhor tempo: <b>'+formatarTempo(perfil.melhorTempo)+'</b> · '+iconePainel('🏅')+' Conquistas: <b>'+conquistasFeitas+'/5</b>'+(perfil.recordeInfinito?' · '+iconePainel('♾️')+' Noites Eternas: <b>'+formatarTempo(perfil.recordeInfinito)+'</b>':'')
-    +'<br>'+iconePainel('🌅')+' Campanha: <b>Dia '+(typeof diaCampanha==='function'?diaCampanha():1)+'</b> · Objetivo: '+(typeof objetivoCampanha==='function'?objetivoCampanha():'sobreviva até o amanhecer');
+    +'<br>'+iconePainel('🌅')+' <b>'+(typeof rotuloCampanha==='function'?rotuloCampanha():'Campanha')+'</b> · Objetivo: '+(typeof objetivoCampanha==='function'?objetivoCampanha():'sobreviva até o amanhecer')+(perfil.campanhaSalvaEm?' · jogo salvo no aparelho':'');
   rotuloBotao('diarioBtn','calendar','Desafio Diário'+(perfil.diarioRecorde[hoje]?' (recorde '+formatarTempo(perfil.diarioRecorde[hoje])+')':''));
   if(capitulo===1)rotuloBotao('capituloBtn','pine',perfil.melhorTempo>=450?'Capítulo 1: Clareira (toque p/ Cap. 2 e 3)':perfil.melhorTempo>=300?'Capítulo 1: Clareira (toque p/ Cap. 2)':'Capítulo 1: Clareira');
 }
@@ -296,6 +292,7 @@ function novoJogo(semBonus){
   jogador.dano*=ARCOS[arco].dano;jogador.flechasExtra+=ARCOS[arco].extra;
   if(companheiro===1)jogador.ima+=80;
   jogador.vida=jogador.vidaMax;atualizarBotaoArma();if(typeof aplicarSementeNoite==='function')aplicarSementeNoite(semBonus);
+  if(!modoDiario&&!modoInfinito&&typeof rotuloCampanha==='function'&&nivelNoiteCampanha()>1)setTimeout(()=>anunciar(rotuloCampanha()+' — cada amanhecer aperta mais','#fda4af'),900);
   if(modoDiario)setTimeout(()=>anunciar('📅 Desafio Diário: mesma noite para todos!','#7dd3fc'),400);
   if(modoInfinito)setTimeout(()=>anunciar('♾️ NOITES ETERNAS: o amanhecer nunca vem. Sobreviva!','#c084fc'),400);
   jogador2=modoCoop?{x:70,y:0,raio:18,vida:jogador.vidaMax,vidaMax:jogador.vidaMax,velocidade:jogador.velocidade,
@@ -319,20 +316,9 @@ function novoJogo(semBonus){
   atualizarHud();
 }
 $('continuarBtn').onclick=()=>continuarPartida();
+ligarBotoesCampanha();
 $('comecar').onclick=()=>{modoDiario=false;modoInfinito=false;modoCoop=false;novoJogo();};$('deNovo').onclick=()=>{modoDiario=false;modoInfinito=false;modoCoop=false;novoJogo();};
-const MALDICOES=[
-  {nome:'nenhuma',ouro:1},
-  {nome:'💨 Horda Veloz (monstros +30% rápidos, ouro +50%)',ouro:1.5},
-  {nome:'🫧 Corpo de Vidro (-40% de vida, ouro +75%)',ouro:1.75},
-  {nome:'🚫 Sem Rolamento (ouro em dobro)',ouro:2}
-];
 $('maldicaoBtn').onclick=()=>{maldicao=(maldicao+1)%MALDICOES.length;rotuloBotao('maldicaoBtn','demon','Maldição: '+MALDICOES[maldicao].nome);};
-const COMPANHEIROS=[
-  {icone:'🔮',nome:'Arcano',desc:'orbes atiram magia ao redor'},
-  {icone:'🧿',nome:'Mira',desc:'+80 de ímã e puxa itens'},
-  {icone:'🔥',nome:'Brasa',desc:'orbes de fogo queimam ao redor'},
-  {icone:'🛡️',nome:'Pedra',desc:'regenera vida e fortalece o escudo'}
-];
 function ajustarZoom(fator){
   zoomAlvo=Math.max(0.55,Math.min(1.8,zoomAlvo*fator));
   perfil.zoom=zoomAlvo;salvarPerfil();
@@ -535,8 +521,9 @@ function direcaoMovimento(){
 function dificuldadeNoite(tempoTeste){ // v11.1 curva linear 0-600s; v12.2 Diretor ajusta +-12%
   const t=Math.min(600,Math.max(0,tempoTeste===undefined?tempo:tempoTeste));
   const dir=(typeof diretorFatorAtual==='number'&&diretorFatorAtual>0)?diretorFatorAtual:1;
-  return{intervalo:(0.92-t*(0.66/600))/dir,duplo:Math.max(0,(t-60)/540)*0.8,
-    escalaVida:(1+t/60*0.26)*dir,escalaDano:(1.25+t/600*1.05)*dir}; }
+  const camp=(!modoDiario&&!modoInfinito&&typeof multiplicadoresCampanha==='function')?multiplicadoresCampanha():{vida:1,dano:1,intervalo:1};
+  return{intervalo:(0.92-t*(0.66/600))/dir*camp.intervalo,duplo:Math.max(0,(t-60)/540)*0.8,
+    escalaVida:(1+t/60*0.26)*dir*camp.vida,escalaDano:(1.25+t/600*1.05)*dir*camp.dano}; }
 function nascerInimigo(op){ /* v17.6 op do enxame: {angulo,tipo,extra} */
   if(inimigos.length>=110)return; /* teto unico de inimigos vivos */
   const angulo=(op&&op.angulo!==undefined)?op.angulo:aleatorio()*Math.PI*2;
@@ -555,7 +542,7 @@ function nascerInimigo(op){ /* v17.6 op do enxame: {angulo,tipo,extra} */
   inimigos.push(aplicarModificadorProcedural({
     x:jogador.x+Math.cos(angulo)*distancia,y:jogador.y+Math.sin(angulo)*distancia,
     tipo:tipo,raio:base.raio,vida:base.vida*escala,vidaMax:base.vida*escala,
-    velocidade:(base.vel+Math.random()*22)*(1+tempo/600*0.24)*(maldicao===1?1.3:1),dano:base.dano*dif.escalaDano,ataqueTimer:0,pisca:0,fase:Math.random()*10,
+    velocidade:(base.vel+Math.random()*22)*(1+tempo/600*0.24)*(maldicao===1?1.3:1)*((!modoDiario&&!modoInfinito&&typeof multiplicadoresCampanha==='function')?multiplicadoresCampanha().velocidade:1),dano:base.dano*dif.escalaDano,ataqueTimer:0,pisca:0,fase:Math.random()*10,
     lento:0,queimando:0,veneno:0,venenoDano:0,magiaTimer:2+Math.random()*2
   }));
 }
@@ -1318,7 +1305,8 @@ function processarAnuncios(dt){
   beep(240,0.3,0.05);
 }
 const TITULOS_CHEFE={gorg:'🧌 GORG, O TROLL DA CLAREIRA',bruxa:'🧙‍♀️ MORWEN, A BRUXA DA NÉVOA',cavaleiro:'🎃 O CAVALEIRO SEM CABEÇA',vharok:'🐉 VHAROK, O DRAGÃO DAS CINZAS'};
-function nascerChefe(tipo,escalaChefe){ // v13.5 chefe a cada 2 min
+function nascerChefe(tipo,escalaChefe){ // v18.6
+  if(!modoDiario&&!modoInfinito&&typeof multiplicadoresCampanha==='function')escalaChefe=(escalaChefe||1)*multiplicadoresCampanha().chefe;
   cartaoChefe={texto:semEmoji(TITULOS_CHEFE[tipo]||'CHEFE'),vida:2.6};
   const a=Math.random()*Math.PI*2,d=Math.max(W,H)/2+80;
   const base=tipo==='gorg'
@@ -1892,7 +1880,7 @@ function tentarReviver(){
 function salvarPartida(){
   if(!jogando||modoCoop)return;
   try{localStorage.setItem('flechasPartidaSalva',JSON.stringify({
-    tempo,abates,capitulo,modoDiario,modoInfinito,maldicao,companheiro,arco,armaMao,ouroExtra,reliquias,critBonus,maiorCombo,pactoXp,pactoCura,mutacoes,combinacoesAtivas,formaLendaria,orbeDano,armadura,atributos,sementeMundo:mundo?mundo.semente:0,regioes:typeof listarRegioes==='function'?listarRegioes():[],pois:typeof poisColetados!=='undefined'?[...poisColetados]:[],
+    tempo,abates,capitulo,noiteCampanha:typeof nivelNoiteCampanha==='function'?nivelNoiteCampanha():1,modoDiario,modoInfinito,maldicao,companheiro,arco,armaMao,ouroExtra,reliquias,critBonus,maiorCombo,pactoXp,pactoCura,mutacoes,combinacoesAtivas,formaLendaria,orbeDano,armadura,atributos,sementeMundo:mundo?mundo.semente:0,regioes:typeof listarRegioes==='function'?listarRegioes():[],pois:typeof poisColetados!=='undefined'?[...poisColetados]:[],
     jogador:{x:jogador.x,y:jogador.y,vida:jogador.vida,vidaMax:jogador.vidaMax,nivel:jogador.nivel,xp:jogador.xp,xpProximo:jogador.xpProximo,dano:jogador.dano,velocidade:jogador.velocidade,ima:jogador.ima,flechasExtra:jogador.flechasExtra,armas:jogador.armas,tamanho:jogador.tamanho,tempoRecargaRolar:jogador.tempoRecargaRolar},
     eventosFeitos
   }));}catch(e){}
@@ -1937,10 +1925,10 @@ function fimDeJogo(vitoria){
     +'<br><span style="font-size:14px">'+iconePainel('🔥')+' Maior combo: <b>x'+maiorCombo+'</b>'+(reliquias.length?' · '+iconePainel('🏺')+' Relíquias: '+reliquias.filter(id=>RELIQUIAS[id]).map(id=>iconePainel(RELIQUIAS[id].icone)+' '+RELIQUIAS[id].nome).join(' · '):'')+'</span>';
   if(formaLendaria&&FORMAS_LENDARIAS[formaLendaria])$('fimTexto').innerHTML+='<br>'+iconePainel(FORMAS_LENDARIAS[formaLendaria].icone)+' Forma lendária: <b>'+FORMAS_LENDARIAS[formaLendaria].nome+'</b>';
   if(combinacoesAtivas.length)$('fimTexto').innerHTML+='<br>'+iconePainel('✨')+' Combinações despertadas: <b>'+combinacoesAtivas.map(id=>{const c=COMBINACOES.find(x=>x.id===id);return c?iconePainel(c.icone)+' '+c.nome:'';}).join(' · ')+'</b>';
-  const ouroGanho=Math.floor((Math.floor(tempo/6)+abates+ouroExtra*(reliquias.includes('bolsa')?1.5:1)+(vitoria?300:0)+(modoDiario?50:0))*(capitulo===4?3:capitulo===3?2:capitulo===2?1.5:1)*(MALDICOES[maldicao]||{ouro:1}).ouro);
+  const ouroGanho=Math.floor((Math.floor(tempo/6)+abates+ouroExtra*(reliquias.includes('bolsa')?1.5:1)+(vitoria?300:0)+(modoDiario?50:0))*(capitulo===4?3:capitulo===3?2:capitulo===2?1.5:1)*(MALDICOES[maldicao]||{ouro:1}).ouro*((!modoDiario&&!modoInfinito&&typeof multiplicadoresCampanha==='function')?multiplicadoresCampanha().ouro:1));
   perfil.ouro+=ouroGanho;perfil.abatesTotais+=abates;
   perfil.melhorTempo=Math.max(perfil.melhorTempo,Math.floor(tempo));
-  if(vitoria){perfil.vitorias++;perfil.diasCampanha=(typeof diaCampanha==='function'?diaCampanha():1)+1;} // v14.6 amanheceu: novo dia
+  if(vitoria){perfil.vitorias++;perfil.diasCampanha=(typeof diaCampanha==='function'?diaCampanha():1)+1;} // v18.6
   if(modoInfinito){perfil.recordeInfinito=Math.max(perfil.recordeInfinito||0,Math.floor(tempo));
     $('fimTexto').innerHTML+='<br>'+iconePainel('♾️')+' Recorde das Noites Eternas: <b>'+formatarTempo(perfil.recordeInfinito)+'</b>';}
   if(modoDiario){const hoje=new Date().toISOString().slice(0,10);
@@ -1956,7 +1944,7 @@ function fimDeJogo(vitoria){
   perfil.telemetria.partidas++;
   if(!vitoria){const m=Math.min(10,Math.floor(tempo/60));perfil.telemetria.mortesPorMinuto[m]=(perfil.telemetria.mortesPorMinuto[m]||0)+1;}
   if(typeof registrarBuild==='function')registrarBuild(vitoria);verificarConquistas();salvarPerfil();atualizarMenu();
-  $('fimTexto').innerHTML+='<br>'+iconePainel('🌅')+' <b>Campanha — Dia '+(typeof diaCampanha==='function'?diaCampanha():1)+':</b> '+(typeof objetivoCampanha==='function'?objetivoCampanha():'')+'.';
+  $('fimTexto').innerHTML+='<br>'+iconePainel('🌅')+' <b>'+(typeof rotuloCampanha==='function'?rotuloCampanha():'Campanha')+':</b> '+(typeof objetivoCampanha==='function'?objetivoCampanha():'')+'.'+(vitoria?' Amanheceu: a próxima noite vem mais difícil — e paga mais ouro. Salve o jogo no menu ou na pausa, ou comece do zero quando quiser.':'');
   $('fimTexto').innerHTML+='<br>'+iconePainel('🪙')+' Você ganhou <b>'+ouroGanho+' de ouro</b> para a Vila (total: '+perfil.ouro+').';
   const quase=[];
   if(!vitoria&&recorde>tempo)quase.push('faltaram '+formatarTempo(recorde-tempo)+' para o recorde');

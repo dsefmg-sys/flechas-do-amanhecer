@@ -228,6 +228,41 @@ function anunciarFaseCampanha(){
   if(fase.anuncio)anunciar('Dia '+diaCampanha()+' · '+fase.anuncio,fase.id==='amanhecer'?'#fde68a':'#bae6fd');
   return fase;
 }
+// v18.6 campanha que aperta (Darlan 12:21): cada amanhecer vencido sobe o
+// nivel da noite e a proxima vem visivelmente mais dificil (vida/dano/
+// velocidade/enxame/chefe), com ouro maior como recompensa. Continuar,
+// comecar do zero (confirmacao em dois toques, mantem ouro/Vila) e salvar
+// o jogo explicitamente, tudo preservado no aparelho.
+function nivelNoiteCampanha(){return diaCampanha();}
+function multiplicadoresCampanha(dia){
+  const n=Math.max(1,Math.floor(Number(dia)||diaCampanha())),e=n-1;
+  return {noite:n,vida:1+Math.min(2.7,e*0.18),dano:1+Math.min(1.8,e*0.12),
+    velocidade:1+Math.min(0.3,e*0.03),intervalo:Math.max(0.55,1/(1+e*0.08)),
+    enxame:Math.min(8,e),chefe:1+Math.min(2.25,e*0.15),ouro:1+Math.min(1,e*0.07)};
+}
+function rotuloCampanha(){
+  const m=multiplicadoresCampanha();
+  return 'Noite '+m.noite+' da campanha'+(m.noite>1
+    ?' · monstros +'+Math.round((m.vida-1)*100)+'% de vida, +'+Math.round((m.dano-1)*100)+'% de dano, enxames +'+m.enxame
+    :' · primeira noite, dificuldade base');
+}
+function salvarJogoCampanha(){
+  if(typeof salvarPartida==='function')salvarPartida();
+  if(typeof perfil!=='undefined'&&perfil){perfil.campanhaSalvaEm=Date.now();
+    if(typeof salvarPerfil==='function')salvarPerfil();}
+  return {salvo:true,noite:nivelNoiteCampanha()};
+}
+let confirmarZeroCampanha=false;
+function comecarCampanhaDoZero(confirmado){
+  if(!confirmado&&!confirmarZeroCampanha){confirmarZeroCampanha=true;return {confirmar:true,noite:nivelNoiteCampanha()};}
+  confirmarZeroCampanha=false;
+  if(typeof perfil!=='undefined'&&perfil){perfil.diasCampanha=1;perfil.campanhaSalvaEm=null;
+    if(typeof salvarPerfil==='function')salvarPerfil();}
+  try{localStorage.removeItem('flechasPartidaSalva');}catch(e){}
+  if(typeof atualizarMenu==='function')atualizarMenu();
+  return {zerou:true,noite:1};
+}
+function campanhaEscaladaTeste(dia){return multiplicadoresCampanha(dia);}
 function campanhaTeste(t){
   if(t!==undefined){tempo=t;eventosFeitos={};filaAnuncios=[];anunciarFaseCampanha();
     const n=filaAnuncios.length;anunciarFaseCampanha();
@@ -359,4 +394,39 @@ function construcoesTeste(){
   inimigos.pop();abates=antes;
   return {erguidas:erguidas,anuncios:anuncios,curou:curou,segurou:segurou,
     total:CONSTRUCOES_ARVORE.length};
+}
+
+// movido do index (catraca 160KB, v18.6)
+const HISTORIAS={
+  1:'Capítulo 1 — Clareira: a Árvore-Mãe adoeceu e a noite ficou longa demais. Rowan acende a última fogueira e espera a horda.',
+  2:'Capítulo 2 — Floresta Sussurrante: Morwen, a Bruxa da Névoa, roubou os nomes das árvores. Sem nomes, a floresta não sabe quem proteger.',
+  3:'Capítulo 3 — Ruínas do Reino: sob as pedras dorme o Cavaleiro Sem Cabeça, guardião do arco Aurora. Ele só entrega a quem sobreviver.',
+  4:'Capítulo 4 — Pico das Cinzas: Vharok fez ninho no coração da montanha. Se o sol nascer aqui, nasce para sempre.'
+};
+
+
+// movido do index (catraca 160KB, v18.6)
+const MALDICOES=[
+  {nome:'nenhuma',ouro:1},
+  {nome:'💨 Horda Veloz (monstros +30% rápidos, ouro +50%)',ouro:1.5},
+  {nome:'🫧 Corpo de Vidro (-40% de vida, ouro +75%)',ouro:1.75},
+  {nome:'🚫 Sem Rolamento (ouro em dobro)',ouro:2}
+];
+
+
+// movido do index (catraca 160KB, v18.6)
+const COMPANHEIROS=[
+  {icone:'🔮',nome:'Arcano',desc:'orbes atiram magia ao redor'},
+  {icone:'🧿',nome:'Mira',desc:'+80 de ímã e puxa itens'},
+  {icone:'🔥',nome:'Brasa',desc:'orbes de fogo queimam ao redor'},
+  {icone:'🛡️',nome:'Pedra',desc:'regenera vida e fortalece o escudo'}
+];
+
+
+function ligarBotoesCampanha(){
+$('salvarCampanhaBtn').onclick=()=>{const r=salvarJogoCampanha();rotuloBotao('salvarCampanhaBtn','check','Jogo salvo · Noite '+r.noite);atualizarMenu();};
+$('zeroCampanhaBtn').onclick=()=>{const r=comecarCampanhaDoZero();
+  if(r.confirmar)rotuloBotao('zeroCampanhaBtn','lock','Toque de novo: zerar a campanha (mantém ouro e Vila)');
+  else{rotuloBotao('zeroCampanhaBtn','sunrise','Começar do zero');rotuloBotao('salvarCampanhaBtn','save','Salvar jogo');}};
+$('pausaSalvar').onclick=()=>{const r=salvarJogoCampanha();$('pausaResumo').textContent='Jogo salvo no aparelho · Noite '+r.noite+' da campanha';};
 }
