@@ -139,3 +139,22 @@ button.sec:hover{border-color:rgba(250,204,21,.75);background:linear-gradient(16
  .entradaAcao{margin-bottom:calc(208px + env(safe-area-inset-bottom,0px))}
  .entradaPontos{bottom:calc(194px + env(safe-area-inset-bottom,0px))}
 }
+
+/* v14.2 P9 menu e tela final: tipografia e composicao.
+   Titulo dourado em gradiente, subtitulo em pilula, botoes da grade com
+   altura igual e rodape discreto; tela final com resumo em cartao de
+   vidro, numeros dourados e acoes secundarias em duas colunas simetricas.
+   So CSS: zero entidade nova, zero custo por frame. */
+#menu .caixa h1,#fim .caixa h1{font-size:clamp(28px,7vw,40px);line-height:1.08;letter-spacing:.4px;margin:2px 0 6px;background:linear-gradient(180deg,#fff7cc,#fde047 45%,#f59e0b 90%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 10px rgba(245,158,11,.35))}
+#fim .caixa h1 .icoTitulo{color:#fde047}
+.subtituloMenu{display:inline-block;padding:5px 12px;border:1px solid rgba(250,204,21,.28);border-radius:999px;background:rgba(0,0,0,.28);font-size:13px}
+#menu .gradeMenu button.sec{min-height:52px;height:100%}
+#menu #comecar{min-height:58px;font-size:19px}
+#versaoMenu{margin-top:12px;padding-top:9px;border-top:1px solid rgba(250,204,21,.18);letter-spacing:.3px}
+#fimTexto{text-align:left;line-height:1.65;background:rgba(0,0,0,.26);border:1px solid rgba(250,204,21,.22);border-radius:16px;padding:12px 14px}
+#fimTexto b{color:#fde047}
+.acoesFim{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px auto 0;width:min(420px,100%)}
+.acoesFim button.sec{min-height:50px;height:100%}
+#rankingDiario{line-height:1.6;opacity:.92}
+@media(max-width:400px){.acoesFim{grid-template-columns:1fr 1fr;gap:6px}.acoesFim button.sec{font-size:12.5px;padding:9px 5px}}
+@media(orientation:landscape) and (max-height:430px){#menu .caixa h1,#fim .caixa h1{font-size:26px}#fimTexto{line-height:1.45;padding:9px 12px}}

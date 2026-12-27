@@ -180,3 +180,183 @@ function textoDiretor(){
     formatarTempo(r.media)+' nas últimas '+r.historico+' noites'+
     (r.minutoPico!==null&&r.minutoPico!==undefined?', mortes mais no minuto '+r.minutoPico:'')+').';
 }
+
+// v14.6 campanha dia/noite (espinha): a noite tem fases com ceu proprio
+// (crepusculo -> noite fechada -> madrugada -> lua de sangue -> primeira
+// luz), anunciadas uma vez por ciclo; vencer amanhece e avanca o dia da
+// campanha no perfil, com objetivo seguinte claro no menu e na tela final.
+// So matematica de cor e texto: nenhuma entidade nova, custo ~zero.
+const FASES_DIA=[
+  {inicio:0,id:'crepusculo',nome:'Crepúsculo',ceu:[52,38,64],anuncio:'Crepúsculo: acenda a fogueira, a horda vem aí'},
+  {inicio:90,id:'noite',nome:'Noite fechada',ceu:[7,19,32],anuncio:'Noite fechada: segure a clareira'},
+  {inicio:300,id:'madrugada',nome:'Madrugada',ceu:[10,16,44],anuncio:'Madrugada: metade da noite já foi'},
+  {inicio:480,id:'luaSangue',nome:'Lua de Sangue',ceu:[64,18,22],anuncio:null},
+  {inicio:540,id:'amanhecer',nome:'Primeira luz',ceu:[92,64,42],anuncio:'Primeira luz: o amanhecer está perto'}
+];
+function faseDoDia(t){
+  const ciclo=((Number(t)||0)%600+600)%600;
+  let fase=FASES_DIA[0];
+  for(const f of FASES_DIA)if(ciclo>=f.inicio)fase=f;
+  return fase;
+}
+function corCeuCampanha(t,cap){
+  const fase=faseDoDia(t),prox=FASES_DIA[(FASES_DIA.indexOf(fase)+1)%FASES_DIA.length];
+  const ciclo=((Number(t)||0)%600+600)%600;
+  const fim=prox.inicio===0?600:prox.inicio;
+  const mistura=Math.min(1,Math.max(0,(ciclo-fase.inicio)/Math.max(1,fim-fase.inicio)));
+  const cor=fase.ceu.map((v,i)=>Math.round(v+(prox.ceu[i]-v)*mistura*0.55));
+  if(cap===4){cor[0]=Math.min(120,cor[0]+26);cor[1]=Math.max(8,cor[1]-6);}
+  return cor;
+}
+function diaCampanha(){
+  const d=typeof perfil!=='undefined'&&perfil?Number(perfil.diasCampanha):1;
+  return Number.isFinite(d)&&d>=1?Math.floor(d):1;
+}
+function objetivoCampanha(){
+  if(typeof perfil==='undefined'||!perfil)return 'Sobreviva até o amanhecer';
+  if(perfil.melhorTempo<300)return 'Sobreviva 5 min e abra o Capítulo 2';
+  if(perfil.melhorTempo<450)return 'Sobreviva 7:30 e abra o Capítulo 3';
+  if(!perfil.vitorias)return 'Derrote Vharok e veja o amanhecer';
+  if(capitulo<4)return 'Avance ao Capítulo '+(capitulo+1)+' da campanha';
+  return 'Defenda o Pico das Cinzas mais uma noite';
+}
+function anunciarFaseCampanha(){
+  const fase=faseDoDia(tempo);
+  const chave='fase'+Math.floor(Math.max(0,tempo)/600)+fase.id;
+  if(eventosFeitos[chave])return fase;
+  eventosFeitos[chave]=true;
+  if(fase.anuncio)anunciar('Dia '+diaCampanha()+' · '+fase.anuncio,fase.id==='amanhecer'?'#fde68a':'#bae6fd');
+  return fase;
+}
+function campanhaTeste(t){
+  if(t!==undefined){tempo=t;eventosFeitos={};filaAnuncios=[];anunciarFaseCampanha();
+    const n=filaAnuncios.length;anunciarFaseCampanha();
+    return {fase:faseDoDia(tempo).id,anuncios:n,depois:filaAnuncios.length,dia:diaCampanha(),objetivo:objetivoCampanha()};}
+  return {fase:faseDoDia(tempo).id,dia:diaCampanha(),objetivo:objetivoCampanha()};
+}
+
+// v14.7 construcoes e defesa da Arvore-Mae: a clareira inicial (origem do
+// mapa) ganha a Arvore-Mae desenhada e, conforme os abates da noite sobem,
+// construcoes erguem-se sozinhas ao redor dela (sem menu, sem botao novo):
+// Fogueira cura quem defende perto, Torre de Luz atira, Raizes seguram a
+// horda e Cristal da Aurora puxa orbes. So agem com o heroi por perto
+// (defesa e lugar, nao aura global) e derivam dos abates: salvar/retomar
+// reconstroi igual, sem estado novo no save.
+const CONSTRUCOES_ARVORE=[
+  {id:'fogueira',nome:'Fogueira da Clareira',abates:80,x:-150,y:96,cor:'#fb923c',desc:'cura quem defende perto da Árvore'},
+  {id:'torre',nome:'Torre de Luz',abates:250,x:158,y:-72,cor:'#fde047',desc:'atira flechas de luz sozinha'},
+  {id:'raizes',nome:'Raízes Guardiãs',abates:500,x:-132,y:-104,cor:'#4ade80',desc:'seguram a horda ao redor da Árvore'},
+  {id:'cristal',nome:'Cristal da Aurora',abates:850,x:142,y:104,cor:'#7dd3fc',desc:'puxa os orbes de XP para você'}
+];
+let construcoesErguidas={},torreTimer=0,defesaTimer=0,ultimoTempoDefesa=-1;
+function construcoesAtivas(){
+  return CONSTRUCOES_ARVORE.filter(c=>(typeof abates!=='undefined'?abates:0)>=c.abates);
+}
+function atualizarConstrucoes(dt){
+  if(typeof jogador==='undefined'||!jogador)return;
+  if(tempo<ultimoTempoDefesa){construcoesErguidas={};torreTimer=0;} // noite nova
+  ultimoTempoDefesa=tempo;
+  for(const c of construcoesAtivas()){
+    if(!construcoesErguidas[c.id]){construcoesErguidas[c.id]=true;
+      anunciar(c.nome+' erguida junto à Árvore-Mãe: '+c.desc,c.cor);}
+  }
+  const perto=Math.hypot(jogador.x,jogador.y)<920;
+  if(!perto)return; // longe da clareira, defesa dorme (custo zero)
+  const ativas=construcoesErguidas;
+  if(ativas.fogueira&&Math.hypot(jogador.x+150,jogador.y-96)<185&&jogador.vida<jogador.vidaMax)
+    jogador.vida=Math.min(jogador.vidaMax,jogador.vida+1.6*dt);
+  if(ativas.torre){
+    torreTimer-=dt;
+    if(torreTimer<=0){torreTimer=1.8;
+      let alvo=null,menor=540;
+      for(const e of inimigos){const d=Math.hypot(e.x-158,e.y+72);if(d<menor){menor=d;alvo=e;}}
+      if(alvo&&typeof criarProjetil==='function')
+        criarProjetil(158,-96,Math.atan2(alvo.y+96,alvo.x-158),620,
+          (typeof danoAtual==='function'?danoAtual():12)*0.9,'luz',2);
+    }
+  }
+  defesaTimer-=dt;
+  if(defesaTimer>0)return;
+  defesaTimer=0.5;
+  if(ativas.raizes)for(const e of inimigos)
+    if(Math.hypot(e.x,e.y)<255)e.lento=Math.max(e.lento||0,0.55);
+  if(ativas.cristal)for(const s of sementes){
+    if(Math.hypot(s.x-142,s.y-104)>520)continue;
+    const dx=jogador.x-s.x,dy=jogador.y-s.y,m=Math.hypot(dx,dy);
+    if(m>24){s.x+=dx/m*46;s.y+=dy/m*46;}
+  }
+}
+function desenharArvoreMae(camX,camY){
+  const x=-camX,y=-camY;
+  if(x<-340||x>W+340||y<-380||y>H+300)return; // fora da vista nao desenha
+  const pulso=0.5+0.5*Math.sin(tempo*2.2);
+  ctx.fillStyle='rgba(250,204,21,'+(0.05+0.03*pulso)+')';
+  ctx.beginPath();ctx.ellipse(x,y+26,255,86,0,0,7);ctx.fill(); // clareira dourada discreta
+  ctx.strokeStyle='rgba(74,222,128,.35)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.ellipse(x,y+26,255,86,0,0,7);ctx.stroke();
+  // raizes e tronco
+  ctx.strokeStyle='#4a2c17';ctx.lineCap='round';
+  for(const lado of[-1,1]){ctx.lineWidth=9;ctx.beginPath();
+    ctx.moveTo(x+lado*8,y+18);ctx.quadraticCurveTo(x+lado*52,y+30,x+lado*88,y+40);ctx.stroke();}
+  ctx.fillStyle='#5b3a1e';ctx.beginPath();
+  ctx.moveTo(x-17,y+24);ctx.quadraticCurveTo(x-10,y-58,x-5,y-104);
+  ctx.lineTo(x+7,y-104);ctx.quadraticCurveTo(x+12,y-54,x+18,y+24);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(253,224,71,.5)';ctx.lineWidth=2;ctx.beginPath();
+  ctx.moveTo(x-3,y+16);ctx.quadraticCurveTo(x+2,y-40,x,y-92);ctx.stroke(); // veia de luz
+  // copa em tons chapados (sem gradiente por frame)
+  const copas=[[0,-148,74,'#14532d'],[-56,-118,52,'#166534'],[58,-120,54,'#15803d'],
+    [-28,-166,48,'#16a34a'],[34,-168,46,'#22c55e'],[0,-128,44,'#15803d']];
+  for(const c of copas){ctx.fillStyle=c[3];ctx.beginPath();ctx.arc(x+c[0],y+c[1],c[2],0,7);ctx.fill();}
+  ctx.fillStyle='rgba(253,224,71,'+(0.55+0.35*pulso)+')';
+  for(let i=0;i<9;i++){const a=i*2.4+tempo*0.25;
+    ctx.beginPath();ctx.arc(x+Math.cos(a)*(34+i*5),y-140+Math.sin(a*1.3)*34,2.6,0,7);ctx.fill();}
+  const pertoRotulo=jogador&&Math.hypot(jogador.x,jogador.y)<430;
+  if(pertoRotulo){ctx.font='bold 13px system-ui';ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=3;
+    ctx.strokeText('Árvore-Mãe',x,y-232);ctx.fillStyle='#fef3c7';ctx.fillText('Árvore-Mãe',x,y-232);}
+  for(const c of construcoesAtivas()){
+    const cx=c.x-camX,cy=c.y-camY;
+    ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(cx,cy+14,30,9,0,0,7);ctx.fill();
+    if(c.id==='fogueira'){
+      ctx.strokeStyle='#78350f';ctx.lineWidth=6;
+      ctx.beginPath();ctx.moveTo(cx-16,cy+12);ctx.lineTo(cx+16,cy+4);
+      ctx.moveTo(cx+16,cy+12);ctx.lineTo(cx-16,cy+4);ctx.stroke();
+      const chama=16+Math.sin(tempo*9)*3;
+      ctx.fillStyle='#f97316';ctx.beginPath();ctx.moveTo(cx-11,cy+8);
+      ctx.quadraticCurveTo(cx,cy-chama-14,cx+11,cy+8);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#fde047';ctx.beginPath();ctx.moveTo(cx-5,cy+8);
+      ctx.quadraticCurveTo(cx,cy-chama,cx+5,cy+8);ctx.closePath();ctx.fill();
+    }else if(c.id==='torre'){
+      ctx.fillStyle='#57534e';ctx.fillRect(cx-13,cy-34,26,48);
+      ctx.fillStyle='#78716c';ctx.fillRect(cx-17,cy-44,34,12);
+      ctx.fillStyle='#fde047';ctx.beginPath();ctx.arc(cx,cy-52,7+pulso*2,0,7);ctx.fill();
+      ctx.strokeStyle='rgba(253,224,71,.6)';ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(cx,cy-52,13+pulso*4,0,7);ctx.stroke();
+    }else if(c.id==='raizes'){
+      ctx.strokeStyle='#166534';ctx.lineWidth=7;
+      for(const lado of[-1,0,1]){ctx.beginPath();ctx.moveTo(cx+lado*16,cy+14);
+        ctx.quadraticCurveTo(cx+lado*26,cy-12,cx+lado*12,cy-30-Math.abs(lado)*6);ctx.stroke();}
+      ctx.fillStyle='#4ade80';ctx.beginPath();ctx.arc(cx,cy-34,6,0,7);ctx.fill();
+    }else{
+      ctx.fillStyle='#38bdf8';ctx.beginPath();ctx.moveTo(cx,cy-42);
+      ctx.lineTo(cx+14,cy-6);ctx.lineTo(cx,cy+14);ctx.lineTo(cx-14,cy-6);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#e0f2fe';ctx.beginPath();ctx.moveTo(cx,cy-42);
+      ctx.lineTo(cx+6,cy-8);ctx.lineTo(cx,cy+6);ctx.lineTo(cx-6,cy-8);ctx.closePath();ctx.fill();
+    }
+    if(pertoRotulo){ctx.font='bold 11px system-ui';ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=3;
+      ctx.strokeText(c.nome,cx,cy+30);ctx.fillStyle=c.cor;ctx.fillText(c.nome,cx,cy+30);}
+  }
+}
+function construcoesTeste(){
+  const antes=abates;abates=900;construcoesErguidas={};filaAnuncios=[];
+  atualizarConstrucoes(0.1);
+  const erguidas=Object.keys(construcoesErguidas).length,anuncios=filaAnuncios.length;
+  jogador.x=0;jogador.y=0;jogador.vida=Math.max(1,jogador.vidaMax-10);
+  const vidaAntes=jogador.vida;atualizarConstrucoes(1);
+  const curou=jogador.vida>vidaAntes;
+  inimigos.push({x:120,y:0,vida:999,vidaMax:999,raio:16,lento:0});
+  defesaTimer=0;atualizarConstrucoes(0.1);
+  const segurou=inimigos[inimigos.length-1].lento>0;
+  inimigos.pop();abates=antes;
+  return {erguidas:erguidas,anuncios:anuncios,curou:curou,segurou:segurou,
+    total:CONSTRUCOES_ARVORE.length};
+}

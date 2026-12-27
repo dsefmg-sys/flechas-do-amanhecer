@@ -412,20 +412,52 @@ function evoluirEspecialRepetido(){
  return subirNivelEspecial(id);}
 function resumoEspeciaisNivel(){const r={};
  for(const id of Object.keys(ESPECIAIS))r[id]=nivelEspecial(id);return r;}
+// v15.6 especiais liga/desliga (pedido 23:55): toque liga/desliga, ate 4 ligados,
+// a quinta ligacao desliga a primeira (FIFO); ligados disparam sozinhos ao recarregar
+// e a combinacao aumenta o poder (+12% por especial extra, teto +36%).
+let especiaisLigados=[],poderCombinacaoEspecial=1,timerEspecialLigado=0,timerDesbloqueioEspecial=0,ultimoToqueEspecial={};
+function recalcularPoderCombinacao(){poderCombinacaoEspecial=1+0.12*Math.max(0,Math.min(4,especiaisLigados.length)-1);return poderCombinacaoEspecial;}
+function ligarEspecial(id,disparar){
+  if(!especiaisAtivos.includes(id)||especiaisLigados.includes(id))return false;
+  especiaisLigados.push(id);
+  while(especiaisLigados.length>4)especiaisLigados.shift(); // FIFO: quinta desliga a primeira
+  recalcularPoderCombinacao();atualizarBotoesEspeciais();
+  if(disparar&&(recargasEspeciais[id]||0)<=0&&typeof usarEspecialId==='function')usarEspecialId(id);
+  return true;}
+function alternarEspecial(id){
+  if(!especiaisAtivos.includes(id))return false;
+  const i=especiaisLigados.indexOf(id);
+  if(i>=0){especiaisLigados.splice(i,1);recalcularPoderCombinacao();atualizarBotoesEspeciais();return false;}
+  return ligarEspecial(id,true);}
+function reiniciarEspeciaisLigados(){especiaisLigados=[];timerEspecialLigado=20;recalcularPoderCombinacao();} // nao dispara no segundo zero da noite
+function atualizarEspeciaisLigados(dt){
+  timerDesbloqueioEspecial-=dt;
+  if(timerDesbloqueioEspecial<=0){timerDesbloqueioEspecial=1;
+    if(typeof desbloquearEspeciaisDaNoite==='function')desbloquearEspeciaisDaNoite();}
+  timerEspecialLigado-=dt;
+  if(timerEspecialLigado>0||!jogando||pausado)return;
+  for(const id of [...especiaisLigados]){
+    if((recargasEspeciais[id]||0)<=0){usarEspecialId(id);timerEspecialLigado=0.45;break;}}}
+function resumoEspeciaisLigados(){return{ligados:[...especiaisLigados],poder:poderCombinacaoEspecial,maximo:4};}
 function atualizarBotoesEspeciais(){
   const caixa=$('especiais');caixa.innerHTML='';
   const teclas=['Q','E','R'];
   (especiaisAtivos.length?especiaisAtivos:especiaisColetados.slice(0,1)).forEach(id=>{
     const esp=ESPECIAIS[id],slot=especiaisAtivos.indexOf(id),nv=nivelEspecial(id);
     const b=document.createElement('button');
-    b.className='efeitoBtn nivel'+nv;b.dataset.efeito=id;b.style.borderColor=esp.cor;b.style.color=esp.cor;
-    b.title=nomeFormaEspecial(id)+' Nv '+nv+' — '+esp.desc;
+    const ligado=especiaisLigados.includes(id);
+    b.className='efeitoBtn nivel'+nv+(ligado?' ligado':' desligado');b.dataset.efeito=id;b.style.borderColor=esp.cor;b.style.color=esp.cor;
+    b.setAttribute('aria-pressed',ligado?'true':'false');
+    b.title=nomeFormaEspecial(id)+' Nv '+nv+' — '+esp.desc+' (toque: liga/desliga, ate 4 juntos)';
     b.setAttribute('aria-label',nomeFormaEspecial(id)+' nível '+nv);
     b.innerHTML='<span class="preenche" style="background:'+esp.cor+'"></span>'+
       (slot>=0&&slot<3?'<span class="tecla">'+teclas[slot]+'</span>':'')+
       '<span class="iconeEfeito">'+iconeUI(esp.icone,'icoEspecial')+'</span>'+
       '<span class="nivelEspecial">'+'●'.repeat(nv)+'○'.repeat(3-nv)+'</span><span class="recargaNum"></span>';
-    b.onclick=e=>{e.preventDefault();usarEspecialId(id);};
+    const tocar=e=>{if(e&&e.preventDefault)e.preventDefault();if(e&&e.stopPropagation)e.stopPropagation();
+      const agora=Date.now();if(agora-(ultimoToqueEspecial[id]||0)<450)return; // pointerdown+click nao alterna 2x
+      ultimoToqueEspecial[id]=agora;alternarEspecial(id);};
+    b.addEventListener('pointerdown',tocar);b.onclick=tocar; // multi-touch: funciona com outro dedo andando
     caixa.appendChild(b);
   });
   atualizarProgressoEfeitos();
@@ -453,13 +485,24 @@ function afinidadeElite(elite){
   elite.fraqueza=OPOSTOS[elite.afinidade];
   return elite;
 }
-function verificarFaseChefe(e){
-  if(!e.chefe||e.fase2||e.vida>e.vidaMax*0.5)return;
-  e.fase2=true;e.velocidade*=1.25;e.dano*=1.2;
-  e.habilidadeTimer=Math.min(e.habilidadeTimer,1);
-  anunciar('🔥 FASE 2: '+(e.nome||'O chefe')+' enraiveceu!','#f87171');
-  aneis.push({x:e.x,y:e.y,raio:20,max:170,cor:'rgba(248,113,113,',vida:0.7});
-  for(let i=0;i<4&&inimigos.length<140;i++)nascerInimigo();
+const ASSINATURA_FASE={gorg:'bate no peito e chama a horda',bruxa:'se dissolve em nevoa e volta mais rapida',cavaleiro:'ergue a cabeca e acelera a investida',vharok:'abre as asas e cospe cinzas'};
+function ritmoChefe(e){return e.fase3?0.72:e.fase2?0.85:1;} // v14.5 habilidade recarrega mais rapido por fase
+function verificarFaseChefe(e){ // v14.5 tres fases: 50% enraivece, 25% fase final (rajada atravessa as duas)
+  if(!e.chefe)return;
+  if(!e.fase2&&e.vida<=e.vidaMax*0.5){
+    e.fase2=true;e.faseAtual=2;e.velocidade*=1.25;e.dano*=1.2;
+    e.habilidadeTimer=Math.min(e.habilidadeTimer,1);
+    anunciar('FASE 2: '+(e.nome||'O chefe')+' '+(ASSINATURA_FASE[e.tipo]||'enraiveceu')+'!','#f87171');
+    aneis.push({x:e.x,y:e.y,raio:20,max:170,cor:'rgba(248,113,113,',vida:0.7});
+    for(let i=0;i<4&&inimigos.length<140;i++)nascerInimigo();
+  }
+  if(e.fase2&&!e.fase3&&e.vida<=e.vidaMax*0.25){
+    e.fase3=true;e.faseAtual=3;e.velocidade*=1.18;e.dano*=1.15;
+    e.habilidadeTimer=Math.min(e.habilidadeTimer,0.6);
+    anunciar('FASE FINAL: '+(e.nome||'O chefe')+' nao tem mais nada a perder!','#fca5a5');
+    aneis.push({x:e.x,y:e.y,raio:20,max:230,cor:'rgba(252,165,165,',vida:0.9});
+    for(let i=0;i<6&&inimigos.length<140;i++)nascerInimigo();
+  }
 }
 function pontosBuild(){return Object.values(mutacoes).reduce((s,n)=>s+n,0)+Object.values(jogador.armas).reduce((s,n)=>s+n,0);}
 function recompensaBuild(e){

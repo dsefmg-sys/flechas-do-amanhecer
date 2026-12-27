@@ -2,8 +2,22 @@
 function iconeUI(nome,classe){return '<svg class="ico '+(classe||'')+'" aria-hidden="true"><use href="icones-ui.svg#'+nome+'"/></svg>';}
 function rotuloBotao(id,icone,texto){const b=document.getElementById(id);if(b)b.innerHTML=iconeUI(icone)+'<span>'+texto+'</span>';}
 // v12.5 U3: paineis sem emoji — traduz o icone emoji dos dados para o sprite desenhado.
-// Anuncios/canvas mantem emoji ate a auditoria U8; painel DOM nunca mostra emoji.
+// U8 v14.3: anuncios e canvas tambem sem emoji (semEmoji); dados guardam o icone so p/ traduzir.
 const ICONE_PAINEL={'🪙':'coin','🏆':'trophy','💀':'skull','🏹':'bow','🔥':'fire','❄️':'spark','⚡':'esp-raio','🌿':'pine','☠️':'skull','🌪️':'esp-tornado','☀️':'sunrise','🌑':'moon','⚒️':'gear','❤️':'heart','👢':'sprint','🧲':'crystal','🌅':'sunrise','🔒':'lock','📖':'book','❓':'lock','✨':'spark','🏺':'crystal','👑':'trophy','🎯':'star','🌙':'moon','♾️':'infinity','📊':'star','🏅':'star','🎄':'pine','🌲':'pine','🌫️':'spark','🏰':'village','🌋':'fire','⚖️':'scales','⚔️':'bow','🛡️':'shield','🔮':'crystal','💨':'sprint','🍀':'star','💪':'fire','🦅':'star','🫀':'heart','💠':'crystal','👝':'coin','🧿':'crystal','🌧️':'esp-chuva','🌀':'esp-tornado','🪃':'rotate','📌':'star','🔱':'spark','🐝':'star','❄':'spark','☀':'sunrise'};
+// U8: limpa qualquer texto de anuncio/canvas — tira pictogramas, ZWJ e seletores.
+function desenharStatusInimigo(e,camX,camY){ // U8 losangos por estado
+  const st=[];if(e.queimando>0)st.push('#fb923c');if(e.lento>0)st.push('#7dd3fc');
+  if(e.veneno>0)st.push('#a3e635');if(e.marcadoLuz>0)st.push('#fef08a');if(e.medo>0)st.push('#c084fc');
+  st.forEach((cor,i)=>{const x=e.x-camX+(i-(st.length-1)/2)*13,y=e.y-camY-e.raio-18;
+    ctx.fillStyle=cor;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=1.2;ctx.beginPath();
+    ctx.moveTo(x,y-5.5);ctx.lineTo(x+4.5,y);ctx.lineTo(x,y+5.5);ctx.lineTo(x-4.5,y);
+    ctx.closePath();ctx.fill();ctx.stroke();});
+}
+function semEmoji(texto){
+  return String(texto==null?'':texto)
+    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\uFE0F\u200D]/gu,'')
+    .replace(/\s{2,}/g,' ').replace(/^[\s·:—-]+/,'').trim();
+}
 function iconePainel(icone,classe){
   const bruto=String(icone||'');
   if(/^[a-z][a-z-]*$/.test(bruto))return iconeUI(bruto,classe||'icoHud');
@@ -129,7 +143,9 @@ const POIS=[
   {id:'fonte',icone:'💧',nome:'Fonte da Vida'},
   {id:'ruina',icone:'🏛️',nome:'Ruína Dourada'},
   {id:'fenda',icone:'',nome:'Fenda do Abismo'},
-  {id:'bauForte',icone:'',nome:'Baú Guardado'}
+  {id:'bauForte',icone:'',nome:'Baú Guardado'},
+  {id:'santuarioTemp',icone:'',nome:'Santuário Ancestral'},
+  {id:'orbeMoeda',icone:'',nome:'Orbe de Moeda'}
 ];
 function poiDaRegiao(rx,ry){
   if((rx===0&&ry===0)||hashRegiao(rx,ry,2)>0.5)return null;
@@ -194,6 +210,50 @@ function eventoGuardadoTeste(){return eventoGuardado?{tipo:eventoGuardado.tipo,
   vivos:eventoGuardado.guardioes.filter(g=>g.vida>0).length}:null;}
 function matarGuardioesTeste(){if(eventoGuardado)for(const g of eventoGuardado.guardioes)g.vida=0;}
 function abrirFendaTeste(){return abrirEventoGuardado({tipo:{id:'fenda'},x:jogador.x+200,y:jogador.y});}
+
+// v14.1 santuarios temporarios + orbes de moeda (Diablo/PoE): o santuario
+// ancestral da uma bencao forte por 45s (a cor do cristal diz qual e);
+// o orbe de moeda rerrola uma mutacao (tira 1 nivel dela e concede outra
+// evolucao), ou paga ouro se ainda nao ha mutacao. Sem menu, sem emoji.
+const BENCAOS_SANTUARIO=[
+  {id:'furia',nome:'Fúria Ancestral',cor:'#fb7185',desc:'+50% de dano por 45s'},
+  {id:'vento',nome:'Vento Ancestral',cor:'#7dd3fc',desc:'+35% de velocidade por 45s'},
+  {id:'ima',nome:'Ímã Ancestral',cor:'#fca5a5',desc:'orbes e itens vêm de longe por 45s'},
+  {id:'aurora',nome:'Aurora Ancestral',cor:'#fde68a',desc:'escudo cheio, cura e proteção por 45s'}
+];
+function bencaoDoSantuario(poi){
+  const h=Math.abs(Math.sin((poi?poi.x:0)*0.013+(poi?poi.y:0)*0.017+(mundo?mundo.semente:0)*0.001))%1;
+  return BENCAOS_SANTUARIO[Math.floor(h*BENCAOS_SANTUARIO.length)%BENCAOS_SANTUARIO.length];
+}
+function ativarSantuarioTemp(poi){
+  const b=bencaoDoSantuario(poi);
+  if(b.id==='furia')efeitosItem.furia=Math.max(efeitosItem.furia,45);
+  else if(b.id==='vento')efeitosItem.velocidade=Math.max(efeitosItem.velocidade,45);
+  else if(b.id==='ima')efeitosItem.ima=Math.max(efeitosItem.ima,45);
+  else{jogador.invencivel=Math.max(jogador.invencivel,3);
+    jogador.vida=Math.min(jogador.vidaMax,jogador.vida+Math.round(jogador.vidaMax*0.3));
+    if(typeof escudo!=='undefined')escudo=Math.max(escudo,60);}
+  anunciar('Santuário Ancestral: '+b.nome+' — '+b.desc,b.cor);
+  aneis.push({x:poi.x,y:poi.y,raio:16,max:190,cor:'rgba(253,224,71,',vida:0.9});
+  return b.id;
+}
+function usarOrbeMoeda(poi){
+  const possuidas=Object.keys(mutacoes).filter(id=>mutacoes[id]>0);
+  if(!possuidas.length){ouroExtra+=80;
+    anunciar('Orbe de Moeda: sem mutação para trocar, virou +80 ouro','#facc15');return 'ouro';}
+  const id=possuidas[Math.floor(Math.random()*possuidas.length)];
+  const nome=(typeof MUTACOES!=='undefined'&&MUTACOES[id])?MUTACOES[id].nome:id;
+  mutacoes[id]--;if(mutacoes[id]<=0)delete mutacoes[id];
+  const nova=(typeof evoluirAutomaticamente==='function')?evoluirAutomaticamente('orbeMoeda'):'';
+  anunciar('Orbe de Moeda trocou '+nome+' por uma nova evolução','#facc15');
+  aneis.push({x:poi.x,y:poi.y,raio:16,max:190,cor:'rgba(250,204,21,',vida:0.9});
+  return id;
+}
+function santuarioTempTeste(){return ativarSantuarioTemp({x:jogador.x,y:jogador.y});}
+function orbeMoedaTeste(){mutacoes.ricochete=2;const antes=mutacoes.ricochete;
+  const trocada=usarOrbeMoeda({x:jogador.x,y:jogador.y});
+  return {trocada:trocada,ricocheteAntes:antes,ricocheteDepois:mutacoes.ricochete||0,
+    furia:efeitosItem.furia,velocidade:efeitosItem.velocidade,ima:efeitosItem.ima};}
 function atualizarExploracao(entidade){
   atualizarEventoGuardado();
   if(!mundo||!entidade)return;
@@ -205,7 +265,7 @@ function atualizarExploracao(entidade){
       regioesVisitadas.add(chave);
       const bioma=biomaDaRegiao(rx,ry);
       ouroExtra+=12;
-      anunciar('🗺️ Nova região: '+bioma.icone+' '+bioma.nome+' · +12 ouro ('+regioesVisitadas.size+' regiões)',bioma.cor);
+      if(typeof falar==='function')falar('regiao');anunciar('🗺️ Nova região: '+bioma.icone+' '+bioma.nome+' · +12 ouro ('+regioesVisitadas.size+' regiões)',bioma.cor);
     }
   }
   const poi=poiDaRegiao(rx,ry);
@@ -214,9 +274,11 @@ function atualizarExploracao(entidade){
     if(poi.tipo.id==='fenda'||poi.tipo.id==='bauForte'){if(!abrirEventoGuardado(poi)){poisColetados.delete(poi.chave);return;}}
     else if(poi.tipo.id==='santuario'&&typeof evoluirAutomaticamente==='function')evoluirAutomaticamente('fonte');
     else if(poi.tipo.id==='bau'){ouroExtra+=60;if(typeof evoluirAutomaticamente==='function')evoluirAutomaticamente('bau');}
+    else if(poi.tipo.id==='santuarioTemp')ativarSantuarioTemp(poi);
+    else if(poi.tipo.id==='orbeMoeda')usarOrbeMoeda(poi);
     else if(poi.tipo.id==='fonte'){entidade.vida=Math.min(entidade.vidaMax,entidade.vida+Math.round(entidade.vidaMax*0.4));frascoCargas=Math.min(3,frascoCargas+1);atualizarBotaoFrasco();}
     else{ouroExtra+=90;tentarLoot({x:poi.x,y:poi.y,tipo:'elite'});}
-    if(poi.tipo.id!=='fenda'&&poi.tipo.id!=='bauForte')anunciar(poi.tipo.icone+' '+poi.tipo.nome+' descoberto explorando!','#fde68a');
+    if(poi.tipo.id!=='fenda'&&poi.tipo.id!=='bauForte'&&poi.tipo.id!=='santuarioTemp'&&poi.tipo.id!=='orbeMoeda')anunciar(poi.tipo.icone+' '+poi.tipo.nome+' descoberto explorando!','#fde68a');
     aneis.push({x:poi.x,y:poi.y,raio:16,max:170,cor:'rgba(253,224,71,',vida:0.8});
   }
 }
@@ -266,6 +328,22 @@ function desenharPoi(poi,camX,camY){
     ctx.fillStyle='#facc15';ctx.fillRect(x-4,y-34,8,54);
     ctx.beginPath();ctx.arc(x,y-4,7,0,7);ctx.fill();
     ctx.fillStyle='#451a03';ctx.beginPath();ctx.arc(x,y-4,3,0,7);ctx.fill();
+  }else if(poi.tipo.id==='santuarioTemp'){ // obelisco com cristal na cor da bencao
+    const b=bencaoDoSantuario(poi),pulso=0.75+0.25*Math.sin(tempo*3.2);
+    ctx.fillStyle='#57534e';ctx.beginPath();
+    ctx.moveTo(x-13,y+16);ctx.lineTo(x-8,y-30);ctx.lineTo(x+8,y-30);ctx.lineTo(x+13,y+16);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#78716c';ctx.fillRect(x-16,y+12,32,7);
+    ctx.globalAlpha=pulso;ctx.fillStyle=b.cor;ctx.beginPath();
+    ctx.moveTo(x,y-52);ctx.lineTo(x+10,y-30);ctx.lineTo(x,y-18);ctx.lineTo(x-10,y-30);ctx.closePath();ctx.fill();
+    ctx.globalAlpha=1;ctx.strokeStyle=b.cor;ctx.lineWidth=2;ctx.beginPath();
+    ctx.ellipse(x,y+18,36,10,0,0,7);ctx.stroke();
+  }else if(poi.tipo.id==='orbeMoeda'){ // orbe dourado flutuando sobre pedestal
+    const flutua=Math.sin(tempo*2.6)*4;
+    ctx.fillStyle='#57534e';ctx.fillRect(x-14,y+6,28,12);ctx.fillRect(x-5,y-6,10,14);
+    ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(x,y-20+flutua,15,0,7);ctx.fill();
+    ctx.fillStyle='#fef08a';ctx.beginPath();ctx.arc(x-5,y-26+flutua,5,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(250,204,21,.85)';ctx.lineWidth=2.5;ctx.beginPath();
+    ctx.ellipse(x,y-20+flutua,23,8,tempo*1.4,0,7);ctx.stroke();
   }else{ // santuario: circulo de pedras com cristal de luz no centro
     ctx.fillStyle='#78716c';
     for(let i=0;i<7;i++){const a=i/7*Math.PI*2;ctx.beginPath();
@@ -274,8 +352,8 @@ function desenharPoi(poi,camX,camY){
     ctx.fillStyle='rgba(253,224,71,'+(0.85*pulso)+')';
     ctx.beginPath();ctx.moveTo(x,y-34);ctx.lineTo(x+9,y-2);ctx.lineTo(x,y+8);ctx.lineTo(x-9,y-2);ctx.fill();
   }
-  if(perto){ctx.font='bold 12px system-ui';ctx.fillStyle='#fde68a';
-    ctx.fillText(poi.tipo.nome,x,y+38);}
+  if(perto){ctx.font='bold 12px system-ui';ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=3; // P10 nome do lugar legivel em qualquer fundo
+    ctx.strokeText(poi.tipo.nome,x,y+38);ctx.fillStyle='#fde68a';ctx.fillText(poi.tipo.nome,x,y+38);}
 }
 function desenharMapaExploravel(camX,camY){
   if(!mundo)return;
@@ -472,19 +550,24 @@ function atualizarBarraChefeP6(){ // barra com dano fantasma: branco desce atras
   $('chefeVida').style.width=(pct*100)+'%';$('chefeFantasma').style.width=(chefeAtual.fantasma*100)+'%';
   $('chefePct').textContent=''; // v13.6 sem numero na barra do chefe
   $('chefeHud').classList.toggle('fase2',pct<=0.5);
+  $('chefeHud').classList.toggle('fase3',pct<=0.25); // v14.5 fase final na barra
 }
 function desenharAuraChefeP6(e,camX,camY){ // cor do chefe, runas girando, fase 2 mais viva
   const corChefe={gorg:'74,222,128',bruxa:'192,132,252',cavaleiro:'251,146,60',vharok:'239,68,68'}[e.tipo]||'239,68,68';
-  const fase2=e.vida<=e.vidaMax*0.5,pulso=0.5+0.5*Math.sin(tempo*(fase2?9:5));
+  const fase2=e.vida<=e.vidaMax*0.5,fase3=e.vida<=e.vidaMax*0.25,pulso=0.5+0.5*Math.sin(tempo*(fase3?13:fase2?9:5));
   const bx=e.x-camX,by=e.y-camY,raioAura=e.raio+12+pulso*(fase2?7:4);
   ctx.strokeStyle='rgba('+corChefe+','+(0.30+0.30*pulso)+')';ctx.lineWidth=fase2?4.5:3.5;
   ctx.beginPath();ctx.ellipse(bx,by+e.raio*0.55,raioAura,raioAura*0.42,0,0,7);ctx.stroke(); // anel no chao
   ctx.lineWidth=3;ctx.lineCap='round';
-  const giro=tempo*(fase2?1.5:0.8);
+  const giro=tempo*(fase3?2.4:fase2?1.5:0.8); // v14.5 runas giram mais na fase final
   for(let rI=0;rI<8;rI++){const a0=giro+rI*Math.PI/4; // runas: 8 arcos curtos girando
     ctx.beginPath();ctx.ellipse(bx,by+e.raio*0.55,raioAura+5,(raioAura+5)*0.42,0,a0,a0+0.38);ctx.stroke();}
-  ctx.font=(e.raio*0.72)+'px serif';
-  ctx.fillText({gorg:'🧌',bruxa:'🧙‍♀️',cavaleiro:'🎃',vharok:'🐉'}[e.tipo]||'👺',bx,by-e.raio*0.55+Math.sin(tempo*9+e.x*0.05)*2.4);
+  // U8: coroa desenhada sobre o chefe no lugar do rosto em emoji
+  const cyC=by-e.raio*1.18+Math.sin(tempo*9+e.x*0.05)*2.4, cw=e.raio*0.42;
+  ctx.fillStyle='#facc15';ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.moveTo(bx-cw,cyC+cw*0.55);ctx.lineTo(bx-cw,cyC-cw*0.35);ctx.lineTo(bx-cw*0.45,cyC+cw*0.12);
+  ctx.lineTo(bx,cyC-cw*0.6);ctx.lineTo(bx+cw*0.45,cyC+cw*0.12);ctx.lineTo(bx+cw,cyC-cw*0.35);
+  ctx.lineTo(bx+cw,cyC+cw*0.55);ctx.closePath();ctx.fill();ctx.stroke();
 }
 
 function chefeAtualRef(){return chefeAtual;} // P6 acesso p/ teste
@@ -537,3 +620,52 @@ function desenharEspetaculo(){
   return desenhadas;
 }
 function espetaculoTeste(){return mundo&&mundo.espetaculo?{nome:mundo.espetaculo.nome,clima:mundo.espetaculo.clima.id,matiz:mundo.espetaculo.matiz}:null;}
+
+// P8 v13.9 transicoes: anuncios e textos flutuantes entram/saem suaves
+// (fade-in 0.18s, fade-out 0.35s, anuncio grande com pilula de vidro).
+// So desenha o que ja existe: nenhuma entidade nova, custo ~zero.
+function alfaTextoP8(t){
+  const idade=t.idade||0;
+  return Math.max(0,Math.min(1,idade/0.18,t.vida/0.35));
+}
+function desenharTextosP8(camX,camY){
+  ctx.textAlign='center';
+  for(const t of textos){
+    const a=alfaTextoP8(t);if(a<=0)continue;
+    const x=t.x-camX,y=t.y-camY-(t.grande?Math.max(0,6-(t.idade||0)*30):0);
+    ctx.globalAlpha=a;
+    ctx.font=t.grande?'bold 16px system-ui':t.critico?'bold 16px system-ui':'bold 12px system-ui';
+    if(t.grande){ // pilula discreta atras do anuncio, largura do texto
+      const larg=Math.min(W-24,((ctx.measureText(t.texto)||{}).width||120)+28); // guarda: canvas sem measureText nao trava o loop
+      ctx.fillStyle='rgba(3,16,9,.62)';
+      ctx.beginPath();
+      if(ctx.roundRect)ctx.roundRect(x-larg/2,y-21,larg,30,15);else ctx.rect(x-larg/2,y-21,larg,30);
+      ctx.fill();
+      ctx.strokeStyle='rgba(253,224,71,.35)';ctx.lineWidth=1;ctx.stroke();
+    }
+    ctx.fillStyle=t.cor;ctx.strokeStyle='rgba(0,0,0,.65)';ctx.lineWidth=3;
+    const limpo=semEmoji(t.texto);ctx.strokeText(limpo,x,y);ctx.fillText(limpo,x,y);
+  }
+  ctx.globalAlpha=1;
+}
+function alfaTextoTeste(idade,vida){return alfaTextoP8({idade:idade,vida:vida});}
+
+function protegerHeroiTeste(){jogador.vida=jogador.vidaMax=99999;jogador.invencivel=9999;}
+function liberarEspecialTeste(id){recargasEspeciais[id]=0;pausado=false;escolhendo=false;jogando=true;}
+function desligarEspeciaisTeste(){if(typeof especiaisLigados!=='undefined')especiaisLigados.length=0;pausado=false;escolhendo=false;jogando=true;} // cenario v10: ligados redisparam sozinhos (v15.6) e o efeito nunca termina // cenario deterministico: disparo automatico nao consome a recarga antes da assercao // cenario deterministico: heroi nao morre no meio do teste
+function estadoTeste(){return {jogando,pausado,escolhendo,tempo,vida:jogador.vida,efeitos:resumoEspeciaisDuracao()};}
+
+// P10 leitura final: qualidade adaptativa cai rapido sob pressao e
+// recupera devagar (passo a cada ~4s bons) so com folga de verdade;
+// modo economia trava a recuperacao. Sem custo por frame alem de contadores.
+function ajustarQualidadeP10(dtBruto){
+  if(dtBruto>0.026){framesBons=0;framesLentos++;
+    if(framesLentos>24&&qualidade>0.25){qualidade=Math.max(0.25,qualidade-0.25);framesLentos=0;}}
+  else{framesLentos=Math.max(0,framesLentos-2);
+    if(dtBruto>0&&dtBruto<0.02&&qualidade<1&&!(typeof economia!=='undefined'&&economia)){
+      if(++framesBons>240){qualidade=Math.min(1,qualidade+0.25);framesBons=0;}}
+    else framesBons=0;}
+  return qualidade;
+}
+function qualidadeTesteP10(q){if(q!==undefined){qualidade=q;framesLentos=0;framesBons=0;}return qualidade;}
+

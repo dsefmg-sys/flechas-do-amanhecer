@@ -120,7 +120,6 @@ function verificarCombinacoes(){
   verificarFormaLendaria();
 }
 
-// C9: forma lendária da build completa, conforme o estilo de upgrade.
 const FORMAS_LENDARIAS={
   equilibrado:{icone:'🌅',nome:'Lenda do Amanhecer',cor:'#fde047'},
   agressivo:{icone:'⚔️',nome:'Deus da Guerra',cor:'#f87171'},
@@ -182,12 +181,13 @@ function desenharAuraLendaria(px,py){
       const inicio=-tempo*1.8+i*Math.PI/3;
       ctx.beginPath();ctx.arc(px,py,raioL+6,inicio,inicio+0.3);ctx.stroke();
     }
-    ctx.globalAlpha=1;
-    ctx.font='16px serif';ctx.fillText(forma.icone,px,py-38+Math.sin(tempo*4)*3);
+    ctx.globalAlpha=1;const fy=py-38+Math.sin(tempo*4)*3;ctx.fillStyle=forma.cor; // U8 estrela desenhada
+    ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?3.4:8;
+      i?ctx.lineTo(px+Math.cos(a)*r,fy+Math.sin(a)*r):ctx.moveTo(px+Math.cos(a)*r,fy+Math.sin(a)*r);}
+    ctx.closePath();ctx.fill();
   }
 }
 
-// C10: chefes leem a sua build e se adaptam — resistência, fraqueza e fúria.
 const OPOSTOS={fogo:'gelo',gelo:'fogo',raio:'veneno',veneno:'raio',vento:'fogo',luz:'sombra',sombra:'luz'};
 function adaptarChefe(chefe){
   const elementos=['fogo','gelo','raio','veneno','vento','luz','sombra']
@@ -214,7 +214,6 @@ function adaptarChefe(chefe){
   }
 }
 
-// C11: coleção persistente — descobrir combinações novas rende ouro e progresso.
 function registrarNaColecao(combinacao){
   if(!perfil.colecaoCombinacoes)perfil.colecaoCombinacoes=[];
   if(perfil.colecaoCombinacoes.includes(combinacao.id))return;
@@ -242,20 +241,8 @@ function mostrarColecao(){
   }).join('');
 }
 
-// C12: leitura visual — ícones de estado sobre o inimigo, sem custo pesado.
-function desenharStatusInimigo(e,camX,camY){
-  const estados=[];
-  if(e.queimando>0)estados.push('🔥');
-  if(e.lento>0)estados.push('❄️');
-  if(e.veneno>0)estados.push('☠️');
-  if(e.marcadoLuz>0)estados.push('☀️');
-  if(e.medo>0)estados.push('🌑');
-  if(!estados.length)return;
-  ctx.font='13px serif';
-  ctx.fillText(estados.join(''),e.x-camX,e.y-camY-e.raio-20);
-}
+// desenharStatusInimigo mora em mundo.js (catraca de tamanho)
 
-// E2: luz e sombra como armas proprias (sem poluir: marca/medo sao icones pequenos).
 function aplicarElementoE2(f,e,danoFinal){
   if(f.tipo==='luz'){
     if(e.marcadoLuz>0){
@@ -297,7 +284,6 @@ function desenharProjetilE2(f){
   }
 }
 
-// Especiais vivos (v10.0/E5): parecem o que são, escalam com o nível,
 let efeitosDuracao=[];
 const DURACAO_ESPECIAL={chuva:2.6,tornado:4.5,nevasca:4,enxame:7,aurora:5};
 function iniciarEspecialDuracao(id,nivel){
@@ -453,8 +439,6 @@ function desenharEspeciaisDuracao(camX,camY){
   }
 }
 
-
-// E3 suportes (v10.4): gemas de suporte estilo PoE — duração, execução,
 let ecosPendentes=[],rouboJanela=0,rouboCurado=0;
 function multiplicadorDuracao(){return 1+0.35*(typeof nivelMutacao==='function'?nivelMutacao('duracao'):0);}
 function aplicarSuportes(f,e,danoFinal){
@@ -524,14 +508,14 @@ function desenharItens(camX,camY){
     ctx.fillStyle='rgba(6,40,24,.9)';
     ctx.beginPath();ctx.arc(ix,iy,15,0,7);ctx.fill();
     ctx.strokeStyle=info.cor;ctx.lineWidth=item.doMundo?4:3;ctx.stroke();
-    ctx.font='17px serif';ctx.fillText(info.icone,ix,iy+1);
+    ctx.fillStyle=info.cor;ctx.font='bold 14px system-ui';ctx.fillText(info.nome[0],ix,iy+1);
     ctx.font='bold 10px system-ui';const rotulo=info.nome+' · '+info.desc;const larg=ctx.measureText(rotulo).width+10;
     ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(ix-larg/2,iy+22,larg,15);
+    ctx.strokeStyle='rgba(0,0,0,.65)';ctx.lineWidth=2.5;ctx.strokeText(rotulo,ix,iy+30); // P10 rotulo legivel
     ctx.fillStyle=info.cor;ctx.fillText(rotulo,ix,iy+30); // v13.5 item identificado no chao
   }
 }
 
-// E4 (v11.0): aura, marca, praga, bencao, muralha, minas e totem.
 let estruturasE4=[],auraTimerE4=0,bencaoTimerE4=6,minaTimerE4=2,muralhaTimerE4=5,totemTimerE4=8;
 function reiniciarE4(){estruturasE4=[];auraTimerE4=0;bencaoTimerE4=6;minaTimerE4=2;muralhaTimerE4=5;totemTimerE4=8;}
 function corAuraE4(){const cores={fogo:'#fb923c',gelo:'#7dd3fc',raio:'#facc15',veneno:'#4ade80',vento:'#a7f3d0',luz:'#fde68a',sombra:'#c084fc',certeira:'#fde68a'};
@@ -632,7 +616,7 @@ function desenharE4(camX,camY){
     if(x<-70||x>W+70||y<-90||y>H+70)continue;
     if(s.tipo==='mina'){ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(x,y+6,15,5,0,0,7);ctx.fill();
       ctx.strokeStyle='#fbbf24';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,11+Math.sin(tempo*6+s.fase)*1.6,0,7);ctx.stroke();
-      ctx.fillStyle='#fde68a';ctx.font='13px serif';ctx.fillText('✦',x,y+1);}
+      ctx.fillStyle='#fde68a';ctx.beginPath();ctx.moveTo(x,y-6);ctx.lineTo(x+2,y-2);ctx.lineTo(x+6,y);ctx.lineTo(x+2,y+2);ctx.lineTo(x,y+6);ctx.lineTo(x-2,y+2);ctx.lineTo(x-6,y);ctx.lineTo(x-2,y-2);ctx.closePath();ctx.fill();}
     if(s.tipo==='muralha'){ctx.save();ctx.translate(x,y);ctx.rotate((s.angulo||0)+Math.PI/2);
       ctx.globalAlpha=Math.min(1,s.vida);ctx.fillStyle='#334155';ctx.strokeStyle='#7dd3fc';ctx.lineWidth=2;
       ctx.beginPath();ctx.rect(-19,-13,38,26);ctx.fill();ctx.stroke();
@@ -642,10 +626,11 @@ function desenharE4(camX,camY){
       ctx.fillStyle='#78350f';ctx.strokeStyle='#fbbf24';ctx.lineWidth=2;
       ctx.beginPath();ctx.rect(x-11,y-42,22,50);ctx.fill();ctx.stroke();
       ctx.fillStyle='#fde68a';ctx.beginPath();ctx.arc(x,y-34,7+Math.sin(tempo*5+s.fase)*1.2,0,7);ctx.fill();
-      ctx.font='15px serif';ctx.fillText('🦉',x,y-14);}}
+      ctx.fillStyle='#fde68a';ctx.beginPath();ctx.arc(x-4,y-16,2.6,0,7);ctx.arc(x+4,y-16,2.6,0,7);ctx.fill();}}
   for(const e of inimigos){if(e.x-camX<-60||e.x-camX>W+60||e.y-camY<-60||e.y-camY>H+60)continue;
     if(e.marcaE4>0){ctx.fillStyle='#f0abfc';ctx.font='11px serif';
       ctx.fillText('◆'.repeat(e.marcaE4),e.x-camX,e.y-camY-e.raio-20);}
-    if(e.pragaE4>0){ctx.fillStyle='#a3e635';ctx.font='12px serif';
-      ctx.fillText('☣',e.x-camX+e.raio+8,e.y-camY-e.raio-6);}}
+    if(e.pragaE4>0){const px2=e.x-camX+e.raio+8,py2=e.y-camY-e.raio-6;ctx.fillStyle='#a3e635';
+      ctx.beginPath();ctx.moveTo(px2,py2-6);ctx.lineTo(px2+5,py2);ctx.lineTo(px2,py2+6);
+      ctx.lineTo(px2-5,py2);ctx.closePath();ctx.fill();}}
 }
