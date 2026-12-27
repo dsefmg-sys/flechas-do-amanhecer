@@ -89,7 +89,7 @@ h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:te
 .barraJogar{border-color:var(--cat,rgba(250,204,21,.45))}.barraJogar #iconeJogo .icoParty{color:var(--cat,#facc15)}
 </style></head><body>
 <header class="topo"><h1><svg class="icoParty icoTituloParty" aria-hidden="true"><use href="icones-ui.svg#party"/></svg>Party Games</h1><a class="hubLink" href="jogos.html"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#gamepad"/></svg>Hub</a></header>
-<p class="slogan">1 SALA · MUITA RISADA · <span id="versaoParty">v17.4 · Invisível de verdade e campo limpo</span></p>
+<p class="slogan">1 SALA · MUITA RISADA · <span id="versaoParty">v17.5 · Joystick invisível e tempo de cada jogo</span></p>
 <nav id="navJogo" class="oculto"><button class="sec oculto" id="girarParty" type="button" aria-label="Girar a tela"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#rotate"/></svg>Girar</button><button class="sec" id="navSala"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#back"/></svg>Sala</button><a href="jogos.html" style="text-decoration:none"><button class="sec" type="button"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#gamepad"/></svg>Hub</button></a></nav>
 
 <div id="inicio" class="cartao">
@@ -124,7 +124,8 @@ h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:te
   <summary><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#book"/></svg>Como jogar</summary>
   <p id="descJogo"></p>
   <p id="manual" class="manual"></p>
-  <p><button class="sec" id="modoRelogio"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#clock"/></svg>Contra o relógio</button> <button class="sec" id="modoCalmo"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#moon"/></svg>Sem pressa</button></p>
+  <p class="aviso">Ritmo da sala (vale pra todos os jogos):</p>
+  <p><button class="sec" id="ritmoRapido"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#raio"/></svg>Rápido</button> <button class="sec" id="ritmoNormal"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#clock"/></svg>Normal</button> <button class="sec" id="ritmoLongo"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#infinity"/></svg>Longo</button> <button class="sec" id="ritmoSemPressa"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#moon"/></svg>Sem pressa</button></p>
   <p id="modoAtual" class="aviso"></p>
  </details>
  <div class="barraJogar">
@@ -198,7 +199,7 @@ h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:te
  <button class="principal" id="revancheParty"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#rotate"/></svg>Revanche: jogar de novo</button>
  <button class="sec" id="trocarJogoParty"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#troca"/></svg>Trocar de jogo</button>
 </div>
-<script src="party-online.js?v=174"></script>
+<script src="party-online.js?v=175"></script>
 <script>
 const CARTAS=[
 ['MONTANHA-RUSSA',['parque','looping','medo','carrinho']],
@@ -525,7 +526,7 @@ function comecarRodada(){
   $('visaoDicas').classList.toggle('oculto',!souDicas);
   $('visaoTime').classList.toggle('oculto',souDicas);
   cartaAtual();mostrar('jogo');
-  fimEm=Date.now()+(contraRelogio?60000:600000);
+  fimEm=Date.now()+((tempoEfetivo('naopode')||600)*1000); /* v17.5 60s x ritmo da sala */
   clearInterval(timer);
   timer=setInterval(()=>{
     const resta=Math.max(0,Math.ceil((fimEm-Date.now())/1000));
@@ -543,10 +544,39 @@ function comecarRodada(){
       mostrar('fim');}
   },200);
 }
-let jogoEscolhido='naopode',contraRelogio=true;
-function atualizarModo(){$('modoAtual').innerHTML=contraRelogio?icoParty('clock')+'Modo: contra o relógio':icoParty('moon')+'Modo: sem pressa (treino/conversa)';}
-$('modoRelogio').onclick=()=>{contraRelogio=true;atualizarModo();};
-$('modoCalmo').onclick=()=>{contraRelogio=false;atualizarModo();};
+let jogoEscolhido='naopode';
+/* v17.5 tempo natural de cada jogo (pedido do Darlan: nada de 30s pra todos) x ritmo global da sala.
+   tipo: vez/carta = relogio renova a cada carta; rodada/conversa/sobrevivencia/stop = relogio da rodada; nenhum = sem relogio. */
+const TEMPOS_PARTY={
+ naopode:['rodada',60],fluxo:['vez',5],ito:['nenhum',0],quem:['rodada',90],mimica:['rodada',60],
+ provavel:['nenhum',0],artista:['conversa',180],insider:['conversa',240],impostor:['conversa',150],
+ rimas:['vez',5],umapalavra:['vez',5],descreva:['carta',45],soletrando:['carta',20],categoria:['vez',5],
+ verdades:['nenhum',0],eununca:['nenhum',0],verdade:['nenhum',0],mestremandou:['rodada',60],
+ estatua:['nenhum',0],telefone:['nenhum',0],som:['nenhum',0],musica:['nenhum',0],desenha:['carta',60],
+ pose:['carta',30],olhares:['nenhum',0],quemdise:['carta',20],mimidupla:['carta',60],relampago:['vez',5],
+ adedanha:['stop',105],contagem:['nenhum',0],forca:['conversa',180],quiz:['carta',10],bandeira:['carta',45],
+ emoji:['carta',45],palavraoculta:['conversa',240],simnao:['sobrevivencia',60],memoria:['vez',10],
+ ritmo:['nenhum',0],espelho:['rodada',50],sombra:['rodada',60],trava:['carta',20],sinomimo:['carta',5],
+ antonimo:['carta',5],numero:['nenhum',0],animal:['carta',45],profissao:['carta',60],lugar:['carta',60],objeto:['carta',45]};
+const RITMOS_SALA={rapido:.7,normal:1,longo:1.5,sempressa:0};
+let ritmoSala='normal';try{const r=localStorage.getItem('partyRitmo');if(r&&r in RITMOS_SALA)ritmoSala=r;}catch(e){}
+let contraRelogio=ritmoSala!=='sempressa';
+function tempoEfetivo(id){const t=TEMPOS_PARTY[id];if(!t||!t[1])return 0;
+  if(ritmoSala==='sempressa')return (t[0]==='vez'||t[0]==='carta')?Math.round(t[1]*1.5):0; /* sem pressa nao mata a pressao que define o jogo */
+  return Math.max(3,Math.round(t[1]*RITMOS_SALA[ritmoSala]));}
+function rotuloTempo(id){const t=TEMPOS_PARTY[id];if(!t)return '';const s=tempoEfetivo(id);
+  if(!s)return 'sem relógio';const fmt=s>=60?Math.floor(s/60)+'min'+(s%60?' '+(s%60)+'s':''):s+'s';
+  return fmt+({vez:' por vez',carta:' por carta',rodada:' por rodada',conversa:' de conversa',sobrevivencia:' de sobrevivência',stop:' até o STOP'}[t[0]]||'');}
+function atualizarModo(){contraRelogio=ritmoSala!=='sempressa';
+  const nome={rapido:'Rápido',normal:'Normal',longo:'Longo',sempressa:'Sem pressa'}[ritmoSala];
+  $('modoAtual').innerHTML=icoParty('clock')+'Ritmo da sala: <b>'+nome+'</b> · tempo deste jogo: <b>'+rotuloTempo(jogoEscolhido)+'</b>';
+  for(const[rid,r]of[['ritmoRapido','rapido'],['ritmoNormal','normal'],['ritmoLongo','longo'],['ritmoSemPressa','sempressa']])
+    $(rid).style.outline=ritmoSala===r?'3px solid #facc15':'';}
+function definirRitmo(r){ritmoSala=r;try{localStorage.setItem('partyRitmo',r);}catch(e){}atualizarModo();bip(770);}
+$('ritmoRapido').onclick=()=>definirRitmo('rapido');
+$('ritmoNormal').onclick=()=>definirRitmo('normal');
+$('ritmoLongo').onclick=()=>definirRitmo('longo');
+$('ritmoSemPressa').onclick=()=>definirRitmo('sempressa');
 atualizarModo();
 const TEMAS=['Era uma vez um dragão que tinha medo de...','No meio da festa, de repente...','O cachorro pegou a chave e...','Quando abri a geladeira, encontrei...','O astronauta pousou e viu...','Minha avó ganhou na loteria e...','O pirata abriu o baú e dentro tinha...','À meia-noite, o relógio começou a...','O robô aprendeu a dançar e...','Na ilha deserta, só tinha...','O mágico errou o truque e...','Quando a chuva parou, apareceu...'];
 let vidas=3,timerFluxo=null;
@@ -557,7 +587,7 @@ function comecarFluxo(){
   mostrar('fluxo');reiniciarTimerFluxo();
 }
 function reiniciarTimerFluxo(){
-  clearInterval(timerFluxo);if(!contraRelogio){$('tempoFluxo').textContent='—';return;}let resta=5;$('tempoFluxo').textContent=resta;
+  clearInterval(timerFluxo);let resta=tempoEfetivo('fluxo')||8; /* v17.5 5s por vez x ritmo */$('tempoFluxo').textContent=resta;
   timerFluxo=setInterval(()=>{resta--;$('tempoFluxo').textContent=Math.max(0,resta);
     if(resta<=2)bip(990);
     if(resta<=0)travarFluxo();},1000);
@@ -679,6 +709,7 @@ function selecionarJogo(id){
  jogoEscolhido=id;const g=CATALOGO[id];
  $('iconeJogo').innerHTML=icoParty(g.icone); /* U5 */ const catSel=categoriaDoJogo(id),barra=document.querySelector('.barraJogar');if(barra){barra.style.setProperty('--cat',catSel.cor);barra.style.setProperty('--cat2',catSel.cor2);} /* v15.2 */$('nomeJogo').textContent=g.nome;$('descJogo').textContent=g.desc;
  $('manual').innerHTML=manualDoJogo(id,g); /* v15.1 manual completo p/ os 48 */
+ atualizarModo(); /* v17.5 tempo do jogo escolhido x ritmo da sala */
  $('favoritarAtual').classList.toggle('favAtivo',favoritos.includes(id));$('favoritarAtual').setAttribute('aria-pressed',String(favoritos.includes(id)));
  document.querySelectorAll('.jogoCard').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===id)));
  if(sala)salvarEstadoSala(); /* sem sala, salvar apagaria a sala lembrada (reconectar) */
@@ -963,6 +994,17 @@ function montarSegredo(item){
 let genIndice=0,genConta=0,genOrdem=[],genPos=0,genVolta=0,genTimer=null;
 let dedosRestam=5;
 function mostrarDedos(){$('dedos').innerHTML=jogoEscolhido==='eununca'?icoParty('mao').repeat(Math.max(0,dedosRestam))+(dedosRestam<=0?icoParty('skull')+'Você saiu!':''):'';}
+function iniciarRelogioGenerico(){ /* v17.5 relogio natural do jogo x ritmo da sala */
+  clearInterval(genTimer);
+  const total=tempoEfetivo(jogoEscolhido),tipo=(TEMPOS_PARTY[jogoEscolhido]||[])[0];
+  if(!total){$('genTempo').textContent='—';return;}
+  let restaGen=total;$('genTempo').textContent=restaGen;
+  genTimer=setInterval(()=>{restaGen--;$('genTempo').textContent=Math.max(0,restaGen);
+    if(restaGen<=5&&restaGen>0)bip(990);
+    if(restaGen<=0){clearInterval(genTimer);bip(220);
+      if(tipo==='carta'||tipo==='vez')proximoGenerico(false); /* zerou a carta/vez, nao a partida */
+      else encerrarPartidaParty();}},1000);
+}
 function comecarGenerico(){
   dedosRestam=5;
   const g=GENERICOS[jogoEscolhido];
@@ -970,16 +1012,10 @@ function comecarGenerico(){
   genIndice=genOrdem?genOrdem[0]:Math.floor(Math.random()*g.itens.length);genConta=0;
   $('genIcone').innerHTML=icoParty(g.icone); /* U5 */
   $('genPalavra').textContent=g.itens[genIndice];
-  $('genTexto').textContent=g.desc;
+  $('genTexto').textContent=g.desc+' Tempo: '+rotuloTempo(jogoEscolhido)+'.'; /* v17.5 */
   $('genAcao').innerHTML=icoParty('check')+escapar(g.acao); /* U6 */
   $('genContador').textContent=g.conta+': 0 · carta 1 da sala';mostrarDedos();montarModulo();
-  clearInterval(genTimer);
-  if(contraRelogio){
-    let restaGen=30;$('genTempo').textContent=restaGen;
-    genTimer=setInterval(()=>{restaGen--;$('genTempo').textContent=Math.max(0,restaGen);
-      if(restaGen<=5)bip(990);
-      if(restaGen<=0){clearInterval(genTimer);bip(220);encerrarPartidaParty();}},1000);
-  }else $('genTempo').textContent='—';
+  iniciarRelogioGenerico();
   mostrar('generico');
 }
 function proximoGenerico(contar){
@@ -990,6 +1026,8 @@ function proximoGenerico(contar){
   else genIndice=(genIndice+1+Math.floor(Math.random()*3))%g.itens.length;
   $('genPalavra').textContent=g.itens[genIndice];
   $('genContador').textContent=g.conta+': '+genConta+' · carta '+(genPos+1)+' da sala';montarModulo();
+  const tipoGen=(TEMPOS_PARTY[jogoEscolhido]||[])[0];
+  if(tipoGen==='carta'||tipoGen==='vez')iniciarRelogioGenerico(); /* v17.5 renova por carta/vez */
 }
 $('genAcao').onclick=()=>proximoGenerico(true);
 $('genPular').onclick=()=>proximoGenerico(false);

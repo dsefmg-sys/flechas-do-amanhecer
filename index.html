@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <title>Flechas do Amanhecer</title>
-<link rel="stylesheet" href="estilo.css?v=174">
-<link rel="stylesheet" href="ui.css?v=174">
+<link rel="stylesheet" href="estilo.css?v=175">
+<link rel="stylesheet" href="ui.css?v=175">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -62,7 +62,7 @@
       <p id="recordeMenu"></p>
       <p id="statsMenu" style="font-size:13px"></p>
     </div>
-    <p id="versaoMenu">v17.4 · Invisível de verdade e campo limpo</p>
+    <p id="versaoMenu">v17.5 · Joystick invisível e tempo de cada jogo</p>
   </div>
 </div>
 
@@ -103,14 +103,14 @@
   </div>
 </div>
 
-<script src="sons.js?v=174"></script>
-<script src="mundo.js?v=174"></script>
-<script src="atributos.js?v=174"></script>
-<script src="combinacoes.js?v=174"></script>
-<script src="campo.js?v=174"></script>
-<script src="entrada.js?v=174"></script>
-<script src="builds.js?v=174"></script>
-<script src="falas.js?v=174"></script>
+<script src="sons.js?v=175"></script>
+<script src="mundo.js?v=175"></script>
+<script src="atributos.js?v=175"></script>
+<script src="combinacoes.js?v=175"></script>
+<script src="campo.js?v=175"></script>
+<script src="entrada.js?v=175"></script>
+<script src="builds.js?v=175"></script>
+<script src="falas.js?v=175"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -2382,13 +2382,7 @@ function desenhar(){
     ctx.restore();
   }
   if(clarao>0){clarao=Math.max(0,clarao-0.016);if(conforto===2)clarao=0;ctx.fillStyle='rgba(253,224,71,'+(clarao*0.5)+')';ctx.fillRect(0,0,canvas.width,canvas.height);}
-  if(joystick){
-    ctx.globalAlpha=0.5;ctx.fillStyle='#052e16';ctx.beginPath();ctx.arc(joystick.x0,joystick.y0,52,0,7);ctx.fill();
-    ctx.strokeStyle='#4ade80';ctx.lineWidth=2;ctx.stroke();
-    const jdx=joystick.x-joystick.x0,jdy=joystick.y-joystick.y0,jm=Math.min(40,Math.hypot(jdx,jdy)),ja=Math.atan2(jdy,jdx);
-    ctx.globalAlpha=0.85;ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(joystick.x0+Math.cos(ja)*jm,joystick.y0+Math.sin(ja)*jm,24,0,7);ctx.fill();
-    ctx.globalAlpha=1;
-  }
+  /* v17.5 joystick invisivel: arrastar move, nada desenhado na tela (pedido do Darlan) */
   if(pausado){
     ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#fff';ctx.font='bold 36px system-ui';ctx.fillText('Pausado',W/2,H/2-52);
