@@ -66,7 +66,7 @@ const ARMAS_MAO=[ // v10.9: armas cada vez mais fortes, desbloqueadas por nivel
   {id:'besta',icone:'🎯',nome:'Besta',desc:'lenta, forte e perfurante',cadencia:1.9,dano:2.1,vel:1.25,perfura:2,tamanho:1.15,cor:'#fdba74',nivelMin:3},
   {id:'cajado',icone:'🔱',nome:'Cajado',desc:'orbe que explode em área',cadencia:1.45,dano:1.5,vel:0.82,splash:82,tamanho:1.5,cor:'#c084fc',nivelMin:7},
   {id:'varinha',icone:'🪄',nome:'Varinha',desc:'rápida e teleguiada, dano leve',cadencia:0.55,dano:0.55,vel:1.1,teleguiado:1,tamanho:0.8,cor:'#f0abfc',nivelMin:5},
-  {id:'canhao',icone:'💣',nome:'Canhão Arcano',desc:'rajada elemental com recuo',cadencia:2.6,dano:2.8,vel:0.95,rajada:2,splash:56,recuo:24,tamanho:1.7,cor:'#fb923c',nivelMin:10},
+  {id:'canhao',icone:'💣',nome:'Canhão Arcano',desc:'rajada elemental pesada, sem empurrar o herói',cadencia:2.6,dano:2.8,vel:0.95,rajada:2,splash:56,tamanho:1.7,cor:'#fb923c',nivelMin:10},
   {id:'metralhadora',icone:'🔫',nome:'Metralhadora',desc:'rajada frenética de traçantes',cadencia:0.24,dano:0.42,vel:1.4,dispersao:0.055,tamanho:0.7,cor:'#fbbf24',nivelMin:13}
 ];
 function nivelHeroiAtual(){try{return (jogador&&jogador.nivel)||1;}catch(e){return 1;}} // jogador nasce no index, depois deste modulo
