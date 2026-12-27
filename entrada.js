@@ -1,4 +1,4 @@
-// entrada.js v13.1 — entrada em carrossel lateral em loop, arte em tela
+// entrada.js v13.2 — entrada em carrossel lateral em loop, arte em tela
 // cheia (Flechas <-> Party Games, setas + arrastar + pontinhos) e login
 // discreto embaixo: so escrever o proprio nome (salvo no aparelho,
 // partyNome, o mesmo do Party Games) ou jogar como convidado.
@@ -189,6 +189,16 @@ function abrirEntrada() {
   if (entradaEl) entradaEl.style.display = '';
   atualizarEntrada();
 }
+// v13.2: entrada VERTICAL de verdade. No app instalado (tela cheia) pede
+// retrato ao sistema; no navegador comum a trava nao existe e falha calada.
+function tentarEntradaVertical() {
+  try {
+    if (typeof screen !== 'undefined' && screen.orientation && screen.orientation.lock) {
+      var p = screen.orientation.lock('portrait');
+      if (p && p.catch) p.catch(function () {});
+    }
+  } catch (e) {}
+}
 function elementoEntrada(tag, classe, texto) {
   var el = document.createElement(tag);
   el.className = classe;
@@ -285,10 +295,14 @@ function montarEntrada() {
     login.appendChild(googleBtn);
     login.appendChild(elementoEntrada('div', 'entradaOu', 'ou entre com seu nome'));
   }
+  var rotulo = elementoEntrada('label', 'entradaRotulo', 'Seu nome');
+  rotulo.setAttribute('for', 'entradaNome');
+  login.appendChild(rotulo);
   var linha = elementoEntrada('div', 'entradaLinha');
   entradaInput = elementoEntrada('input', 'entradaNome');
   entradaInput.id = 'entradaNome';
-  entradaInput.setAttribute('placeholder', 'Seu nome');
+  entradaInput.setAttribute('placeholder', 'Digite seu nome aqui');
+  entradaInput.setAttribute('aria-label', 'Seu nome');
   entradaInput.setAttribute('maxlength', '18');
   entradaInput.setAttribute('type', 'text');
   entradaInput.setAttribute('autocomplete', 'name');
@@ -314,6 +328,7 @@ function montarEntrada() {
   entradaEl.appendChild(login);
 
   document.body.appendChild(entradaEl);
+  tentarEntradaVertical();
   mostrarSlideEntrada(1, false);
   atualizarEntrada();
 }

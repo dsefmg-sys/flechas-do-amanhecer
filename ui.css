@@ -117,3 +117,25 @@ button.sec:hover{border-color:rgba(250,204,21,.75);background:linear-gradient(16
  .entradaAcao{margin-bottom:calc(132px + env(safe-area-inset-bottom,0px))}
  .entradaPontos{bottom:calc(118px + env(safe-area-inset-bottom,0px))}
 }
+
+/* v13.2 relato do Darlan: "nem lugar pra escrever o nome tinha direito".
+   A caixa era vidro quase transparente e nao parecia caixa. Agora: rotulo
+   "Seu nome", campo branco grande de texto escuro, borda dourada grossa,
+   largura total e Entrar embaixo, tambem largura total (vertical). */
+.entradaRotulo{display:block;text-align:left;font-size:14px;font-weight:900;letter-spacing:.4px;color:var(--ouro-claro);margin:2px 2px 6px}
+.entradaLinha{flex-direction:column;gap:9px}
+.entradaNome{width:100%;min-height:58px;padding:14px 16px;border-radius:16px;border:2px solid var(--ouro);background:#fffdf4;color:#1c1917;font-size:19px;font-weight:700;caret-color:#b45309;box-shadow:inset 0 2px 6px rgba(0,0,0,.18),0 0 0 4px rgba(250,204,21,.18)}
+.entradaNome::placeholder{color:#78716c;font-weight:600}
+.entradaNome:focus{outline:none;border-color:#fff;box-shadow:inset 0 2px 6px rgba(0,0,0,.18),0 0 0 5px rgba(250,204,21,.55)}
+.entradaEntrar{width:100%!important;min-height:54px;font-size:18px;border-radius:16px}
+@media(orientation:portrait){
+ .entradaNome{min-height:60px;font-size:20px}
+ .entradaAcao{margin-bottom:calc(252px + env(safe-area-inset-bottom,0px))}
+ .entradaPontos{bottom:calc(236px + env(safe-area-inset-bottom,0px))}
+}
+@media(orientation:landscape){
+ .entradaNome{min-height:50px}
+ .entradaEntrar{min-height:48px}
+ .entradaAcao{margin-bottom:calc(208px + env(safe-area-inset-bottom,0px))}
+ .entradaPontos{bottom:calc(194px + env(safe-area-inset-bottom,0px))}
+}
