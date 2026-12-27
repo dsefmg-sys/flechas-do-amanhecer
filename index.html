@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Flechas do Amanhecer</title>
-<link rel="stylesheet" href="estilo.css?v=115">
-<link rel="stylesheet" href="ui.css?v=115">
+<link rel="stylesheet" href="estilo.css?v=116">
+<link rel="stylesheet" href="ui.css?v=116">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -62,7 +62,7 @@
       <p id="recordeMenu"></p>
       <p id="statsMenu" style="font-size:13px"></p>
     </div>
-    <p id="versaoMenu">v11.5 · sem recuo, especiais desenhados</p>
+    <p id="versaoMenu">v11.6 · fundo limpo, horda esperta</p>
   </div>
 </div>
 
@@ -103,9 +103,9 @@
   </div>
 </div>
 
-<script src="mundo.js?v=115"></script>
-<script src="atributos.js?v=115"></script>
-<script src="combinacoes.js?v=115"></script>
+<script src="mundo.js?v=116"></script>
+<script src="atributos.js?v=116"></script>
+<script src="combinacoes.js?v=116"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -1931,6 +1931,7 @@ function atualizar(dt){
     const dx=alvoJog.x-e.x,dy=alvoJog.y-e.y,m=Math.hypot(dx,dy)||1;
     let vx=dx/m*e.velocidade,vy=dy/m*e.velocidade;
     if(e.tipo==='morcego'){const zigue=Math.sin(tempo*7+e.fase)*55;vx+=-dy/m*zigue;vy+=dx/m*zigue;}
+    if(typeof inteligenciaHorda==='function'&&!e.chefe){const fl=inteligenciaHorda(e,dx,dy,m,tempo);vx+=fl[0]*e.velocidade;vy+=fl[1]*e.velocidade;}
     if(e.chefe)habilidadeChefe(e,dt);
     if(e.lento>0){e.lento-=dt;vx*=e.chefe?0.75:0.35;vy*=e.chefe?0.75:0.35;}
     if(e.marcadoLuz>0)e.marcadoLuz-=dt;
@@ -2206,15 +2207,13 @@ function desenharCenario(camX,camY){
   else{const ceu=mundo?mundo.bioma.ceu:['rgba(20,83,45,.5)','rgba(2,20,10,.45)'];gradChao.addColorStop(0,ceu[0]);gradChao.addColorStop(1,ceu[1]);}
   ctx.fillStyle=gradChao;ctx.fillRect(-W,-H,W*3,H*3);
   const cel=190;
-  const coresChao=capitulo===4?['rgba(154,52,18,.28)','rgba(41,15,2,.4)']:capitulo===3?['rgba(120,113,108,.28)','rgba(28,25,23,.42)']:null; // mapa exploravel: chao pelo bioma da regiao
   const decoracoes=[];
   for(let i=-1;i<W/(zoom*cel)+2;i++)for(let j=-1;j<H/(zoom*cel)+2;j++){
     const gx=Math.floor(camX/cel)+i,gy=Math.floor(camY/cel)+j;
     const p=pseudoAleatorio(gx,gy),p2=pseudoAleatorio(gy,gx+7);
     const wx=gx*cel+p*130,wy=gy*cel+p2*130;
     const biomaCel=(capitulo<3&&typeof biomaNoPonto==='function')?biomaNoPonto(wx,wy):null;
-    ctx.fillStyle=(coresChao||(biomaCel?biomaCel.chao:['rgba(34,197,94,.14)','rgba(4,47,26,.5)']))[(gx+gy)%2===0?0:1];
-    ctx.beginPath();ctx.ellipse(wx-camX,wy-camY,70+p*55,32+p2*26,p*3,0,7);ctx.fill();
+    // v11.6 fundo limpo: sem elipses decorativas no chao
     ctx.fillStyle=capitulo>=3?'rgba(214,211,209,.16)':'rgba(134,239,172,.2)';
     for(let k=0;k<7;k++){
       const tx=wx+((p*997+k*53)%150)-75,ty=wy+((p2*887+k*37)%110)-55;

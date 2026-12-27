@@ -268,3 +268,17 @@ function atualizarBotaoFrasco(){
 }
 
 function resumoComboTeste(){return{combo:comboAbates,marcos:Object.keys(marcosCombo).length};}
+
+// v11.6 horda esperta: cada tipo se move com intencao, sem custo quadratico.
+// Retorna empurrao lateral (fracao da velocidade) perpendicular ao heroi:
+// goblin flanqueia oscilando, aranha circula antes do bote, orc curva na
+// aproximacao, elite tenta cercar por um lado, xama orbita a distancia de tiro.
+function inteligenciaHorda(e,dx,dy,m,t){
+  const ux=dx/m,uy=dy/m,lado=(e.fase%2<1)?1:-1;let f=0;
+  if(e.tipo==='goblin'&&m>150)f=Math.sin(t*1.7+e.fase)*0.55;
+  else if(e.tipo==='aranha'&&m>190&&m<340)f=lado*0.8;
+  else if(e.tipo==='orc'&&m>260)f=Math.sin(t*0.9+e.fase)*0.22;
+  else if(e.tipo==='elite'&&m>200)f=lado*0.35;
+  else if(e.tipo==='xama'&&m>=300&&m<430)f=lado*0.5;
+  return [-uy*f,ux*f];
+}
