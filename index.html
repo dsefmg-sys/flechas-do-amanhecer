@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <title>Flechas do Amanhecer</title>
-<link rel="stylesheet" href="estilo.css?v=183">
-<link rel="stylesheet" href="ui.css?v=183">
+<link rel="stylesheet" href="estilo.css?v=184">
+<link rel="stylesheet" href="ui.css?v=184">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -62,7 +62,7 @@
       <p id="recordeMenu"></p>
       <p id="statsMenu" style="font-size:13px"></p>
     </div>
-    <p id="versaoMenu">v18.3 · Só ataque com skill ativada</p>
+    <p id="versaoMenu">v18.4 · Profundidade pseudo-isométrica</p>
   </div>
 </div>
 <div class="painel oculto" id="colecao">
@@ -99,15 +99,15 @@
     <p id="rankingDiario" style="font-size:13px"></p>
   </div>
 </div>
-<script src="sons.js?v=183"></script>
-<script src="mundo.js?v=183"></script>
-<script src="skills.js?v=183"></script>
-<script src="atributos.js?v=183"></script>
-<script src="combinacoes.js?v=183"></script>
-<script src="campo.js?v=183"></script>
-<script src="entrada.js?v=183"></script>
-<script src="builds.js?v=183"></script>
-<script src="falas.js?v=183"></script>
+<script src="sons.js?v=184"></script>
+<script src="mundo.js?v=184"></script>
+<script src="skills.js?v=184"></script>
+<script src="atributos.js?v=184"></script>
+<script src="combinacoes.js?v=184"></script>
+<script src="campo.js?v=184"></script>
+<script src="entrada.js?v=184"></script>
+<script src="builds.js?v=184"></script>
+<script src="falas.js?v=184"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -1980,6 +1980,7 @@ function desenharPinheiro(x,y,escala,cor1,cor2){
     ctx.quadraticCurveTo(x,y+(dy+12)*escala,x-largura*escala,y+dy*escala);
     ctx.fill();
   });
+  ctx.fillStyle='rgba(4,47,24,.45)';ctx.beginPath();ctx.ellipse(x+13*escala,y-30*escala,13*escala,30*escala,0.25,0,7);ctx.fill(); // v18.4 lado sombreado do pinheiro
   ctx.fillStyle='rgba(187,247,208,.35)';
   ctx.beginPath();ctx.ellipse(x-8*escala,y-52*escala,7*escala,13*escala,-0.4,0,7);ctx.fill();
 }
@@ -2175,9 +2176,11 @@ function desenhar(){
     ctx.fillStyle='#fffbeb';ctx.beginPath();ctx.arc(s.x-camX-r*0.3,s.y-camY-r*0.3,r*0.42,0,7);ctx.fill();if(s.grande){ctx.font='bold 11px system-ui';ctx.fillStyle='#fef3c7';ctx.fillText('XP +'+s.valor,s.x-camX,s.y-camY-r-6);}
   }
   desenharZonas(camX,camY);
-  for(const e of inimigos){
+  for(const itemProf of filaProfundidade()){ // v18.4 profundidade unica
+    if(itemProf.tipo==='obstaculo'){desenharObstaculoCampo(itemProf.ref,camX,camY);continue;}
+    const e=itemProf.ref;
     if(e.x-camX<-90||e.x-camX>W+90||e.y-camY<-90||e.y-camY>H+90)continue; // fora da tela: nao desenha
-    ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(e.x-camX,e.y-camY+e.raio*0.75,e.raio*0.85,e.raio*0.32,0,0,7);ctx.fill();
+    sombraContato(e.x-camX,e.y-camY+e.raio*0.75,e.raio*0.85,0.35); // v18.4 sombra de contato consistente
     desenharMonstro(e,e.x-camX,e.y-camY);
     if(e.chefe&&typeof desenharAuraChefeP6==='function')desenharAuraChefeP6(e,camX,camY); // P6 em mundo.js
     if(e.pisca>0){ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.arc(e.x-camX,e.y-camY,e.raio+4,0,7);ctx.fill();}
@@ -2199,7 +2202,7 @@ function desenhar(){
   desenharItens(camX,camY);desenharSantuario(camX,camY);if(typeof desenharArvoreMae==='function')desenharArvoreMae(camX,camY); // v14.7
   if(bau){if(Math.random()<0.35)particulas.push({x:bau.x+(Math.random()-0.5)*44,y:bau.y-8,vx:0,vy:-55,vida:0.6,cor:'#fde047',tamanho:2.6});
     // U8: presente desenhado (caixa + tampa + fita), sem emoji
-    const bx2=bau.x-camX,by2=bau.y-camY+Math.sin(tempo*6)*2;
+    const bx2=bau.x-camX,by2=bau.y-camY+Math.sin(tempo*6)*2;sombraContato(bx2,by2+18,26,0.42);ctx.fillStyle='#5b3413';ctx.beginPath();ctx.moveTo(bx2+19,by2-12);ctx.lineTo(bx2+27,by2-19);ctx.lineTo(bx2+27,by2+9);ctx.lineTo(bx2+19,by2+16);ctx.closePath();ctx.fill(); // v18.4 volume do bau
     ctx.fillStyle='#7c2d12';ctx.strokeStyle='#fde047';ctx.lineWidth=2;
     ctx.beginPath();ctx.rect(bx2-19,by2-12,38,28);ctx.fill();ctx.stroke();
     ctx.fillStyle='#9a3412';ctx.beginPath();ctx.rect(bx2-22,by2-20,44,10);ctx.fill();ctx.stroke();
@@ -2217,6 +2220,7 @@ function desenhar(){
   const px=jogador.x-camX,py=jogador.y-camY;
   const auraR=26;
   if(invisivel<=0){ctx.fillStyle='rgba(250,204,21,.06)';ctx.beginPath();ctx.arc(px,py,auraR,0,7);ctx.fill();desenharAuraCombo(px,py);} // P10 aura; v17.4 some com o invisivel
+  sombraContato(px,py+24,22,0.42); // v18.4 arqueiro assentado no chao
   ctx.strokeStyle=invisivel>0?'rgba(196,181,253,.12)':'rgba(253,224,71,'+(0.3+0.14*Math.sin(tempo*5))+')';ctx.lineWidth=1.8;
   ctx.beginPath();ctx.ellipse(px,py+24,24,8,0,0,7);ctx.stroke();
   if(jogador.invencivel>0&&Math.floor(tempo*18)%2===0)ctx.globalAlpha=0.45;
@@ -2247,19 +2251,8 @@ function desenhar(){
   ctx.font='bold 15px system-ui';
   if(typeof desenharTextosP8==='function')desenharTextosP8(camX,camY); // P8 anuncios com fade e pilula
   else for(const t of textos){ctx.fillStyle=t.cor;ctx.font='bold 12px system-ui';ctx.fillText(semEmoji(t.texto),t.x-camX,t.y-camY);}
-  { // obstaculos do mapa exploravel desenhados em todo capitulo
-    ctx.font='52px serif';
-    for(const o of obstaculosPerto(jogador.x,jogador.y)){
-      if(capitulo===3){
-        ctx.fillStyle='rgba(0,0,0,.42)';ctx.beginPath();ctx.ellipse(o.x-camX,o.y-camY+24,34,12,0,0,7);ctx.fill();
-        ctx.fillStyle='#78716c';ctx.fillRect(o.x-camX-16,o.y-camY-52,32,76); // P10 pilar em faixas chapadas
-        ctx.fillStyle='#d6d3d1';ctx.fillRect(o.x-camX-6,o.y-camY-52,12,76);
-        ctx.fillStyle='#57534e';ctx.fillRect(o.x-camX+10,o.y-camY-52,6,76);
-        ctx.fillStyle='#a8a29e';ctx.fillRect(o.x-camX-22,o.y-camY-62,44,13);ctx.fillRect(o.x-camX-22,o.y-camY+18,44,11);
-        ctx.strokeStyle='rgba(68,64,60,.6)';ctx.lineWidth=2;
-        for(const dx of [-8,0,8]){ctx.beginPath();ctx.moveTo(o.x-camX+dx,o.y-camY-48);ctx.lineTo(o.x-camX+dx,o.y-camY+16);ctx.stroke();}
-      }else desenharPinheiro(o.x-camX,o.y-camY+18,1.45,'#15803d','#166534');
-    }
+  desenharObstaculosFrente(camX,camY); // v18.4 frente translucida, leitura preservada
+  {
     if(capitulo>=2){const chaveN=W+'x'+H+'c'+capitulo; // P10 nevoa em cache, nao recria gradiente/frame
     if(cacheNevoaP10.chave!==chaveN){const grad=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.22,W/2,H/2,Math.min(W,H)*0.62);
     grad.addColorStop(0,'rgba(180,200,190,0)');grad.addColorStop(1,capitulo===3?'rgba(120,105,80,0.55)':'rgba(160,185,175,0.88)');

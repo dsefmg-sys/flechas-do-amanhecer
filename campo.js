@@ -239,3 +239,42 @@ function desenharPedra(x,y,escala){
   ctx.fillStyle='rgba(255,255,255,.28)';ctx.beginPath();
   ctx.moveTo(x-14*escala,y-14*escala);ctx.lineTo(x+2*escala,y-24*escala);ctx.lineTo(x+8*escala,y-6*escala);ctx.lineTo(x-6*escala,y-4*escala);ctx.closePath();ctx.fill();
 }
+
+// v18.4 pseudo-isometrico pacote 1 (escolha do Darlan 10:04): profundidade
+// de palco sem tocar movimento/mira/colisao. Uma fila unica ordenada pela
+// base (y) mistura inimigos e obstaculos: quem esta atras e tampado por
+// quem esta na frente. Obstaculo na frente do arqueiro e redesenhado
+// translucido quando cobre o jogador, pra nunca esconder perigo/leitura.
+function sombraContato(x,y,rx,forca){
+  ctx.fillStyle='rgba(0,0,0,'+(forca||0.38)+')';
+  ctx.beginPath();ctx.ellipse(x,y,rx,rx*0.32,0,0,7);ctx.fill();
+}
+function ordenarProfundidade(lista){return lista.slice().sort((a,b)=>a.y-b.y);}
+function filaProfundidade(){
+  const fila=inimigos.map(e=>({y:e.y+e.raio*0.75,tipo:'inimigo',ref:e}));
+  for(const o of obstaculosPerto(jogador.x,jogador.y))
+    fila.push({y:o.y+24,tipo:'obstaculo',ref:o});
+  return ordenarProfundidade(fila);
+}
+function desenharObstaculoCampo(o,camX,camY){
+  const x=o.x-camX,y=o.y-camY;
+  if(capitulo===3){ // pilar com volume: face frontal, lateral escura e topo em losango
+    sombraContato(x,y+24,36,0.42);
+    ctx.fillStyle='#78716c';ctx.fillRect(x-16,y-52,32,76);
+    ctx.fillStyle='#d6d3d1';ctx.fillRect(x-6,y-52,12,76);
+    ctx.fillStyle='#57534e'; // face lateral direita (sombra do volume)
+    ctx.beginPath();ctx.moveTo(x+16,y-52);ctx.lineTo(x+26,y-60);ctx.lineTo(x+26,y+16);ctx.lineTo(x+16,y+24);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#e7e5e4'; // topo em losango pseudo-isometrico
+    ctx.beginPath();ctx.moveTo(x-22,y-56);ctx.lineTo(x-12,y-66);ctx.lineTo(x+26,y-60);ctx.lineTo(x+16,y-50);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#a8a29e';ctx.fillRect(x-22,y+18,48,11);
+    ctx.strokeStyle='rgba(68,64,60,.6)';ctx.lineWidth=2;
+    for(const dx of [-8,0,8]){ctx.beginPath();ctx.moveTo(x+dx,y-48);ctx.lineTo(x+dx,y+16);ctx.stroke();}
+  }else desenharPinheiro(x,y+18,1.45,'#15803d','#166534');
+}
+function desenharObstaculosFrente(camX,camY){ // oclusao translucida sobre o arqueiro
+  for(const o of obstaculosPerto(jogador.x,jogador.y)){
+    if(o.y<=jogador.y+6)continue;
+    if(Math.hypot(o.x-jogador.x,o.y-jogador.y)>125)continue;
+    ctx.globalAlpha=0.36;desenharObstaculoCampo(o,camX,camY);ctx.globalAlpha=1;
+  }
+}
