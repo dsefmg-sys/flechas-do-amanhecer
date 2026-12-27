@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <title>Flechas do Amanhecer</title>
-<link rel="stylesheet" href="estilo.css?v=175">
-<link rel="stylesheet" href="ui.css?v=175">
+<link rel="stylesheet" href="estilo.css?v=176">
+<link rel="stylesheet" href="ui.css?v=176">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -62,7 +62,7 @@
       <p id="recordeMenu"></p>
       <p id="statsMenu" style="font-size:13px"></p>
     </div>
-    <p id="versaoMenu">v17.5 · Joystick invisível e tempo de cada jogo</p>
+    <p id="versaoMenu">v17.6 · Duas linhas de skills e enxames</p>
   </div>
 </div>
 
@@ -103,14 +103,14 @@
   </div>
 </div>
 
-<script src="sons.js?v=175"></script>
-<script src="mundo.js?v=175"></script>
-<script src="atributos.js?v=175"></script>
-<script src="combinacoes.js?v=175"></script>
-<script src="campo.js?v=175"></script>
-<script src="entrada.js?v=175"></script>
-<script src="builds.js?v=175"></script>
-<script src="falas.js?v=175"></script>
+<script src="sons.js?v=176"></script>
+<script src="mundo.js?v=176"></script>
+<script src="atributos.js?v=176"></script>
+<script src="combinacoes.js?v=176"></script>
+<script src="campo.js?v=176"></script>
+<script src="entrada.js?v=176"></script>
+<script src="builds.js?v=176"></script>
+<script src="falas.js?v=176"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -549,13 +549,13 @@ function dificuldadeNoite(tempoTeste){ // v11.1 curva linear 0-600s; v12.2 Diret
   const dir=(typeof diretorFatorAtual==='number'&&diretorFatorAtual>0)?diretorFatorAtual:1;
   return{intervalo:(0.92-t*(0.66/600))/dir,duplo:Math.max(0,(t-60)/540)*0.8,
     escalaVida:(1+t/60*0.26)*dir,escalaDano:(1.25+t/600*1.05)*dir}; }
-function nascerInimigo(){
-  if(inimigos.length>140)return;
-  const angulo=aleatorio()*Math.PI*2;
-  const distancia=Math.max(W,H)/2+60;
+function nascerInimigo(op){ /* v17.6 op do enxame: {angulo,tipo,extra} */
+  if(inimigos.length>=110)return; /* teto unico de inimigos vivos */
+  const angulo=(op&&op.angulo!==undefined)?op.angulo:aleatorio()*Math.PI*2;
+  const distancia=Math.max(W,H)/2+60+((op&&op.extra)||0);
   const sorte=aleatorio();
-  let tipo='goblin';
-  if(capitulo===4&&tempo>90&&sorte<0.14)tipo='dragaozinho';
+  let tipo=(op&&op.tipo)||'goblin';
+  if(op&&op.tipo){}else if(capitulo===4&&tempo>90&&sorte<0.14)tipo='dragaozinho';
   else if(tempo>150&&sorte<0.10)tipo='orc';
   else if(tempo>210&&sorte<0.18)tipo='xama';
   else if(tempo>180&&sorte<0.27)tipo='barril';
@@ -1762,7 +1762,8 @@ function atualizar(dt){
 
   spawnTimer-=dt;
   const luaDeSangue=tempo>=480&&tempo<510;const difSpawn=dificuldadeNoite();const intervalo=difSpawn.intervalo*(luaDeSangue?0.45:1);
-  if(spawnTimer<=0&&inimigos.length<300){nascerInimigo();if(Math.random()<difSpawn.duplo||luaDeSangue)nascerInimigo();spawnTimer=intervalo;}
+  if(typeof atualizarEnxame==='function')atualizarEnxame(dt,luaDeSangue); /* v17.6 enxames em onda */
+  if(spawnTimer<=0&&inimigos.length<110){nascerInimigo();if(Math.random()<difSpawn.duplo||luaDeSangue)nascerInimigo();spawnTimer=intervalo*1.6;} /* gotejamento espacado: a pressao vem do enxame */
 
   for(const tipo of Object.keys(jogador.armas)){
     jogador.timers[tipo]=(jogador.timers[tipo]||0)-dt;

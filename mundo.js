@@ -634,3 +634,38 @@ function ajustarQualidadeP10(dtBruto){
 }
 function qualidadeTesteP10(q){if(q!==undefined){qualidade=q;framesLentos=0;framesBons=0;}return qualidade;}
 
+
+// v17.6 enxames de verdade (pedido do Darlan 07:58: chegadas cadenciadas
+// demais). A cada ~16s (menos na Lua de Sangue) um enxame tematico chega
+// em arco de uma direcao so, cercando; tamanho cresce com a noite
+// (6 -> 16). Respeita o teto unico de 110 inimigos vivos: o que nao cabe
+// espera na fila da onda e entra conforme a horda cai.
+let enxameTimer=10,filaEnxame=[],ultimoEnxame=null;
+const TEMAS_ENXAME=[
+  {nome:'Enxame de morcegos',tipo:'morcego',cor:'#c4b5fd',desde:20},
+  {nome:'Horda de goblins',tipo:'goblin',cor:'#86efac',desde:0},
+  {nome:'Nuvem de aranhas',tipo:'aranha',cor:'#fca5a5',desde:110},
+  {nome:'Barrils rolando',tipo:'barril',cor:'#fdba74',desde:170},
+  {nome:'Cerco de xamas',tipo:'xama',cor:'#67e8f9',desde:200},
+  {nome:'Orcs em marcha',tipo:'orc',cor:'#fde68a',desde:150}];
+function tamanhoEnxame(t){return Math.min(16,6+Math.floor((t===undefined?tempo:t)/45));}
+function soltarEnxame(){
+  const temas=TEMAS_ENXAME.filter(x=>tempo>=x.desde);
+  const tema=temas[Math.floor(Math.random()*temas.length)];
+  const centro=Math.random()*Math.PI*2,total=tamanhoEnxame();
+  for(let i=0;i<total;i++){
+    const fracao=total===1?0:(i/(total-1)-0.5);
+    filaEnxame.push({angulo:centro+fracao*1.5,tipo:tema.tipo,extra:(i%3)*46});
+  }
+  ultimoEnxame={nome:tema.nome,tipo:tema.tipo,total:total,tempo:tempo};
+  anunciar(tema.nome+' se aproximando! ('+total+')',tema.cor);
+  return ultimoEnxame;
+}
+function atualizarEnxame(dt,luaDeSangue){
+  // fila da onda entra conforme abre espaco no teto
+  let soltou=0;
+  while(filaEnxame.length&&inimigos.length<110&&soltou<4){nascerInimigo(filaEnxame.shift());soltou++;}
+  enxameTimer-=dt;
+  if(enxameTimer<=0){soltarEnxame();enxameTimer=(luaDeSangue?9:16)+Math.random()*5;}
+}
+function enxameTeste(){return {timer:enxameTimer,fila:filaEnxame.length,ultimo:ultimoEnxame,tamanho:tamanhoEnxame()};}

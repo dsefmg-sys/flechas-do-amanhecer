@@ -302,3 +302,16 @@ button{min-height:52px;touch-action:manipulation}/*botao52*/
     .efeitoBtn{width:54px;height:54px;min-height:54px}.efeitoBtn .iconeEfeito{line-height:50px}}
   @media(max-width:380px){#especiais{grid-template-columns:repeat(2,52px)}
     .efeitoBtn{width:52px;height:52px;min-height:52px}.efeitoBtn .iconeEfeito{line-height:48px}}
+
+  /* v17.6 duas linhas no retrato: skills ativaveis em 2 linhas na parte
+     inferior (6 por linha, botoes grandes multitouch), paisagem mantem
+     as duas colunas a direita. Pedido do Darlan 2026-12-27 07:58. */
+  @media(orientation:portrait){
+    #zonaBaixo{flex-direction:column;align-items:stretch;justify-content:flex-end;gap:6px}
+    #colunaEsquerda{flex-direction:row;align-self:flex-start}
+    #colunaEsquerda button{width:46px;height:46px;min-height:46px}
+    #botoes{align-self:center;width:min(100%,404px)}
+    #especiais{grid-template-columns:repeat(6,1fr);gap:6px}
+    .efeitoBtn{width:100%;height:auto;min-height:52px;aspect-ratio:1;border-radius:15px}
+    .efeitoBtn .iconeEfeito{line-height:1}
+  }
