@@ -4,7 +4,7 @@
   "description": "Sobreviva à noite como Rowan, o último arqueiro guardião.",
   "start_url": "./index.html",
   "display": "fullscreen",
-  "orientation": "landscape",
+  "orientation": "any",
   "background_color": "#052e16",
   "theme_color": "#052e16",
   "icons": [

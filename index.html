@@ -7,10 +7,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Flechas">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <title>Flechas do Amanhecer</title>
-<link rel="stylesheet" href="estilo.css?v=129">
-<link rel="stylesheet" href="ui.css?v=129">
+<link rel="stylesheet" href="estilo.css?v=130">
+<link rel="stylesheet" href="ui.css?v=130">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -62,7 +62,7 @@
       <p id="recordeMenu"></p>
       <p id="statsMenu" style="font-size:13px"></p>
     </div>
-    <p id="versaoMenu">v12.9 · entrada em carrossel tela cheia</p>
+    <p id="versaoMenu">v13.0 · entrar com o nome de verdade</p>
   </div>
 </div>
 
@@ -103,11 +103,11 @@
   </div>
 </div>
 
-<script src="mundo.js?v=129"></script>
-<script src="atributos.js?v=129"></script>
-<script src="combinacoes.js?v=129"></script>
-<script src="entrada.js?v=129"></script>
-<script src="builds.js?v=129"></script>
+<script src="mundo.js?v=130"></script>
+<script src="atributos.js?v=130"></script>
+<script src="combinacoes.js?v=130"></script>
+<script src="entrada.js?v=130"></script>
+<script src="builds.js?v=130"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -496,6 +496,7 @@ $('casaBtn').onclick=()=>{salvarPartida();jogando=false;pausado=false;escolhendo
 $('pausaBtn').onclick=()=>{if(jogando&&!escolhendo){pausado=!pausado;document.body.classList.toggle('pausado',pausado);$('pausaBtn').innerHTML=iconeUI(pausado?'play':'pause');}};
 
 addEventListener('keydown',e=>{
+  if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))return;
   teclas[e.key.toLowerCase()]=true;
   if(e.key===' '){e.preventDefault();rolar();}
   if(e.key.toLowerCase()==='q')usarEspecial(0);

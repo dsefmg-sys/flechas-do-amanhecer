@@ -74,3 +74,24 @@ button.sec:hover{border-color:rgba(250,204,21,.75);background:linear-gradient(16
 
 .efeitoBtn .nivelEspecial{position:absolute;left:0;right:0;bottom:1px;z-index:3;font-size:7px;letter-spacing:2px;line-height:1;color:#fde68a;text-shadow:0 1px 2px #000;pointer-events:none}
 .efeitoBtn.nivel3{box-shadow:0 0 10px currentColor,inset 0 0 0 1px rgba(253,230,138,.75)}
+
+/* v13.0 entrada NA VERTICAL (retrato): arte em tela cheia, login embaixo,
+   sobe quando o teclado abre pra nao ficar escondido atras dele */
+.entradaPartida{height:100dvh}
+@media(orientation:portrait){
+ .entradaSlide{padding:calc(7vh + env(safe-area-inset-top,0px)) 20px 18px}
+ .entradaFlechas{background-position:center 22%}
+ .entradaParty{background-position:center 22%}
+ .entradaTitulo{font-size:clamp(34px,10vw,48px)}
+ .entradaSub{font-size:15px;max-width:320px}
+ .entradaAcao{margin-bottom:calc(212px + env(safe-area-inset-bottom,0px));padding:15px 54px;font-size:20px}
+ .entradaSeta{top:36%;width:42px;height:66px}
+ .entradaPontos{bottom:calc(194px + env(safe-area-inset-bottom,0px))}
+ .entradaLogin{width:calc(100vw - 20px);max-width:430px}
+ .entradaNome{min-height:54px;font-size:18px}
+ .entradaEntrar{min-height:54px;padding:10px 22px;font-size:17px}
+ .entradaTeclado .entradaLogin{bottom:calc(34dvh + env(safe-area-inset-bottom,0px))}
+ .entradaTeclado .entradaAcao,.entradaTeclado .entradaPontos{opacity:0;pointer-events:none}
+}
+.entradaLogin{transition:bottom .25s ease}
+.entradaAcao,.entradaPontos{transition:opacity .2s ease}

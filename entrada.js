@@ -1,4 +1,4 @@
-// entrada.js v12.9 — entrada em carrossel lateral em loop, arte em tela
+// entrada.js v13.0 — entrada em carrossel lateral em loop, arte em tela
 // cheia (Flechas <-> Party Games, setas + arrastar + pontinhos) e login
 // discreto embaixo: so escrever o proprio nome (salvo no aparelho,
 // partyNome, o mesmo do Party Games) ou jogar como convidado.
@@ -18,11 +18,13 @@ var entradaEntrar = null;
 var entradaConvidadoBtn = null;
 var entradaPontos = [];
 var entradaConvidado = false;
+var entradaNomeMemoria = ''; // reserva se o localStorage falhar no aparelho
 var entradaSlide = 0; // 0 = Flechas, 1 = Party (logico)
 var entradaPos = 1;   // posicao visual na trilha (0 e 3 sao clones p/ loop)
 
 function nomeJogadorEntrada() {
-  try { return (localStorage.getItem('partyNome') || '').trim(); } catch (e) { return ''; }
+  try { return (localStorage.getItem('partyNome') || '').trim() || entradaNomeMemoria; }
+  catch (e) { return entradaNomeMemoria; }
 }
 function entradaLiberada() { return entradaConvidado || !!nomeJogadorEntrada(); }
 function emailJogadorEntrada() {
@@ -53,7 +55,10 @@ function atualizarEntrada() {
     entradaAvatar.classList.toggle('comFoto', !!foto);
   }
   if (entradaSair) entradaSair.style.display = (nome || entradaConvidado) ? '' : 'none';
-  if (entradaEntrar) entradaEntrar.textContent = nome ? 'Trocar nome' : 'Entrar';
+  if (entradaEntrar) {
+    var digitado = entradaInput ? String(entradaInput.value || '').trim() : '';
+    entradaEntrar.textContent = (nome && digitado && digitado !== nome) ? 'Salvar e entrar' : 'Entrar';
+  }
   if (entradaConvidadoBtn) entradaConvidadoBtn.style.display = entradaLiberada() ? 'none' : '';
 }
 function salvarNomeEntrada(nome) {
@@ -63,16 +68,33 @@ function salvarNomeEntrada(nome) {
     if (entradaInput && entradaInput.focus) entradaInput.focus();
     return false;
   }
+  entradaNomeMemoria = nome;
   try { localStorage.setItem('partyNome', nome); } catch (e) {}
   entradaConvidado = false;
   avisoEntrada('');
   atualizarEntrada();
-  return true;
+  return entradaLiberada();
 }
-function entrarComoConvidado() { entradaConvidado = true; avisoEntrada(''); atualizarEntrada(); return true; }
+// v13.0: "Entrar" entra de verdade no jogo do slide atual (antes so
+// salvava o nome e a pessoa ficava parada na tela de login).
+function entrarNoJogoAtual() {
+  if (!entradaLiberada()) return pedirNomeEntrada();
+  if (entradaSlide === 1) {
+    if (typeof location !== 'undefined') location.href = 'party.html';
+    return true;
+  }
+  return fecharEntradaFlechas();
+}
+function confirmarNomeEntrada() {
+  var nome = entradaInput ? entradaInput.value : nomeJogadorEntrada();
+  if (!salvarNomeEntrada(nome)) return false;
+  return entrarNoJogoAtual();
+}
+function entrarComoConvidado() { entradaConvidado = true; avisoEntrada(''); atualizarEntrada(); return entrarNoJogoAtual(); }
 function sairDaConta() {
   try { localStorage.removeItem('partyNome'); localStorage.removeItem('partyEmail'); localStorage.removeItem('partyFoto'); } catch (e) {}
   entradaConvidado = false;
+  entradaNomeMemoria = '';
   if (entradaInput) entradaInput.value = '';
   avisoEntrada('');
   atualizarEntrada();
@@ -232,6 +254,8 @@ function montarEntrada() {
   // arrastar pro lado troca de jogo (sem brigar com o toque nos botoes)
   var toqueX = null;
   entradaEl.addEventListener('touchstart', function (e) {
+    var alvo = e && e.target;
+    if (alvo && alvo.closest && alvo.closest('.entradaLogin,button,input')) { toqueX = null; return; }
     toqueX = e && e.touches && e.touches[0] ? e.touches[0].clientX : null;
   }, { passive: true });
   entradaEl.addEventListener('touchend', function (e) {
@@ -265,13 +289,18 @@ function montarEntrada() {
   entradaInput.id = 'entradaNome';
   entradaInput.setAttribute('placeholder', 'Seu nome');
   entradaInput.setAttribute('maxlength', '18');
-  entradaInput.setAttribute('autocomplete', 'nickname');
+  entradaInput.setAttribute('type', 'text');
+  entradaInput.setAttribute('autocomplete', 'name');
+  entradaInput.setAttribute('autocapitalize', 'words');
   entradaInput.setAttribute('enterkeyhint', 'go');
-  entradaInput.onkeydown = function (e) { if (e && e.key === 'Enter') salvarNomeEntrada(entradaInput.value); };
+  entradaInput.onkeydown = function (e) { if (e && e.key === 'Enter') { e.preventDefault(); confirmarNomeEntrada(); } };
+  entradaInput.oninput = function () { avisoEntrada(''); atualizarEntrada(); };
+  entradaInput.onfocus = function () { entradaEl.classList.add('entradaTeclado'); };
+  entradaInput.onblur = function () { entradaEl.classList.remove('entradaTeclado'); };
   linha.appendChild(entradaInput);
   entradaEntrar = elementoEntrada('button', 'principal entradaEntrar', 'Entrar');
   entradaEntrar.setAttribute('type', 'button');
-  entradaEntrar.onclick = function () { salvarNomeEntrada(entradaInput.value); };
+  entradaEntrar.onclick = function () { confirmarNomeEntrada(); };
   linha.appendChild(entradaEntrar);
   login.appendChild(linha);
   entradaAviso = elementoEntrada('div', 'entradaAviso');
