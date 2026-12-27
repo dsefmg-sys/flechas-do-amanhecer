@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <title>Flechas do Amanhecer</title>
-<link rel="stylesheet" href="estilo.css?v=173">
-<link rel="stylesheet" href="ui.css?v=173">
+<link rel="stylesheet" href="estilo.css?v=174">
+<link rel="stylesheet" href="ui.css?v=174">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -62,7 +62,7 @@
       <p id="recordeMenu"></p>
       <p id="statsMenu" style="font-size:13px"></p>
     </div>
-    <p id="versaoMenu">v17.3 · Entrada limpa, ajustes e retrato</p>
+    <p id="versaoMenu">v17.4 · Invisível de verdade e campo limpo</p>
   </div>
 </div>
 
@@ -103,13 +103,14 @@
   </div>
 </div>
 
-<script src="sons.js?v=173"></script>
-<script src="mundo.js?v=173"></script>
-<script src="atributos.js?v=173"></script>
-<script src="combinacoes.js?v=173"></script>
-<script src="entrada.js?v=173"></script>
-<script src="builds.js?v=173"></script>
-<script src="falas.js?v=173"></script>
+<script src="sons.js?v=174"></script>
+<script src="mundo.js?v=174"></script>
+<script src="atributos.js?v=174"></script>
+<script src="combinacoes.js?v=174"></script>
+<script src="campo.js?v=174"></script>
+<script src="entrada.js?v=174"></script>
+<script src="builds.js?v=174"></script>
+<script src="falas.js?v=174"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -746,13 +747,13 @@ const PASSIVAS=[
 ];
 
 const ITENS={
-  vida:{icone:'❤️',nome:'Coração',desc:'+24 de vida',cor:'#4ade80'},
-  ouro:{icone:'🪙',nome:'Moeda',desc:'+14 de ouro',cor:'#fde047'},
-  velocidade:{icone:'👢',nome:'Botas',desc:'+35% velocidade 9s',cor:'#7dd3fc'},
-  furia:{icone:'⭐',nome:'Fúria',desc:'+50% dano 9s',cor:'#f0abfc'},
-  ima:{icone:'🧲',nome:'Ímã',desc:'puxa orbes e itens 9s',cor:'#fca5a5'},
-  escudo:{icone:'🛡️',nome:'Escudo',desc:'invencível 5s',cor:'#a7f3d0'},
-  energia:{icone:'🔋',nome:'Energia',desc:'fúria e escudo',cor:'#67e8f9'}
+  vida:{icone:'❤️',nome:'Coração da Floresta',desc:'+24 de vida',cor:'#4ade80'},
+  ouro:{icone:'🪙',nome:'Moeda da Aurora',desc:'+14 de ouro',cor:'#fde047'},
+  velocidade:{icone:'👢',nome:'Botas do Vendaval',desc:'+35% velocidade 9s',cor:'#7dd3fc'},
+  furia:{icone:'⭐',nome:'Chama da Fúria',desc:'+50% dano 9s',cor:'#f0abfc'},
+  ima:{icone:'🧲',nome:'Pedra-Ímã Ancestral',desc:'puxa orbes e itens 9s',cor:'#fca5a5'},
+  escudo:{icone:'🛡️',nome:'Escudo da Árvore-Mãe',desc:'invencível 5s',cor:'#a7f3d0'},
+  energia:{icone:'🔋',nome:'Cristal de Energia',desc:'fúria e escudo',cor:'#67e8f9'}
 };
 function danoAtual(){const adrenalina=jogador.vida>0&&jogador.vida<jogador.vidaMax*0.25?1.2:1;return jogador.dano*(efeitosItem.furia>0?1.5:1)*adrenalina;}
 function soltarItem(x,y,tipo,doMundo){
@@ -1387,6 +1388,7 @@ function eventosDaNoite(){
 function habilidadeChefe(e,dt){
   if(typeof verificarFaseChefe==='function')verificarFaseChefe(e);
   e.habilidadeTimer-=dt;
+  if(invisivel>0)return; // v17.4 chefe perde o alvo
   const dx=jogador.x-e.x,dy=jogador.y-e.y,m=Math.hypot(dx,dy)||1;
   if(e.tipo==='gorg'&&e.habilidadeTimer<=0){
     e.habilidadeTimer=4.5*(typeof ritmoChefe==='function'?ritmoChefe(e):1);
@@ -1810,7 +1812,7 @@ function atualizar(dt){
     if(e.lento>0){e.lento-=dt;vx*=e.chefe?0.75:0.35;vy*=e.chefe?0.75:0.35;}
     if(e.marcadoLuz>0)e.marcadoLuz-=dt;
     if(e.medo>0){e.medo-=dt;const f=e.chefe?0.6:-0.45;vx*=f;vy*=f;}
-    if(invisivel>0&&alvoJog===jogador&&!e.fareja){vx*=0.38;vy*=0.38;}
+    if(invisivel>0&&alvoJog===jogador&&!e.fareja){const va=tempo*0.6+(e.fase||0)*2.7;vx=Math.cos(va)*e.velocidade*0.32;vy=Math.sin(va)*e.velocidade*0.32;} // v17.4 vagam sem alvo
     if(e.queimando>0){e.queimando-=dt;e.vida-=9*dt;}
     if(e.veneno>0){e.veneno-=dt;e.vida-=e.venenoDano*dt;}
     reagirDoencas(e,dt);
@@ -2040,14 +2042,6 @@ function desenharPinheiro(x,y,escala,cor1,cor2){
   ctx.fillStyle='rgba(187,247,208,.35)';
   ctx.beginPath();ctx.ellipse(x-8*escala,y-52*escala,7*escala,13*escala,-0.4,0,7);ctx.fill();
 }
-function desenharPedra(x,y,escala){
-  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,y+8*escala,24*escala,8*escala,0,0,7);ctx.fill();
-  ctx.fillStyle='#6b7280'; // P10 pedra em tom chapado + brilhoctx.beginPath();
-  ctx.moveTo(x-24*escala,y+8*escala);ctx.lineTo(x-14*escala,y-14*escala);ctx.lineTo(x+2*escala,y-24*escala);
-  ctx.lineTo(x+20*escala,y-8*escala);ctx.lineTo(x+24*escala,y+8*escala);ctx.closePath();ctx.fill();
-  ctx.fillStyle='rgba(255,255,255,.28)';ctx.beginPath();
-  ctx.moveTo(x-14*escala,y-14*escala);ctx.lineTo(x+2*escala,y-24*escala);ctx.lineTo(x+8*escala,y-6*escala);ctx.lineTo(x-6*escala,y-4*escala);ctx.closePath();ctx.fill();
-}
 function desenharArbusto(x,y,escala){
   ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+7*escala,24*escala,8*escala,0,0,7);ctx.fill();
   for(const [dx,dy,r] of [[-14,0,15],[0,-9,19],[15,0,15],[0,3,17]]){
@@ -2094,12 +2088,11 @@ function desenharCenario(camX,camY){
     else if(capitulo===3){desenharPedra(x,y,0.9);} // v13.6 sem arbusto/mato
     else desenharDecoracaoProcedural(x,y,d.p,d.bioma); // v13.6 decoracao rara e coerente com o bioma
   }
-  for(let k=0;k<Math.floor(26*qualidade);k++){
+  if(capitulo===4)for(let k=0;k<Math.floor(8*qualidade);k++){ // v17.4 sem vagalumes poluindo: so brasas raras nas cinzas
     const fx=((k*173+tempo*14)%(W+80))-40;
     const fy=((k*97+Math.sin(tempo*0.8+k)*22)%(H+40))-20;
-    const brilho=0.35+0.65*Math.abs(Math.sin(tempo*1.7+k*1.3));
-    ctx.fillStyle=capitulo===4?'rgba(251,146,60,'+(0.75*brilho)+')':'rgba(253,224,71,'+(0.8*brilho)+')';
-    ctx.beginPath();ctx.arc(fx,fy,2.1,0,7);ctx.fill();
+    ctx.fillStyle='rgba(251,146,60,'+(0.3+0.3*Math.abs(Math.sin(tempo*1.7+k*1.3)))+')';
+    ctx.beginPath();ctx.arc(fx,fy,1.8,0,7);ctx.fill();
   }
 }
 
@@ -2287,13 +2280,18 @@ function desenhar(){
   // Rowan
   const px=jogador.x-camX,py=jogador.y-camY;
   const auraR=26;
-  ctx.fillStyle='rgba(250,204,21,.06)';ctx.beginPath();ctx.arc(px,py,auraR,0,7);ctx.fill();desenharAuraCombo(px,py); // P10 aura sem gradiente/frame
-  ctx.strokeStyle='rgba(253,224,71,'+(0.3+0.14*Math.sin(tempo*5))+')';ctx.lineWidth=1.8;
+  if(invisivel<=0){ctx.fillStyle='rgba(250,204,21,.06)';ctx.beginPath();ctx.arc(px,py,auraR,0,7);ctx.fill();desenharAuraCombo(px,py);} // P10 aura; v17.4 some com o invisivel
+  ctx.strokeStyle=invisivel>0?'rgba(196,181,253,.12)':'rgba(253,224,71,'+(0.3+0.14*Math.sin(tempo*5))+')';ctx.lineWidth=1.8;
   ctx.beginPath();ctx.ellipse(px,py+24,24,8,0,0,7);ctx.stroke();
   if(jogador.invencivel>0&&Math.floor(tempo*18)%2===0)ctx.globalAlpha=0.45;
   const alvoMira=alvoMaisProximo();
   const anguloMira=alvoMira?Math.atan2(alvoMira.y-jogador.y,alvoMira.x-jogador.x):0;
-  ctx.globalAlpha=invisivel>0?0.5:1;if(typeof desenharArqueiro3D==='function')desenharArqueiro3D(px,py,1,tempo,anguloMira,jogador.vida<=0);ctx.globalAlpha=1; // desenho do heroi em atributos.js (anti-monolito)
+  if(invisivel>0){ // v17.4 invisivel de verdade: sem corpo, so rastro minimo
+    ctx.strokeStyle='rgba(196,181,253,.38)';ctx.lineWidth=1.6;ctx.setLineDash([4,7]);ctx.lineDashOffset=-tempo*22;
+    ctx.beginPath();ctx.ellipse(px,py+24,20,7,0,0,7);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='rgba(221,214,254,.55)';ctx.beginPath();ctx.arc(px-3.6,py-21,1.3,0,7);ctx.arc(px+3.6,py-21,1.3,0,7);ctx.fill();
+  }else if(typeof desenharArqueiro3D==='function')desenharArqueiro3D(px,py,1,tempo,anguloMira,jogador.vida<=0);
+  ctx.globalAlpha=1;
   if(jogador2){ // U8: companheiro desenhado (capuz + capa), sem emoji
     const jx=jogador2.x-camX,jy=jogador2.y-camY;
     ctx.fillStyle=jogador2.caido?'#475569':'#0e7490';

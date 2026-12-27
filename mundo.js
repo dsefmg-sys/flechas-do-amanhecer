@@ -237,22 +237,26 @@ function ativarSantuarioTemp(poi){
   aneis.push({x:poi.x,y:poi.y,raio:16,max:190,cor:'rgba(253,224,71,',vida:0.9});
   return b.id;
 }
+let ultimoOrbeMoeda=null;
 function usarOrbeMoeda(poi){
   const possuidas=Object.keys(mutacoes).filter(id=>mutacoes[id]>0);
   if(!possuidas.length){ouroExtra+=80;
     anunciar('Orbe de Moeda: sem mutação para trocar, virou +80 ouro','#facc15');return 'ouro';}
   const id=possuidas[Math.floor(Math.random()*possuidas.length)];
   const nome=(typeof MUTACOES!=='undefined'&&MUTACOES[id])?MUTACOES[id].nome:id;
+  const antesTroca=mutacoes[id];
   mutacoes[id]--;if(mutacoes[id]<=0)delete mutacoes[id];
+  ultimoOrbeMoeda={trocada:id,antes:antesTroca,depois:mutacoes[id]||0};
   const nova=(typeof evoluirAutomaticamente==='function')?evoluirAutomaticamente('orbeMoeda'):'';
   anunciar('Orbe de Moeda trocou '+nome+' por uma nova evolução','#facc15');
   aneis.push({x:poi.x,y:poi.y,raio:16,max:190,cor:'rgba(250,204,21,',vida:0.9});
   return id;
 }
 function santuarioTempTeste(){return ativarSantuarioTemp({x:jogador.x,y:jogador.y});}
-function orbeMoedaTeste(){mutacoes.ricochete=2;const antes=mutacoes.ricochete;
+function orbeMoedaTeste(){for(const k in mutacoes)delete mutacoes[k];mutacoes.ricochete=2;
   const trocada=usarOrbeMoeda({x:jogador.x,y:jogador.y});
-  return {trocada:trocada,ricocheteAntes:antes,ricocheteDepois:mutacoes.ricochete||0,
+  return {trocada:trocada,antes:ultimoOrbeMoeda?ultimoOrbeMoeda.antes:0,
+    depois:ultimoOrbeMoeda?ultimoOrbeMoeda.depois:0,
     furia:efeitosItem.furia,velocidade:efeitosItem.velocidade,ima:efeitosItem.ima};}
 function atualizarExploracao(entidade){
   atualizarEventoGuardado();
@@ -294,83 +298,35 @@ function trilhaCurva(a,b,camX,camY,sal){
   ctx.beginPath();ctx.moveTo(a.x-camX,a.y-camY);
   ctx.quadraticCurveTo(mx-camX,my-camY,b.x-camX,b.y-camY);ctx.stroke();
 }
-function desenharPoi(poi,camX,camY){
-  const x=poi.x-camX,y=poi.y-camY,perto=Math.hypot(jogador.x-poi.x,jogador.y-poi.y)<340;
-  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,y+14,34,10,0,0,7);ctx.fill();
-  if(poi.tipo.id==='fonte'){ // poco de agua luminosa entre pedras
-    ctx.fillStyle='rgba(56,189,248,.5)';ctx.beginPath();ctx.ellipse(x,y+6,30,13,0,0,7);ctx.fill();
-    ctx.fillStyle='rgba(186,230,253,.85)';ctx.beginPath();ctx.ellipse(x-6,y+3,15,6,0,0,7);ctx.fill();
-    ctx.fillStyle='#78716c';for(const dx of[-32,-14,16,32]){ctx.beginPath();ctx.arc(x+dx,y+12,7,0,7);ctx.fill();}
-  }else if(poi.tipo.id==='bau'){ // bau de madeira com ferragens douradas
-    ctx.fillStyle='#7c4a21';ctx.fillRect(x-22,y-8,44,24);
-    ctx.fillStyle='#96602c';ctx.beginPath();ctx.arc(x,y-8,22,Math.PI,0);ctx.fill();
-    ctx.fillStyle='#facc15';ctx.fillRect(x-3,y-24,6,40);ctx.fillRect(x-22,y-10,44,4);
-    ctx.beginPath();ctx.arc(x,y-2,5,0,7);ctx.fill();
-  }else if(poi.tipo.id==='ruina'){ // arco de pedra quebrado com hera
-    ctx.fillStyle='#a8a29e';ctx.fillRect(x-30,y-34,12,50);ctx.fillRect(x+18,y-22,12,38);
-    ctx.fillStyle='#d6d3d1';ctx.fillRect(x-34,y-42,44,10);
-    ctx.strokeStyle='rgba(74,222,128,.8)';ctx.lineWidth=2.5;ctx.beginPath();
-    ctx.moveTo(x-24,y-40);ctx.quadraticCurveTo(x-16,y-14,x-26,y+8);ctx.stroke();
-  }else if(poi.tipo.id==='fenda'){ // rasgo vertical roxo pulsante, sem emoji
-    const pulso=0.7+0.3*Math.sin(tempo*4);
-    ctx.fillStyle='rgba(88,28,135,'+(0.55*pulso)+')';ctx.beginPath();
-    ctx.ellipse(x,y-16,26*pulso,44,0,0,7);ctx.fill();
-    ctx.fillStyle='rgba(216,180,254,.95)';ctx.beginPath();
-    ctx.moveTo(x,y-52);ctx.lineTo(x+7,y-16);ctx.lineTo(x-3,y+2);ctx.lineTo(x+5,y+22);
-    ctx.lineTo(x-6,y+2);ctx.lineTo(x+2,y-18);ctx.lineTo(x-7,y-34);ctx.closePath();ctx.fill();
-    ctx.strokeStyle='rgba(192,132,252,.8)';ctx.lineWidth=2;ctx.beginPath();
-    ctx.ellipse(x,y+16,34,10,0,0,7);ctx.stroke();
-  }else if(poi.tipo.id==='bauForte'){ // bau maior com correntes e runa
-    ctx.fillStyle='#5b3413';ctx.fillRect(x-28,y-10,56,30);
-    ctx.fillStyle='#7c4a21';ctx.beginPath();ctx.arc(x,y-10,28,Math.PI,0);ctx.fill();
-    ctx.strokeStyle='#d6d3d1';ctx.lineWidth=3;ctx.beginPath();
-    ctx.moveTo(x-28,y-26);ctx.lineTo(x+28,y+16);ctx.moveTo(x+28,y-26);ctx.lineTo(x-28,y+16);ctx.stroke();
-    ctx.fillStyle='#facc15';ctx.fillRect(x-4,y-34,8,54);
-    ctx.beginPath();ctx.arc(x,y-4,7,0,7);ctx.fill();
-    ctx.fillStyle='#451a03';ctx.beginPath();ctx.arc(x,y-4,3,0,7);ctx.fill();
-  }else if(poi.tipo.id==='santuarioTemp'){ // obelisco com cristal na cor da bencao
-    const b=bencaoDoSantuario(poi),pulso=0.75+0.25*Math.sin(tempo*3.2);
-    ctx.fillStyle='#57534e';ctx.beginPath();
-    ctx.moveTo(x-13,y+16);ctx.lineTo(x-8,y-30);ctx.lineTo(x+8,y-30);ctx.lineTo(x+13,y+16);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#78716c';ctx.fillRect(x-16,y+12,32,7);
-    ctx.globalAlpha=pulso;ctx.fillStyle=b.cor;ctx.beginPath();
-    ctx.moveTo(x,y-52);ctx.lineTo(x+10,y-30);ctx.lineTo(x,y-18);ctx.lineTo(x-10,y-30);ctx.closePath();ctx.fill();
-    ctx.globalAlpha=1;ctx.strokeStyle=b.cor;ctx.lineWidth=2;ctx.beginPath();
-    ctx.ellipse(x,y+18,36,10,0,0,7);ctx.stroke();
-  }else if(poi.tipo.id==='orbeMoeda'){ // orbe dourado flutuando sobre pedestal
-    const flutua=Math.sin(tempo*2.6)*4;
-    ctx.fillStyle='#57534e';ctx.fillRect(x-14,y+6,28,12);ctx.fillRect(x-5,y-6,10,14);
-    ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(x,y-20+flutua,15,0,7);ctx.fill();
-    ctx.fillStyle='#fef08a';ctx.beginPath();ctx.arc(x-5,y-26+flutua,5,0,7);ctx.fill();
-    ctx.strokeStyle='rgba(250,204,21,.85)';ctx.lineWidth=2.5;ctx.beginPath();
-    ctx.ellipse(x,y-20+flutua,23,8,tempo*1.4,0,7);ctx.stroke();
-  }else{ // santuario: circulo de pedras com cristal de luz no centro
-    ctx.fillStyle='#78716c';
-    for(let i=0;i<7;i++){const a=i/7*Math.PI*2;ctx.beginPath();
-      ctx.ellipse(x+Math.cos(a)*30,y+10+Math.sin(a)*11,6,9,0,0,7);ctx.fill();}
-    const pulso=0.75+0.25*Math.sin(tempo*3);
-    ctx.fillStyle='rgba(253,224,71,'+(0.85*pulso)+')';
-    ctx.beginPath();ctx.moveTo(x,y-34);ctx.lineTo(x+9,y-2);ctx.lineTo(x,y+8);ctx.lineTo(x-9,y-2);ctx.fill();
-  }
-  if(perto){ctx.font='bold 12px system-ui';ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=3; // P10 nome do lugar legivel em qualquer fundo
-    ctx.strokeText(poi.tipo.nome,x,y+38);ctx.fillStyle='#fde68a';ctx.fillText(poi.tipo.nome,x,y+38);}
-}
 function desenharMapaExploravel(camX,camY){
-  if(!mundo)return;
+  if(!mundo)return {trilhas:0,pois:0,visitados:0};
   const rx0=Math.floor(camX/TAM_REGIAO)-1,rx1=Math.floor((camX+W/Math.max(zoom,0.4))/TAM_REGIAO)+1;
   const ry0=Math.floor(camY/TAM_REGIAO)-1,ry1=Math.floor((camY+H/Math.max(zoom,0.4))/TAM_REGIAO)+1;
-  ctx.strokeStyle='rgba(196,154,96,.13)';ctx.lineWidth=30;ctx.lineCap='round';
+  let trilhas=0,pois=0,visitados=0;
+  ctx.lineWidth=30;ctx.lineCap='round';
   for(let rx=rx0;rx<=rx1;rx++)for(let ry=ry0;ry<=ry1;ry++){
     const c=centroRegiao(rx,ry);
-    trilhaCurva(c,centroRegiao(rx+1,ry),camX,camY,11); // liga ao vizinho leste
-    trilhaCurva(c,centroRegiao(rx,ry+1),camX,camY,13); // liga ao vizinho sul
+    ctx.strokeStyle='rgba(196,154,96,.13)';
+    trilhaCurva(c,centroRegiao(rx+1,ry),camX,camY,11);trilhas++; // liga ao vizinho leste
+    trilhaCurva(c,centroRegiao(rx,ry+1),camX,camY,13);trilhas++; // liga ao vizinho sul
     const poi=poiDaRegiao(rx,ry);
-    if(poi&&!poisColetados.has(poi.chave))trilhaCurva(c,poi,camX,camY,17); // trilha ate o lugar
+    if(poi){ // v17.4 caminho permanente: coletar o item nao apaga a trilha
+      ctx.strokeStyle=poisColetados.has(poi.chave)?'rgba(196,154,96,.07)':'rgba(196,154,96,.15)';
+      trilhaCurva(c,poi,camX,camY,17);trilhas++;}
   }
   for(let rx=rx0;rx<=rx1;rx++)for(let ry=ry0;ry<=ry1;ry++){
     const poi=poiDaRegiao(rx,ry);
-    if(poi&&!poisColetados.has(poi.chave))desenharPoi(poi,camX,camY);
+    if(!poi)continue;
+    if(poisColetados.has(poi.chave)){desenharPoiVisitado(poi,camX,camY);visitados++;}
+    else{desenharPoi(poi,camX,camY);pois++;}
   }
+  return {trilhas:trilhas,pois:pois,visitados:visitados};
+}
+function coletarPoiTeste(){ // marca um POI vizinho como coletado p/ provar que a trilha fica
+  const rx=Math.floor(jogador.x/TAM_REGIAO),ry=Math.floor(jogador.y/TAM_REGIAO);
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const poi=poiDaRegiao(rx+i,ry+j);
+    if(poi){poisColetados.add(poi.chave);return poi.chave;}}
+  return null;
 }
 function desenharDecoracaoProcedural(x,y,p,bioma){
   const b=bioma||(mundo?mundo.bioma:null);
@@ -387,11 +343,16 @@ function desenharDecoracaoProcedural(x,y,p,bioma){
     ctx.fillStyle=cor;ctx.beginPath();ctx.arc(x,y-8,19,Math.PI,0);ctx.fill();
     ctx.fillStyle='rgba(255,255,255,.85)';
     ctx.beginPath();ctx.arc(x-7,y-17,3.4,0,7);ctx.arc(x+6,y-21,2.6,0,7);ctx.fill();
-  }else if(tipo==='ruina'){
-    ctx.fillStyle='#78716c';ctx.fillRect(x-16,y-30,9,40);ctx.fillRect(x+8,y-18,9,28);
-    ctx.fillStyle='#a8a29e';ctx.fillRect(x-19,y-37,30,8); // v13.6 arco quebrado, nao painel
-    ctx.strokeStyle=cor;ctx.lineWidth=2;
-    ctx.beginPath();ctx.moveTo(x-5,y-30);ctx.lineTo(x+4,y-8);ctx.lineTo(x-3,y+4);ctx.stroke();
+  }else if(tipo==='ruina'){ // v17.4 arco quebrado de pedra irregular com hera, sem laje reta de painel
+    ctx.fillStyle='#78716c';
+    ctx.beginPath();ctx.moveTo(x-18,y+10);ctx.lineTo(x-15,y-26);ctx.lineTo(x-9,y-32);ctx.lineTo(x-6,y-8);ctx.lineTo(x-8,y+10);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(x+7,y+10);ctx.lineTo(x+9,y-14);ctx.lineTo(x+15,y-18);ctx.lineTo(x+17,y+10);ctx.closePath();ctx.fill();
+    ctx.save();ctx.translate(x-4,y-33);ctx.rotate(-0.14);ctx.fillStyle='#a8a29e';
+    ctx.beginPath();ctx.moveTo(-16,3);ctx.lineTo(-12,-4);ctx.lineTo(10,-5);ctx.lineTo(15,1);ctx.lineTo(6,5);ctx.lineTo(-8,5);ctx.closePath();ctx.fill();ctx.restore();
+    ctx.fillStyle='#57534e';ctx.beginPath();ctx.ellipse(x+2,y+11,7,4,0,0,7);ctx.fill(); // pedra caida
+    ctx.strokeStyle='rgba(74,222,128,.75)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(x-13,y-28);ctx.quadraticCurveTo(x-7,y-12,x-14,y+6);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x+12,y-16);ctx.quadraticCurveTo(x+16,y-4,x+11,y+8);ctx.stroke();
   }else if(tipo==='pedra'){
     desenharPedra(x,y,1.05);
     ctx.fillStyle=cor;ctx.globalAlpha=0.8;
@@ -597,14 +558,15 @@ function desenharEspetaculo(){
       ctx.lineTo(W,0);ctx.closePath();ctx.fill();
     }
   }
-  const teto=Math.round(26*esp.intensidade*(typeof qualidade==='number'?Math.max(0.4,qualidade):1));
+  const tetoBase=Math.round(26*esp.intensidade*(typeof qualidade==='number'?Math.max(0.4,qualidade):1));
+  const teto=clima.id==='vagalumes'?Math.min(tetoBase,7):tetoBase; // v17.4 vagalumes raros, sem poluir
   let desenhadas=0;
   for(let i=0;i<teto;i++){
     const h1=hashP5(i*3+1,mundo.semente%997),h2=hashP5(i*7+2,mundo.semente%991);
     const queda=(h2*H+t*clima.vel*(0.6+h1*0.7))%(H+60)-30;
     const x=((h1*(W+80)+Math.sin(t*0.7+i*1.9)*clima.balanco)%(W+80)+(W+80))%(W+80)-40;
     const y=clima.id==='vagalumes'?((h2*H+Math.sin(t*0.5+i*2.3)*36)%H+H)%H:queda;
-    const brilho=clima.id==='vagalumes'?0.35+0.6*Math.abs(Math.sin(t*1.6+i*2.1)):0.5;
+    const brilho=clima.id==='vagalumes'?0.2+0.45*Math.abs(Math.sin(t*1.6+i*2.1)):0.5;
     ctx.fillStyle='hsla('+esp.matiz+',90%,78%,'+(0.28*brilho+0.12)+')';
     ctx.strokeStyle=ctx.fillStyle;
     if(clima.forma==='risco'){ctx.lineWidth=1.6;ctx.beginPath();
@@ -613,8 +575,8 @@ function desenharEspetaculo(){
       ctx.beginPath();ctx.ellipse(0,0,5.5,2.8,0,0,7);ctx.fill();ctx.restore();}
     else if(clima.forma==='nevoa'){ctx.beginPath();ctx.ellipse(x,H-40-h1*90,90+h2*70,16,0,0,7);ctx.fill();}
     else{ctx.beginPath();ctx.arc(x,y,clima.forma==='floco'?2.6:2.2,0,7);ctx.fill();
-      if(clima.id==='vagalumes'){ctx.beginPath();ctx.arc(x,y,6.5,0,7);
-        ctx.fillStyle='hsla('+esp.matiz+',95%,80%,'+(0.10*brilho)+')';ctx.fill();}}
+      if(clima.id==='vagalumes'){ctx.beginPath();ctx.arc(x,y,4,0,7);
+        ctx.fillStyle='hsla('+esp.matiz+',95%,80%,'+(0.07*brilho)+')';ctx.fill();}}
     desenhadas++;
   }
   return desenhadas;
@@ -651,6 +613,8 @@ function desenharTextosP8(camX,camY){
 function alfaTextoTeste(idade,vida){return alfaTextoP8({idade:idade,vida:vida});}
 
 function protegerHeroiTeste(){jogador.vida=jogador.vidaMax=99999;jogador.invencivel=9999;}
+function alfaHeroi(){return (typeof invisivel!=='undefined'&&invisivel>0)?0:1;} // v17.4 corpo some de verdade
+function forcarInvisivelTeste(seg){invisivel=seg===undefined?3:seg;return {invisivel:invisivel,alfa:alfaHeroi()};}
 function liberarEspecialTeste(id){recargasEspeciais[id]=0;pausado=false;escolhendo=false;jogando=true;}
 function ligarEspecialTeste(id){if(typeof especiaisLigados!=='undefined'&&!especiaisLigados.includes(id))especiaisLigados.push(id);if(typeof garantirEspecialContinuo==='function')garantirEspecialContinuo(id,1);pausado=false;escolhendo=false;jogando=true;}
 function desligarEspeciaisTeste(){if(typeof especiaisLigados!=='undefined')especiaisLigados.length=0;if(typeof efeitosDuracao!=='undefined')efeitosDuracao.length=0;pausado=false;escolhendo=false;jogando=true;} // v17.2 continuo tambem sai
