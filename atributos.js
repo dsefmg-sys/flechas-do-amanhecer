@@ -161,6 +161,68 @@ function desenharFormaArma(f){
     ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(0,0,3,0,7);ctx.fill();
   }
 }
+// P4 ataques: trilha desenhada por elemento (sem entidades novas; substitui
+// as particulas de rastro). ctx ja transladado/rotacionado/escalado.
+const COR_IMPACTO_P4={fogo:'rgba(251,146,60,',gelo:'rgba(125,211,252,',raio:'rgba(250,204,21,',
+  veneno:'rgba(74,222,128,',vento:'rgba(226,232,240,',luz:'rgba(254,240,138,',
+  sombra:'rgba(192,132,252,',fantasma:'rgba(196,181,253,',certeira:'rgba(253,230,138,'};
+function desenharTrilhaP4(f,cor){
+  const detalhe=(typeof qualidade==='undefined'||qualidade>0.45);
+  const fase=(f.fase||0),onda=Math.sin(tempo*18+fase);
+  ctx.lineCap='round';
+  // fita afunilada em 3 trechos (1 trecho no modo economia/qualidade baixa)
+  const trechos=detalhe?3:1;
+  for(let i=0;i<trechos;i++){
+    ctx.globalAlpha=0.34-i*0.11;ctx.strokeStyle=cor;ctx.lineWidth=6.5-i*2;
+    ctx.beginPath();ctx.moveTo(-6-i*11,onda*i*1.4);ctx.lineTo(-17-i*11,onda*(i+1)*1.4);ctx.stroke();
+  }
+  ctx.globalAlpha=0.9;
+  if(!detalhe){ctx.globalAlpha=1;return;}
+  if(f.tipo==='fogo'){ // linguas de chama tremulando atras
+    ctx.fillStyle='#fb923c';
+    for(const lado of[-1,1]){ctx.beginPath();ctx.moveTo(-10,lado*3);
+      ctx.lineTo(-24-Math.abs(onda)*7,lado*(7+onda*2));ctx.lineTo(-12,lado*7);ctx.closePath();ctx.fill();}
+    ctx.fillStyle='#fde68a';ctx.beginPath();ctx.arc(-9,0,3.4,0,7);ctx.fill();
+  }else if(f.tipo==='gelo'){ // estilhacos de gelo girando devagar
+    ctx.fillStyle='rgba(186,230,253,.9)';
+    for(let i=0;i<3;i++){const x=-13-i*10,y=Math.sin(tempo*9+fase+i*2.1)*5;
+      ctx.beginPath();ctx.moveTo(x+5,y);ctx.lineTo(x,y-3);ctx.lineTo(x-5,y);ctx.lineTo(x,y+3);ctx.closePath();ctx.fill();}
+  }else if(f.tipo==='raio'){ // zigzag eletrico atras do raio
+    ctx.strokeStyle='#fde047';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(-8,0);
+    ctx.lineTo(-15,-6+onda*2);ctx.lineTo(-21,4);ctx.lineTo(-30,-4-onda*2);ctx.stroke();
+  }else if(f.tipo==='veneno'){ // bolhas subindo na trilha
+    ctx.fillStyle='rgba(134,239,172,.75)';
+    for(let i=0;i<3;i++){ctx.beginPath();
+      ctx.arc(-12-i*10,Math.sin(tempo*7+fase+i*2.4)*5,3.6-i*0.8,0,7);ctx.fill();}
+  }else if(f.tipo==='vento'){ // arcos de vento varrendo
+    ctx.strokeStyle='rgba(248,250,252,.8)';ctx.lineWidth=2.2;
+    for(let i=0;i<2;i++){ctx.beginPath();ctx.arc(-12-i*11,0,7+i*2,-1.2+onda*0.25,1.2+onda*0.25);ctx.stroke();}
+  }else if(f.tipo==='luz'){ // raios curtos de aurora
+    ctx.strokeStyle='#fef08a';ctx.lineWidth=2.2;
+    for(const a of[-0.7,0,0.7]){ctx.beginPath();ctx.moveTo(-8,Math.sin(a)*4);
+      ctx.lineTo(-24,Math.sin(a)*13+onda*1.5);ctx.stroke();}
+  }else if(f.tipo==='sombra'||f.tipo==='fantasma'){ // fumaca roxa serpenteando
+    ctx.strokeStyle='rgba(168,85,247,.65)';ctx.lineWidth=4.5;ctx.beginPath();ctx.moveTo(-7,0);
+    ctx.quadraticCurveTo(-18,onda*8,-30,-onda*6);ctx.stroke();
+    ctx.strokeStyle='rgba(216,180,254,.5)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-7,2);
+    ctx.quadraticCurveTo(-16,-onda*7,-27,onda*5);ctx.stroke();
+  }else{ // certeira: filetes dourados paralelos
+    ctx.strokeStyle='rgba(253,230,138,.85)';ctx.lineWidth=1.8;
+    for(const lado of[-1,1]){ctx.beginPath();ctx.moveTo(-12,lado*4);ctx.lineTo(-30,lado*6);ctx.stroke();}
+  }
+  ctx.globalAlpha=1;
+}
+// P4 impacto: anel curto na cor do elemento + faiscas com teto (critico maior).
+function impactoP4(x,y,tipo,critico){
+  if(typeof aneis!=='undefined'&&aneis.length<10)
+    aneis.push({x:x,y:y,raio:6,max:critico?56:34,cor:COR_IMPACTO_P4[tipo]||COR_IMPACTO_P4.certeira,vida:critico?0.42:0.3});
+  if(typeof qualidade!=='undefined'&&qualidade<=0.6)return;
+  if(typeof particulas==='undefined'||particulas.length>150)return;
+  const cor=(typeof ARMAS!=='undefined'&&ARMAS[tipo]&&ARMAS[tipo].cor)||'#fde68a';
+  const n=critico?6:3;
+  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=90+Math.random()*170;
+    particulas.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,vida:0.32,cor:cor,tamanho:2.2});}
+}
 // Arma desenhada na mão do herói, apontando para a mira.
 function desenharArmaNaMao(anguloMira,mx,my){
   const a=armaAtualInfo();
