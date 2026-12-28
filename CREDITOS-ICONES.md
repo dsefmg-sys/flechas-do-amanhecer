@@ -5,3 +5,4 @@ Os ícones vetoriais reunidos no sprite `icones-ui.svg` são derivados de ícone
 - **Autores da comunidade game-icons.net:** Lorc, Delapouite, Carl Olsen, Sbed, Skoll, Viscious Speed, Caro Asercion, Cathelineau, Kier Heyl, Willdabeast, DarkZaitzev, Quoting, Felbrigg, John Colburn, PriorBlue e colaboradores.
 - **Modificações realizadas:** agrupamento em sprite SVG (`<symbol>`), padronização de `viewBox` e uso de `currentColor` para adaptação de temas e contraste na interface de **Flechas do Amanhecer**, **Party Games** e **Hub**.
 - **Capas de caixa do Party (`capas-party.js`) e ilustrações em Canvas:** arte original criada especificamente para este projeto.
+- **Efeitos sonoros (`assets/sons/*`):** derivados dos pacotes gratuitos **UI Audio**, **RPG Audio** e **Impact Sounds** de **[Kenney.nl](https://kenney.nl)**, licenciados sob **Creative Commons Zero (CC0 1.0 — Domínio Público)**.

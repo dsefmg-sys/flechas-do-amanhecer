@@ -78,11 +78,13 @@ function atualizarAfixosChefe(e,dt){
   e.afixoTimer=6.5;
   if(e.afixos.includes('invocador')){for(let i=0;i<3&&inimigos.length<110;i++)nascerInimigo();}
   if(e.afixos.includes('explosivo')){
+    if(typeof registrarTelegrafo==='function')registrarTelegrafo(e.x,e.y,95,0.55,'#fb923c');
     for(let i=0;i<6;i++){const a=i*Math.PI/3;magias.push({x:e.x,y:e.y,vx:Math.cos(a)*260,vy:Math.sin(a)*260,vida:1.9,dano:18});}
   }
   if(e.afixos.includes('teletransportador')&&typeof jogador!=='undefined'&&jogador){
     const a=Math.random()*Math.PI*2;
     e.x=jogador.x+Math.cos(a)*260;e.y=jogador.y+Math.sin(a)*260;
+    if(typeof registrarTelegrafo==='function')registrarTelegrafo(e.x,e.y,62,0.45,'#e2e8f0');
     if(typeof aneis!=='undefined')aneis.push({x:e.x,y:e.y,raio:16,max:120,cor:'rgba(226,232,240,',vida:0.6});
   }
 }
@@ -96,7 +98,8 @@ function atualizarNovoInimigo(e,dx,dy,m,dt,vx,vy){
       magias.push({x:e.x,y:e.y,vx:dx/m*310,vy:dy/m*310,vida:2.0,dano:14});}
   }else if(e.tipo==='assassino'){
     e.dashTimer=(e.dashTimer||2.4)-dt;
-    if(e.dashTimer<=0&&m<360){e.dashTimer=2.8;e.dashAtivo=0.35;e.dashX=dx/m;e.dashY=dy/m;}
+    if(e.dashTimer<=0&&m<360){e.dashTimer=2.8;e.dashAtivo=0.35;e.dashX=dx/m;e.dashY=dy/m;
+      if(typeof registrarTelegrafo==='function')registrarTelegrafo(e.x+e.dashX*95,e.y+e.dashY*95,32,0.35,'#e879f9');}
     if(e.dashAtivo>0){e.dashAtivo-=dt;vx=e.dashX*420;vy=e.dashY*420;}
   }else if(e.tipo==='necromante'){
     e.magiaTimer-=dt;
@@ -148,17 +151,23 @@ function sortearNovaSkillNaPartida(){
 function mostrarGrimorio(filtroFam){
   const resumo=document.getElementById('grimorioResumo');
   const lista=document.getElementById('grimorioItens');
+  const prog=document.getElementById('grimorioProgresso');
   if(!resumo||!lista||typeof POOL_SKILLS==='undefined')return;
+  const famAtiva=filtroFam||'todas';
+  const filtros=document.querySelectorAll('#grimorioFiltros [data-fam]');
+  filtros.forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.fam===famAtiva?'true':'false'));
   const desc=Array.isArray(perfil.skillsDescobertas)?perfil.skillsDescobertas:[];
-  resumo.textContent=desc.length+' de '+POOL_SKILLS.length+' skills descobertas · Toda noite sorteia 12 aleatórias do pool de 100!';
+  const pct=Math.round((desc.length/Math.max(1,POOL_SKILLS.length))*100);
+  if(prog)prog.style.width=pct+'%';
+  resumo.textContent=desc.length+' de '+POOL_SKILLS.length+' descobertas ('+pct+'%) · 12 sorteadas por noite';
   const famLabel={campo:'Campo',trajetoria:'Trajetória',elemental:'Elemental',suporte:'Suporte',defesa:'Defesa',orbe:'Orbe'};
-  const filtradas=filtroFam&&filtroFam!=='todas'?POOL_SKILLS.filter(s=>s.familia===filtroFam):POOL_SKILLS;
+  const filtradas=famAtiva!=='todas'?POOL_SKILLS.filter(s=>s.familia===famAtiva):POOL_SKILLS;
   lista.innerHTML=filtradas.map(s=>{
     const viu=desc.includes(s.id);
     const nv=typeof nivelEspecial==='function'?nivelEspecial(s.id):1;
-    return '<div style="background:rgba(255,255,255,.06);border:1px solid '+(viu?s.cor:'rgba(255,255,255,.15)')+';border-radius:12px;padding:9px 12px;opacity:'+(viu?'1':'.62')+'">'+
-      '<b>'+iconeUI(s.icone,'icoHud')+' '+s.nome+'</b> <span style="font-size:11px;color:'+s.cor+'">· '+(famLabel[s.familia]||s.familia)+' · Nv '+nv+'</span><br>'+
-      '<span style="font-size:13px;color:#b7d8c2">'+s.descricao+'</span><br>'+
-      '<span style="font-size:11px;opacity:.78">Etiquetas: '+s.etiquetas.join(' · ')+(viu?'':' · ainda não testada')+'</span></div>';
+    return '<div class="grimCard'+(viu?' vista':'')+'" style="--sc:'+s.cor+'">'+
+      '<div class="grimTopo"><b>'+iconeUI(s.icone,'icoHud')+' '+s.nome+'</b><span class="grimTag">'+(famLabel[s.familia]||s.familia)+' · Nv '+nv+'</span></div>'+
+      '<div class="grimDesc">'+s.descricao+'</div>'+
+      '<div class="grimMeta">'+s.etiquetas.join(' · ')+(viu?'':' · bloqueada até sortear')+'</div></div>';
   }).join('');
 }

@@ -2,7 +2,7 @@
 
 Plataforma leve de jogos 100% em HTML5/JS, jogável direto no navegador (PC ou celular) e **offline** após a primeira visita (PWA com Service Worker).
 
-**Versão atual: v20.0** — 100 skills personalizadas de ataque, aleatoriedade viva por noite (mutadores, afixos de chefes, 4 novos inimigos e Grimório), noites infinitas de 12 minutos e Party Games com módulos interativos e 105 bandeiras SVG.
+**Versão atual: v21.0** — Perspectiva 2.5D e atmosfera por capítulo, 10 efeitos sonoros reais CC0 (Kenney), interfaces artesanais revisadas por auditoria visual, 100 skills personalizadas de ataque, aleatoriedade viva por noite e Party Games turbinado.
 
 ## Jogos incluídos
 

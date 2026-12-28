@@ -200,3 +200,16 @@ button.sec:hover{border-color:rgba(250,204,21,.75);background:linear-gradient(16
 @media(orientation:portrait){.entradaPartida:not(.entradaComNome) .entradaPontos{bottom:calc(296px + env(safe-area-inset-bottom,0px))}}
 @media(orientation:landscape){.entradaPartida:not(.entradaComNome) .entradaPontos{bottom:calc(252px + env(safe-area-inset-bottom,0px))}}
 .entradaAjustes{padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+
+/* v21.0 acabamento artesanal (musgo escuro + latão fosco, sem cara de vidro neon genérico) */
+.caixa{background:linear-gradient(174deg,rgba(13,27,20,.93),rgba(7,15,11,.97));border:1px solid rgba(212,175,95,.36);box-shadow:0 22px 54px rgba(0,0,0,.72),inset 0 0 0 1px rgba(255,244,214,.06);border-radius:20px}
+button.principal{animation:none;background:linear-gradient(180deg,#f6d97a,#d99a26 55%,#b87414);color:#231404;border:1px solid rgba(255,243,199,.45);border-bottom:3px solid #784208;box-shadow:0 8px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.45);letter-spacing:.2px}
+button.principal:hover{filter:brightness(1.06)}
+button.principal:active{transform:translateY(1px) scale(.985);border-bottom-width:2px}
+button.sec{background:linear-gradient(180deg,rgba(24,44,33,.92),rgba(14,28,21,.96));border:1px solid rgba(212,175,95,.26);border-bottom:2px solid rgba(0,0,0,.55);color:#eaf2ed;box-shadow:0 4px 12px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.07)}
+button.sec:hover{border-color:rgba(212,175,95,.55);background:linear-gradient(180deg,rgba(31,56,42,.95),rgba(18,35,26,.98))}
+#menu .gradeMenu{gap:8px}
+#menu .gradeMenu button.sec{min-height:48px;font-size:14.5px;justify-content:center;padding:10px 10px}
+#menu .gradeMenu .ico{color:#e5b94c;width:18px;height:18px}
+#menu #comecar{min-height:54px;font-size:18px}
+#versaoMenu{font-size:11px;color:#93ad9c;opacity:.85;margin-top:10px;padding-top:8px;border-top:1px solid rgba(212,175,95,.16)}

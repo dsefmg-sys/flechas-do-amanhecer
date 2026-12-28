@@ -1,4 +1,4 @@
-// testes.js — suíte automatizada de verificação do Flechas do Amanhecer + Party Games (v20.0)
+// testes.js — suíte automatizada de verificação do Flechas do Amanhecer + Party Games (v21.0)
 // Rode com: node testes.js
 'use strict';
 
@@ -56,7 +56,16 @@ teste('todos os icones SVG referenciados existem em icones-ui.svg', () => {
   assert.deepStrictEqual(faltando, []);
 });
 
-teste('Service Worker lista todos os scripts e estilos atuais (?v=200)', () => {
+teste('nenhum <use href=icones-ui.svg#...> sem aspas quebrando simbolos SVG', () => {
+  const quebrados = [];
+  for (const f of ['index.html', 'party.html', 'jogos.html']) {
+    const html = fs.readFileSync(f, 'utf8');
+    for (const m of html.matchAll(/href=icones-ui\.svg#[^\s"'>]+/g)) quebrados.push(f + ':' + m[0]);
+  }
+  assert.deepStrictEqual(quebrados, []);
+});
+
+teste('Service Worker lista todos os scripts, estilos (?v=210) e 10 SFX CC0', () => {
   const sw = fs.readFileSync('sw.js', 'utf8');
   const swItems = [...sw.matchAll(/'\.\/([^']+)'/g)].map(m => m[1]);
   for (const f of ['index.html', 'party.html', 'jogos.html']) {
@@ -69,6 +78,9 @@ teste('Service Worker lista todos os scripts e estilos atuais (?v=200)', () => {
       assert.ok(swItems.includes(clean), f + ' referencia ' + clean + ' fora do sw.js');
     }
   }
+  const sons = fs.readdirSync('assets/sons').filter(x => /\.(ogg|wav)$/.test(x));
+  assert.strictEqual(sons.length, 10, 'esperado 10 arquivos CC0 em assets/sons');
+  for (const s of sons) assert.ok(swItems.includes('assets/sons/' + s), 'assets/sons/' + s + ' fora do sw.js');
 });
 
 teste('nenhum arquivo de imagem orfao (party-capa.webp removido) e CREDITOS-ICONES.md presente', () => {
@@ -279,7 +291,7 @@ function carregarFlechas() {
   sandbox.globalThis = sandbox;
   sandbox.window = sandbox;
   vm.createContext(sandbox);
-  for (const mod of ['sons.js', 'mundo.js', 'skills-catalogo.js', 'skills.js', 'atributos.js', 'combinacoes.js', 'mutadores.js', 'campo.js', 'entrada.js', 'builds.js', 'falas.js']) {
+  for (const mod of ['sons.js', 'mundo.js', 'skills-catalogo.js', 'skills.js', 'atributos.js', 'combinacoes.js', 'mutadores.js', 'efeitos.js', 'campo.js', 'entrada.js', 'builds.js', 'falas.js']) {
     vm.runInContext(fs.readFileSync(mod, 'utf8'), sandbox);
   }
   const indexHtml = fs.readFileSync('index.html', 'utf8');
@@ -557,6 +569,28 @@ teste('mutadores da noite, afixos de chefe, agenda aleatoria, 4 novos inimigos e
   assert.strictEqual(res.minisGerados, 2, 'Golem nao se dividiu em 2 mini-golems ao morrer');
   assert.strictEqual(res.temGrimorio, true, 'Grimorio nao renderizou ou nao filtrou cards');
   assert.strictEqual(res.novaSkillOk, true, 'sortearNovaSkillNaPartida nao retornou skill');
+});
+
+teste('efeitos.js v21.0: perspectiva 2.5D, novos inimigos, afixos, banner e VFX rodam sem erro', () => {
+  const ok = vm.runInContext(`(() => {
+    novoJogo();
+    reiniciarEfeitosV21();
+    mostrarBannerV21('Teste de Banner', '#fde047');
+    registrarGhostRolar(0, 0, 1, 0);
+    registrarImpactoVisual(40, 10, 0.5, '#facc15', true);
+    registrarTelegrafo(80, 20, 60, 0.5, '#ef4444');
+    atualizarEfeitosV21(0.05);
+    desenharProfundidadeTerrenoV21(0, 0);
+    desenharEfeitosFundoV21(0, 0);
+    for (const tp of ['esqueleto', 'golem', 'miniGolem', 'assassino', 'necromante']) {
+      desenharDetalhesNovoInimigo({ tipo: tp, x: 50, y: 10, cdDash: 0.3 }, 18, 1);
+    }
+    desenharAfixosChefe({ raio: 36, afixos: ['escudado', 'veloz', 'invocador', 'explosivo', 'vampirico', 'teletransportador'] }, 100, 100);
+    desenharEfeitosFrenteV21(0, 0);
+    desenharAtmosferaV21(0, 0);
+    return vfxV21.ghosts.length > 0 && vfxV21.slashes.length > 0 && vfxV21.telegrafos.length > 0 && !!vfxV21.banner;
+  })()`, F);
+  assert.strictEqual(ok, true);
 });
 
 console.log('\n========================================');

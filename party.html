@@ -3,20 +3,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Party Games — Não Pode!</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:linear-gradient(rgba(11,6,24,.72),rgba(11,6,24,.88)),url(party-capa-v2.webp) center/cover fixed no-repeat;color:#fff;min-height:100dvh;padding:18px;text-align:center}
-h1{font-family:Georgia,serif;filter:drop-shadow(0 3px 14px rgba(250,204,21,.4));background:linear-gradient(180deg,#fef9c3,#facc15,#b45309);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:34px}
-.cartao{margin-top:max(8px,env(safe-area-inset-top));background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04));backdrop-filter:blur(10px);animation:entra .35s ease;border:1px solid rgba(250,204,21,.45);box-shadow:0 24px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18);border:1px solid rgba(250,204,21,.4);border-radius:22px;padding:22px;max-width:520px;margin:14px auto;box-shadow:0 20px 60px rgba(0,0,0,.55)}
-.palavra{font-size:44px;font-weight:900;margin:8px 0}
-.proibidas{color:#fca5a5;font-size:20px;line-height:1.7}
-button{min-height:52px;touch-action:manipulation;cursor:pointer;border:0;border-radius:14px;padding:15px 22px;font-size:17px;font-weight:800;margin:6px;box-shadow:0 4px 16px rgba(0,0,0,.35)}
-.principal{background:linear-gradient(180deg,#fde047,#f59e0b);color:#422006;box-shadow:0 8px 28px rgba(245,158,11,.5),inset 0 1px 0 rgba(255,255,255,.7);animation:pulso 2.2s ease-in-out infinite}
-@keyframes pulso{0%,100%{box-shadow:0 8px 24px rgba(245,158,11,.4)}50%{box-shadow:0 8px 40px rgba(245,158,11,.8)}}
-.sec{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.08));color:#fff;border:1px solid rgba(255,255,255,.15)}
-.tempo{font-size:56px;font-weight:900}
-input{font-size:20px;padding:13px;border-radius:12px;border:1px solid #555;background:#17102b;color:#fff;text-align:center;width:min(320px,90%)}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(180deg,rgba(14,10,28,.72),rgba(10,7,20,.93)),url(party-capa-v2.webp) center/cover fixed no-repeat;color:#f5f3ff;min-height:100dvh;padding:max(14px,env(safe-area-inset-top)) 14px max(22px,env(safe-area-inset-bottom));text-align:center}
+h1{font-family:Georgia,"Times New Roman",serif;letter-spacing:.3px;color:#f5d57a;font-size:30px;text-shadow:0 2px 10px rgba(0,0,0,.65)}
+.cartao{margin-top:10px;background:linear-gradient(176deg,rgba(25,18,46,.94),rgba(15,11,29,.97));border:1px solid rgba(229,185,76,.34);border-radius:20px;padding:18px;max-width:500px;margin:10px auto;box-shadow:0 20px 50px rgba(0,0,0,.62),inset 0 0 0 1px rgba(255,245,214,.06);animation:entra .28s ease}
+.palavra{font-size:38px;font-weight:900;margin:8px 0;line-height:1.15}
+.proibidas{color:#fca5a5;font-size:19px;line-height:1.65}
+button{min-height:48px;touch-action:manipulation;cursor:pointer;border:0;border-radius:13px;padding:12px 18px;font-size:16px;font-weight:800;margin:5px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.principal{background:linear-gradient(180deg,#f6d97a,#d99a26 55%,#b87414);color:#231404;border:1px solid rgba(255,243,199,.45);border-bottom:3px solid #784208;box-shadow:0 8px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.45)}
+.sec{background:linear-gradient(180deg,rgba(46,35,76,.9),rgba(28,21,49,.95));color:#f3effe;border:1px solid rgba(229,185,76,.24);border-bottom:2px solid rgba(0,0,0,.55)}
+.tempo{font-size:52px;font-weight:900;font-variant-numeric:tabular-nums;transition:transform .15s ease,color .15s ease}
+.tempo.urgente{color:#f87171;animation:pulsoUrgente .65s ease-in-out infinite}
+@keyframes pulsoUrgente{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+input{font-size:18px;padding:12px 14px;border-radius:12px;border:1px solid rgba(229,185,76,.32);background:#120d24;color:#fff;text-align:center;width:min(320px,90%)}
 #qr{background:#fff;padding:12px;border-radius:16px;width:240px;height:240px}
-.placar{display:flex;gap:12px;justify-content:center;font-size:20px;font-weight:800}
-.oculto{display:none}
+.placar{display:flex;gap:12px;justify-content:center;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+.oculto{display:none!important}
 #genModulo{margin:10px 0}
 .tecla{min-height:44px;min-width:40px;padding:8px 4px;margin:3px;font-size:16px;border-radius:10px;background:rgba(255,255,255,.16);color:#fff}
 .tecla:disabled{opacity:.28}
@@ -38,10 +39,23 @@ h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:te
 .linhaNome input,.linhaBusca input{flex:1;min-width:0}
 .linhaCodigo input{width:150px;text-transform:uppercase;letter-spacing:3px;font-weight:900}
 .principal.largo{width:min(340px,92%)}
-.divisor{color:#c4b5fd;font-size:14px;margin:14px 0 6px}
-.atalhos{margin:14px 0 2px}.linkBtn{background:none;box-shadow:none;color:#fde68a;font-size:16px;padding:10px 6px;margin:0;min-height:44px}
-.linkBtn.perigo{color:#fca5a5}.aviso{color:#a5f3fc;font-weight:700;min-height:20px}
-.erro{color:#fca5a5;font-weight:800;min-height:20px}
+.divisor{color:#b7a9d8;font-size:13px;margin:14px 0 8px}
+.atalhos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 2px}.atalhos .linkBtn{background:rgba(255,255,255,.06);border:1px solid rgba(229,185,76,.22);border-radius:12px;padding:10px 8px;font-size:14px}
+.linkBtn{background:none;box-shadow:none;color:#f3d27a;font-size:15px;padding:8px 6px;margin:0;min-height:42px}
+.linkBtn.perigo{color:#fca5a5}.aviso{color:#a5f3fc;font-weight:700;margin:8px 0}.erro{color:#fca5a5;font-weight:800;margin:8px 0}
+.aviso:empty,.erro:empty{display:none;margin:0}
+.rodapeParty{font-size:11.5px;color:rgba(226,214,250,.55);margin:14px auto 4px}
+.cartaVira{animation:viraCarta .34s cubic-bezier(.2,.85,.3,1)}
+@keyframes viraCarta{0%{opacity:.4;transform:perspective(700px) rotateY(-18deg) scale(.97)}100%{opacity:1;transform:none}}
+.flashAcerto{box-shadow:0 0 0 2px #4ade80,0 20px 50px rgba(34,197,94,.28)!important}
+.flashErro{animation:tremeErro .28s ease;box-shadow:0 0 0 2px #f87171,0 20px 50px rgba(239,68,68,.28)!important}
+@keyframes tremeErro{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.eqBarras{display:inline-flex;align-items:flex-end;gap:4px;height:22px;margin:6px auto 2px;vertical-align:middle}
+.eqBarras i{display:block;width:4px;height:6px;border-radius:3px;background:#f5d57a;opacity:.35;transition:height .15s}
+.eqBarras.tocando i{opacity:1;animation:eqPula .55s ease-in-out infinite alternate}
+.eqBarras.tocando i:nth-child(2){animation-delay:.12s}.eqBarras.tocando i:nth-child(3){animation-delay:.24s}
+.eqBarras.tocando i:nth-child(4){animation-delay:.08s}.eqBarras.tocando i:nth-child(5){animation-delay:.18s}
+@keyframes eqPula{from{height:5px}to{height:22px}}
 .cabSala{display:flex;align-items:center;gap:8px}.cabSala h2{flex:1;margin:4px 0}
 #convite{margin:8px 0}#convite summary{cursor:pointer;font-weight:800;color:#fde68a;padding:10px;min-height:44px}
 .linkSala{word-break:break-all;font-size:13px;color:#c4b5fd}
@@ -57,9 +71,9 @@ h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:te
 .jogoCard[aria-pressed="true"]{border-color:#facc15;background:rgba(250,204,21,.16)}
 .manual{text-align:left;font-size:15px;color:#e9d5ff}
 #detalheJogo summary{cursor:pointer;font-weight:800;color:#fde68a;padding:10px;min-height:44px}
-.barraJogar{position:sticky;bottom:max(8px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;background:rgba(23,16,43,.92);backdrop-filter:blur(8px);border:1px solid rgba(250,204,21,.45);border-radius:16px;padding:8px 10px}
-.barraJogar #iconeJogo{font-size:28px}.barraJogar #nomeJogo{flex:1;text-align:left}
-.barraJogar .principal{margin:0;flex:0 0 auto}
+.barraJogar{position:sticky;bottom:max(8px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:6px;background:rgba(19,14,35,.96);backdrop-filter:blur(8px);border:1px solid rgba(229,185,76,.42);border-radius:16px;padding:8px 10px;box-shadow:0 12px 30px rgba(0,0,0,.6)}
+.barraJogar #iconeJogo{font-size:24px;flex:0 0 auto}.barraJogar #nomeJogo{flex:1;min-width:0;text-align:left;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barraJogar .principal{margin:0;flex:0 0 auto;padding:10px 14px;font-size:14px;min-height:44px;white-space:nowrap}
 @media (max-width:360px){.grade{grid-template-columns:1fr 1fr}.jogoCard{font-size:15px}}
 /* U4: icones desenhados na interface do Party (sem emoji no chrome) */
 .icoParty{width:20px;height:20px;vertical-align:-4px;margin-right:7px;color:#facc15;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
@@ -91,11 +105,13 @@ h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:te
 /* v18.2 prateleira de capas de caixa originais (arte nossa, capas-party.js) */
 .grade{gap:14px}
 .jogoCard.capaCaixa{position:relative;aspect-ratio:3/4.1;padding:0;overflow:hidden;border-radius:14px;border:0;
- display:flex;flex-direction:column;align-items:stretch;text-align:center;color:#fff;
- box-shadow:0 12px 26px rgba(0,0,0,.55),inset 0 0 0 3px rgba(255,255,255,.16),inset 0 -28px 36px rgba(0,0,0,.35)}
+ display:flex;flex-direction:column;align-items:stretch;text-align:center;color:#fff;transition:transform .16s ease,box-shadow .16s ease;
+ box-shadow:0 12px 26px rgba(0,0,0,.55),inset 0 0 0 2px rgba(255,255,255,.16),inset 0 -28px 36px rgba(0,0,0,.35)}
+.jogoCard.capaCaixa:hover{transform:translateY(-2px);box-shadow:0 16px 32px rgba(0,0,0,.65),inset 0 0 0 2px rgba(255,255,255,.26)}
 .jogoCard.capaCaixa::before{content:"";position:absolute;left:0;top:0;bottom:0;width:9px;z-index:2;
  background:linear-gradient(90deg,rgba(0,0,0,.5),rgba(255,255,255,.2),rgba(0,0,0,.28))}
 .capaFundo{position:absolute;inset:0}
+.capaFundo::after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,rgba(255,255,255,.18) 0%,rgba(255,255,255,0) 42%,rgba(0,0,0,.18) 100%);pointer-events:none}
 .capaArte{position:relative;flex:1;display:flex;align-items:center;justify-content:center;padding:12px 12px 0 18px;min-height:0}
 .capaArte svg{width:92%;height:auto;max-height:100%}
 .capaTitulo{position:relative;font-family:Georgia,serif;font-weight:900;text-transform:uppercase;letter-spacing:.02em;
@@ -110,7 +126,7 @@ h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:te
  background:#facc15 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 13l4 4L19 7' fill='none' stroke='%23422006' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
 </style></head><body>
 <header class="topo"><h1><svg class="icoParty icoTituloParty" aria-hidden="true"><use href="icones-ui.svg#party"/></svg>Party Games</h1><a class="hubLink" href="jogos.html"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#gamepad"/></svg>Hub</a></header>
-<p class="slogan">1 SALA · MUITA RISADA · <span id="versaoParty">v20.0 · 100 skills de ataque, aleatoriedade viva e Party turbinado</span></p>
+<p class="slogan">1 SALA · 48 JOGOS · MUITA RISADA</p>
 <nav id="navJogo" class="oculto"><button class="sec oculto" id="girarParty" type="button" aria-label="Girar a tela"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#rotate"/></svg>Girar</button><button class="sec" id="navSala"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#back"/></svg>Sala</button><a href="jogos.html" style="text-decoration:none"><button class="sec" type="button"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#gamepad"/></svg>Hub</button></a></nav>
 
 <div id="inicio" class="cartao">
@@ -120,7 +136,7 @@ h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:te
  <button class="principal largo" id="criarTopo"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#plus"/></svg>Criar sala</button>
  <p class="divisor">já tem código?</p>
  <div class="linhaCodigo"><input id="codigoTopo" placeholder="CÓDIGO" maxlength="5" autocapitalize="characters" autocomplete="off"><button class="sec" id="entrarTopo"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#play"/></svg>Entrar</button></div>
- <p class="atalhos"><button class="linkBtn" id="sortearTopo"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#dice"/></svg>Sortear um jogo</button> · <button class="linkBtn" id="verJogos"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#eye"/></svg>Ver os jogos</button></p>
+ <div class="atalhos"><button class="linkBtn" id="sortearTopo"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#dice"/></svg>Sortear jogo</button><button class="linkBtn" id="verJogos"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#eye"/></svg>Ver 48 jogos</button></div>
 </div>
 
 <div id="escolher" class="cartao oculto">
@@ -220,11 +236,12 @@ h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:te
  <button class="principal" id="revancheParty"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#rotate"/></svg>Revanche: jogar de novo</button>
  <button class="sec" id="trocarJogoParty"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#troca"/></svg>Trocar de jogo</button>
 </div>
-<script src="capas-party.js?v=200"></script>
-<script src="sons-party.js?v=200"></script>
-<script src="qr-offline.js?v=200"></script>
-<script src="party-modulos.js?v=200"></script>
-<script src="party-online.js?v=200"></script>
+<p class="rodapeParty" id="versaoParty">v21.0 · 48 jogos · 105 cartas cada · QR offline</p>
+<script src="capas-party.js?v=210"></script>
+<script src="sons-party.js?v=210"></script>
+<script src="qr-offline.js?v=210"></script>
+<script src="party-modulos.js?v=210"></script>
+<script src="party-online.js?v=210"></script>
 <script>
 const CARTAS=[
 ['MONTANHA-RUSSA',['parque','looping','medo','carrinho']],
@@ -373,10 +390,28 @@ function confete(){
     setTimeout(()=>d.remove(),2800);
   }
 }
-function bip(f){try{if(navigator.vibrate)navigator.vibrate(15);}catch(e){}try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();
+function animarCartaParty(elId,estado){
+  const el=$(elId||'generico');if(!el)return;
+  el.classList.remove('cartaVira','flashAcerto','flashErro');
+  void el.offsetWidth;
+  el.classList.add(estado==='acerto'?'flashAcerto':estado==='erro'?'flashErro':'cartaVira');
+  if(estado)setTimeout(()=>el.classList.remove('flashAcerto','flashErro'),380);
+}
+const partySfxBufs={};
+function tocarPartySfx(nome){
+  try{
+    if(typeof location==='undefined'||!location.protocol.startsWith('http'))return;
+    audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+    if(audio.state==='suspended')audio.resume();
+    const play=b=>{const s=audio.createBufferSource(),g=audio.createGain();s.buffer=b;g.gain.value=0.35;s.connect(g);g.connect(audio.destination);s.start(0);};
+    if(partySfxBufs[nome]){play(partySfxBufs[nome]);return;}
+    fetch('assets/sons/'+nome).then(r=>r.ok?r.arrayBuffer():null).then(ab=>ab?audio.decodeAudioData(ab):null).then(b=>{if(b){partySfxBufs[nome]=b;play(b);}}).catch(()=>{});
+  }catch(e){}
+}
+function bip(f){try{if(navigator.vibrate)navigator.vibrate(15);}catch(e){}if(f>=800)tocarPartySfx('click.wav');try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();
  const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=f;
- g.gain.setValueAtTime(.2,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.25);
- o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.27);}catch(e){}}
+ g.gain.setValueAtTime(.16,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.22);
+ o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.24);}catch(e){}}
 $('compartilharSala').onclick=async()=>{
   const link=$('linkSala').textContent;
   const texto='Entra na minha sala do Party Games! Código '+sala+': '+link;
@@ -883,19 +918,20 @@ function tocarSequenciaParty(notas,aoFim){
 }
 function montarSons(id,item){
   const caixa=document.createElement('div');caixa.className='segredoCaixa';
-  const texto=document.createElement('p');texto.style.fontSize='19px';texto.style.fontWeight='800';
-  const botoes=document.createElement('p');caixa.append(texto,botoes);$('genModulo').appendChild(caixa);
+  const eq=document.createElement('div');eq.className='eqBarras';eq.innerHTML='<i></i><i></i><i></i><i></i><i></i>';
+  const texto=document.createElement('p');texto.style.fontSize='18px';texto.style.fontWeight='800';
+  const botoes=document.createElement('p');caixa.append(eq,texto,botoes);$('genModulo').appendChild(caixa);
   let parar=null,timerParada=null;
-  function pararTudo(){if(parar)parar();parar=null;if(timerParada)clearTimeout(timerParada);timerParada=null;}
+  function pararTudo(){eq.classList.remove('tocando');if(parar)parar();parar=null;if(timerParada)clearTimeout(timerParada);timerParada=null;}
   modEstado={tipo:'sons',jogo:id,pararSom:pararTudo};
   function botao(rotulo,fn,principal){const b=document.createElement('button');b.className=principal?'principal':'sec';b.innerHTML=rotulo;b.onclick=fn;botoes.appendChild(b);return b;}
   if(id==='estatua'){ /* v18.7: 105 cartas (15 ritmos x 7 poses), sem botao de parar: a parada surpresa e o jogo */
     $('genPalavra').textContent=ritmoEstatua(item).nome;
     texto.textContent='Dance no ritmo! Quando a música parar sozinha, congele como '+poseEstatua(item)+'. Quem mexer sai.';
     botao(icoParty('play')+'Tocar música',()=>{
-      pararTudo();$('genPalavra').textContent=ritmoEstatua(item).nome;
+      pararTudo();eq.classList.add('tocando');$('genPalavra').textContent=ritmoEstatua(item).nome;
       texto.textContent='Dancem! A música vai parar sem avisar...';
-      parar=tocarSequenciaParty(sequenciaEstatua(item));
+      parar=tocarSequenciaParty(sequenciaEstatua(item),()=>eq.classList.remove('tocando'));
       timerParada=setTimeout(()=>{pararTudo();$('genPalavra').textContent='PAROU! Congele como '+poseEstatua(item)+'!';
         texto.textContent='Segura a pose! Quem mexeu, saiu. Toque em Parou! pra próxima rodada.';
         bip(180);if(navigator.vibrate)navigator.vibrate(120);},4000+Math.random()*5000);
@@ -905,7 +941,7 @@ function montarSons(id,item){
     $('genPalavra').textContent=ehMusica?'Ouça a melodia...':'Ouça o som...';
     texto.textContent=ehMusica?'O app toca a melodia sem dizer o nome. Quem adivinhar primeiro pontua!':'O app faz o som sem mostrar o que é. O grupo adivinha!';
     botao(icoParty('sound')+(ehMusica?'Tocar melodia':'Ouvir o som'),()=>{
-      pararTudo();parar=tocarSequenciaParty(ehMusica?(typeof sequenciaMusica==='function'?sequenciaMusica(item):(MELODIAS_PARTY[item]||[[523,.4],[659,.4],[784,.8]])):sequenciaSom(item));
+      pararTudo();eq.classList.add('tocando');parar=tocarSequenciaParty(ehMusica?(typeof sequenciaMusica==='function'?sequenciaMusica(item):(MELODIAS_PARTY[item]||[[523,.4],[659,.4],[784,.8]])):sequenciaSom(item),()=>eq.classList.remove('tocando'));
     },true);
     { /* v19.0: dica opcional revela a categoria tanto em Adivinhe o Som quanto em Qual é a Música */
       const dica=botao(icoParty('lampada')+'Pedir dica',()=>{
@@ -1054,11 +1090,13 @@ function mostrarDedos(){$('dedos').innerHTML=jogoEscolhido==='eununca'?icoParty(
 function iniciarRelogioGenerico(){ /* v17.5 relogio natural do jogo x ritmo da sala */
   clearInterval(genTimer);
   const total=tempoEfetivo(jogoEscolhido),tipo=(TEMPOS_PARTY[jogoEscolhido]||[])[0];
+  $('genTempo').classList.remove('urgente');
   if(!total){$('genTempo').textContent='—';return;}
   let restaGen=total;$('genTempo').textContent=restaGen;
   genTimer=setInterval(()=>{restaGen--;$('genTempo').textContent=Math.max(0,restaGen);
+    $('genTempo').classList.toggle('urgente',restaGen<=5&&restaGen>0);
     if(restaGen<=5&&restaGen>0)bip(990);
-    if(restaGen<=0){clearInterval(genTimer);bip(220);
+    if(restaGen<=0){clearInterval(genTimer);$('genTempo').classList.remove('urgente');bip(220);
       if(tipo==='carta'||tipo==='vez')proximoGenerico(false); /* zerou a carta/vez, nao a partida */
       else encerrarPartidaParty();}},1000);
 }
@@ -1083,6 +1121,7 @@ function proximoGenerico(contar){
   else genIndice=(genIndice+1+Math.floor(Math.random()*3))%g.itens.length;
   $('genPalavra').textContent=g.itens[genIndice];
   $('genContador').textContent=g.conta+': '+genConta+' · carta '+(genPos+1)+' da sala';montarModulo();
+  tocarPartySfx('carta.ogg');animarCartaParty('generico',contar?'acerto':null);
   const tipoGen=(TEMPOS_PARTY[jogoEscolhido]||[])[0];
   if(tipoGen==='carta'||tipoGen==='vez')iniciarRelogioGenerico(); /* v17.5 renova por carta/vez */
 }

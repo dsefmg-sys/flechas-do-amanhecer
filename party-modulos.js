@@ -296,11 +296,11 @@ function montarNumero(item){
     tentativas++;
     if(v===secreto){
       status.innerHTML=icoParty('trophy')+'ACERTOU! Era <b>'+secreto+'</b> em '+tentativas+' tentativa(s)!';
-      btn.disabled=true;inp.disabled=true;confete();bip(990);
+      btn.disabled=true;inp.disabled=true;if(typeof animarCartaParty==='function')animarCartaParty('generico','acerto');confete();bip(990);
     }else if(v<secreto){
-      status.textContent=v+' é MENOR — tente um número MAIOR ↑ (tentativa '+tentativas+')';bip(520);
+      status.textContent=v+' é MENOR — tente um número MAIOR ↑ (tentativa '+tentativas+')';if(typeof animarCartaParty==='function')animarCartaParty('generico','erro');bip(520);
     }else{
-      status.textContent=v+' é MAIOR — tente um número MENOR ↓ (tentativa '+tentativas+')';bip(420);
+      status.textContent=v+' é MAIOR — tente um número MENOR ↓ (tentativa '+tentativas+')';if(typeof animarCartaParty==='function')animarCartaParty('generico','erro');bip(420);
     }
     inp.value='';inp.focus();
   };
@@ -332,16 +332,17 @@ function montarVerdade(item){
 function montarRitmo(item){
   const passos=String(item).split('·').map(s=>s.trim()).filter(Boolean);
   const caixa=document.createElement('div');caixa.className='segredoCaixa';
+  const eq=document.createElement('div');eq.className='eqBarras';eq.innerHTML='<i></i><i></i><i></i><i></i><i></i>';
   const barra=document.createElement('p');barra.style.fontSize='18px';barra.style.fontWeight='900';
   const spans=passos.map(p=>{const s=document.createElement('span');s.textContent=p;s.style.cssText='display:inline-block;padding:4px 8px;margin:3px;border-radius:8px;background:rgba(255,255,255,.12)';barra.appendChild(s);return s;});
   const btn=document.createElement('button');btn.className='principal';btn.innerHTML=icoParty('sound')+'Ouvir ritmo';
   let timers=[];
-  const parar=()=>{timers.forEach(clearTimeout);timers=[];spans.forEach(s=>s.style.background='rgba(255,255,255,.12)');};
+  const parar=()=>{eq.classList.remove('tocando');timers.forEach(clearTimeout);timers=[];spans.forEach(s=>s.style.background='rgba(255,255,255,.12)');};
   btn.onclick=()=>{
-    parar();
+    parar();eq.classList.add('tocando');
     passos.forEach((p,i)=>{
       const t=setTimeout(()=>{
-        spans.forEach((s,j)=>s.style.background=j===i?'#f59e0b':'rgba(255,255,255,.12)');
+        spans.forEach((s,j)=>s.style.background=j===i?'#d99a26':'rgba(255,255,255,.12)');
         const low=semAcento(p);
         if(low.includes('PAUSA'))return;
         if(low.includes('PE')&&!low.includes('PEITO'))tocarSequenciaParty([[110,.16,'sine',55]]);
@@ -351,9 +352,9 @@ function montarRitmo(item){
       },i*460);
       timers.push(t);
     });
-    timers.push(setTimeout(()=>spans.forEach(s=>s.style.background='rgba(255,255,255,.12)'),passos.length*460+300));
+    timers.push(setTimeout(()=>{eq.classList.remove('tocando');spans.forEach(s=>s.style.background='rgba(255,255,255,.12)');},passos.length*460+300));
   };
-  caixa.append(barra,btn);$('genModulo').appendChild(caixa);
+  caixa.append(eq,barra,btn);$('genModulo').appendChild(caixa);
   modEstado={tipo:'ritmo',pararSom:parar};
 }
 

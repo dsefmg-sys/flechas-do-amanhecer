@@ -2,9 +2,33 @@
 // Tiro/impacto por elemento, especiais em camadas, reacoes e ambiente,
 // sempre com teto de vozes pra nao estourar nem pesar no celular.
 let audio,mestre,musicaGain,efeitoGain,ruidoBuffer,musicaTimer=null,passoMusica=0,comboOrbe=0;
+// v21.0 Banco de SFX reais CC0 (Kenney UI/RPG/Impact, ~92 KB total) com fallback procedural 100% offline
+const SFX_ARQUIVOS={click:'assets/sons/click.wav',switch:'assets/sons/switch.wav',carta:'assets/sons/carta.ogg',rolar:'assets/sons/rolar.ogg',corte:'assets/sons/corte.ogg',acerto:'assets/sons/acerto.ogg',critico:'assets/sons/critico.ogg',cristal:'assets/sons/cristal.ogg',escudo:'assets/sons/escudo.ogg',sino:'assets/sons/sino.ogg'};
+const sfxBuffers={};let sfxCarregado=false;
+function carregarBancoSfx(){
+  if(sfxCarregado||!audio||typeof fetch!=='function'||typeof location==='undefined'||!location.protocol.startsWith('http'))return;
+  sfxCarregado=true;
+  for(const [k,url] of Object.entries(SFX_ARQUIVOS)){
+    fetch(url).then(r=>r.ok?r.arrayBuffer():null).then(b=>b?audio.decodeAudioData(b.slice(0)):null)
+      .then(buf=>{if(buf)sfxBuffers[k]=buf;}).catch(()=>{});
+  }
+}
+function tocarSfx(nome,vol,jitter,destino){
+  if(!som||!iniciarAudio())return false;
+  const buf=sfxBuffers[nome];if(!buf)return false;
+  try{
+    const src=audio.createBufferSource(),g=audio.createGain();
+    src.buffer=buf;
+    const j=jitter||0.08;
+    src.playbackRate.value=Math.max(0.65,1+(Math.random()*2-1)*j);
+    g.gain.value=vol||0.38;
+    src.connect(g);g.connect(destino||efeitoGain);
+    src.start(0);return true;
+  }catch(e){return false;}
+}
 function iniciarAudio(){
   if(audio&&audio.state==='suspended')audio.resume();
-  if(audio){if(audio.state==='suspended')audio.resume();return true;}
+  if(audio){if(audio.state==='suspended')audio.resume();carregarBancoSfx();return true;}
   try{
     audio=new(window.AudioContext||window.webkitAudioContext)();
     const comp=audio.createDynamicsCompressor();
@@ -19,6 +43,7 @@ function iniciarAudio(){
     ruidoBuffer=audio.createBuffer(1,audio.sampleRate,audio.sampleRate);
     const dados=ruidoBuffer.getChannelData(0);
     for(let i=0;i<dados.length;i++)dados[i]=Math.random()*2-1;
+    carregarBancoSfx();
     return true;
   }catch(e){return false;}
 }
@@ -66,7 +91,10 @@ function tocarMusica(){
   passoMusica++;
 }
 function iniciarMusica(){if(musicaTimer)return;iniciarAudio();musicaTimer=setInterval(tocarMusica,chefeAtual?300:340);}
-function somColeta(){comboOrbe=Math.min(comboOrbe+1,12);const f=ESCALA[Math.min(comboOrbe,ESCALA.length-1)]*2;nota(f,0.35,0.05,'sine');nota(f*1.5,0.25,0.02,'triangle');}
+function somColeta(){comboOrbe=Math.min(comboOrbe+1,12);tocarSfx('cristal',0.16,0.14);const f=ESCALA[Math.min(comboOrbe,ESCALA.length-1)]*2;nota(f,0.35,0.045,'sine');nota(f*1.5,0.25,0.018,'triangle');}
+function somClique(){if(!tocarSfx('click',0.32,0.05))beep(580,0.04,0.03);}
+function somAlternar(){if(!tocarSfx('switch',0.34,0.06))beep(720,0.05,0.03);}
+function somRolar(){tocarSfx('rolar',0.38,0.09);ruidoVarredura(0.14,0.04,1600,320,'bandpass');}
 function ruidoVarredura(dur,vol,freqInicio,freqFim,tipoFiltro){
   if(!som||!iniciarAudio())return;
   const t=audio.currentTime,src=audio.createBufferSource(),g=audio.createGain(),f=audio.createBiquadFilter();
@@ -98,13 +126,15 @@ function somImpacto(tipo,critico,x){const destino=destinoPan(x);
   const agora=Date.now();
   if(agora-ultimoImpacto<70)return;
   ultimoImpacto=agora;
-  ruidoVarredura(0.09,critico?0.09:0.055,1400,220,'lowpass');
-  nota(critico?98:130,0.14,critico?0.09:0.055,'sine',destino,49);
+  tocarSfx(critico?'critico':tipo==='gelo'?'cristal':'acerto',critico?0.42:0.26,0.12,destino);
+  if(critico)tocarSfx('corte',0.22,0.1,destino);
+  ruidoVarredura(0.09,critico?0.075:0.045,1400,220,'lowpass');
+  nota(critico?98:130,0.14,critico?0.08:0.045,'sine',destino,49);
   somElemento(tipo,'impacto',destino);
   if(critico)nota(1318,0.22,0.04,'triangle',null,1760);
 }
-function somNivel(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>setTimeout(()=>nota(f,0.7,0.06,'triangle'),i*95));}
-function somChefe(){nota(98,1.4,0.14,'sawtooth',null,65);nota(147,1.2,0.08,'square',null,98);ruido(0.8,0.06,400);}
+function somNivel(){tocarSfx('cristal',0.34,0.04);[523.25,659.25,783.99,1046.5].forEach((f,i)=>setTimeout(()=>nota(f,0.7,0.06,'triangle'),i*95));}
+function somChefe(){tocarSfx('sino',0.55,0.04);nota(98,1.4,0.14,'sawtooth',null,65);nota(147,1.2,0.08,'square',null,98);ruido(0.8,0.06,400);}
 
 // P7 sons: identidade de cada elemento no tiro e no impacto (tabela unica).
 // Cada elemento soa como o que e: fogo ruge grave, gelo tilinta agudo,
