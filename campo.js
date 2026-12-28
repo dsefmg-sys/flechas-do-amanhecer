@@ -233,11 +233,29 @@ ctx.fillStyle='rgba(0,0,0,.42)';ctx.beginPath();ctx.ellipse(x,y+9,22,6,0,0,7);ct
 // pedra do cenario (movida do index na v17.4, anti-monolito)
 function desenharPedra(x,y,escala){
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,y+8*escala,24*escala,8*escala,0,0,7);ctx.fill();
-  ctx.fillStyle='#6b7280'; // P10 pedra em tom chapado + brilhoctx.beginPath();
+  ctx.fillStyle='#6b7280'; // P10 pedra em tom chapado + brilho
+  ctx.beginPath();
   ctx.moveTo(x-24*escala,y+8*escala);ctx.lineTo(x-14*escala,y-14*escala);ctx.lineTo(x+2*escala,y-24*escala);
   ctx.lineTo(x+20*escala,y-8*escala);ctx.lineTo(x+24*escala,y+8*escala);ctx.closePath();ctx.fill();
   ctx.fillStyle='rgba(255,255,255,.28)';ctx.beginPath();
   ctx.moveTo(x-14*escala,y-14*escala);ctx.lineTo(x+2*escala,y-24*escala);ctx.lineTo(x+8*escala,y-6*escala);ctx.lineTo(x-6*escala,y-4*escala);ctx.closePath();ctx.fill();
+}
+
+// v19.0 lobo companheiro Fang (Sylas, o Druida) — desenhado e animado no campo
+function desenharFang(f,camX,camY){
+  if(!f)return;
+  const x=f.x-camX,y=f.y-camY,passo=Math.sin(tempo*15)*4,lado=f.dirX<0?-1:1;
+  sombraContato(x,y+16,18,0.36);
+  ctx.save();ctx.translate(x,y);ctx.scale(lado,1);
+  ctx.fillStyle='#57534e';ctx.beginPath();ctx.ellipse(0,2,16,9,0,0,7);ctx.fill();
+  ctx.fillStyle='#a8a29e';ctx.beginPath();ctx.ellipse(2,0,12,6.5,0,0,7);ctx.fill();
+  ctx.strokeStyle='#44403c';ctx.lineWidth=4;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-8,8);ctx.lineTo(-10+passo,16);ctx.moveTo(8,8);ctx.lineTo(10-passo,16);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-14,0);ctx.quadraticCurveTo(-24,-8+passo*0.6,-22,-13);ctx.stroke(); // cauda
+  ctx.fillStyle='#78716c';ctx.beginPath();ctx.arc(14,-4,7.5,0,7);ctx.fill(); // cabeca
+  ctx.beginPath();ctx.moveTo(11,-10);ctx.lineTo(13,-18);ctx.lineTo(17,-10);ctx.closePath();ctx.fill(); // orelha
+  ctx.fillStyle='#fde047';ctx.beginPath();ctx.arc(17,-5.5,1.8,0,7);ctx.fill(); // olho brilhante
+  ctx.restore();
 }
 
 // v18.4 pseudo-isometrico pacote 1 (escolha do Darlan 10:04): profundidade

@@ -46,7 +46,8 @@ const ACORDES=[[110,164.81,220,261.63],[87.31,130.81,174.61,220],[98,146.83,196,
 function tocarMusica(){
   if(!som||!jogando||pausado)return;
   iniciarAudio();if(!audio)return;
-  const tensao=chefeAtual?1:Math.min(1,tempo/600);
+  const durNoite=(typeof DURACAO_NOITE==='number'?DURACAO_NOITE:720);
+  const tensao=chefeAtual?1:Math.min(1,tempo/durNoite);
   const acorde=ACORDES[Math.floor(passoMusica/8)%ACORDES.length];
   if(passoMusica%8===0)for(const f of acorde)nota(f*2,3.6,0.028,'triangle',musicaGain);
   // Baixo pulsante
@@ -56,7 +57,7 @@ function tocarMusica(){
     nota(ESCALA[idx]*(chefeAtual?0.5:1),1.1,0.045,'triangle',musicaGain);
     if(Math.random()<0.3)nota(ESCALA[idx]*2,0.7,0.018,'sine',musicaGain);
   }
-  if(chefeAtual||(tempo>=480&&tempo<510)){
+  if(chefeAtual||(tempo>=570&&tempo<620)){
     if(passoMusica%2===0){nota(65,0.28,0.16,'sine',musicaGain,42);ruido(0.08,0.03,500);}
     if(passoMusica%4===2)ruido(0.12,0.045,1800,'bandpass');
   }else if(tensao>0.45&&passoMusica%4===0){

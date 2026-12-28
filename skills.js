@@ -262,14 +262,20 @@ function corSkillDominante(){ // v18.1 cor da ultima skill ligada: o tiro basico
   const ligadas=(typeof especiaisLigados!=='undefined')?especiaisLigados:[];
   const ficha=ligadas.length?fichaSkill(ligadas[ligadas.length-1]):null;
   return ficha?ficha.cor:null;}
+function nvSkill(id){return typeof nivelEspecial==='function'?nivelEspecial(id):1;}
 function prepararProjetilSkill(projetil){
   // v18.1 todo projetil nasce carimbado com as skills ativas daquele instante
   projetil.skillsAtivas=(typeof especiaisLigados!=='undefined')?[...especiaisLigados]:[];
   const cor=corSkillDominante();
   if(cor&&projetil.tipo!=='fantasma'&&!projetil.ecoSkill)projetil.corMao=cor;
-  if(skillLigada('lanca-aurora')&&projetil.tipo!=='fantasma'&&!projetil.ecoSkill&&!projetil.lancaAurora){projetil.lancaAurora=true;projetil.perfuraRestante=(projetil.perfuraRestante||0)+2;projetil.tamanho=(projetil.tamanho||1)*1.18;}
+  if(skillLigada('lanca-aurora')&&projetil.tipo!=='fantasma'&&!projetil.ecoSkill&&!projetil.lancaAurora){
+    const nv=nvSkill('lanca-aurora'),extraPerf=1+nv;
+    projetil.lancaAurora=true;projetil.lancaBonus=extraPerf;
+    projetil.perfuraRestante=(projetil.perfuraRestante||0)+extraPerf;
+    projetil.tamanho=(projetil.tamanho||1)*(1.14+0.04*nv);}
   if(skillLigada('serpente')&&projetil.tipo!=='fantasma'&&!projetil.ecoSkill){
-    projetil.serpente=true;projetil.dano*=1.25;projetil.corMao='#2dd4bf';}
+    const mult=1.15+0.10*nvSkill('serpente');
+    projetil.serpente=true;projetil.serpenteMult=mult;projetil.dano*=mult;projetil.corMao='#2dd4bf';}
   return projetil;}
 // v18.1 relato do Darlan 10:22 (ataques nao sincronizados com as skills
 // ativas): ligar/desligar vale NA HORA tambem para o que ja esta em voo.
@@ -291,10 +297,10 @@ function sincronizarProjeteisSkills(){
     if(typeof ecosPendentes!=='undefined')ecosPendentes.length=0;}
   for(const f of flechas){
     if(f.tipo!=='fantasma'&&!f.ecoSkill){
-      if(serpente&&!f.serpente){f.serpente=true;f.dano*=1.25;}
-      if(!serpente&&f.serpente){f.serpente=false;f.dano/=1.25;}
-      if(skillLigada('lanca-aurora')&&!f.lancaAurora){f.lancaAurora=true;f.perfuraRestante=(f.perfuraRestante||0)+2;}
-      if(!skillLigada('lanca-aurora')&&f.lancaAurora){f.lancaAurora=false;f.perfuraRestante=Math.max(0,(f.perfuraRestante||0)-2);}
+      if(serpente&&!f.serpente){const m=1.15+0.10*nvSkill('serpente');f.serpente=true;f.serpenteMult=m;f.dano*=m;}
+      if(!serpente&&f.serpente){f.serpente=false;f.dano/=(f.serpenteMult||1.25);f.serpenteMult=1;}
+      if(skillLigada('lanca-aurora')&&!f.lancaAurora){const ex=1+nvSkill('lanca-aurora');f.lancaAurora=true;f.lancaBonus=ex;f.perfuraRestante=(f.perfuraRestante||0)+ex;}
+      if(!skillLigada('lanca-aurora')&&f.lancaAurora){f.lancaAurora=false;f.perfuraRestante=Math.max(0,(f.perfuraRestante||0)-(f.lancaBonus||2));f.lancaBonus=0;}
       f.corMao=f.serpente?'#2dd4bf':(cor||undefined);
       f.skillsAtivas=(typeof especiaisLigados!=='undefined')?[...especiaisLigados]:[];}}
   if(!skillLigada('eco'))tirosEcoSkill=0;
@@ -303,38 +309,42 @@ function sincronizarProjeteisSkills(){
 let tirosEcoSkill=0;
 function dispararEcoSkill(tipo,nivelArma,danoBase,angulo){
   if(!skillLigada('eco'))return false;
+  const nv=nvSkill('eco'),cada=nv>=2?2:3;
   tirosEcoSkill++;
-  if(tirosEcoSkill%3!==0)return false;
-  criarProjetil(jogador.x,jogador.y,angulo,640,danoBase*0.6,tipo,nivelArma,
-    {forma:'eco',ecoSkill:true,fonte:'eco',vida:1.15,tamanho:0.9,corMao:'#f9a8d4'});
+  if(tirosEcoSkill%cada!==0)return false;
+  criarProjetil(jogador.x,jogador.y,angulo,640,danoBase*(0.45+0.15*nv),tipo,nivelArma,
+    {forma:'eco',ecoSkill:true,fonte:'eco',vida:1.15,tamanho:0.9+0.05*(nv-1),perfuraRestante:nv>=3?1:0,corMao:'#f9a8d4'});
   return true;}
-function raioAreaSkill(raio){return skillLigada('amplifica')?raio*1.35:raio;}
+function raioAreaSkill(raio){return skillLigada('amplifica')?raio*(1.20+0.15*nvSkill('amplifica')):raio;}
 let timerRaizesSkill=0,timerAnelEscudoSkill=0;
 function atualizarSkillsPassivas(dt){atualizarLote2Skills(dt);
   if(skillLigada('escudo-amanhecer')&&typeof escudo!=='undefined'){
-    const teto=60;
-    if(escudo<teto)escudo=Math.min(teto,escudo+4*dt);
+    const nv=nvSkill('escudo-amanhecer'),teto=60+(nv-1)*30;
+    if(escudo<teto)escudo=Math.min(teto,escudo+(4+(nv-1)*2.5)*dt);
     timerAnelEscudoSkill-=dt;
     if(timerAnelEscudoSkill<=0){timerAnelEscudoSkill=1.6;
-      if(typeof aneis!=='undefined')aneis.push({x:jogador.x,y:jogador.y,raio:26,max:64,cor:'rgba(251,191,36,',vida:0.7});}}
+      if(typeof aneis!=='undefined')aneis.push({x:jogador.x,y:jogador.y,raio:26,max:64+(nv-1)*10,cor:'rgba(251,191,36,',vida:0.7});}}
   if(skillLigada('raizes')){
+    const nv=nvSkill('raizes');
     timerRaizesSkill-=dt;
-    if(timerRaizesSkill<=0){timerRaizesSkill=2.2;
+    if(timerRaizesSkill<=0){timerRaizesSkill=Math.max(1.5,2.2-(nv-1)*0.25);
+      const raio=raioAreaSkill(250+(nv-1)*45);
       let presos=0;
       for(const e of inimigos){
-        if(e.vida>0&&Math.hypot(e.x-jogador.x,e.y-jogador.y)<250){presos++;
-          e.lento=Math.max(e.lento||0,1.6);e.vida-=danoAtual()*0.55;e.pisca=0.14;
+        if(e.vida>0&&Math.hypot(e.x-jogador.x,e.y-jogador.y)<raio){presos++;
+          e.lento=Math.max(e.lento||0,1.6+(nv-1)*0.5);e.vida-=danoAtual()*(0.55+(nv-1)*0.28);e.pisca=0.14;
           if(typeof particulas!=='undefined'&&particulas.length<400)
             particulas.push({x:e.x,y:e.y+e.raio,vx:0,vy:-90,vida:0.5,cor:'#4ade80',tamanho:3.4});}}
       if(presos&&typeof aneis!=='undefined')
-        aneis.push({x:jogador.x,y:jogador.y,raio:40,max:250,cor:'rgba(74,222,128,',vida:0.6});}}}
+        aneis.push({x:jogador.x,y:jogador.y,raio:40,max:raio,cor:'rgba(74,222,128,',vida:0.6});}}}
 
-// v18.5 lote 2: ganchos das 6 novas (uma por familia). Ligada muda o campo
-// na hora; desligada some sem residuo (sincronizarProjeteisSkills limpa voo).
-function chanceCriticoSkill(){return skillLigada('olho-falcao')?0.15:0;}
-function multiplicadorVelocidadeSkill(){return skillLigada('passo-vento')?1.18:1;}
+// v18.5 lote 2 + v19.0 escala Nv1/Nv2/Nv3: ligada muda o campo na hora; desligada some sem residuo.
+function chanceCriticoSkill(){return skillLigada('olho-falcao')?(0.15+(nvSkill('olho-falcao')-1)*0.07):0;}
+function multiplicadorVelocidadeSkill(){return skillLigada('passo-vento')?(1.18+(nvSkill('passo-vento')-1)*0.07):1;}
 function aplicarGeadaSkill(e){if(!skillLigada('geada')||!e)return false;
-  e.lento=Math.max(e.lento||0,2.2);e.pisca=Math.max(e.pisca||0,0.12);
+  const nv=nvSkill('geada');
+  e.lento=Math.max(e.lento||0,2.2+(nv-1)*0.8);e.pisca=Math.max(e.pisca||0,0.12);
+  if(nv>=2&&typeof danoAtual==='function')e.vida-=danoAtual()*0.14*(nv-1);
   if(typeof particulas!=='undefined'&&particulas.length<400)
     particulas.push({x:e.x,y:e.y-e.raio,vx:0,vy:-60,vida:0.45,cor:'#a5f3fc',tamanho:3.2});
   return true;}
@@ -345,31 +355,51 @@ function atualizarLote2Skills(dt){
     if(timerPassoVentoSkill<=0){timerPassoVentoSkill=0.14;
       if(typeof particulas!=='undefined'&&particulas.length<400)
         particulas.push({x:jogador.x,y:jogador.y+14,vx:-jogador.dirX*40,vy:26,vida:0.5,cor:'#6ee7b7',tamanho:3});}}
-  if(skillLigada('brasa-viva')){timerBrasaSkill-=dt;
-    if(timerBrasaSkill<=0){timerBrasaSkill=1.8;let queimou=0;
-      for(const e of inimigos)if(e.vida>0&&Math.hypot(e.x-jogador.x,e.y-jogador.y)<raioAreaSkill(190)){queimou++;
-        e.vida-=danoAtual()*0.7;e.queimando=Math.max(e.queimando||0,2.4);e.pisca=0.14;
+  if(skillLigada('brasa-viva')){const nv=nvSkill('brasa-viva');timerBrasaSkill-=dt;
+    if(timerBrasaSkill<=0){timerBrasaSkill=Math.max(1.2,1.8-(nv-1)*0.2);let queimou=0;
+      const raio=raioAreaSkill(190+(nv-1)*35);
+      for(const e of inimigos)if(e.vida>0&&Math.hypot(e.x-jogador.x,e.y-jogador.y)<raio){queimou++;
+        e.vida-=danoAtual()*(0.7+(nv-1)*0.3);e.queimando=Math.max(e.queimando||0,2.4+(nv-1)*0.8);e.pisca=0.14;
         if(typeof particulas!=='undefined'&&particulas.length<400)
           particulas.push({x:e.x,y:e.y,vx:0,vy:-110,vida:0.5,cor:'#f97316',tamanho:3.6});}
       if(queimou&&typeof aneis!=='undefined')
-        aneis.push({x:jogador.x,y:jogador.y,raio:36,max:raioAreaSkill(190),cor:'rgba(249,115,22,',vida:0.55});}}
-  if(skillLigada('sentinela')){anguloSentinelaSkill+=dt*2.6;
+        aneis.push({x:jogador.x,y:jogador.y,raio:36,max:raio,cor:'rgba(249,115,22,',vida:0.55});}}
+  if(skillLigada('sentinela')){const nv=nvSkill('sentinela');anguloSentinelaSkill+=dt*(2.6+(nv-1)*0.4);
     const pos=posicaoSentinelaSkill();
     if(typeof particulas!=='undefined'&&particulas.length<400&&Math.random()<0.7)
       particulas.push({x:pos.x,y:pos.y,vx:0,vy:10,vida:0.32,cor:'#e879f9',tamanho:4.2});
     timerSentinelaSkill-=dt;
-    if(timerSentinelaSkill<=0){timerSentinelaSkill=1.35;
-      let alvo=null,menor=560;
-      for(const e of inimigos){if(e.vida<=0)continue;const d=Math.hypot(e.x-pos.x,e.y-pos.y);if(d<menor){menor=d;alvo=e;}}
-      if(alvo&&typeof criarProjetil==='function')
-        criarProjetil(pos.x,pos.y,Math.atan2(alvo.y-pos.y,alvo.x-pos.x),620,danoAtual()*0.85,'luz',2,
-          {fonte:'sentinela',vida:0.95,tamanho:0.85,corMao:'#e879f9'});}}}
+    if(timerSentinelaSkill<=0){timerSentinelaSkill=Math.max(0.75,1.35-(nv-1)*0.25);
+      const alvos=inimigos.filter(e=>e.vida>0&&Math.hypot(e.x-pos.x,e.y-pos.y)<560)
+        .sort((a,b)=>Math.hypot(a.x-pos.x,a.y-pos.y)-Math.hypot(b.x-pos.x,b.y-pos.y)).slice(0,nv>=3?2:1);
+      for(const alvo of alvos)if(typeof criarProjetil==='function')
+        criarProjetil(pos.x,pos.y,Math.atan2(alvo.y-pos.y,alvo.x-pos.x),620,danoAtual()*(0.85+(nv-1)*0.3),'luz',2,
+          {fonte:'sentinela',vida:0.95,tamanho:0.85+0.08*(nv-1),corMao:'#e879f9'});}}}
 function resumoSkillsPassivas(){return {passivas:[...SKILLS_PASSIVAS],ligadas:SKILLS_PASSIVAS.filter(skillLigada),escudo:typeof escudo!=='undefined'?escudo:0,tirosEco:tirosEcoSkill};}
 
-function podeRicochetearSkill(f){return skillLigada('ricochete')&&(f.ricochetesSkill||0)<2;}
+function podeRicochetearSkill(f){return skillLigada('ricochete')&&(f.ricochetesSkill||0)<(1+nvSkill('ricochete'));}
 function atualizarSerpenteSkill(f,dt){
   const vel=Math.hypot(f.vx,f.vy)||1;
   const curva=Math.sin(f.idade*14+(f.fase||0))*2.4*dt,ang=Math.atan2(f.vy,f.vx)+curva;
   f.vx=Math.cos(ang)*vel;f.vy=Math.sin(ang)*vel;
   if(typeof qualidade!=='undefined'&&qualidade>0.45&&Math.random()<0.6&&particulas.length<400)
     particulas.push({x:f.x,y:f.y,vx:0,vy:16,vida:0.3,cor:'#2dd4bf',tamanho:2.6});}
+
+// v19.0: como v18.3 dispara 1 tiro basico limpo, elementos secundarios da build
+// imbuem seus status no acerto (sem spawnar flechas extras), destravando todas
+// as combinacoes elementais (Choque Termico, Combustao Toxica, Eclipse, etc.).
+function aplicarElementosSecundarios(f,e,danoFinal){
+  if(!jogador||!jogador.armas||f.tipo==='fantasma')return;
+  const a=jogador.armas;
+  if(a.fogo&&f.tipo!=='fogo')e.queimando=Math.max(e.queimando||0,2.5+a.fogo*0.3);
+  if(a.gelo&&f.tipo!=='gelo')e.lento=Math.max(e.lento||0,1.1+a.gelo*0.2);
+  if(a.veneno&&f.tipo!=='veneno'){e.veneno=Math.max(e.veneno||0,3.5);e.venenoDano=Math.max(e.venenoDano||0,4+a.veneno*3);}
+  if(a.luz&&f.tipo!=='luz'&&typeof aplicarElementoE2==='function')aplicarElementoE2({tipo:'luz',dano:f.dano*0.7},e,danoFinal);
+  if(a.sombra&&f.tipo!=='sombra'&&typeof aplicarElementoE2==='function')aplicarElementoE2({tipo:'sombra',dano:f.dano*0.7},e,danoFinal);
+  if(a.vento&&f.tipo!=='vento'&&typeof temCombinacao==='function'){
+    if(temCombinacao('tempestadeFogo')&&e.queimando>0&&ataqueExtraPermitido()){
+      e.vida-=f.dano*0.35;
+      if(typeof explodir==='function')explodir(e.x,e.y,90+nivelMutacao('area')*20,f.dano*0.35,e);}
+    if(temCombinacao('fagulhaVentania')&&e.queimando>0){
+      for(const o of inimigos)if(o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<180)o.queimando=Math.max(o.queimando||0,2.4);}}
+}

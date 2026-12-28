@@ -257,9 +257,11 @@ button{min-height:52px;touch-action:manipulation}/*botao52*/
   #chefeHud.fase3 #chefeNome{color:#fecaca}
   @media(max-width:560px){#chefeNome{max-width:30%}#chefePct{min-width:28px}}
 
-  /* v13.6 telaLimpa: sem botoes a esquerda, topo e chefe em linha fina */
-  #colunaEsquerda{display:none!important}
-  #zonaBaixo{justify-content:flex-end}
+  /* v19.0 telaLimpa + controles essenciais no toque: frasco e automatico, mas Rolar e Arma ficam acessiveis */
+  #frascoBtn{display:none!important}
+  #colunaEsquerda{display:flex!important;gap:6px;opacity:.9}
+  #rolar.bloqueado{opacity:.28;filter:grayscale(1);pointer-events:none}
+  #zonaBaixo{justify-content:space-between}
   #hud{background:none;border:0;box-shadow:none;padding:2px 4px;opacity:.95}
   #barraVida,#barraXp{height:4px}
   #barrasLinha{font-size:10px;gap:5px}

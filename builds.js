@@ -151,16 +151,16 @@ function calcularFatorDiretor(historico){
   if(h.length<3)return 1; // ainda aprendendo o ritmo do jogador
   // Media ponderada: noites recentes pesam mais que as antigas.
   let soma=0,pesos=0,vitorias=0;
-  h.forEach((p,i)=>{const w=i+1;soma+=Math.min(600,p.tempo||0)*w;pesos+=w;
+  h.forEach((p,i)=>{const w=i+1;soma+=Math.min(DURACAO_NOITE,p.tempo||0)*w;pesos+=w;
     if(p.vitoria)vitorias++;});
   const media=soma/pesos;
-  // Alvo: noites de ~6:00. Abaixo disso ajuda, acima aperta, teto +-12%.
-  let fator=1+(media-360)/1500+vitorias*0.015;
+  // Alvo: noites de ~7:00 em ciclos de 12 min. Abaixo disso ajuda, acima aperta, teto +-12%.
+  let fator=1+(media-420)/1800+vitorias*0.015;
   return Math.max(0.88,Math.min(1.12,Math.round(fator*100)/100));
 }
 function resumoDiretor(){
   const h=historicoDiretor().slice(-8);
-  const media=h.length?Math.round(h.reduce((a,p)=>a+Math.min(600,p.tempo||0),0)/h.length):0;
+  const media=h.length?Math.round(h.reduce((a,p)=>a+Math.min(DURACAO_NOITE,p.tempo||0),0)/h.length):0;
   const mortes=(perfil.telemetria&&perfil.telemetria.mortesPorMinuto)||{};
   let minutoPico=null;
   for(const m of Object.keys(mortes))
@@ -181,28 +181,27 @@ function textoDiretor(){
     (r.minutoPico!==null&&r.minutoPico!==undefined?', mortes mais no minuto '+r.minutoPico:'')+').';
 }
 
-// v14.6 campanha dia/noite (espinha): a noite tem fases com ceu proprio
-// (crepusculo -> noite fechada -> madrugada -> lua de sangue -> primeira
-// luz), anunciadas uma vez por ciclo; vencer amanhece e avanca o dia da
-// campanha no perfil, com objetivo seguinte claro no menu e na tela final.
-// So matematica de cor e texto: nenhuma entidade nova, custo ~zero.
+// v19.0 partidas infinitas de 12 minutos (720s): cada partida fortalece o
+// jogador (Maestria permanente + Vila sem teto) e cada amanhecer aperta a
+// campanha infinitamente (vida, dano, chefes, modificadores e ouro sem teto).
+const DURACAO_NOITE=720;
 const FASES_DIA=[
   {inicio:0,id:'crepusculo',nome:'Crepúsculo',ceu:[52,38,64],anuncio:'Crepúsculo: acenda a fogueira, a horda vem aí'},
   {inicio:90,id:'noite',nome:'Noite fechada',ceu:[7,19,32],anuncio:'Noite fechada: segure a clareira'},
-  {inicio:300,id:'madrugada',nome:'Madrugada',ceu:[10,16,44],anuncio:'Madrugada: metade da noite já foi'},
-  {inicio:480,id:'luaSangue',nome:'Lua de Sangue',ceu:[64,18,22],anuncio:null},
-  {inicio:540,id:'amanhecer',nome:'Primeira luz',ceu:[92,64,42],anuncio:'Primeira luz: o amanhecer está perto'}
+  {inicio:360,id:'madrugada',nome:'Madrugada',ceu:[10,16,44],anuncio:'Madrugada: metade da noite de 12 min já foi'},
+  {inicio:570,id:'luaSangue',nome:'Lua de Sangue',ceu:[64,18,22],anuncio:null},
+  {inicio:645,id:'amanhecer',nome:'Primeira luz',ceu:[92,64,42],anuncio:'Primeira luz: o amanhecer de 12:00 está perto'}
 ];
 function faseDoDia(t){
-  const ciclo=((Number(t)||0)%600+600)%600;
+  const ciclo=((Number(t)||0)%DURACAO_NOITE+DURACAO_NOITE)%DURACAO_NOITE;
   let fase=FASES_DIA[0];
   for(const f of FASES_DIA)if(ciclo>=f.inicio)fase=f;
   return fase;
 }
 function corCeuCampanha(t,cap){
   const fase=faseDoDia(t),prox=FASES_DIA[(FASES_DIA.indexOf(fase)+1)%FASES_DIA.length];
-  const ciclo=((Number(t)||0)%600+600)%600;
-  const fim=prox.inicio===0?600:prox.inicio;
+  const ciclo=((Number(t)||0)%DURACAO_NOITE+DURACAO_NOITE)%DURACAO_NOITE;
+  const fim=prox.inicio===0?DURACAO_NOITE:prox.inicio;
   const mistura=Math.min(1,Math.max(0,(ciclo-fase.inicio)/Math.max(1,fim-fase.inicio)));
   const cor=fase.ceu.map((v,i)=>Math.round(v+(prox.ceu[i]-v)*mistura*0.55));
   if(cap===4){cor[0]=Math.min(120,cor[0]+26);cor[1]=Math.max(8,cor[1]-6);}
@@ -213,38 +212,69 @@ function diaCampanha(){
   return Number.isFinite(d)&&d>=1?Math.floor(d):1;
 }
 function objetivoCampanha(){
-  if(typeof perfil==='undefined'||!perfil)return 'Sobreviva até o amanhecer';
+  if(typeof perfil==='undefined'||!perfil)return 'Sobreviva 12 min até o amanhecer';
   if(perfil.melhorTempo<300)return 'Sobreviva 5 min e abra o Capítulo 2';
   if(perfil.melhorTempo<450)return 'Sobreviva 7:30 e abra o Capítulo 3';
-  if(!perfil.vitorias)return 'Derrote Vharok e veja o amanhecer';
-  if(capitulo<4)return 'Avance ao Capítulo '+(capitulo+1)+' da campanha';
-  return 'Defenda o Pico das Cinzas mais uma noite';
+  if(!perfil.vitorias)return 'Vença Vharok aos 12:00 e veja o amanhecer';
+  if(capitulo<4)return 'Avance ao Capítulo '+(capitulo+1)+' ou suba para a Noite '+(diaCampanha()+1);
+  return 'Vença a Noite '+diaCampanha()+' (12 min) e enfrente a Noite '+(diaCampanha()+1);
 }
 function anunciarFaseCampanha(){
   const fase=faseDoDia(tempo);
-  const chave='fase'+Math.floor(Math.max(0,tempo)/600)+fase.id;
+  const chave='fase'+Math.floor(Math.max(0,tempo)/DURACAO_NOITE)+fase.id;
   if(eventosFeitos[chave])return fase;
   eventosFeitos[chave]=true;
-  if(fase.anuncio)anunciar('Dia '+diaCampanha()+' · '+fase.anuncio,fase.id==='amanhecer'?'#fde68a':'#bae6fd');
+  if(fase.anuncio)anunciar('Noite '+diaCampanha()+' · '+fase.anuncio,fase.id==='amanhecer'?'#fde68a':'#bae6fd');
   return fase;
 }
-// v18.6 campanha que aperta (Darlan 12:21): cada amanhecer vencido sobe o
-// nivel da noite e a proxima vem visivelmente mais dificil (vida/dano/
-// velocidade/enxame/chefe), com ouro maior como recompensa. Continuar,
-// comecar do zero (confirmacao em dois toques, mantem ouro/Vila) e salvar
-// o jogo explicitamente, tudo preservado no aparelho.
+// v19.0 escalada infinita sem teto: toda Noite vencida sobe o patamar da
+// proxima partida de 12 minutos (vida/dano/chefe/ouro crescem sem limite;
+// velocidade/intervalo/enxame apertam mantendo 60 FPS e jogabilidade justa).
 function nivelNoiteCampanha(){return diaCampanha();}
 function multiplicadoresCampanha(dia){
   const n=Math.max(1,Math.floor(Number(dia)||diaCampanha())),e=n-1;
-  return {noite:n,vida:1+Math.min(2.7,e*0.18),dano:1+Math.min(1.8,e*0.12),
-    velocidade:1+Math.min(0.3,e*0.03),intervalo:Math.max(0.55,1/(1+e*0.08)),
-    enxame:Math.min(8,e),chefe:1+Math.min(2.25,e*0.15),ouro:1+Math.min(1,e*0.07)};
+  return {
+    noite:n,
+    vida:Math.pow(1.18,e),
+    dano:1+e*0.16+Math.pow(e,1.32)*0.035,
+    velocidade:1+0.55*(1-Math.exp(-e/14)),
+    intervalo:0.42+0.58*Math.exp(-e/12),
+    enxame:Math.min(16,e),
+    chefe:Math.pow(1.20,e),
+    ouro:Math.pow(1.16,e),
+    chanceMod:Math.min(0.75,0.20+e*0.035),
+    ritmoChefe:Math.max(0.62,1-e*0.025)
+  };
+}
+// v19.0 Maestria Permanente do Guardiao: cada partida (mesmo perdendo) soma
+// XP permanente e sobe nivel de Maestria infinito, garantindo evolucao real
+// a cada jogada (dano, vida, critico e ouro).
+function nivelMaestria(){
+  const n=typeof perfil!=='undefined'&&perfil?Number(perfil.maestriaNivel):1;
+  return Number.isFinite(n)&&n>=1?Math.floor(n):1;
+}
+function xpProximoMaestria(nv){return 100+Math.max(0,(nv||nivelMaestria())-1)*45;}
+function bonusMaestria(nv){
+  const e=Math.max(0,(nv||nivelMaestria())-1);
+  return {nivel:e+1,dano:1+e*0.05,vida:e*10,critico:e*0.01,ouro:1+e*0.05};
+}
+function ganharMaestria(tempoSeg,abatesRun,vitoria){
+  if(typeof perfil==='undefined'||!perfil)return {xpGanho:0,subiu:0,nivel:1};
+  const xpGanho=Math.max(10,Math.floor((tempoSeg||0)/3.5)+Math.floor((abatesRun||0)/3)+(vitoria?180:0));
+  perfil.maestriaNivel=nivelMaestria();
+  perfil.maestriaXp=(Number.isFinite(perfil.maestriaXp)?perfil.maestriaXp:0)+xpGanho;
+  let subiu=0;
+  while(perfil.maestriaXp>=xpProximoMaestria(perfil.maestriaNivel)){
+    perfil.maestriaXp-=xpProximoMaestria(perfil.maestriaNivel);
+    perfil.maestriaNivel++;subiu++;
+  }
+  return {xpGanho,subiu,nivel:perfil.maestriaNivel,xp:perfil.maestriaXp,proximo:xpProximoMaestria(perfil.maestriaNivel)};
 }
 function rotuloCampanha(){
-  const m=multiplicadoresCampanha();
-  return 'Noite '+m.noite+' da campanha'+(m.noite>1
-    ?' · monstros +'+Math.round((m.vida-1)*100)+'% de vida, +'+Math.round((m.dano-1)*100)+'% de dano, enxames +'+m.enxame
-    :' · primeira noite, dificuldade base');
+  const m=multiplicadoresCampanha(),bm=bonusMaestria();
+  return 'Noite '+m.noite+' (12 min) · Maestria Nv '+bm.nivel+(m.noite>1
+    ?' · monstros '+m.vida.toFixed(2)+'x vida, '+m.dano.toFixed(2)+'x dano, ouro '+m.ouro.toFixed(2)+'x'
+    :' · dificuldade base');
 }
 function salvarJogoCampanha(){
   if(typeof salvarPartida==='function')salvarPartida();

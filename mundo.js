@@ -3,7 +3,7 @@ function iconeUI(nome,classe){return '<svg class="ico '+(classe||'')+'" aria-hid
 function rotuloBotao(id,icone,texto){const b=document.getElementById(id);if(b)b.innerHTML=iconeUI(icone)+'<span>'+texto+'</span>';}
 // v12.5 U3: paineis sem emoji — traduz o icone emoji dos dados para o sprite desenhado.
 // U8 v14.3: anuncios e canvas tambem sem emoji (semEmoji); dados guardam o icone so p/ traduzir.
-const ICONE_PAINEL={'🪙':'coin','🏆':'trophy','💀':'skull','🏹':'bow','🔥':'fire','❄️':'spark','⚡':'esp-raio','🌿':'pine','☠️':'skull','🌪️':'esp-tornado','☀️':'sunrise','🌑':'moon','⚒️':'gear','❤️':'heart','👢':'sprint','🧲':'crystal','🌅':'sunrise','🔒':'lock','📖':'book','❓':'lock','✨':'spark','🏺':'crystal','👑':'trophy','🎯':'star','🌙':'moon','♾️':'infinity','📊':'star','🏅':'star','🎄':'pine','🌲':'pine','🌫️':'spark','🏰':'village','🌋':'fire','⚖️':'scales','⚔️':'bow','🛡️':'shield','🔮':'crystal','💨':'sprint','🍀':'star','💪':'fire','🦅':'star','🫀':'heart','💠':'crystal','👝':'coin','🧿':'crystal','🌧️':'esp-chuva','🌀':'esp-tornado','🪃':'rotate','📌':'star','🔱':'spark','🐝':'star','❄':'spark','☀':'sunrise'};
+const ICONE_PAINEL={'🪙':'coin','🏆':'trophy','💀':'skull','🏹':'bow','🔥':'fire','❄️':'spark','⚡':'esp-raio','🌿':'pine','☠️':'skull','🌪️':'esp-tornado','☀️':'sunrise','🌑':'moon','⚒️':'gear','❤️':'heart','👢':'sprint','🧲':'crystal','🌅':'sunrise','🔒':'lock','📖':'book','❓':'lock','✨':'spark','🏺':'crystal','👑':'trophy','🎯':'star','🌙':'moon','♾️':'infinity','📊':'star','🏅':'star','🎄':'pine','🌲':'pine','🌫️':'spark','🏰':'village','🌋':'fire','⚖️':'scales','⚔️':'bow','🛡️':'shield','🔮':'crystal','💨':'sprint','🍀':'star','💪':'fire','🦅':'star','🫀':'heart','💠':'crystal','👝':'coin','🧿':'crystal','🌧️':'esp-chuva','🌀':'esp-tornado','🪃':'rotate','📌':'star','🔱':'spark','🐝':'star','❄':'spark','☀':'sunrise','🪐':'esp-aurora','🗡️':'esp-lanca-aurora','🗡':'esp-lanca-aurora','⛓️':'esp-raio','⛓':'esp-raio','🌈':'esp-aurora','👻':'esp-fantasmas','☄️':'esp-meteoro','☄':'esp-meteoro','🌌':'esp-aurora','💥':'fire','🌟':'star','🧪':'flask','💰':'coin','🎁':'presente','⭐':'star','🔋':'spark','🫧':'shield','🚫':'proibido','✂️':'esp-ricochete','⏳':'clock','🩸':'heart','🔁':'esp-eco','☣️':'esp-enxame','🧱':'shield','💣':'esp-meteoro','🦉':'esp-sentinela','🔺':'bow','⭕':'esp-solar','➖':'esp-lanca-aurora'};
 // U8: limpa qualquer texto de anuncio/canvas — tira pictogramas, ZWJ e seletores.
 function desenharStatusInimigo(e,camX,camY){ // U8 losangos por estado
   const st=[];if(e.queimando>0)st.push('#fb923c');if(e.lento>0)st.push('#7dd3fc');
@@ -113,7 +113,8 @@ function anunciarMundo(){
     cor:'#e7f5ec',vida:2.2,grande:true});
 }
 function aplicarModificadorProcedural(e){
-  if(!mundo||e.chefe||Math.random()>0.2)return e;
+  const chance=(!modoDiario&&!modoInfinito&&typeof multiplicadoresCampanha==='function')?multiplicadoresCampanha().chanceMod:0.2;
+  if(!mundo||e.chefe||Math.random()>chance)return e;
   const mod=mundo.modificadores[Math.floor(Math.random()*mundo.modificadores.length)];
   e.modificador=mod.id;
   e.corProcedural=mod.cor;
@@ -460,7 +461,8 @@ function inteligenciaHorda(e,dx,dy,m,t){
 let cacheP5={chave:'',vinheta:null,luz:null,chao:null};
 function hashP5(gx,gy){return Math.abs(Math.sin(gx*157.3+gy*269.5)*28001.8384)%1;}
 function gradientesP5(){
-  const fase=Math.floor(Math.min(1,(typeof tempo==='number'?tempo:0)/600)*8);
+  const durNoite=(typeof DURACAO_NOITE==='number'?DURACAO_NOITE:720);
+  const fase=Math.floor(Math.min(1,(typeof tempo==='number'?tempo:0)/durNoite)*8);
   const chave=W+'x'+H+'c'+capitulo+'f'+fase;
   if(cacheP5.chave===chave)return cacheP5;
   const vinheta=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.42,W/2,H/2,Math.max(W,H)*0.78);
@@ -650,8 +652,9 @@ const TEMAS_ENXAME=[
   {nome:'Enxame de morcegos',tipo:'morcego',cor:'#c4b5fd',desde:20},
   {nome:'Horda de goblins',tipo:'goblin',cor:'#86efac',desde:0},
   {nome:'Nuvem de aranhas',tipo:'aranha',cor:'#fca5a5',desde:110},
-  {nome:'Barrils rolando',tipo:'barril',cor:'#fdba74',desde:170},
-  {nome:'Cerco de xamas',tipo:'xama',cor:'#67e8f9',desde:200},
+  {nome:'Alcateia de lobos',tipo:'lobo',cor:'#cbd5e1',desde:180},
+  {nome:'Barris rolando',tipo:'barril',cor:'#fdba74',desde:170},
+  {nome:'Cerco de xamãs',tipo:'xama',cor:'#67e8f9',desde:200},
   {nome:'Orcs em marcha',tipo:'orc',cor:'#fde68a',desde:150}];
 function tamanhoEnxame(t){const extra=(typeof modoDiario!=='undefined'&&!modoDiario&&typeof modoInfinito!=='undefined'&&!modoInfinito&&typeof multiplicadoresCampanha==='function')?multiplicadoresCampanha().enxame:0;return Math.min(24,6+Math.floor((t===undefined?tempo:t)/45)+extra);} // v18.6 enxame cresce com a noite
 function soltarEnxame(){

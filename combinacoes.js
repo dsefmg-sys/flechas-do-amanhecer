@@ -3,7 +3,7 @@ const COMBINACOES=[
     tem:()=>jogador.armas.fogo&&jogador.armas.raio},
   {id:'geada',icone:'❄️☠️',nome:'Geada Venenosa',cor:'#a7f3d0',desc:'gelo prende e veneno corrói',
     tem:()=>jogador.armas.gelo&&jogador.armas.veneno},
-  {id:'tempestadeFogo',icone:'🌪️🔥',nome:'Tempestade de Fogo',cor:'#fb923c',desc:'vento espalha queimadura',
+  {id:'tempestadeFogo',icone:'🌪️🔥',nome:'Tempestade de Fogo',cor:'#fb923c',desc:'vento detona chamas em inimigos queimando',
     tem:()=>jogador.armas.vento&&jogador.armas.fogo},
   {id:'chuvaLaminas',icone:'🌧️🔱',nome:'Chuva de Lâminas',cor:'#93c5fd',desc:'a chuva passiva cai multiplicada',
     tem:()=>nivelMutacao('chuva')&&nivelMutacao('bifurcacao')},
@@ -62,17 +62,17 @@ const COMBINACOES=[
   {id:'armaduraArcana',icone:'🛡️✨',nome:'Armadura Arcana',cor:'#fde68a',desc:'armadura avançada recarrega o escudo rápido',
     tem:()=>nivelMutacao('escudo')&&armadura>=2},
   {id:'meteoroVulcanico',icone:'☄️🌋',nome:'Meteoro Vulcânico',cor:'#fb923c',desc:'meteoro deixa campo de chamas',
-    tem:()=>especiaisEquipados.includes('meteoro')&&jogador.armas.fogo},
+    tem:()=>(especiaisLigados.includes('meteoro')||especiaisAtivos.includes('meteoro')||especiaisEquipados.includes('meteoro'))&&jogador.armas.fogo},
   {id:'tornadoToxico',icone:'🌪️☠️',nome:'Tornado Tóxico',cor:'#a3e635',desc:'tornado envenena e arrasta a horda',
-    tem:()=>especiaisEquipados.includes('tornado')&&jogador.armas.veneno},
+    tem:()=>(especiaisLigados.includes('tornado')||especiaisAtivos.includes('tornado')||especiaisEquipados.includes('tornado'))&&jogador.armas.veneno},
   {id:'fantasmasInvisiveis',icone:'👻🌌',nome:'Fantasmas Invisíveis',cor:'#e2e8f0',desc:'flechas fantasmas te deixam invisível',
-    tem:()=>especiaisEquipados.includes('fantasmas')&&nivelMutacao('invisibilidade')},
+    tem:()=>(especiaisLigados.includes('fantasmas')||especiaisAtivos.includes('fantasmas')||especiaisEquipados.includes('fantasmas'))&&nivelMutacao('invisibilidade')},
   {id:'solarEscudado',icone:'☀️🛡️',nome:'Sol Escudado',cor:'#fde047',desc:'explosão solar recarrega escudo e cura',
-    tem:()=>especiaisEquipados.includes('solar')&&nivelMutacao('escudo')},
+    tem:()=>(especiaisLigados.includes('solar')||especiaisAtivos.includes('solar')||especiaisEquipados.includes('solar'))&&nivelMutacao('escudo')},
   {id:'nevascaEterna',icone:'❄️🧊',nome:'Nevasca Eterna',cor:'#7dd3fc',desc:'nevasca deixa lagos de gelo pelo campo',
-    tem:()=>especiaisEquipados.includes('nevasca')&&jogador.armas.gelo},
+    tem:()=>(especiaisLigados.includes('nevasca')||especiaisAtivos.includes('nevasca')||especiaisEquipados.includes('nevasca'))&&jogador.armas.gelo},
   {id:'portalOrbital',icone:'🌌🔮',nome:'Portal Orbital',cor:'#f0abfc',desc:'portal da aurora dispara os orbes em rajada',
-    tem:()=>especiaisEquipados.includes('aurora')&&nivelMutacao('orbes')},
+    tem:()=>(especiaisLigados.includes('aurora')||especiaisAtivos.includes('aurora')||especiaisEquipados.includes('aurora'))&&nivelMutacao('orbes')},
   {id:'olhoExplosivo',icone:'🦅💥',nome:'Olho Explosivo',cor:'#fde047',desc:'críticos do Olho de Falcão explodem em área',
     tem:()=>reliquias.includes('falcao')&&nivelMutacao('bifurcacao')},
   {id:'botasSombra',icone:'🌫️👻',nome:'Botas da Sombra',cor:'#c4b5fd',desc:'Botas de Névoa prolongam a invisibilidade',
@@ -613,10 +613,11 @@ function explosaoVisual(x,y,cor,qtd,vel){
   aneis.push({x,y,raio:12,max:110,cor:rgb?'rgba('+rgb+',':cor,vida:0.55});
 }
 function desbloquearEspeciaisDaNoite(){
-  const cota=Math.min(especiaisColetados.length,Math.max(1+Math.floor(((jogador?jogador.nivel:1)-1)/3),1+Math.floor((typeof tempo==='number'?tempo:0)/60))); // v15.6 ~1 especial novo por minuto
+  const tetoMao=typeof TAMANHO_MAO_SKILLS==='number'?TAMANHO_MAO_SKILLS:12;
+  const cota=Math.min(tetoMao,especiaisColetados.length,Math.max(1+Math.floor(((jogador?jogador.nivel:1)-1)/3),1+Math.floor((typeof tempo==='number'?tempo:0)/60))); // v19.0 respeita o teto 2x6 (12 skills)
   let mudou=false;
   const ordem=typeof ordemDesbloqueioSkills==='function'?ordemDesbloqueioSkills(especiaisColetados):especiaisColetados; // v17.7 ordem = mao da noite
-  for(let i=0;i<Math.min(cota,ordem.length);i++){
+  for(let i=0;i<Math.min(cota,ordem.length)&&especiaisAtivos.length<tetoMao;i++){
     const id=ordem[i];
     if(!especiaisAtivos.includes(id)){especiaisAtivos.push(id);mudou=true;if(typeof ligarEspecial==='function')ligarEspecial(id,false);
       if(especiaisAtivos.length>1)anunciar('Habilidade desbloqueada: '+ESPECIAIS[id].nome,ESPECIAIS[id].cor);}

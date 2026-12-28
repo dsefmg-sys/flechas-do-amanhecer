@@ -560,7 +560,11 @@ function afinidadeElite(elite){
   return elite;
 }
 const ASSINATURA_FASE={gorg:'bate no peito e chama a horda',bruxa:'se dissolve em nevoa e volta mais rapida',cavaleiro:'ergue a cabeca e acelera a investida',vharok:'abre as asas e cospe cinzas'};
-function ritmoChefe(e){return e.fase3?0.72:e.fase2?0.85:1;} // v14.5 habilidade recarrega mais rapido por fase
+function ritmoChefe(e){
+  const base=e.fase3?0.72:e.fase2?0.85:1;
+  const camp=(!modoDiario&&!modoInfinito&&typeof multiplicadoresCampanha==='function')?multiplicadoresCampanha().ritmoChefe:1;
+  return base*(camp||1);
+} // v19.0 habilidade recarrega mais rapido por fase e por noite da campanha
 function verificarFaseChefe(e){ // v14.5 tres fases: 50% enraivece, 25% fase final (rajada atravessa as duas)
   if(!e.chefe)return;
   if(!e.fase2&&e.vida<=e.vidaMax*0.5){

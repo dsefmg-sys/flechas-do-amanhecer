@@ -135,6 +135,134 @@ function sequenciaSom(item){
   }
   return notas;
 }
+// Qual é a Música? (v19.0): 105 melodias distintas em 7 categorias x 15,
+// geradas no aparelho com WebAudio (notas em semitons relativos à raiz + duração).
+// A categoria serve como dica opcional, igual a Adivinhe o Som.
+const MELODIAS_ADIVINHE=[
+ // Cantigas infantis (15)
+ ['Parabéns pra você','Cantigas infantis',392,.32,'triangle',[[0,1],[0,1],[2,2],[0,2],[5,2],[4,3]]],
+ ['Atirei o pau no gato','Cantigas infantis',523,.30,'triangle',[[0,1],[2,1],[4,1],[5,1],[7,2],[7,2],[5,1],[4,1],[2,2]]],
+ ['Ciranda cirandinha','Cantigas infantis',392,.34,'sine',[[0,1],[2,1],[4,1],[5,2],[4,1],[2,1],[0,2],[4,1],[2,2]]],
+ ['Marcha soldado','Cantigas infantis',523,.30,'triangle',[[0,1],[0,1],[2,1],[4,2],[4,1],[2,1],[0,2],[-3,2]]],
+ ['O sapo não lava o pé','Cantigas infantis',523,.28,'triangle',[[0,1],[2,1],[4,1],[2,1],[0,2],[-3,2],[0,1],[2,1],[4,2]]],
+ ['Borboletinha','Cantigas infantis',659,.30,'sine',[[0,1],[-2,1],[-4,2],[-2,1],[0,1],[3,2],[0,1],[-2,1],[-4,2]]],
+ ['Brilha brilha estrelinha','Cantigas infantis',262,.34,'sine',[[0,1],[0,1],[7,1],[7,1],[9,1],[9,1],[7,2],[5,1],[5,1],[4,1],[4,1],[2,1],[2,1],[0,2]]],
+ ['Cai cai balão','Cantigas infantis',392,.30,'triangle',[[7,1],[4,1],[0,2],[7,1],[4,1],[0,2],[2,1],[4,1],[5,1],[4,1],[2,2]]],
+ ['Escravos de Jó','Cantigas infantis',392,.26,'square',[[0,1],[4,1],[7,1],[7,1],[9,1],[7,1],[4,2],[5,1],[4,1],[2,1],[0,2]]],
+ ['Pai Francisco','Cantigas infantis',440,.28,'triangle',[[0,1],[2,1],[4,1],[5,1],[7,2],[5,1],[4,1],[2,2],[0,2]]],
+ ['Peixe vivo','Cantigas infantis',349,.32,'sine',[[0,1],[4,1],[7,2],[5,1],[4,1],[2,2],[0,1],[2,1],[4,2],[0,2]]],
+ ['Terezinha de Jesus','Cantigas infantis',392,.34,'sine',[[0,1],[4,1],[7,2],[7,1],[9,1],[7,1],[5,1],[4,2],[2,2]]],
+ ['Se essa rua fosse minha','Cantigas infantis',330,.36,'sine',[[0,1],[3,1],[7,2],[5,1],[3,1],[2,2],[0,1],[2,1],[3,2],[0,2]]],
+ ['Alecrim dourado','Cantigas infantis',392,.30,'triangle',[[4,1],[4,1],[5,1],[7,2],[5,1],[4,1],[2,2],[4,1],[2,1],[0,2]]],
+ ['Samba Lelê','Cantigas infantis',440,.26,'triangle',[[7,1],[7,1],[5,1],[4,2],[2,1],[4,1],[5,2],[4,1],[2,1],[0,2]]],
+ // Clássicos eruditos (15)
+ ['Quinta Sinfonia (Beethoven)','Clássicos eruditos',392,.22,'sawtooth',[[0,1],[0,1],[0,1],[-4,4],[null,1],[-2,1],[-2,1],[-2,1],[-5,4]]],
+ ['Para Elisa (Beethoven)','Clássicos eruditos',659,.24,'sine',[[0,1],[-1,1],[0,1],[-1,1],[0,1],[-5,1],[-2,1],[-4,1],[-7,2]]],
+ ['Ode à Alegria','Clássicos eruditos',330,.32,'triangle',[[0,1],[0,1],[1,1],[3,1],[3,1],[1,1],[0,1],[-2,1],[-4,1],[-4,1],[-2,1],[0,1],[0,1.5],[-2,.5],[-2,2]]],
+ ['Pequena Serenata Noturna','Clássicos eruditos',392,.24,'triangle',[[0,2],[-5,1],[0,2],[-5,1],[0,1],[-5,1],[0,1],[4,1],[7,3]]],
+ ['Lago dos Cisnes','Clássicos eruditos',440,.34,'sine',[[0,2],[-5,1],[-3,1],[-1,1],[0,1],[2,2],[-1,1],[2,1],[0,2]]],
+ ['Marcha Nupcial','Clássicos eruditos',262,.34,'triangle',[[0,2],[5,1.5],[5,.5],[5,3],[0,2],[7,1.5],[4,.5],[5,3]]],
+ ['Marcha Turca','Clássicos eruditos',440,.18,'square',[[2,1],[0,1],[-1,1],[0,1],[4,2],[null,1],[5,1],[4,1],[3,1],[4,1],[7,2]]],
+ ['Primavera (Vivaldi)','Clássicos eruditos',330,.24,'triangle',[[0,1],[4,1],[4,1],[4,1],[2,1],[0,1],[7,3],[7,1],[5,1],[4,2]]],
+ ['Bolero (Ravel)','Clássicos eruditos',523,.30,'sine',[[0,2],[-1,1],[0,1],[2,1],[0,1],[-1,1],[-3,1],[0,2],[-1,1],[0,2]]],
+ ['Danúbio Azul','Clássicos eruditos',294,.32,'sine',[[0,1],[4,1],[7,2],[7,2],[12,1],[12,1],[9,2],[9,2]]],
+ ['Cânone em Ré','Clássicos eruditos',587,.38,'sine',[[4,2],[2,2],[0,2],[-1,2],[-3,2],[-5,2],[-3,2],[-1,2]]],
+ ['Carmen (Habanera)','Clássicos eruditos',587,.26,'sawtooth',[[2,1],[1,1],[0,1],[-1,1],[-2,2],[-3,1],[-4,1],[-5,2],[-2,2]]],
+ ['Barbeiro de Sevilha','Clássicos eruditos',440,.20,'triangle',[[0,1],[4,1],[7,1],[4,1],[0,1],[2,1],[4,1],[2,1],[0,2],[7,2]]],
+ ['Clair de Lune','Clássicos eruditos',415,.44,'sine',[[7,2],[4,2],[2,2],[4,2],[2,2],[0,2],[-1,3]]],
+ ['Abertura Guilherme Tell','Clássicos eruditos',392,.14,'square',[[0,1],[0,1],[0,2],[0,1],[0,1],[0,2],[0,1],[4,1],[7,2],[9,2],[7,2]]],
+ // Festas e folclore (15)
+ ['Noite Feliz','Festas e folclore',392,.40,'sine',[[0,1.5],[2,.5],[0,1],[-3,3],[0,1.5],[2,.5],[0,1],[-3,3]]],
+ ['Bate o Sino (Jingle Bells)','Festas e folclore',330,.26,'triangle',[[0,1],[0,1],[0,2],[0,1],[0,1],[0,2],[0,1],[3,1],[-4,1.5],[-2,.5],[0,3]]],
+ ['Asa Branca','Festas e folclore',392,.30,'triangle',[[0,1],[2,1],[4,2],[7,2],[7,2],[4,2],[5,2],[5,2],[0,1],[2,1],[4,2],[7,2]]],
+ ['Pula a Fogueira','Festas e folclore',392,.26,'triangle',[[4,1],[7,1],[7,1],[9,1],[7,1],[5,1],[4,2],[2,1],[5,1],[5,1],[7,1],[5,1],[4,1],[2,2]]],
+ ['Capelinha de Melão','Festas e folclore',349,.28,'triangle',[[0,1],[4,1],[7,1],[9,1],[7,2],[5,1],[4,1],[2,2],[4,1],[5,1],[7,2]]],
+ ['Olha pro Céu','Festas e folclore',330,.30,'sine',[[0,1],[4,1],[7,2],[9,1],[7,1],[4,2],[2,1],[4,1],[5,2],[2,2]]],
+ ['Cai Balão Junino','Festas e folclore',440,.24,'triangle',[[0,1],[4,1],[7,1],[12,2],[9,1],[7,1],[4,2],[2,1],[5,1],[4,1],[0,2]]],
+ ['Mamãe Eu Quero','Festas e folclore',392,.22,'square',[[7,1],[7,1],[9,1],[7,1],[4,2],[0,2],[5,1],[5,1],[7,1],[5,1],[2,2]]],
+ ['Ó Abre Alas','Festas e folclore',349,.26,'triangle',[[0,1],[4,1],[7,2],[7,1],[9,1],[7,2],[5,1],[4,1],[2,2],[0,2]]],
+ ['Cidade Maravilhosa','Festas e folclore',392,.24,'square',[[0,1],[4,1],[7,1],[12,2],[11,1],[9,1],[7,2],[5,1],[4,1],[2,2]]],
+ ['Oh Minas Gerais','Festas e folclore',349,.34,'sine',[[0,2],[4,1],[5,1],[7,2],[9,1],[7,1],[5,2],[4,1],[2,1],[0,3]]],
+ ['Samba de Roda Tradicional','Festas e folclore',392,.22,'triangle',[[0,1],[4,1],[7,1],[4,1],[9,1],[7,1],[4,2],[5,1],[2,1],[0,2]]],
+ ['Bossa da Praia','Festas e folclore',330,.34,'sine',[[4,2],[2,1],[0,1],[2,2],[4,2],[2,1],[0,1],[-1,2],[0,3]]],
+ ['Frevo da Ladeira','Festas e folclore',466,.15,'sawtooth',[[0,1],[4,1],[7,1],[12,1],[11,1],[7,1],[4,1],[7,1],[12,2],[14,1],[12,2]]],
+ ['Xote do Sertão','Festas e folclore',330,.30,'triangle',[[0,1],[null,1],[4,1],[7,1],[9,2],[7,1],[4,1],[5,2],[2,2],[0,2]]],
+ // Cinema e aventura (15)
+ ['Marcha Imperial','Cinema e aventura',392,.36,'sawtooth',[[0,2],[0,2],[0,2],[-4,1.5],[3,.5],[0,2],[-4,1.5],[3,.5],[0,3]]],
+ ['Tema do Tubarão','Cinema e aventura',110,.36,'sawtooth',[[0,2],[1,2],[0,1.4],[1,1.4],[0,1],[1,1],[0,.7],[1,.7],[0,.7],[1,.7]]],
+ ['Aventura do Arqueólogo','Cinema e aventura',330,.24,'sawtooth',[[0,1.5],[1,.5],[3,1],[8,3],[null,1],[-2,1.5],[0,.5],[1,3]]],
+ ['Viagem Espacial Épica','Cinema e aventura',262,.36,'sawtooth',[[0,3],[7,3],[12,3],[16,1.5],[15,2.5]]],
+ ['Mistério na Mansão','Cinema e aventura',330,.26,'triangle',[[0,1],[3,1],[6,1],[3,1],[0,1],[6,1],[7,2],[6,2],[3,2]]],
+ ['Duelo no Velho Oeste','Cinema e aventura',440,.28,'triangle',[[0,1],[5,1],[0,2],[null,1],[0,1],[5,1],[3,2],[null,1],[0,1],[5,1],[7,3]]],
+ ['Entrada de Super-Herói','Cinema e aventura',294,.28,'sawtooth',[[0,2],[7,1],[7,1],[9,2],[7,2],[5,1],[4,1],[7,3]]],
+ ['Navio Pirata no Mar','Cinema e aventura',294,.20,'sawtooth',[[0,1],[3,1],[5,2],[5,1],[5,1],[7,1],[8,2],[8,1],[8,1],[10,1],[7,2],[5,1],[3,1],[5,2]]],
+ ['Escola de Magia','Cinema e aventura',494,.30,'sine',[[0,1],[5,1.5],[8,.5],[7,1],[5,2],[12,1],[10,3],[7,3]]],
+ ['Suspense no Escuro','Cinema e aventura',587,.22,'sine',[[0,1],[-1,1],[0,1],[-1,1],[0,1],[3,1],[0,1],[-1,1],[0,1],[-6,3]]],
+ ['Corrida de Cinema','Cinema e aventura',330,.16,'square',[[0,1],[0,1],[7,1],[5,1],[3,1],[5,1],[7,2],[10,1],[12,2]]],
+ ['Detetive de Capa','Cinema e aventura',262,.28,'triangle',[[0,1],[1,1],[3,2],[4,1],[6,2],[3,1],[1,1],[0,3]]],
+ ['Reino de Fantasia','Cinema e aventura',349,.34,'sine',[[0,1],[2,1],[4,2],[7,2],[9,1],[7,1],[4,2],[2,1],[0,3]]],
+ ['Fanfarra de Vitória','Cinema e aventura',392,.20,'sawtooth',[[0,1],[0,1],[0,1],[4,2],[2,1],[4,1],[7,3],[12,3]]],
+ ['Resgate de Emergência','Cinema e aventura',330,.18,'square',[[0,1],[7,1],[0,1],[7,1],[5,1],[7,1],[10,1],[12,3]]],
+ // Games e retrô (15)
+ ['Fase 1 Clássica 8-bit','Games e retrô',659,.16,'square',[[0,1],[0,1],[null,1],[0,1],[null,1],[-4,1],[0,2],[3,2],[null,2],[-9,2]]],
+ ['Subterrâneo 8-bit','Games e retrô',262,.18,'square',[[0,1],[12,1],[-3,1],[9,1],[-2,1],[10,1],[null,3],[0,1],[12,1],[-3,1],[9,1]]],
+ ['Moeda de Videogame','Games e retrô',988,.14,'square',[[0,1],[5,4],[null,2],[0,1],[5,4]]],
+ ['Chefão Final 8-bit','Games e retrô',196,.14,'sawtooth',[[0,1],[1,1],[0,1],[6,1],[0,1],[1,1],[0,1],[7,1],[0,1],[3,1],[6,1],[12,2]]],
+ ['Estrela Invencível','Games e retrô',523,.14,'square',[[0,1],[0,1],[0,1],[-2,1],[0,1],[null,1],[0,1],[-2,1],[0,1],[-2,1],[0,2]]],
+ ['Castelo Sombrio 8-bit','Games e retrô',220,.20,'square',[[0,1],[3,1],[7,1],[6,1],[7,1],[3,1],[0,1],[-1,1],[0,2],[7,2]]],
+ ['Vitória de Fase','Games e retrô',523,.18,'square',[[0,1],[4,1],[7,1],[12,2],[7,1],[12,3]]],
+ ['Blocos Caindo (Tetris)','Games e retrô',659,.22,'square',[[0,2],[-5,1],[-4,1],[-2,2],[-4,1],[-5,1],[-7,2],[-7,1],[-4,1],[0,2]]],
+ ['Labirinto Arcade','Games e retrô',494,.14,'square',[[0,1],[12,1],[7,1],[4,1],[12,1],[7,1],[4,2],[1,1],[13,1],[8,1],[5,1]]],
+ ['Corrida de Kart','Games e retrô',392,.16,'square',[[0,1],[4,1],[7,1],[11,1],[12,2],[9,1],[7,1],[4,2],[7,2]]],
+ ['Batalha de RPG','Games e retrô',294,.16,'sawtooth',[[0,1],[2,1],[3,1],[5,1],[7,2],[3,1],[5,1],[7,1],[10,1],[12,2]]],
+ ['Vila Pacífica de RPG','Games e retrô',392,.32,'triangle',[[0,1],[2,1],[4,2],[7,1],[4,1],[2,2],[0,1],[4,1],[2,2],[0,2]]],
+ ['Game Over Clássico','Games e retrô',523,.26,'square',[[0,1],[-1,1],[-2,1],[-3,2],[-5,1],[-7,3]]],
+ ['Salto no Tempo','Games e retrô',440,.16,'triangle',[[0,1],[4,1],[7,1],[12,1],[16,1],[12,1],[7,1],[4,1],[12,3]]],
+ ['Nave Espacial Arcade','Games e retrô',330,.15,'sawtooth',[[0,1],[7,1],[12,1],[7,1],[3,1],[10,1],[15,1],[10,1],[12,2]]],
+ // Ritmos do mundo (15)
+ ['Tarantela Italiana','Ritmos do mundo',440,.14,'triangle',[[0,1],[3,1],[7,1],[3,1],[0,1],[3,1],[7,1],[8,1],[7,1],[5,1],[3,1],[2,1],[0,2]]],
+ ['Can-Can Francês','Ritmos do mundo',392,.16,'square',[[0,2],[0,1],[2,1],[5,1],[4,1],[2,1],[7,2],[7,1],[7,1],[9,1],[4,1],[5,1],[2,2]]],
+ ['Flamenco Espanhol','Ritmos do mundo',330,.20,'sawtooth',[[0,1],[1,1],[4,1],[5,1],[4,1],[1,1],[0,2],[1,1],[4,1],[7,1],[5,1],[4,2]]],
+ ['Valsa Vienense','Ritmos do mundo',392,.30,'sine',[[0,1],[4,1],[7,1],[12,2],[11,1],[9,1],[7,1],[4,1],[2,2],[0,1]]],
+ ['Tango Argentino','Ritmos do mundo',294,.26,'sawtooth',[[0,2],[3,1],[7,1],[6,2],[7,1],[3,1],[2,2],[0,2]]],
+ ['Polca Alemã','Ritmos do mundo',392,.18,'square',[[0,1],[4,1],[7,1],[4,1],[9,1],[7,1],[5,1],[2,1],[4,1],[7,1],[12,2]]],
+ ['Dança Irlandesa','Ritmos do mundo',392,.16,'triangle',[[0,1],[2,1],[4,1],[7,1],[9,1],[7,1],[4,1],[2,1],[0,1],[4,1],[2,1],[0,2]]],
+ ['Sakura (Japão)','Ritmos do mundo',440,.38,'sine',[[0,2],[0,2],[2,3],[null,1],[0,2],[0,2],[2,3],[null,1],[0,1],[2,1],[3,1],[2,1],[0,1],[-4,2]]],
+ ['Melodia Chinesa','Ritmos do mundo',523,.28,'sine',[[0,1],[2,1],[4,1],[7,2],[9,1],[7,1],[4,2],[2,1],[0,2],[-3,2]]],
+ ['Dança Grega','Ritmos do mundo',330,.24,'triangle',[[0,2],[1,1],[4,1],[5,2],[4,1],[1,1],[0,2],[4,1],[7,1],[5,2],[4,2]]],
+ ['Blues de Bar','Ritmos do mundo',262,.28,'sawtooth',[[0,2],[3,1],[5,1],[6,1],[5,1],[3,2],[0,2],[5,1],[3,1],[0,3]]],
+ ['Jazz Swing','Ritmos do mundo',349,.24,'triangle',[[0,1.5],[4,.5],[7,1],[10,1],[9,1.5],[7,.5],[4,2],[2,1],[0,2]]],
+ ['Reggae da Ilha','Ritmos do mundo',311,.30,'triangle',[[null,1],[7,1],[null,1],[4,1],[null,1],[9,1],[7,1],[4,2],[0,2]]],
+ ['Salsa Caribenha','Ritmos do mundo',392,.18,'square',[[0,1],[4,1],[7,1],[null,1],[9,1],[7,1],[5,1],[4,1],[2,1],[5,1],[7,2]]],
+ ['Forró Pé-de-Serra','Ritmos do mundo',392,.18,'triangle',[[0,1],[null,1],[4,1],[7,1],[9,1],[7,1],[4,1],[null,1],[12,1],[9,1],[7,1],[4,2]]],
+ // Toques e fanfarras (15)
+ ['Hino Nacional (abertura)','Toques e fanfarras',262,.26,'triangle',[[0,1],[5,1.5],[4,.5],[5,1],[7,1.5],[5,.5],[7,1],[9,2],[7,1],[5,2]]],
+ ['Toque de Alvorada','Toques e fanfarras',392,.16,'sawtooth',[[0,1],[5,1],[9,1],[5,1],[0,1],[5,1],[9,2],[12,1],[9,1],[5,1],[9,2]]],
+ ['Toque de Silêncio','Toques e fanfarras',349,.42,'sine',[[0,1],[0,1],[5,3],[0,1],[5,1],[9,3],[5,1],[9,1],[12,4]]],
+ ['Carga de Cavalaria','Toques e fanfarras',392,.16,'sawtooth',[[0,1],[4,1],[7,1],[12,2],[7,1],[12,3]]],
+ ['Fanfarra de Circo','Toques e fanfarras',523,.16,'square',[[0,1],[-1,1],[-2,1],[-3,1],[-4,1],[-3,1],[-2,1],[-1,1],[0,2],[7,2]]],
+ ['Entrada de Gladiadores','Toques e fanfarras',440,.15,'sawtooth',[[0,1],[1,1],[2,1],[3,1],[4,1],[3,1],[2,1],[1,1],[0,1],[4,1],[7,2]]],
+ ['Parabéns no Rock','Toques e fanfarras',294,.20,'sawtooth',[[0,1],[0,1],[2,2],[0,2],[5,2],[4,3],[0,1],[0,1],[2,2],[0,2],[7,2],[5,3]]],
+ ['Toque Clássico de Celular','Toques e fanfarras',659,.15,'square',[[12,1],[10,1],[2,2],[4,2],[9,1],[7,1],[-1,2],[0,2],[7,1],[5,1],[-3,2],[0,3]]],
+ ['Sino do Big Ben','Toques e fanfarras',523,.48,'sine',[[4,2],[0,2],[2,2],[-5,3],[null,1],[-5,2],[2,2],[4,2],[0,3]]],
+ ['Relógio de Pêndulo','Toques e fanfarras',392,.40,'sine',[[7,2],[0,2],[7,2],[0,2],[7,2],[0,2]]],
+ ['Caixinha de Música','Toques e fanfarras',784,.28,'sine',[[0,1],[4,1],[7,1],[12,2],[11,1],[7,1],[4,1],[9,2],[7,1],[4,1],[2,2],[0,3]]],
+ ['Marcha Fúnebre','Toques e fanfarras',220,.40,'sawtooth',[[0,2],[0,1.5],[0,.5],[0,2],[3,1.5],[2,.5],[2,1.5],[0,.5],[0,1.5],[-1,.5],[0,3]]],
+ ['Sinos de Casamento','Toques e fanfarras',659,.30,'sine',[[0,1],[4,1],[7,2],[12,2],[7,1],[4,1],[0,3]]],
+ ['Fanfarra de Gol','Toques e fanfarras',392,.18,'sawtooth',[[0,1],[4,1],[7,1],[12,1.5],[9,.5],[12,3]]],
+ ['Hino à Bandeira (abertura)','Toques e fanfarras',349,.28,'triangle',[[0,1],[4,1],[7,2],[7,1],[9,1],[7,2],[5,1],[4,1],[2,2],[0,2]]]
+];
+const BANCO_MUSICA=MELODIAS_ADIVINHE.map(m=>m[0]);
+function receitaMusica(item){return MELODIAS_ADIVINHE.find(m=>m[0]===item)||MELODIAS_ADIVINHE[0];}
+function dicaMusica(item){return receitaMusica(item)[1];}
+function sequenciaMusica(item){
+  const [,,raiz,passo,timbre,seq]=receitaMusica(item),notas=[];
+  for(const [semi,mult] of seq){
+    if(semi===null)notas.push([0,passo*mult]);
+    else notas.push([Math.round(raiz*Math.pow(2,semi/12)),passo*mult,timbre]);
+  }
+  return notas;
+}
 if(typeof globalThis!=='undefined'){
   globalThis.RITMOS_ESTATUA=RITMOS_ESTATUA;
   globalThis.POSES_ESTATUA=POSES_ESTATUA;
@@ -146,6 +274,10 @@ if(typeof globalThis!=='undefined'){
   globalThis.BANCO_SOM=BANCO_SOM;
   globalThis.dicaSom=dicaSom;
   globalThis.sequenciaSom=sequenciaSom;
+  globalThis.MELODIAS_ADIVINHE=MELODIAS_ADIVINHE;
+  globalThis.BANCO_MUSICA=BANCO_MUSICA;
+  globalThis.dicaMusica=dicaMusica;
+  globalThis.sequenciaMusica=sequenciaMusica;
 }
 if(typeof module!=='undefined'&&module.exports)
-  module.exports={RITMOS_ESTATUA,POSES_ESTATUA,BANCO_ESTATUA,ritmoEstatua,poseEstatua,sequenciaEstatua,SONS_ADIVINHE,BANCO_SOM,dicaSom,sequenciaSom};
+  module.exports={RITMOS_ESTATUA,POSES_ESTATUA,BANCO_ESTATUA,ritmoEstatua,poseEstatua,sequenciaEstatua,SONS_ADIVINHE,BANCO_SOM,dicaSom,sequenciaSom,MELODIAS_ADIVINHE,BANCO_MUSICA,dicaMusica,sequenciaMusica};

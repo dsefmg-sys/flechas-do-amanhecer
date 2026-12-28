@@ -1,0 +1,7 @@
+# Créditos de Ícones
+
+Os ícones vetoriais reunidos no sprite `icones-ui.svg` são derivados de ícones da coleção pública **[game-icons.net](https://game-icons.net)**, licenciados sob **Creative Commons Attribution 3.0 Unported (CC BY 3.0)** ([https://creativecommons.org/licenses/by/3.0/](https://creativecommons.org/licenses/by/3.0/)).
+
+- **Autores da comunidade game-icons.net:** Lorc, Delapouite, Carl Olsen, Sbed, Skoll, Viscious Speed, Caro Asercion, Cathelineau, Kier Heyl, Willdabeast, DarkZaitzev, Quoting, Felbrigg, John Colburn, PriorBlue e colaboradores.
+- **Modificações realizadas:** agrupamento em sprite SVG (`<symbol>`), padronização de `viewBox` e uso de `currentColor` para adaptação de temas e contraste na interface de **Flechas do Amanhecer**, **Party Games** e **Hub**.
+- **Capas de caixa do Party (`capas-party.js`) e ilustrações em Canvas:** arte original criada especificamente para este projeto.
