@@ -1,4 +1,4 @@
-// testes.js — suíte automatizada de verificação do Flechas do Amanhecer + Party Games (v19.0)
+// testes.js — suíte automatizada de verificação do Flechas do Amanhecer + Party Games (v20.0)
 // Rode com: node testes.js
 'use strict';
 
@@ -56,7 +56,7 @@ teste('todos os icones SVG referenciados existem em icones-ui.svg', () => {
   assert.deepStrictEqual(faltando, []);
 });
 
-teste('Service Worker lista todos os scripts e estilos atuais (?v=190)', () => {
+teste('Service Worker lista todos os scripts e estilos atuais (?v=200)', () => {
   const sw = fs.readFileSync('sw.js', 'utf8');
   const swItems = [...sw.matchAll(/'\.\/([^']+)'/g)].map(m => m[1]);
   for (const f of ['index.html', 'party.html', 'jogos.html']) {
@@ -106,6 +106,12 @@ function carregarParty() {
     setAttribute: noop, getAttribute: () => '',
     addEventListener: noop, appendChild: noop, append: noop,
     querySelectorAll: () => [], focus: noop, click: noop,
+    getContext: () => ({
+      beginPath: noop, moveTo: noop, lineTo: noop, stroke: noop, clearRect: noop,
+      lineCap: 'round', lineJoin: 'round', lineWidth: 5, strokeStyle: '#000'
+    }),
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 320, height: 300 }),
+    setPointerCapture: noop,
     innerHTML: '', textContent: '', value: '', dataset: {}
   });
   const sandbox = {
@@ -133,9 +139,10 @@ function carregarParty() {
   vm.runInContext(fs.readFileSync('capas-party.js', 'utf8'), sandbox);
   vm.runInContext(fs.readFileSync('sons-party.js', 'utf8'), sandbox);
   vm.runInContext(fs.readFileSync('qr-offline.js', 'utf8'), sandbox);
+  vm.runInContext(fs.readFileSync('party-modulos.js', 'utf8'), sandbox);
   const partyHtml = fs.readFileSync('party.html', 'utf8');
   const script = partyHtml.match(/<script>([\s\S]*?)<\/script>/)[1];
-  vm.runInContext(script + `;globalThis.__P={CARTAS,TEMAS,TEMAS_ITO,MANUAIS,FICHAS_PARTY,TEMPOS_PARTY,CATALOGO,GENERICOS,CATEGORIAS,CAPAS_PARTY,BANCO_MUSICA,sequenciaMusica,dicaMusica};`, sandbox);
+  vm.runInContext(script + `;globalThis.__P={CARTAS,TEMAS,TEMAS_ITO,MANUAIS,FICHAS_PARTY,TEMPOS_PARTY,CATALOGO,GENERICOS,CATEGORIAS,CAPAS_PARTY,BANCO_MUSICA,sequenciaMusica,dicaMusica,BANDEIRAS_DB,desenharBandeiraSvg,montarBandeira,montarPistaFilme,montarNumero,montarVerdade,montarRitmo,montarTelefone,montarContagem,montarQuem,montarDesenhaOculto,montarEuNunca,montarSegredo,setJogo:(id)=>{jogoEscolhido=id;},getGenPalavra:()=>$('genPalavra').textContent};`, sandbox);
   return sandbox.__P;
 }
 
@@ -173,6 +180,42 @@ teste('FICHAS_PARTY, CAPAS_PARTY, TEMPOS_PARTY e CATEGORIAS 100% alinhados (incl
   }
   assert.ok(!P.FICHAS_PARTY['memória'], 'chave orfa memória ainda existe');
   assert.ok(P.FICHAS_PARTY['memoria'], 'chave memoria ausente');
+});
+
+teste('Party: todas as 105 bandeiras existem em BANDEIRAS_DB e geram SVG real', () => {
+  const paises = P.GENERICOS.bandeira.itens;
+  assert.strictEqual(paises.length, 105);
+  const faltando = [];
+  for (const p of paises) {
+    if (!P.BANDEIRAS_DB[p]) faltando.push(p);
+    const b = P.desenharBandeiraSvg(p);
+    assert.ok(b && b.svg.startsWith('<svg') && b.svg.includes('</svg>') && b.continente, 'SVG invalido para ' + p);
+  }
+  assert.deepStrictEqual(faltando, [], 'paises sem bandeira no BANDEIRAS_DB: ' + faltando.join(', '));
+});
+
+teste('Party: Pose pra Foto tem 105 poses autenticas sem sufixos repetitivos', () => {
+  const poses = P.GENERICOS.pose.itens;
+  assert.strictEqual(poses.length, 105);
+  assert.strictEqual(new Set(poses).size, 105);
+  const repetitivos = Array.from(poses).filter(p => /em câmera lenta|com cara de espanto|congelados no meio do movimento|celebrando a vitória/.test(p));
+  assert.deepStrictEqual(repetitivos, []);
+});
+
+teste('Party: todos os novos modulos interativos executam sem erro', () => {
+  P.montarBandeira('Brasil');
+  P.montarPistaFilme('Leão + coroa — Rei Leão');
+  P.montarNumero('Pensei num número de 1 a 100');
+  P.montarVerdade('Verdade: qual seu maior mico?');
+  P.montarRitmo('Palma · Palma · Pé · Pausa');
+  P.montarTelefone('O gato comeu o bolo de cenoura');
+  P.montarContagem('Contem até 20, um número por pessoa, sem combinar');
+  P.montarContagem('De trás pra frente, do 15 ao 1, um número por pessoa');
+  P.montarQuem('Super-Homem');
+  P.montarDesenhaOculto('Castelo');
+  P.montarEuNunca();
+  P.setJogo('artista');
+  P.montarSegredo('Castelo');
 });
 
 console.log('\n=== 4. FLECHAS DO AMANHECER (MOTOR, 12 MIN INFINITO, BUGS CORRIGIDOS) ===');
@@ -236,7 +279,7 @@ function carregarFlechas() {
   sandbox.globalThis = sandbox;
   sandbox.window = sandbox;
   vm.createContext(sandbox);
-  for (const mod of ['sons.js', 'mundo.js', 'skills.js', 'atributos.js', 'combinacoes.js', 'campo.js', 'entrada.js', 'builds.js', 'falas.js']) {
+  for (const mod of ['sons.js', 'mundo.js', 'skills-catalogo.js', 'skills.js', 'atributos.js', 'combinacoes.js', 'mutadores.js', 'campo.js', 'entrada.js', 'builds.js', 'falas.js']) {
     vm.runInContext(fs.readFileSync(mod, 'utf8'), sandbox);
   }
   const indexHtml = fs.readFileSync('index.html', 'utf8');
@@ -392,23 +435,128 @@ teste('simulacao de partida de 12 min: loop, Vharok aos 720s, vitoria sobe Noite
   assert.ok(F.__multNoite2.vida > F.__multNoite1.vida && F.__multNoite2.dano > F.__multNoite1.dano, 'Noite 2 nao ficou mais dificil');
 });
 
-teste('salvarPartida e continuarPartida preservam skills ligadas e frascoCargas', () => {
-  vm.runInContext(`
+teste('salvarPartida e continuarPartida preservam mao da noite, skills ligadas e frascoCargas', () => {
+  vm.runInContext(`(() => {
     novoJogo();
-    especiaisColetados = ['chuva','meteoro','tornado','raio'];
     tempo = 300; jogador.nivel = 10;
     desbloquearEspeciaisDaNoite();
+    const sA = especiaisAtivos[0], sB = especiaisAtivos[1];
     reiniciarEspeciaisLigados();
-    ligarEspecial('meteoro', false);
-    ligarEspecial('raio', false);
+    ligarEspecial(sA, false);
+    ligarEspecial(sB, false);
     frascoCargas = 2.6;
     salvarPartida();
     continuarPartida();
-    globalThis.__retomado = { ligadas: [...especiaisLigados], frasco: frascoCargas, tempo };
-  `, F);
-  assert.deepStrictEqual(Array.from(F.__retomado.ligadas), ['meteoro', 'raio']);
+    globalThis.__retomado = { esperado: [sA, sB], ligadas: [...especiaisLigados], frasco: frascoCargas, tempo };
+  })();`, F);
+  assert.deepStrictEqual(Array.from(F.__retomado.ligadas), Array.from(F.__retomado.esperado));
   assert.ok(Math.abs(F.__retomado.frasco - 2.6) < 0.01);
   assert.strictEqual(F.__retomado.tempo, 300);
+});
+
+console.log('\n=== 5. 100 SKILLS, ALEATORIEDADE VIVA, MUTADORES E NOVOS INIMIGOS (v20.0) ===');
+
+teste('POOL_SKILLS tem exatamente 100 skills unicas, equilibradas nas 6 familias, com icones validos e Nv 2/3', () => {
+  const svg = fs.readFileSync('icones-ui.svg', 'utf8');
+  const symbols = new Set([...svg.matchAll(/<symbol[^>]*id=["']([^"']+)["']/g)].map(m => m[1]));
+  const dados = vm.runInContext(`({
+    total: POOL_SKILLS.length,
+    ids: POOL_SKILLS.map(s => s.id),
+    familias: POOL_SKILLS.reduce((a, s) => { a[s.familia] = (a[s.familia] || 0) + 1; return a; }, {}),
+    icones: POOL_SKILLS.map(s => ({ id: s.id, icone: s.icone })),
+    semForma: POOL_SKILLS.filter(s => !FORMAS_ESPECIAL[s.id] || FORMAS_ESPECIAL[s.id].length < 2).map(s => s.id)
+  })`, F);
+  assert.strictEqual(dados.total, 100, 'esperado 100 skills, veio ' + dados.total);
+  assert.strictEqual(new Set(dados.ids).size, 100, 'ha IDs duplicados em POOL_SKILLS');
+  for (const fam of ['trajetoria', 'elemental', 'campo', 'orbe', 'defesa', 'suporte']) {
+    assert.ok(dados.familias[fam] >= 15, 'familia ' + fam + ' com poucas skills: ' + dados.familias[fam]);
+  }
+  const iconesInvalidos = Array.from(dados.icones).filter(x => !symbols.has(x.icone)).map(x => x.id + ':' + x.icone);
+  assert.deepStrictEqual(iconesInvalidos, [], 'icones inexistentes em icones-ui.svg: ' + iconesInvalidos.join(', '));
+  assert.deepStrictEqual(Array.from(dados.semForma), [], 'skills sem nomes de Nv 2/3 em FORMAS_ESPECIAL');
+});
+
+teste('maoDaNoite sorteia 12 skills variadas das 100 cobrindo todas as 6 familias', () => {
+  const res = vm.runInContext(`(() => {
+    const m1 = maoDaNoite(101, 12);
+    const m2 = maoDaNoite(202, 12);
+    const fams1 = [...new Set(m1.map(id => POOL_SKILLS.find(s => s.id === id).familia))];
+    return { m1, m2, fams1 };
+  })()`, F);
+  assert.strictEqual(res.m1.length, 12);
+  assert.strictEqual(new Set(res.m1).size, 12);
+  assert.strictEqual(res.fams1.length, 6, 'mao da noite nao cobriu todas as 6 familias');
+  assert.notDeepStrictEqual(Array.from(res.m1), Array.from(res.m2), 'sementes diferentes geraram a mesma mao');
+});
+
+teste('todas as 100 skills executam sem erro no motor de combate, desenho, rolamento e contra-ataque', () => {
+  const ok = vm.runInContext(`
+    novoJogo();
+    inimigos = [
+      { x: jogador.x + 120, y: jogador.y, vida: 5000, vidaMax: 5000, raio: 18, vx: 0, vy: 0, tipo: 'goblin' },
+      { x: jogador.x - 140, y: jogador.y + 60, vida: 5000, vidaMax: 5000, raio: 18, vx: 0, vy: 0, tipo: 'orc' }
+    ];
+    for (const s of POOL_SKILLS) {
+      especiaisLigados = [s.id];
+      perfil.niveisEspeciais[s.id] = 2;
+      atualizarMotor100Skills(0.05);
+      desenharMotor100Skills(0, 0);
+      aplicarModTiro100Skills(inimigos[0], 40);
+      dispararAoRolar100Skills();
+      dispararContraAtaque100Skills(inimigos[0]);
+      somEspecial(s.id);
+    }
+    true;
+  `, F);
+  assert.strictEqual(ok, true);
+});
+
+teste('mutadores da noite, afixos de chefe, agenda aleatoria, 4 novos inimigos e Grimorio funcionam', () => {
+  const res = vm.runInContext(`(() => {
+    const m1 = sortearMutadoresNoite(77, 1);
+    const m3 = sortearMutadoresNoite(77, 3);
+    const ag = agendaChefesDaNoite(77, 1);
+    const c1 = { x: 200, y: 0, vida: 1000, vidaMax: 1000, raio: 36, velocidade: 70, dano: 20, chefe: true };
+    const c2 = { x: 200, y: 0, vida: 1000, vidaMax: 1000, raio: 36, velocidade: 70, dano: 20, chefe: true };
+    const c5 = { x: 200, y: 0, vida: 1000, vidaMax: 1000, raio: 36, velocidade: 70, dano: 20, chefe: true };
+    modoInfinito = false;
+    perfil.diasCampanha = 1; aplicarAfixosChefe(c1);
+    perfil.diasCampanha = 2; aplicarAfixosChefe(c2);
+    perfil.diasCampanha = 5; aplicarAfixosChefe(c5);
+    perfil.diasCampanha = 1;
+    novoJogo();
+    inimigos = [
+      { x: 200, y: 0, vida: 100, vidaMax: 100, raio: 16, velocidade: 70, dano: 10, tipo: 'esqueleto', cdTiro: 0 },
+      { x: 220, y: 0, vida: 100, vidaMax: 100, raio: 15, velocidade: 100, dano: 12, tipo: 'assassino', cdDash: 0 },
+      { x: 260, y: 0, vida: 120, vidaMax: 120, raio: 18, velocidade: 60, dano: 10, tipo: 'necromante', cdInv: 0 },
+      { x: 180, y: 0, vida: 0, vidaMax: 300, raio: 24, velocidade: 45, dano: 20, tipo: 'golem' }
+    ];
+    for (const e of [...inimigos]) atualizarNovoInimigo(e, 0.05);
+    const antesGolem = inimigos.length;
+    aoMorrerNovoInimigo(inimigos[3]);
+    const depoisGolem = inimigos.length;
+    mostrarGrimorio('todas');
+    const htmlTodas = document.getElementById('grimorioItens').innerHTML;
+    mostrarGrimorio('elemental');
+    const htmlElem = document.getElementById('grimorioItens').innerHTML;
+    const novaSkill = sortearNovaSkillNaPartida();
+    return {
+      m1: m1.length, m3: m3.length, agLen: ag.length,
+      af1: (c1.afixos || []).length, af2: (c2.afixos || []).length, af5: (c5.afixos || []).length,
+      minisGerados: depoisGolem - antesGolem,
+      temGrimorio: htmlTodas.includes('Chuva de Flechas') && htmlTodas.length > htmlElem.length && htmlElem.includes('Meteoro'),
+      novaSkillOk: !!(novaSkill && novaSkill.id)
+    };
+  })()`, F);
+  assert.strictEqual(res.m1, 1, 'Noite 1 deveria ter 1 mutador');
+  assert.strictEqual(res.m3, 2, 'Noite 3 deveria ter 2 mutadores');
+  assert.strictEqual(res.agLen, 5, 'agenda de chefes intermediarios deveria ter 5 marcos');
+  assert.strictEqual(res.af1, 0, 'chefe Noite 1 nao deveria ter afixo');
+  assert.strictEqual(res.af2, 1, 'chefe Noite 2 deveria ter 1 afixo');
+  assert.strictEqual(res.af5, 2, 'chefe Noite 5 deveria ter 2 afixos');
+  assert.strictEqual(res.minisGerados, 2, 'Golem nao se dividiu em 2 mini-golems ao morrer');
+  assert.strictEqual(res.temGrimorio, true, 'Grimorio nao renderizou ou nao filtrou cards');
+  assert.strictEqual(res.novaSkillOk, true, 'sortearNovaSkillNaPartida nao retornou skill');
 });
 
 console.log('\n========================================');

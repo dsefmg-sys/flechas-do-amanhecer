@@ -147,7 +147,17 @@ function somEspecial(id,nv){
   else if(id==='passo-vento'){ruidoVarredura(0.55,0.05,700,2800,'bandpass');}
   else if(id==='brasa-viva'){ruidoVarredura(0.6,0.06,500,140,'lowpass');nota(220,0.5,0.04,'triangle',null,165);}
   else if(id==='sentinela'){[1047,1319,1568].forEach((f,i)=>setTimeout(()=>nota(f,0.35,0.035,'sine',null,f*1.2),i*80));}
-  else beep(760,0.4,0.07);
+  else {
+    const fi=typeof fichaSkill==='function'?fichaSkill(id):null;
+    const fam=fi?fi.familia:'';
+    const baseFreq={trajetoria:880,elemental:523,campo:349,orbe:1047,defesa:440,suporte:1318}[fam]||760;
+    const timbre={trajetoria:'triangle',elemental:'sawtooth',campo:'sine',orbe:'sine',defesa:'triangle',suporte:'triangle'}[fam]||'triangle';
+    let hash=0;for(let i=0;i<String(id).length;i++)hash=(hash*31+String(id).charCodeAt(i))%7;
+    const f0=baseFreq*Math.pow(2,(hash-3)/12);
+    nota(f0,0.34,0.045,timbre,null,f0*1.28);
+    if(fam==='elemental'||fam==='campo')ruidoVarredura(0.38,0.045,700+hash*250,240,'bandpass');
+    else setTimeout(()=>nota(f0*1.5,0.26,0.03,'sine',null,f0*1.75),85);
+  }
   if(nv>=2)nota(2093,0.35,0.025,'sine',null,2637);
   if(nv>=3)nota(2637,0.45,0.025,'sine',null,3520);
 }

@@ -390,6 +390,7 @@ const FORMAS_ESPECIAL={chuva:['Tempestade de Flechas','Dilúvio Celeste'],
  'lanca-aurora':['Lanca do Meio-Dia','Lanca do Juizo'],geada:['Geada Profunda','Coracao de Inverno'],
  'olho-falcao':['Olho da Aguia','Olho do Destino'],'passo-vento':['Passo da Tempestade','Pisada Invisivel'],
  'brasa-viva':['Anel de Brasas','Coracao da Forja'],sentinela:['Sentinela Dupla','Guarda da Aurora']};
+if(typeof SKILLS_EXTRAS_100!=='undefined')for(const sk of SKILLS_EXTRAS_100)if(sk.formas)FORMAS_ESPECIAL[sk.id]=sk.formas;
 function nivelEspecial(id){const n=perfil&&perfil.niveisEspeciais?perfil.niveisEspeciais[id]:1;
  return Math.min(3,Math.max(1,Number.isFinite(n)?n:1));}
 function nomeFormaEspecial(id){const nv=nivelEspecial(id);

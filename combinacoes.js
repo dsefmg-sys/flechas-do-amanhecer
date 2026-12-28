@@ -614,13 +614,19 @@ function explosaoVisual(x,y,cor,qtd,vel){
 }
 function desbloquearEspeciaisDaNoite(){
   const tetoMao=typeof TAMANHO_MAO_SKILLS==='number'?TAMANHO_MAO_SKILLS:12;
-  const cota=Math.min(tetoMao,especiaisColetados.length,Math.max(1+Math.floor(((jogador?jogador.nivel:1)-1)/3),1+Math.floor((typeof tempo==='number'?tempo:0)/60))); // v19.0 respeita o teto 2x6 (12 skills)
+  // v20.0 aleatoriedade viva: libera skills diretamente da mao de 12 sorteada do pool de 100!
+  const mao=typeof maoAtualDaNoite==='function'?maoAtualDaNoite():especiaisColetados;
+  const cota=Math.min(tetoMao,mao.length,Math.max(1+Math.floor(((jogador?jogador.nivel:1)-1)/3),1+Math.floor((typeof tempo==='number'?tempo:0)/55)));
   let mudou=false;
-  const ordem=typeof ordemDesbloqueioSkills==='function'?ordemDesbloqueioSkills(especiaisColetados):especiaisColetados; // v17.7 ordem = mao da noite
-  for(let i=0;i<Math.min(cota,ordem.length)&&especiaisAtivos.length<tetoMao;i++){
-    const id=ordem[i];
-    if(!especiaisAtivos.includes(id)){especiaisAtivos.push(id);mudou=true;if(typeof ligarEspecial==='function')ligarEspecial(id,false);
-      if(especiaisAtivos.length>1)anunciar('Habilidade desbloqueada: '+ESPECIAIS[id].nome,ESPECIAIS[id].cor);}
+  for(let i=0;i<Math.min(cota,mao.length)&&especiaisAtivos.length<tetoMao;i++){
+    const id=mao[i];
+    if(!especiaisAtivos.includes(id)){
+      especiaisAtivos.push(id);mudou=true;
+      if(!especiaisColetados.includes(id))especiaisColetados.push(id);
+      if(typeof registrarSkillDescoberta==='function')registrarSkillDescoberta(id);
+      if(typeof ligarEspecial==='function')ligarEspecial(id,false);
+      if(especiaisAtivos.length>1&&ESPECIAIS[id])anunciar('Skill da noite: '+ESPECIAIS[id].nome,ESPECIAIS[id].cor);
+    }
   }
   if(mudou)atualizarBotoesEspeciais();
 }

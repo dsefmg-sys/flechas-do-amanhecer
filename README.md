@@ -2,25 +2,26 @@
 
 Plataforma leve de jogos 100% em HTML5/JS, jogável direto no navegador (PC ou celular) e **offline** após a primeira visita (PWA com Service Worker).
 
-**Versão atual: v19.0** — Noites infinitas de 12 minutos com progressão permanente, 48 Party Games com 105 cartas cada e QR Code offline.
+**Versão atual: v20.0** — 100 skills personalizadas de ataque, aleatoriedade viva por noite (mutadores, afixos de chefes, 4 novos inimigos e Grimório), noites infinitas de 12 minutos e Party Games com módulos interativos e 105 bandeiras SVG.
 
 ## Jogos incluídos
 
 ### 1. Flechas do Amanhecer (`index.html`)
 Sobreviva a noites de **12 minutos** defendendo a Árvore-Mãe, sozinho ou em Coop local de 2 arqueiros:
+- **100 skills personalizadas de ataque** (`6` famílias equilibradas: Trajetória, Elemental, Campo, Orbe, Defesa, Suporte) com arquétipos reais no Canvas, síntese de som procedural, sinergias por etiqueta, evolução Nv 1/2/3 e **Grimório das 100 Skills** com filtros no menu.
+- **Aleatoriedade viva a cada partida:** mão da noite de até 12 skills sorteada livremente das 100 (equilibrada entre todas as famílias), **10 Mutadores Aleatórios da Noite**, **Ressonâncias**, **agenda aleatória de chefes intermediários**, **6 Afixos Aleatórios de Chefes**, **4 novos inimigos** (Esqueleto arqueiro, Golem que divide em 2 mini-golems, Assassino com dash e Necromante invocador) e baús com descoberta/troca de skills surpresa.
 - **Partidas infinitas de 12 minutos:** cada vitória avança o nível da Noite da campanha sem teto (vida, dano, chefes, modificadores procedurais e ouro crescem continuamente); cada jogada (mesmo perdendo) acumula **Maestria permanente** e ouro para evoluir a **Vila sem teto** (7 melhorias permanentes).
 - **4 Capítulos + Noites Eternas + Desafio Diário + Coop 2 Arqueiros.**
-- **21 skills liga/desliga** (mão de até 12 por noite, até 4 ligadas ao mesmo tempo, sinergias por par/etiqueta e evolução até Nv 3).
 - **8 elementos, 31 mutações, 52 combinações, 6 armas de mão, relíquias, biomas procedurais, construções da Árvore-Mãe e lobo Fang.**
 - **Controles:**
   - **PC:** `WASD`/setas para mover, `Espaço` para rolar, segurar clique para tiro carregado, `Q`/`E`/`R` para skills, `T` para trocar arma de mão, `F` para frasco.
   - **Celular:** arraste o dedo para mover (joystick invisível), botões de **Rolar** e **Trocar Arma** no canto inferior esquerdo, barra de skills em 2 linhas no retrato e 2 colunas na paisagem.
 
 ### 2. Party Games (`party.html`)
-**48 jogos sociais** para jogar em grupo no celular ou em roda, **todos com 105 cartas/temas/sons/melodias**:
+**48 jogos sociais** para jogar em grupo no celular ou em roda, **todos com 105 cartas/temas/sons/melodias/bandeiras**:
 - Salas com código e **QR Code gerado 100% offline** (SVG local, sem API externa).
 - Ritmo global da sala (`Rápido`, `Normal`, `Longo`, `Sem pressa`) respeitando o tempo natural de cada jogo.
-- Módulos interativos integrados: passa-e-joga secreto, Forca com teclado, Adedanha com correção, quadro de desenho, Quiz com resposta oculta e gerador WebAudio para **Estátua Musical (105 ritmos×poses)**, **Adivinhe o Som (105 sons + dica)** e **Qual é a Música? (105 melodias + dica)**.
+- Módulos interativos dedicados: **105 bandeiras reais em SVG** com dica de continente, **Filme em Pistas** com resposta oculta, **Adivinhe o Número** com palpite maior/menor, **Verdade ou Desafio** com escolha prévia, **Jogo do Ritmo** com percussão WebAudio real, **Telefone Sem Fio** passa-e-joga com quadro, **Artista Falso** com quadro de desenho coletivo por turno, **Contagem Coletiva** com contador + atropelo, **Quem Sou Eu?** modo testa, **Desenha e Adivinha** com esconder palavra, **Eu Nunca** com botão *Nunca fiz*, passa-e-joga secreto, Forca com teclado, Adedanha com correção, Quiz com resposta oculta e gerador WebAudio para **Estátua Musical (105)**, **Adivinhe o Som (105)** e **Qual é a Música? (105)**.
 
 ### 3. Hub (`jogos.html`)
 Vitrine única em modo retrato para alternar entre **Flechas do Amanhecer** e **Party Games**.
