@@ -89,7 +89,17 @@
     const bytes = utf8Bytes(String(text || ''));
     const spec = SPECS.find(s => bytes.length + 2 <= s[2]) || SPECS[SPECS.length - 1];
     const [ver, size, dataCap, ecLen, blocks, align] = spec;
-    const clipped = bytes.slice(0, dataCap - 2);
+    // Se exceder v6 (134 bytes), preserva a query ?sala=... no fim da URL em vez de cortar o codigo!
+    let clipped = bytes;
+    if (bytes.length > dataCap - 2) {
+      const str = String(text || '');
+      const qi = str.indexOf('?sala=');
+      if (qi >= 0) {
+        const suf = utf8Bytes(str.slice(qi));
+        const pref = utf8Bytes(str.slice(0, qi)).slice(0, Math.max(0, dataCap - 2 - suf.length));
+        clipped = pref.concat(suf).slice(0, dataCap - 2);
+      } else clipped = bytes.slice(0, dataCap - 2);
+    }
     const codewords = makeCodewords(clipped, dataCap, ecLen, blocks);
 
     const mat = Array.from({ length: size }, () => new Int8Array(size)); // 0 empty, 1 dark, -1 light

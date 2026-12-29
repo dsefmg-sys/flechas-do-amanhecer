@@ -140,9 +140,11 @@ function somArma(id){
 function desenharFormaArma(f){
   if(!f.armaMao||f.armaMao==='arco')return;
   const cor=f.corMao||'#fde68a';
-  if(f.armaMao==='metralhadora'){ // tracante fino e brilhante
-    ctx.strokeStyle=cor;ctx.lineWidth=2.6;ctx.lineCap='round';ctx.shadowColor=cor;ctx.shadowBlur=6;
-    ctx.beginPath();ctx.moveTo(-15,0);ctx.lineTo(11,0);ctx.stroke();ctx.shadowBlur=0;
+  if(f.armaMao==='metralhadora'){ // tracante fino e brilhante (sem shadowBlur para 60 FPS no mobile)
+    ctx.strokeStyle=cor;ctx.globalAlpha=0.35;ctx.lineWidth=6;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(-16,0);ctx.lineTo(12,0);ctx.stroke();
+    ctx.globalAlpha=1;ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.moveTo(-15,0);ctx.lineTo(11,0);ctx.stroke();
     ctx.fillStyle='#fff7cc';ctx.beginPath();ctx.arc(12,0,2.4,0,7);ctx.fill();
   }else
   if(f.armaMao==='besta'){
@@ -151,11 +153,11 @@ function desenharFormaArma(f){
     ctx.fillStyle=cor;ctx.beginPath();ctx.moveTo(20,0);ctx.lineTo(11,-5);ctx.lineTo(11,5);ctx.closePath();ctx.fill();
   }else if(f.armaMao==='cajado'||f.armaMao==='canhao'){
     const r=f.armaMao==='canhao'?13:11;
-    const grad=ctx.createRadialGradient(2,-2,1,0,0,r);
-    grad.addColorStop(0,'#ffffff');grad.addColorStop(0.45,cor);grad.addColorStop(1,'rgba(0,0,0,0)');
-    ctx.fillStyle=grad;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();
+    ctx.fillStyle=cor;ctx.globalAlpha=0.28;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();
+    ctx.globalAlpha=0.85;ctx.beginPath();ctx.arc(0,0,r*0.64,0,7);ctx.fill();
+    ctx.globalAlpha=1;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(1.5,-1.5,r*0.32,0,7);ctx.fill();
     ctx.strokeStyle=cor;ctx.lineWidth=1.6;
-    ctx.beginPath();ctx.arc(0,0,r*0.72+Math.sin(tempo*16+(f.fase||0))*1.6,0,7);ctx.stroke();
+    ctx.beginPath();ctx.arc(0,0,r*0.76+Math.sin(tempo*16+(f.fase||0))*1.6,0,7);ctx.stroke();
   }else if(f.armaMao==='varinha'){
     ctx.strokeStyle=cor;ctx.lineWidth=2.4;ctx.lineCap='round';
     const giro=tempo*14+(f.fase||0);
@@ -233,8 +235,8 @@ function desenharArmaNaMao(anguloMira,mx,my){
   ctx.save();ctx.translate(6+mx*19,-8+my*19);ctx.rotate(anguloMira);
   ctx.lineCap='round';
   if(a.id==='arco'){
-    ctx.strokeStyle='#92400e';ctx.lineWidth=3.4;ctx.shadowColor='rgba(250,204,21,.65)';ctx.shadowBlur=6;
-    ctx.beginPath();ctx.arc(0,0,19,-1.25,1.25);ctx.stroke();ctx.shadowBlur=0;
+    ctx.strokeStyle='#92400e';ctx.lineWidth=3.4;
+    ctx.beginPath();ctx.arc(0,0,19,-1.25,1.25);ctx.stroke();
     ctx.fillStyle='#fde047';
     ctx.beginPath();ctx.arc(Math.cos(-1.25)*19,Math.sin(-1.25)*19,2.2,0,7);
     ctx.arc(Math.cos(1.25)*19,Math.sin(1.25)*19,2.2,0,7);ctx.fill();
@@ -247,8 +249,8 @@ function desenharArmaNaMao(anguloMira,mx,my){
     ctx.fillStyle='#facc15';ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(15,-3.4);ctx.lineTo(15,3.4);ctx.fill();
   }else if(a.id==='besta'){
     ctx.fillStyle='#78350f';ctx.fillRect(-15,-3,31,6);
-    ctx.strokeStyle='#92400e';ctx.lineWidth=3.4;ctx.shadowColor='rgba(253,186,116,.6)';ctx.shadowBlur=5;
-    ctx.beginPath();ctx.arc(6,0,17,-1.2,1.2);ctx.stroke();ctx.shadowBlur=0;
+    ctx.strokeStyle='#92400e';ctx.lineWidth=3.4;
+    ctx.beginPath();ctx.arc(6,0,17,-1.2,1.2);ctx.stroke();
     ctx.strokeStyle='rgba(255,251,235,.9)';ctx.lineWidth=1.3;
     ctx.beginPath();ctx.moveTo(6+Math.cos(-1.2)*17,Math.sin(-1.2)*17);
     ctx.lineTo(-8,0);ctx.lineTo(6+Math.cos(1.2)*17,Math.sin(1.2)*17);ctx.stroke();
@@ -258,18 +260,17 @@ function desenharArmaNaMao(anguloMira,mx,my){
   }else if(a.id==='cajado'){
     ctx.strokeStyle='#6d28d9';ctx.lineWidth=4;
     ctx.beginPath();ctx.moveTo(-17,7);ctx.lineTo(14,-5);ctx.stroke();
-    ctx.shadowColor=a.cor;ctx.shadowBlur=10;
-    const grad=ctx.createRadialGradient(17,-8,1,18,-6,8);
-    grad.addColorStop(0,'#ffffff');grad.addColorStop(0.5,a.cor);grad.addColorStop(1,'#7e22ce');
-    ctx.fillStyle=grad;ctx.beginPath();ctx.arc(18,-6,7.5,0,7);ctx.fill();ctx.shadowBlur=0;
+    ctx.fillStyle=a.cor;ctx.globalAlpha=0.3;ctx.beginPath();ctx.arc(18,-6,11,0,7);ctx.fill();ctx.globalAlpha=1;
+    ctx.fillStyle=a.cor;ctx.beginPath();ctx.arc(18,-6,7,0,7);ctx.fill();
+    ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(16.5,-7.5,2.6,0,7);ctx.fill();
   }else if(a.id==='varinha'){
     ctx.strokeStyle='#a21caf';ctx.lineWidth=3;
     ctx.beginPath();ctx.moveTo(-9,5);ctx.lineTo(12,-3);ctx.stroke();
-    ctx.strokeStyle=a.cor;ctx.lineWidth=2.2;ctx.shadowColor=a.cor;ctx.shadowBlur=7;
+    ctx.strokeStyle=a.cor;ctx.lineWidth=2.2;
     for(let i=0;i<4;i++){const ang=tempo*6+i*Math.PI/2;
       ctx.beginPath();ctx.moveTo(15+Math.cos(ang)*2,-4+Math.sin(ang)*2);
       ctx.lineTo(15+Math.cos(ang)*8,-4+Math.sin(ang)*8);ctx.stroke();}
-    ctx.shadowBlur=0;ctx.fillStyle='#ffffff';
+    ctx.fillStyle='#ffffff';
     ctx.beginPath();ctx.arc(15,-4,3,0,7);ctx.fill();
   }else if(a.id==='metralhadora'){ // v10.9 corpo, cano, carregador e chama do cano
     ctx.fillStyle='#292524';ctx.fillRect(-16,-4.5,27,9);
@@ -279,15 +280,15 @@ function desenharArmaNaMao(anguloMira,mx,my){
     ctx.fillStyle='#57534e';ctx.fillRect(-2,-8,9,3.5);
     ctx.strokeStyle='#a8a29e';ctx.lineWidth=1.6;
     for(const x of [14,18,22]){ctx.beginPath();ctx.moveTo(x,-2.6);ctx.lineTo(x,2.6);ctx.stroke();}
-    if(Math.sin(tempo*47)>0.25){ctx.fillStyle='#fde047';ctx.shadowColor='#fb923c';ctx.shadowBlur=9;
-      ctx.beginPath();ctx.moveTo(24,0);ctx.lineTo(33,-4);ctx.lineTo(30,0);ctx.lineTo(33,4);ctx.closePath();ctx.fill();ctx.shadowBlur=0;}
+    if(Math.sin(tempo*47)>0.25){ctx.fillStyle='#fde047';
+      ctx.beginPath();ctx.moveTo(24,0);ctx.lineTo(33,-4);ctx.lineTo(30,0);ctx.lineTo(33,4);ctx.closePath();ctx.fill();}
   }else{ // canhão arcano
     ctx.fillStyle='#44403c';ctx.fillRect(-13,-6.5,31,13);
     ctx.fillStyle='#292524';ctx.fillRect(-13,-6.5,7,13);
     ctx.strokeStyle='#a8a29e';ctx.lineWidth=2;
     for(const x of [-2,7,15]){ctx.beginPath();ctx.moveTo(x,-6.5);ctx.lineTo(x,6.5);ctx.stroke();}
-    ctx.shadowColor=a.cor;ctx.shadowBlur=9;ctx.fillStyle=a.cor;
-    ctx.beginPath();ctx.ellipse(19,0,3.6,5.6,0,0,7);ctx.fill();ctx.shadowBlur=0;
+    ctx.fillStyle=a.cor;
+    ctx.beginPath();ctx.ellipse(19,0,3.6,5.6,0,0,7);ctx.fill();
     ctx.fillStyle='#fff7cc';ctx.beginPath();ctx.ellipse(19.5,0,1.8,3,0,0,7);ctx.fill();
   }
   ctx.restore();
@@ -310,16 +311,24 @@ function desenharArqueiro3D(x,y,escala,tempoAnim,anguloMira,morto){
     ctx.beginPath();ctx.ellipse(pxPe,27.5,6,3.4,0,0,7);ctx.fill();
     ctx.fillStyle=pecas.botas?'#57534e':'#78492a';ctx.fillRect(pxPe-3.2,19,6.4,6.5);
   }
-  const visual=armadura>0?ARMADURAS[armadura]:{capa:SKINS[skin].capa,capuz:SKINS[skin].capuz,cor:['#143d26','#1f5c3a','#2e7d50'],metal:'#d4a234'};
-  // Capa esvoaçante de guardião (já começa com capa curta, cresce e ganha filete dourado com o nível)
+  // Mantem identidade visual de guardiao com capuz da skin em todos os niveis; armaduras adicionam brilho e metal
+  const corSkin=SKINS[skin]||SKINS[0];
+  const arm=armadura>0?ARMADURAS[armadura]:null;
+  const visual={
+    capa:corSkin.capa,
+    capuz:corSkin.capuz,
+    cor:arm&&armadura>=2?arm.cor:['#143d26','#1f5c3a','#2e7d50'],
+    metal:arm?arm.metal:'#d4a234'
+  };
+  // Capa esvoacante de guardiao (sem alocar gradiente por frame -> 60 FPS limpos)
   const balanco=Math.sin(tempoAnim*(movendo?9:3.5))*2.2;
-  const gradCapa=ctx.createLinearGradient(-15,0,15,0);
-  gradCapa.addColorStop(0,visual.capa[0]);gradCapa.addColorStop(0.5,visual.capa[1]);gradCapa.addColorStop(1,visual.capa[0]);
-  ctx.fillStyle=gradCapa;
+  ctx.fillStyle=visual.capa[0];
   const compCapa=pecas.capa?23:17;
   ctx.beginPath();ctx.moveTo(-11,-15);ctx.quadraticCurveTo(-18,6,-12+balanco,compCapa);
   ctx.quadraticCurveTo(0,compCapa+4,12+balanco*0.6,compCapa);ctx.quadraticCurveTo(18,6,11,-15);
   ctx.quadraticCurveTo(0,-20,-11,-15);ctx.fill();
+  ctx.fillStyle=visual.capa[1];ctx.globalAlpha=0.55;
+  ctx.beginPath();ctx.moveTo(-6,-14);ctx.quadraticCurveTo(0,compCapa+2,6,-14);ctx.closePath();ctx.fill();ctx.globalAlpha=1;
   ctx.strokeStyle='rgba(0,0,0,.5)';ctx.lineWidth=1.5;ctx.stroke();
   if(pecas.capa){ctx.strokeStyle='rgba(243,210,122,.62)';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-12+balanco,compCapa);ctx.quadraticCurveTo(0,compCapa+4,12+balanco*0.6,compCapa);ctx.stroke();}
   // Aljava de flechas nas costas
@@ -328,12 +337,13 @@ function desenharArqueiro3D(x,y,escala,tempoAnim,anguloMira,morto){
   for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(-13.8+i*2.3,-19);ctx.lineTo(-14.6+i*2.3,-27);ctx.stroke();
     ctx.fillStyle='#f87171';ctx.beginPath();ctx.moveTo(-14.6+i*2.3,-27);ctx.lineTo(-16.8+i*2.3,-22.8);ctx.lineTo(-12.4+i*2.3,-22.8);ctx.fill();}
   ctx.restore();
-  // Túnica de guardião
-  const gradTorso=ctx.createLinearGradient(-10,0,10,0);
-  gradTorso.addColorStop(0,visual.cor[0]);gradTorso.addColorStop(0.4,visual.cor[1]);gradTorso.addColorStop(0.65,visual.cor[2]);gradTorso.addColorStop(1,visual.cor[0]);
-  ctx.fillStyle=gradTorso;
-  ctx.beginPath();ctx.ellipse(0,-4,10.5,14.5,0,0,7);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=1.4;ctx.stroke();
-  // Cinto de couro com fivela de latão
+  // Tunica de guardiao
+  ctx.fillStyle=visual.cor[1];
+  ctx.beginPath();ctx.ellipse(0,-4,10.5,14.5,0,0,7);ctx.fill();
+  ctx.fillStyle=visual.cor[2];ctx.globalAlpha=0.5;
+  ctx.beginPath();ctx.ellipse(-2,-6,5,10,0,0,7);ctx.fill();ctx.globalAlpha=1;
+  ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=1.4;ctx.beginPath();ctx.ellipse(0,-4,10.5,14.5,0,0,7);ctx.stroke();
+  // Cinto de couro com fivela de latao
   ctx.fillStyle='#5c2d0e';ctx.fillRect(-10,4.5,20,4.8);
   ctx.fillStyle='#e5b94c';ctx.fillRect(-3,5,6,3.8);
   if(pecas.peitoral){
@@ -347,26 +357,24 @@ function desenharArqueiro3D(x,y,escala,tempoAnim,anguloMira,morto){
     ctx.beginPath();ctx.ellipse(11,-13,5.8,4.2,0.38,0,7);ctx.fill();ctx.stroke();
   }
   if(armadura>=4){
-    ctx.fillStyle='#f0abfc';ctx.shadowColor='#f0abfc';ctx.shadowBlur=8;
-    ctx.beginPath();ctx.arc(0,-8,3.2,0,7);ctx.fill();ctx.shadowBlur=0;
+    ctx.fillStyle='rgba(240,171,252,.35)';ctx.beginPath();ctx.arc(0,-8,6.5,0,7);ctx.fill();
+    ctx.fillStyle='#f0abfc';ctx.beginPath();ctx.arc(0,-8,3.2,0,7);ctx.fill();
   }
-  // Braço e arma na mão
+  // Braco e arma na mao
   const mx=Math.cos(anguloMira),my=Math.sin(anguloMira);
   ctx.strokeStyle=visual.cor[1];ctx.lineWidth=5.4;ctx.lineCap='round';
   ctx.beginPath();ctx.moveTo(5,-9);ctx.lineTo(5+mx*15,-7+my*15);ctx.stroke();
   if(typeof desenharArmaNaMao==="function")desenharArmaNaMao(anguloMira,mx,my);
-  // Cabeça com tom natural + capuz clássico de arqueiro da floresta
-  const gradCabeca=ctx.createRadialGradient(-3,-25,2,0,-21,12);
-  gradCabeca.addColorStop(0,'#f7d9b3');gradCabeca.addColorStop(0.6,'#dba576');gradCabeca.addColorStop(1,'#9a633c');
-  ctx.fillStyle=gradCabeca;ctx.beginPath();ctx.arc(0,-21.5,9.6,0,7);ctx.fill();
-  const gradCapuz=ctx.createLinearGradient(-12,0,12,0);
-  gradCapuz.addColorStop(0,visual.capuz[0]);gradCapuz.addColorStop(0.5,visual.capuz[1]);gradCapuz.addColorStop(1,visual.capuz[0]);
-  ctx.fillStyle=gradCapuz;
+  // Cabeca + capuz pontudo caracteristico do arqueiro
+  ctx.fillStyle='#dba576';ctx.beginPath();ctx.arc(0,-21.5,9.6,0,7);ctx.fill();
+  ctx.fillStyle='#f7d9b3';ctx.beginPath();ctx.arc(-2,-23.5,5.5,0,7);ctx.fill();
+  ctx.fillStyle=visual.capuz[0];
   ctx.beginPath();ctx.arc(0,-23.5,11.6,Math.PI*0.9,Math.PI*2.1);ctx.quadraticCurveTo(0,-17.5,-11.2,-23.5);ctx.fill();
-  ctx.beginPath();ctx.moveTo(0,-36.5);ctx.quadraticCurveTo(10,-30,11.2,-22.5);ctx.quadraticCurveTo(3,-28.5,0,-36.5);ctx.fill();
+  ctx.fillStyle=visual.capuz[1];
+  ctx.beginPath();ctx.moveTo(0,-36.5);ctx.quadraticCurveTo(10,-30,11.2,-22.5);ctx.quadraticCurveTo(0,-26.5,-11.2,-22.5);ctx.quadraticCurveTo(-8,-31,0,-36.5);ctx.fill();
   ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=1.3;ctx.stroke();
-  if(pecas.elmo){ctx.strokeStyle='#cbd5e1';ctx.lineWidth=3.2;ctx.beginPath();ctx.arc(0,-23,11.8,Math.PI*1.08,Math.PI*1.92);ctx.stroke();
-    ctx.fillStyle='#67e8f9';ctx.shadowColor='#67e8f9';ctx.shadowBlur=6;ctx.beginPath();ctx.arc(0,-34.6,2.5,0,7);ctx.fill();ctx.shadowBlur=0;}
+  if(pecas.elmo){ctx.strokeStyle='#cbd5e1';ctx.lineWidth=3.0;ctx.beginPath();ctx.arc(0,-23,11.8,Math.PI*1.08,Math.PI*1.92);ctx.stroke();
+    ctx.fillStyle='#67e8f9';ctx.beginPath();ctx.arc(0,-34.6,2.8,0,7);ctx.fill();}
   if(pecas.coroa){ctx.fillStyle='#facc15';ctx.beginPath();ctx.moveTo(-8,-33);ctx.lineTo(-8,-39);ctx.lineTo(-4,-34.5);ctx.lineTo(0,-40.5);ctx.lineTo(4,-34.5);ctx.lineTo(8,-39);ctx.lineTo(8,-33);ctx.closePath();ctx.fill();
     ctx.fillStyle='#f0abfc';ctx.beginPath();ctx.arc(0,-35.6,2,0,7);ctx.fill();}
   // Olhos focados sob o capuz
@@ -404,15 +412,20 @@ function subirNivelEspecial(id){
  explosaoDeRecompensa(jogador.x,jogador.y,ESPECIAIS[id].cor,42);
  nota(784,0.35,0.055,'triangle');nota(1175,0.45,0.05,'sine');
  salvarPerfil();atualizarBotoesEspeciais();return true;}
+let ultimoUsoEspecialMs={};
 function registrarUsoEspecial(id){
+ const agora=Date.now();
+ if(agora-(ultimoUsoEspecialMs[id]||0)<12000)return; // evita exploit de spammar Q/E/R
+ ultimoUsoEspecialMs[id]=agora;
  perfil.usosEspeciais=perfil.usosEspeciais||{};
  perfil.usosEspeciais[id]=(perfil.usosEspeciais[id]||0)+1;
  const usos=perfil.usosEspeciais[id];
  if((usos>=3&&nivelEspecial(id)<2)||(usos>=8&&nivelEspecial(id)<3))subirNivelEspecial(id);
  else salvarPerfil();}
 function evoluirEspecialRepetido(){
- const candidatos=especiaisColetados.filter(id=>nivelEspecial(id)<3)
-  .sort((a,b)=>nivelEspecial(a)-nivelEspecial(b));
+ const poolPrioritario=(typeof especiaisAtivos!=='undefined'&&especiaisAtivos.length)?especiaisAtivos:especiaisColetados;
+ let candidatos=poolPrioritario.filter(id=>ESPECIAIS[id]&&nivelEspecial(id)<3).sort((a,b)=>nivelEspecial(a)-nivelEspecial(b));
+ if(!candidatos.length)candidatos=especiaisColetados.filter(id=>ESPECIAIS[id]&&nivelEspecial(id)<3).sort((a,b)=>nivelEspecial(a)-nivelEspecial(b));
  if(!candidatos.length)return false;
  perfil.usosEspeciais=perfil.usosEspeciais||{};
  const id=candidatos[0];
@@ -453,10 +466,33 @@ const SINERGIAS_ESPECIAL=[
  {par:['brasa-viva','meteoro'],nome:'Anel de Cratera',cor:'#f97316'},
  {par:['sentinela','aurora'],nome:'Guarda do Portal',cor:'#e879f9'}];
 let especiaisLigados=[],poderCombinacaoEspecial=1,timerDesbloqueioEspecial=0,ultimoToqueEspecial={},ritmoEspecial={},sinergiasAnunciadas='';
-function sinergiasAtivas(){return SINERGIAS_ESPECIAL.filter(s=>s.par.every(id=>especiaisLigados.includes(id)));}
-function ressonanciasDaNoite(){const sem=(typeof mundo!=='undefined'&&mundo&&mundo.semente)||0;
-  const i=Math.abs(sem)%SINERGIAS_ESPECIAL.length,j=(Math.abs(sem>>4)+5)%SINERGIAS_ESPECIAL.length;
-  return i===j?[SINERGIAS_ESPECIAL[i]]:[SINERGIAS_ESPECIAL[i],SINERGIAS_ESPECIAL[j]];}
+function sinergiasAtivas(){
+  const base=SINERGIAS_ESPECIAL.filter(s=>s.par.every(id=>especiaisLigados.includes(id)));
+  const res=ressonanciasDaNoite();
+  for(const r of res)if(r.par.every(id=>especiaisLigados.includes(id))&&!base.some(b=>b.nome===r.nome))base.push(r);
+  return base;
+}
+function ressonanciasDaNoite(){
+  const sem=(typeof mundo!=='undefined'&&mundo&&mundo.semente)||0;
+  const mao=(typeof maoAtualDaNoite==='function'?maoAtualDaNoite():especiaisAtivos)||[];
+  const possiveis=SINERGIAS_ESPECIAL.filter(s=>s.par.every(id=>mao.includes(id)));
+  if(possiveis.length>=2)return possiveis.slice(0,2);
+  // v25.0 gera ressonancias reais a partir das 12 skills sorteadas na noite (100% alcancaveis!)
+  const out=possiveis.slice();
+  if(mao.length>=4){
+    const s1=mao[Math.abs(sem)%mao.length],s2=mao[(Math.abs(sem)+3)%mao.length];
+    const s3=mao[(Math.abs(sem>>3)+1)%mao.length],s4=mao[(Math.abs(sem>>3)+5)%mao.length];
+    const montar=(a,b)=>{
+      if(a===b||!ESPECIAIS[a]||!ESPECIAIS[b])return null;
+      return {par:[a,b],nome:ESPECIAIS[a].nome.split(' ')[0]+' + '+ESPECIAIS[b].nome.split(' ')[0],cor:ESPECIAIS[a].cor||'#f0abfc'};
+    };
+    const p1=montar(s1,s2),p2=montar(s3,s4);
+    if(p1&&out.length<2)out.push(p1);
+    if(p2&&out.length<2&&(!p1||p2.nome!==p1.nome))out.push(p2);
+  }
+  if(!out.length){const i=Math.abs(sem)%SINERGIAS_ESPECIAL.length;out.push(SINERGIAS_ESPECIAL[i]);}
+  return out;
+}
 function temSinergia(a,b){return especiaisLigados.includes(a)&&especiaisLigados.includes(b);}
 function recalcularPoderCombinacao(){
   const sin=sinergiasAtivas(),res=ressonanciasDaNoite();
@@ -518,18 +554,20 @@ function resumoEspeciaisLigados(){const et=typeof bonusSinergiaEtiquetas==='func
   mao:typeof maoAtualDaNoite==='function'?maoAtualDaNoite():[],
   pool:typeof resumoPoolSkills==='function'?resumoPoolSkills():null};}
 function atualizarBotoesEspeciais(){
-  const caixa=$('especiais');caixa.innerHTML='';
-  const teclas=['Q','E','R'];
+  const caixa=$('especiais');if(!caixa)return;
+  caixa.innerHTML='';
+  const teclas=['Q','E','R','V'];
   (especiaisAtivos.length?especiaisAtivos:especiaisColetados.slice(0,1)).forEach(id=>{
-    const esp=ESPECIAIS[id],slot=especiaisAtivos.indexOf(id),nv=nivelEspecial(id);
+    const esp=ESPECIAIS[id];if(!esp)return;
+    const slot=especiaisAtivos.indexOf(id),nv=nivelEspecial(id);
     const b=document.createElement('button');
     const ligado=especiaisLigados.includes(id);
-    b.className='efeitoBtn nivel'+nv+(ligado?' ligado':' desligado');b.dataset.efeito=id;b.style.borderColor=esp.cor;b.style.color=esp.cor;
+    b.className='efeitoBtn nivel'+nv+(ligado?' ligado':' desligado');b.dataset.efeito=id;b.dataset.ligado=ligado?'1':'0';b.style.borderColor=esp.cor;b.style.color=esp.cor;
     b.setAttribute('aria-pressed',ligado?'true':'false');
     b.title=nomeFormaEspecial(id)+' Nv '+nv+' — '+esp.desc+' (toque: liga/desliga, efeito continuo, ate 4 juntos com sinergias)';
     b.setAttribute('aria-label',nomeFormaEspecial(id)+' nível '+nv);
     b.innerHTML='<span class="preenche" style="background:'+esp.cor+'"></span>'+
-      (slot>=0&&slot<3?'<span class="tecla">'+teclas[slot]+'</span>':'')+
+      (slot>=0&&slot<4?'<span class="tecla">'+teclas[slot]+'</span>':'')+
       '<span class="iconeEfeito">'+iconeUI(esp.icone,'icoEspecial')+'</span>'+
       '<span class="nivelEspecial">'+'●'.repeat(nv)+'○'.repeat(3-nv)+'</span><span class="recargaNum"></span>';
     const tocar=e=>{if(e&&e.preventDefault)e.preventDefault();if(e&&e.stopPropagation)e.stopPropagation();
@@ -543,13 +581,17 @@ function atualizarBotoesEspeciais(){
 function atualizarProgressoEfeitos(){
   const caixa=$('especiais');if(!caixa)return;
   for(const b of caixa.children){
-    const id=b.dataset.efeito,esp=ESPECIAIS[id];
-    const ligado=especiaisLigados.includes(id); // v17.2 sem contagem: ligado cheio, desligado vazio
+    const id=b.dataset.efeito;
+    const ligado=especiaisLigados.includes(id)?'1':'0';
+    if(b.dataset.ligado===ligado)continue; // zero mutacao DOM quando nao mudou (60 FPS limpos)
+    b.dataset.ligado=ligado;
+    const on=ligado==='1';
     const preenche=b.children[0],numero=b.children[b.children.length-1];
-    if(preenche)preenche.style.height=ligado?'100%':'0%';
+    if(preenche)preenche.style.height=on?'100%':'0%';
     if(numero)numero.textContent='';
-    b.classList.toggle('ligado',ligado);
-    b.classList.toggle('desligado',!ligado);
+    b.setAttribute('aria-pressed',on?'true':'false');
+    b.classList.toggle('ligado',on);
+    b.classList.toggle('desligado',!on);
   }
 }
 

@@ -151,11 +151,12 @@ function desenharSimboloItem(tipo,x,y,cor){
   ctx.restore();
 }
 function desenharItens(camX,camY){
+  const wz=W/(zoom||1),hz=H/(zoom||1);
   for(const item of itens){
     if(item.vida<3&&Math.floor(tempo*8)%2===0)continue;
     const info=ITENS[item.tipo];
     const ix=item.x-camX,iy=item.y-camY+Math.sin(tempo*4+item.fase)*3;
-    if(ix<-70||ix>W+70||iy<-80||iy>H+70)continue;
+    if(ix<-70||ix>wz+70||iy<-80||iy>hz+70)continue;
     const pulso=0.6+0.4*Math.sin(tempo*5+item.fase);
     ctx.fillStyle='rgba(0,0,0,.42)';
     ctx.beginPath();ctx.ellipse(ix,iy+22,19,6,0,0,7);ctx.fill();

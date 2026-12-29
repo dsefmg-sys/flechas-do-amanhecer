@@ -76,10 +76,14 @@ function atualizarAfixosChefe(e,dt){
   e.afixoTimer=(e.afixoTimer||6)-dt;
   if(e.afixoTimer>0)return;
   e.afixoTimer=6.5;
+  if(e.afixos.includes('escudado')&&e.vida<e.vidaMax){
+    e.vida=Math.min(e.vidaMax,e.vida+e.vidaMax*0.045);
+    if(typeof aneis!=='undefined')aneis.push({x:e.x,y:e.y,raio:24,max:110,cor:'rgba(125,211,252,',vida:0.55});
+  }
   if(e.afixos.includes('invocador')){for(let i=0;i<3&&inimigos.length<110;i++)nascerInimigo();}
   if(e.afixos.includes('explosivo')){
     if(typeof registrarTelegrafo==='function')registrarTelegrafo(e.x,e.y,95,0.55,'#fb923c');
-    for(let i=0;i<6;i++){const a=i*Math.PI/3;magias.push({x:e.x,y:e.y,vx:Math.cos(a)*260,vy:Math.sin(a)*260,vida:1.9,dano:18});}
+    for(let i=0;i<6;i++){const a=i*Math.PI/3;magias.push({x:e.x,y:e.y,vx:Math.cos(a)*260,vy:Math.sin(a)*260,vida:1.9,dano:18,icone:'🔥'});}
   }
   if(e.afixos.includes('teletransportador')&&typeof jogador!=='undefined'&&jogador){
     const a=Math.random()*Math.PI*2;

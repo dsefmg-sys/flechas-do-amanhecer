@@ -39,8 +39,14 @@ function iniciarAudio(){
     const ecoGain=audio.createGain();ecoGain.gain.value=0.22;
     const ecoFiltro=audio.createBiquadFilter();ecoFiltro.type='lowpass';ecoFiltro.frequency.value=2200;
     eco.connect(ecoFiltro);ecoFiltro.connect(ecoGain);ecoGain.connect(eco);ecoGain.connect(mestre);
-    musicaGain=audio.createGain();musicaGain.gain.value=0.5;musicaGain.connect(mestre);musicaGain.connect(eco);
-    efeitoGain=audio.createGain();efeitoGain.gain.value=0.9;efeitoGain.connect(mestre);
+    musicaGain=audio.createGain();
+    const volMus=(typeof perfil!=='undefined'&&perfil&&perfil.volMusica!==undefined)?Number(perfil.volMusica)/100:0.5;
+    musicaGain.gain.value=Number.isFinite(volMus)?Math.max(0,Math.min(1,volMus)):0.5;
+    musicaGain.connect(mestre);musicaGain.connect(eco);
+    efeitoGain=audio.createGain();
+    const volEf=(typeof perfil!=='undefined'&&perfil&&perfil.volEfeitos!==undefined)?Number(perfil.volEfeitos)/100:0.9;
+    efeitoGain.gain.value=Number.isFinite(volEf)?Math.max(0,Math.min(1,volEf)):0.9;
+    efeitoGain.connect(mestre);
     ruidoBuffer=audio.createBuffer(1,audio.sampleRate,audio.sampleRate);
     const dados=ruidoBuffer.getChannelData(0);
     for(let i=0;i<dados.length;i++)dados[i]=Math.random()*2-1;
@@ -71,14 +77,19 @@ const ESCALA=[220,261.63,293.66,329.63,392,440,523.25,587.33,659.25,783.99];
 const ACORDES=[[110,164.81,220,261.63],[87.31,130.81,174.61,220],[98,146.83,196,246.94],[110,164.81,220,329.63]];
 // v24.0 Trilha sonora loop CC0 100% em WebAudio (AudioBufferSourceNode) + audioSession='ambient':
 // NUNCA usa HTMLAudioElement (<audio>), entao NAO pausa YouTube/Spotify tocando em segundo plano!
-const trilhasCC0={buf:{noite:null,chefe:null},carregando:{noite:false,chefe:false},fonte:null,ganho:null,ativa:null};
+const trilhasCC0={buf:{noite:null,chefe:null},carregando:{noite:false,chefe:false},falhou:{noite:false,chefe:false},fonte:null,ganho:null,ativa:null};
+if(typeof addEventListener==='function')addEventListener('online',()=>{trilhasCC0.falhou.noite=false;trilhasCC0.falhou.chefe=false;});
 function carregarTrilhaWebAudio(chave){
-  if(trilhasCC0.buf[chave]||trilhasCC0.carregando[chave]||!audio||typeof fetch!=='function'||typeof location==='undefined'||!location.protocol.startsWith('http'))return;
+  if(trilhasCC0.buf[chave]||trilhasCC0.carregando[chave]||trilhasCC0.falhou[chave]||!audio||typeof fetch!=='function'||typeof location==='undefined'||!location.protocol.startsWith('http'))return;
   trilhasCC0.carregando[chave]=true;
   const url=chave==='chefe'?'assets/musica/chefe.mp3':'assets/musica/noite.mp3';
-  fetch(url).then(r=>r.ok?r.arrayBuffer():null).then(ab=>ab?audio.decodeAudioData(ab.slice(0)):null)
-    .then(buf=>{if(buf){trilhasCC0.buf[chave]=buf;sincronizarTrilhaCC0();}})
-    .catch(()=>{trilhasCC0.carregando[chave]=false;});
+  fetch(url).then(r=>{
+    const ct=(r.headers&&r.headers.get('content-type'))||'';
+    if(!r.ok||ct.includes('text/html'))throw new Error('audio indisponivel');
+    return r.arrayBuffer();
+  }).then(ab=>audio.decodeAudioData(ab.slice(0)))
+    .then(buf=>{trilhasCC0.carregando[chave]=false;if(buf){trilhasCC0.buf[chave]=buf;sincronizarTrilhaCC0();}})
+    .catch(()=>{trilhasCC0.carregando[chave]=false;trilhasCC0.falhou[chave]=true;});
 }
 function pararFonteTrilhaCC0(){
   if(trilhasCC0.fonte){try{trilhasCC0.fonte.stop();}catch(_){}try{trilhasCC0.fonte.disconnect();}catch(_){}trilhasCC0.fonte=null;}
@@ -127,7 +138,14 @@ function tocarMusica(){
   passoMusica++;
 }
 function iniciarMusica(){if(musicaTimer)return;iniciarAudio();musicaTimer=setInterval(tocarMusica,chefeAtual?300:340);}
-function somColeta(){comboOrbe=Math.min(comboOrbe+1,12);tocarSfx('cristal',0.16,0.14);const f=ESCALA[Math.min(comboOrbe,ESCALA.length-1)]*2;nota(f,0.35,0.045,'sine');nota(f*1.5,0.25,0.018,'triangle');}
+let ultimoColetaSom=0;
+function somColeta(){
+  const agora=Date.now();
+  comboOrbe=Math.min(comboOrbe+1,12);
+  if(agora-ultimoColetaSom<55)return;
+  ultimoColetaSom=agora;
+  tocarSfx('cristal',0.16,0.14);const f=ESCALA[Math.min(comboOrbe,ESCALA.length-1)]*2;nota(f,0.35,0.045,'sine');nota(f*1.5,0.25,0.018,'triangle');
+}
 function somClique(){if(!tocarSfx('click',0.32,0.05))beep(580,0.04,0.03);}
 function somAlternar(){if(!tocarSfx('switch',0.34,0.06))beep(720,0.05,0.03);}
 function somRolar(){tocarSfx('rolar',0.38,0.09);ruidoVarredura(0.14,0.04,1600,320,'bandpass');}

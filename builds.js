@@ -352,8 +352,9 @@ function atualizarConstrucoes(dt){
   }
 }
 function desenharArvoreMae(camX,camY){
+  const wz=W/(zoom||1),hz=H/(zoom||1);
   const x=-camX,y=-camY;
-  if(x<-340||x>W+340||y<-380||y>H+300)return;
+  if(x<-340||x>wz+340||y<-380||y>hz+300)return;
   const pulso=0.5+0.5*Math.sin(tempo*2.2);
   // Clareira sagrada suave em perspectiva 3/4
   ctx.fillStyle='rgba(250,204,21,'+(0.04+0.025*pulso)+')';

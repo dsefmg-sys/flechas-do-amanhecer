@@ -311,11 +311,12 @@ function sincronizarProjeteisSkills(){
     return true;});
   if(!algumaSkillLigada()){ // v18.3 desligou a ultima: campo volta ao tiro basico
     if(typeof zonas!=='undefined')zonas.length=0;
-    if(typeof ecosPendentes!=='undefined')ecosPendentes.length=0;}
+    if(typeof ecosPendentes!=='undefined')ecosPendentes.length=0;
+    motor100Rastros.length=0;}
   for(const f of flechas){
     if(f.tipo!=='fantasma'&&!f.ecoSkill){
       if(serpente&&!f.serpente){const m=1.15+0.10*nvSkill('serpente');f.serpente=true;f.serpenteMult=m;f.dano*=m;}
-      if(!serpente&&f.serpente){f.serpente=false;f.dano/=(f.serpenteMult||1.25);f.serpenteMult=1;}
+      if(!serpente&&f.serpente&&!f.serpenteNativa){f.serpente=false;f.dano/=(f.serpenteMult||1.25);f.serpenteMult=1;}
       if(skillLigada('lanca-aurora')&&!f.lancaAurora){const ex=1+nvSkill('lanca-aurora');f.lancaAurora=true;f.lancaBonus=ex;f.perfuraRestante=(f.perfuraRestante||0)+ex;}
       if(!skillLigada('lanca-aurora')&&f.lancaAurora){f.lancaAurora=false;f.perfuraRestante=Math.max(0,(f.perfuraRestante||0)-(f.lancaBonus||2));f.lancaBonus=0;}
       f.corMao=f.serpente?'#2dd4bf':(cor||undefined);
@@ -394,7 +395,10 @@ function atualizarLote2Skills(dt){
           {fonte:'sentinela',vida:0.95,tamanho:0.85+0.08*(nv-1),corMao:'#e879f9'});}}}
 function resumoSkillsPassivas(){return {passivas:[...SKILLS_PASSIVAS],ligadas:SKILLS_PASSIVAS.filter(skillLigada),escudo:typeof escudo!=='undefined'?escudo:0,tirosEco:tirosEcoSkill};}
 
-function podeRicochetearSkill(f){return skillLigada('ricochete')&&(f.ricochetesSkill||0)<(1+nvSkill('ricochete'));}
+function podeRicochetearSkill(f){
+  if(f&&f.ricochetesForcado&&(f.ricochetesSkill||0)<f.ricochetesForcado)return true;
+  return skillLigada('ricochete')&&(f.ricochetesSkill||0)<(1+nvSkill('ricochete'));
+}
 function atualizarSerpenteSkill(f,dt){
   const vel=Math.hypot(f.vx,f.vy)||1;
   const curva=Math.sin(f.idade*14+(f.fase||0))*2.4*dt,ang=Math.atan2(f.vy,f.vx)+curva;
@@ -422,8 +426,8 @@ function aplicarElementosSecundarios(f,e,danoFinal){
 }
 
 // ===== v20.0 MOTOR RUNTIME DAS 100 SKILLS PERSONALIZADAS =====
-let motor100Timers={},motor100Feixes=[],motor100Invoc={},motor100Rastros=[];
-function reiniciarMotor100Skills(){motor100Timers={};motor100Feixes=[];motor100Invoc={};motor100Rastros=[];}
+let motor100Timers={},motor100Feixes=[],motor100Invoc={},motor100Rastros=[],ultimoPassoRastro={x:0,y:0};
+function reiniciarMotor100Skills(){motor100Timers={};motor100Feixes=[];motor100Invoc={};motor100Rastros=[];ultimoPassoRastro={x:0,y:0};tirosEcoSkill=0;timerRaizesSkill=0;timerAnelEscudoSkill=0;}
 function aplicarStatusSkill100(e,status,danoBase,nv){
   if(!e||!status)return;
   const mult=1+(nv-1)*0.25;
@@ -431,17 +435,30 @@ function aplicarStatusSkill100(e,status,danoBase,nv){
   else if(status==='gelo')e.lento=Math.max(e.lento||0,1.8*mult);
   else if(status==='veneno'){e.veneno=Math.max(e.veneno||0,4*mult);e.venenoDano=Math.max(e.venenoDano||0,danoBase*0.35);}
   else if(status==='sombra')e.medo=Math.max(e.medo||0,e.chefe?0.7:1.8*mult);
-  else if(status==='luz')e.marcadoLuz=Math.max(e.marcadoLuz||0,3.5*mult);
+  else if(status==='luz'||status==='critico')e.marcadoLuz=Math.max(e.marcadoLuz||0,3.5*mult);
+  else if(status==='raio'){
+    let prox=null,md=190;
+    for(const o of inimigos)if(o!==e&&o.vida>0){const d=Math.hypot(o.x-e.x,o.y-e.y);if(d<md){md=d;prox=o;}}
+    if(prox){prox.vida-=danoBase*0.35*mult;prox.pisca=0.1;motor100Feixes.push({x1:e.x,y1:e.y,x2:prox.x,y2:prox.y,cor:'#fde047',larg:2.2,vida:0.18,zigue:true});}
+  }
+  else if(status==='vento'){
+    const a=Math.atan2(e.y-jogador.y,e.x-jogador.x);
+    if(!e.chefe){e.x+=Math.cos(a)*28;e.y+=Math.sin(a)*28;}
+    e.lento=Math.max(e.lento||0,0.9*mult);
+  }
   else if(status==='termico'){e.queimando=Math.max(e.queimando||0,2.5*mult);e.lento=Math.max(e.lento||0,1.6*mult);}
   else if(status==='plasma'){e.queimando=Math.max(e.queimando||0,2.6*mult);e.vida-=danoBase*0.25;}
-  else if(status==='empurra'){const a=Math.atan2(e.y-jogador.y,e.x-jogador.x);e.x+=Math.cos(a)*42;e.y+=Math.sin(a)*42;}
-  else if(status==='puxa'){const a=Math.atan2(jogador.y-e.y,jogador.x-e.x);e.x+=Math.cos(a)*34;e.y+=Math.sin(a)*34;}
+  else if(status==='empurra'){const a=Math.atan2(e.y-jogador.y,e.x-jogador.x);if(!e.chefe){e.x+=Math.cos(a)*42;e.y+=Math.sin(a)*42;}}
+  else if(status==='puxa'){const a=Math.atan2(jogador.y-e.y,jogador.x-e.x);if(!e.chefe&&Math.hypot(jogador.x-e.x,jogador.y-e.y)>95){e.x+=Math.cos(a)*38;e.y+=Math.sin(a)*38;}}
 }
 function maiorGrupoInimigos(alcance){
   let alvo=null,melhor=-1;
-  for(const e of inimigos){
-    if(e.vida<=0||Math.hypot(e.x-jogador.x,e.y-jogador.y)>(alcance||620))continue;
-    let c=0;for(const o of inimigos)if(o.vida>0&&Math.hypot(o.x-e.x,o.y-e.y)<170)c++;
+  const maxD=alcance||620;
+  const passo=Math.max(1,Math.floor(inimigos.length/28));
+  for(let i=0;i<inimigos.length;i+=passo){
+    const e=inimigos[i];
+    if(e.vida<=0||Math.hypot(e.x-jogador.x,e.y-jogador.y)>maxD)continue;
+    let c=0;for(let j=0;j<inimigos.length;j+=passo){const o=inimigos[j];if(o.vida>0&&Math.hypot(o.x-e.x,o.y-e.y)<170)c++;}
     if(c>melhor){melhor=c;alvo=e;}
   }
   return alvo;
@@ -450,7 +467,7 @@ function atualizarMotor100Skills(dt){
   if(typeof jogador==='undefined'||!jogador||jogador.vida<=0)return;
   const multTemp=(typeof temMutador==='function'&&temMutador('tempestadeElemental'))?1.25:1;
   const multEcl=(typeof temMutador==='function'&&temMutador('eclipseArcano'))?0.82:1;
-  const poder=(typeof poderCombinacaoEspecial==='number'?poderCombinacaoEspecial:1)*multTemp;
+  const poder=(typeof poderCombinacaoEspecial==='number'?poderCombinacaoEspecial:1)*multTemp*multiplicadorDano100Skills();
   for(const id of Object.keys(motor100Invoc))if(!skillLigada(id))delete motor100Invoc[id];
   for(const f of motor100Feixes)f.vida-=dt;
   motor100Feixes=motor100Feixes.filter(f=>f.vida>0);
@@ -472,19 +489,27 @@ function atualizarMotor100Skills(dt){
       motor100Timers[id]=(motor100Timers[id]||0)-dt;
       if(motor100Timers[id]<=0){
         motor100Timers[id]=Math.max(0.5,(c.cd||2.2)*(1-(nv-1)*0.12)*multEcl);
-        const alvo=typeof alvoMaisProximo==='function'?alvoMaisProximo():null;
+        let alvo=typeof alvoMaisProximo==='function'?alvoMaisProximo():null;
+        if(id==='flecha-sombra'){
+          let maiorV=-1;
+          for(const e of inimigos)if(e.vida>maiorV&&Math.hypot(e.x-jogador.x,e.y-jogador.y)<640){maiorV=e.vida;alvo=e;}
+        }
         const baseAng=alvo?Math.atan2(alvo.y-jogador.y,alvo.x-jogador.x):Math.atan2(jogador.dirY||0,jogador.dirX||1);
         const qtd=(c.qtd||1)+(nv>=3&&ficha.arq==='projetil_especial'?1:0)+(ficha.arq==='anel_projeteis'?(nv-1)*3:0);
         const tipoElem=['fogo','gelo','raio','veneno','vento','luz','sombra'].includes(c.status)?c.status:'certeira';
+        const ehRicochete=(id==='ricochete-raio'||id==='tiro-estelar');
         for(let i=0;i<qtd;i++){
           const ang=ficha.arq==='anel_projeteis'
             ?(i/qtd*Math.PI*2+tempo*1.5)
             :(baseAng+(qtd>1?(i-(qtd-1)/2)*(c.leque||0.28):0));
           criarProjetil(jogador.x,jogador.y,ang,c.vel||620,dBase*(c.dano||1),tipoElem,nv+1,{
             fonte:id,formaVisual:c.forma||'adaga',corMao:ficha.cor,
-            perfuraRestante:(c.perf||0)+(nv-1),voltando:false,voltaSkill:!!c.volta,
+            perfuraRestante:ehRicochete?0:((c.perf||0)+(nv-1)),
+            ricochetesForcado:ehRicochete?((c.perf||2)+(nv-1)):0,
+            critExtra:c.crit||0,rouboVida:c.roubo||0,puxaAlvo:c.status==='puxa',
+            voltando:false,voltaSkill:!!c.volta,
             teleguiado:c.teleguiado?1:0,splash:c.splash?raioAreaSkill(c.splash):0,
-            serpente:!!c.curva,tamanho:(c.tam||1.05)+(nv-1)*0.08,vida:c.vida||1.25
+            serpente:!!c.curva,serpenteNativa:!!c.curva,tamanho:(c.tam||1.05)+(nv-1)*0.08,vida:c.vida||1.25
           });
         }
       }
@@ -508,18 +533,19 @@ function atualizarMotor100Skills(dt){
       motor100Timers[id]=(motor100Timers[id]||0)-dt;
       if(motor100Timers[id]<=0){
         motor100Timers[id]=Math.max(1.2,(c.cd||2.8)*(1-(nv-1)*0.12)*multEcl);
-        const raio=raioAreaSkill((c.raio||140)+(nv-1)*22);
+        const raioBase=(c.raio||140)+(nv-1)*22;
+        const raioVis=raioAreaSkill(raioBase);
         const vezes=ficha.arq==='chuva_alvo'?((c.qtd||3)+(nv-1)):1;
         for(let k=0;k<vezes;k++){
           const alvo=k===0?maiorGrupoInimigos(620):inimigos[Math.floor(Math.random()*inimigos.length)];
           const x=alvo?alvo.x:jogador.x+(Math.random()-0.5)*340;
           const y=alvo?alvo.y:jogador.y+(Math.random()-0.5)*340;
-          if(typeof danoEmArea==='function')danoEmArea(x,y,raio,(c.dano||1.4)*multNv*multTemp,e=>{
+          if(typeof danoEmArea==='function')danoEmArea(x,y,raioBase,(c.dano||1.4)*multNv*multTemp,e=>{
             aplicarStatusSkill100(e,c.status,dBase,nv);
-            if(c.puxa){const a=Math.atan2(y-e.y,x-e.x);e.x+=Math.cos(a)*48;e.y+=Math.sin(a)*48;}
+            if(c.puxa&&!e.chefe){const a=Math.atan2(y-e.y,x-e.x);e.x+=Math.cos(a)*48;e.y+=Math.sin(a)*48;}
           },true);
-          if(typeof aneis!=='undefined'&&aneis.length<10)aneis.push({x,y,raio:14,max:raio,cor:'rgba(253,224,71,',vida:0.5});
-          motor100Feixes.push({x1:x,y1:y-130,x2:x,y2:y,cor:ficha.cor,larg:ficha.arq==='chuva_alvo'?5:8,vida:0.32,circ:raio});
+          if(typeof aneis!=='undefined'&&aneis.length<10)aneis.push({x,y,raio:14,max:raioVis,cor:'rgba(253,224,71,',vida:0.5});
+          motor100Feixes.push({x1:x,y1:y-130,x2:x,y2:y,cor:ficha.cor,larg:ficha.arq==='chuva_alvo'?5:8,vida:0.32,circ:raioVis});
         }
       }
     }else if(ficha.arq==='feixe_laser'){
@@ -538,7 +564,7 @@ function atualizarMotor100Skills(dt){
           if(proj<0||proj>comp)continue;
           if(Math.abs(px*(-uy)+py*ux)<larg*0.55+e.raio){
             e.vida-=dBase*(c.dano||1.6);e.pisca=0.14;aplicarStatusSkill100(e,c.status,dBase,nv);
-            if(c.empurra){e.x+=ux*55;e.y+=uy*55;}
+            if(c.empurra&&!e.chefe){e.x+=ux*55;e.y+=uy*55;}
           }
         }
       }
@@ -548,10 +574,10 @@ function atualizarMotor100Skills(dt){
         motor100Timers[id]=Math.max(1.3,(c.cd||2.7)*(1-(nv-1)*0.12)*multEcl);
         const alvo=typeof alvoMaisProximo==='function'?alvoMaisProximo():null;
         const ang=alvo?Math.atan2(alvo.y-jogador.y,alvo.x-jogador.x):Math.atan2(jogador.dirY||0,jogador.dirX||1);
-        const passos=(c.passos||5)+(nv-1),raio=raioAreaSkill(c.raio||65);
+        const passos=(c.passos||5)+(nv-1),raioBase=c.raio||65;
         for(let p=1;p<=passos;p++){
           const x=jogador.x+Math.cos(ang)*p*72,y=jogador.y+Math.sin(ang)*p*72;
-          if(typeof danoEmArea==='function')danoEmArea(x,y,raio,(c.dano||1.35)*multNv*multTemp,e=>aplicarStatusSkill100(e,c.status,dBase,nv),true);
+          if(typeof danoEmArea==='function')danoEmArea(x,y,raioBase,(c.dano||1.35)*multNv*multTemp,e=>aplicarStatusSkill100(e,c.status,dBase,nv),true);
           motor100Feixes.push({x1:x,y1:y+14,x2:x,y2:y-34,cor:ficha.cor,larg:9,vida:0.35});
         }
       }
@@ -559,9 +585,16 @@ function atualizarMotor100Skills(dt){
       motor100Timers[id]=(motor100Timers[id]||0)-dt;
       const raio=raioAreaSkill((c.raio||190)+(nv-1)*24);
       if(c.puxa){
+        // Puxa para um ponto de gravidade seguro (a >=150px do heroi), nunca arrasta horda para cima do jogador!
+        const centroAlvo=maiorGrupoInimigos(420);
+        const gx=centroAlvo?centroAlvo.x:jogador.x+(jogador.dirX||1)*190;
+        const gy=centroAlvo?centroAlvo.y:jogador.y+(jogador.dirY||0)*190;
+        const dgHeroi=Math.hypot(gx-jogador.x,gy-jogador.y)||1;
+        const pxGrav=dgHeroi<155?jogador.x+(gx-jogador.x)/dgHeroi*155:gx;
+        const pyGrav=dgHeroi<155?jogador.y+(gy-jogador.y)/dgHeroi*155:gy;
         for(const e of inimigos){
-          if(e.vida<=0)continue;const dx=jogador.x-e.x,dy=jogador.y-e.y,d=Math.hypot(dx,dy);
-          if(d<raio&&d>45){const f=(e.chefe?0.2:1)*c.puxa*dt;e.x+=dx/d*f;e.y+=dy/d*f;}
+          if(e.vida<=0)continue;const dx=pxGrav-e.x,dy=pyGrav-e.y,d=Math.hypot(dx,dy);
+          if(d<raio&&d>22){const f=(e.chefe?0.2:1)*c.puxa*dt;e.x+=dx/d*f;e.y+=dy/d*f;}
         }
       }
       if(motor100Timers[id]<=0){
@@ -571,18 +604,28 @@ function atualizarMotor100Skills(dt){
           if(e.vida<=0||Math.hypot(e.x-jogador.x,e.y-jogador.y)>raio+e.raio)continue;
           e.vida-=dBase*(c.dano||0.58);e.pisca=0.1;aplicarStatusSkill100(e,c.status,dBase,nv);
           if(c.lento)e.lento=Math.max(e.lento||0,c.lento);
-          if(c.empurraForca){const a=Math.atan2(e.y-jogador.y,e.x-jogador.x);e.x+=Math.cos(a)*c.empurraForca;e.y+=Math.sin(a)*c.empurraForca;}
+          if(c.empurraForca&&!e.chefe){const a=Math.atan2(e.y-jogador.y,e.x-jogador.x);e.x+=Math.cos(a)*c.empurraForca;e.y+=Math.sin(a)*c.empurraForca;}
         }
       }
     }else if(ficha.arq==='invocacao_caca'){
       const qtd=(c.qtd||2)+(nv>=3?1:0);
       if(!motor100Invoc[id]||motor100Invoc[id].length!==qtd){
-        motor100Invoc[id]=Array.from({length:qtd},(_,i)=>({x:jogador.x+Math.cos(i*2)*65,y:jogador.y+Math.sin(i*2)*65,ang:0,cd:0,visual:c.visual||'fenix',cor:ficha.cor}));
+        motor100Invoc[id]=Array.from({length:qtd},(_,i)=>({x:jogador.x+Math.cos(i*2)*65,y:jogador.y+Math.sin(i*2)*65,ang:0,cd:0,alvo:null,visual:c.visual||'fenix',cor:ficha.cor}));
       }
       motor100Invoc[id].forEach((u,idx)=>{
         u.cd=Math.max(0,u.cd-dt);
-        const alvo=inimigos.length?inimigos[(idx*5+Math.floor(tempo))%inimigos.length]:null;
-        const perto=alvo&&alvo.vida>0&&Math.hypot(alvo.x-jogador.x,alvo.y-jogador.y)<660;
+        if(!u.alvo||u.alvo.vida<=0||Math.hypot(u.alvo.x-jogador.x,u.alvo.y-jogador.y)>660){
+          let melhor=null,menorD=660;
+          for(let k=0;k<inimigos.length;k++){
+            const cand=inimigos[(k+idx*3)%inimigos.length];
+            if(!cand||cand.vida<=0)continue;
+            const dc=Math.hypot(cand.x-u.x,cand.y-u.y);
+            if(dc<menorD&&Math.hypot(cand.x-jogador.x,cand.y-jogador.y)<660){menorD=dc;melhor=cand;}
+          }
+          u.alvo=melhor;
+        }
+        const alvo=u.alvo;
+        const perto=alvo&&alvo.vida>0;
         const tx=perto?alvo.x:jogador.x+Math.cos(tempo*2.5+idx*2.1)*86;
         const ty=perto?alvo.y:jogador.y+Math.sin(tempo*2.5+idx*2.1)*64;
         const dx=tx-u.x,dy=ty-u.y,d=Math.hypot(dx,dy)||1;
@@ -614,14 +657,17 @@ function atualizarMotor100Skills(dt){
         for(const e of inimigos){
           if(e.vida>0&&Math.hypot(e.x-ox,e.y-oy)<e.raio+24&&(!e['orb_'+id]||e['orb_'+id]<=0)){
             e['orb_'+id]=0.45;e.vida-=dBase*(c.dano||1.1);e.pisca=0.12;aplicarStatusSkill100(e,c.status,dBase,nv);
+            if(id==='orbe-fogo'&&typeof danoEmArea==='function')danoEmArea(e.x,e.y,72,(c.dano||1.1)*0.55,o=>aplicarStatusSkill100(o,'fogo',dBase,nv),false);
           }
         }
       }
       for(const e of inimigos)if(e['orb_'+id]>0)e['orb_'+id]-=dt;
     }else if(ficha.arq==='rastro_passo'){
       motor100Timers[id]=(motor100Timers[id]||0)-dt;
-      if(motor100Timers[id]<=0&&motor100Rastros.length<18){
+      const distPasso=Math.hypot(jogador.x-ultimoPassoRastro.x,jogador.y-ultimoPassoRastro.y);
+      if(motor100Timers[id]<=0&&distPasso>=26&&motor100Rastros.length<18){
         motor100Timers[id]=c.cd||0.4;
+        ultimoPassoRastro={x:jogador.x,y:jogador.y};
         motor100Rastros.push({x:jogador.x,y:jogador.y+12,raio:raioAreaSkill((c.raio||60)+(nv-1)*12),
           dano:dBase*(c.dano||0.75),status:c.status,cor:ficha.cor,vida:2.8+(nv-1)*0.6,tick:0,nv});
       }
@@ -629,13 +675,13 @@ function atualizarMotor100Skills(dt){
       motor100Timers[id]=(motor100Timers[id]||0)-dt;
       if(motor100Timers[id]<=0){
         motor100Timers[id]=Math.max(1.6,(c.cd||3.2)*(1-(nv-1)*0.12)*multEcl);
-        const raio=raioAreaSkill((c.raio||200)+(nv-1)*25);
+        const raioBase=(c.raio||200)+(nv-1)*25,raioVis=raioAreaSkill(raioBase);
         if(c.cura&&jogador.vida<jogador.vidaMax)jogador.vida=Math.min(jogador.vidaMax,jogador.vida+c.cura*(1+(nv-1)*0.3));
-        if(typeof danoEmArea==='function')danoEmArea(jogador.x,jogador.y,raio,(c.dano||1.1)*multNv,e=>{
+        if(typeof danoEmArea==='function')danoEmArea(jogador.x,jogador.y,raioBase,(c.dano||1.1)*multNv*multTemp,e=>{
           aplicarStatusSkill100(e,c.status,dBase,nv);
-          if(c.empurra){const a=Math.atan2(e.y-jogador.y,e.x-jogador.x);e.x+=Math.cos(a)*c.empurra;e.y+=Math.sin(a)*c.empurra;}
+          if(c.empurra&&!e.chefe){const a=Math.atan2(e.y-jogador.y,e.x-jogador.x);e.x+=Math.cos(a)*c.empurra;e.y+=Math.sin(a)*c.empurra;}
         },true);
-        if(typeof aneis!=='undefined')aneis.push({x:jogador.x,y:jogador.y,raio:22,max:raio,cor:'rgba(74,222,128,',vida:0.55});
+        if(typeof aneis!=='undefined')aneis.push({x:jogador.x,y:jogador.y,raio:22,max:raioVis,cor:'rgba(74,222,128,',vida:0.55});
       }
     }else if(ficha.arq==='contra_ataque'&&c.escudoRegen&&typeof escudo!=='undefined'){
       const teto=45+(nv-1)*25;
@@ -647,18 +693,20 @@ function atualizarMotor100Skills(dt){
 function dispararContraAtaque100Skills(){
   for(const id of (typeof especiaisLigados!=='undefined'?especiaisLigados:[])){
     const ficha=fichaSkill(id);if(!ficha||ficha.arq!=='contra_ataque')continue;
-    const c=ficha.cfg||{},nv=nvSkill(id),raio=raioAreaSkill((c.raio||220)+(nv-1)*30);
-    if(typeof danoEmArea==='function')danoEmArea(jogador.x,jogador.y,raio,(c.dano||2)*(1+(nv-1)*0.35),e=>aplicarStatusSkill100(e,c.status,danoAtual(),nv),true);
-    if(typeof aneis!=='undefined')aneis.push({x:jogador.x,y:jogador.y,raio:20,max:raio,cor:'rgba(250,204,21,',vida:0.6});
+    const c=ficha.cfg||{},nv=nvSkill(id),raioBase=(c.raio||220)+(nv-1)*30,raioVis=raioAreaSkill(raioBase);
+    if(typeof danoEmArea==='function')danoEmArea(jogador.x,jogador.y,raioBase,(c.dano||2)*(1+(nv-1)*0.35),e=>aplicarStatusSkill100(e,c.status,danoAtual(),nv),true);
+    if(typeof aneis!=='undefined')aneis.push({x:jogador.x,y:jogador.y,raio:20,max:raioVis,cor:'rgba(250,204,21,',vida:0.6});
   }
 }
 function dispararAoRolar100Skills(){
   for(const id of (typeof especiaisLigados!=='undefined'?especiaisLigados:[])){
     const ficha=fichaSkill(id);if(!ficha||ficha.arq!=='ao_rolar')continue;
-    const c=ficha.cfg||{},nv=nvSkill(id),raio=raioAreaSkill((c.raio||200)+(nv-1)*28);
+    const c=ficha.cfg||{},nv=nvSkill(id),raioBase=(c.raio||200)+(nv-1)*28,raioVis=raioAreaSkill(raioBase);
     if(c.recargaMult&&jogador)jogador.rolarRecarga*=c.recargaMult;
-    if(typeof danoEmArea==='function')danoEmArea(jogador.x,jogador.y,raio,(c.dano||1.7)*(1+(nv-1)*0.35),e=>aplicarStatusSkill100(e,c.status,danoAtual(),nv),true);
-    if(typeof aneis!=='undefined')aneis.push({x:jogador.x,y:jogador.y,raio:18,max:raio,cor:'rgba(251,146,60,',vida:0.55});
+    if(id==='impulso-relampago'&&typeof efeitosItem!=='undefined')efeitosItem.velocidade=Math.max(efeitosItem.velocidade||0,2.2+nv*0.5);
+    if(typeof danoEmArea==='function')danoEmArea(jogador.x,jogador.y,raioBase,(c.dano||1.7)*(1+(nv-1)*0.35),e=>aplicarStatusSkill100(e,c.status,danoAtual(),nv),true);
+    const rgb=ficha.cor&&ficha.cor[0]==='#'?[1,3,5].map(i=>parseInt(ficha.cor.slice(i,i+2),16)).join(','):'251,146,60';
+    if(typeof aneis!=='undefined')aneis.push({x:jogador.x,y:jogador.y,raio:18,max:raioVis,cor:'rgba('+rgb+',',vida:0.55});
   }
 }
 function multiplicadorCadencia100Skills(){
@@ -674,6 +722,10 @@ function multiplicadorDano100Skills(){
     const f=fichaSkill(id);if(!f||f.arq!=='mod_tiro'||!f.cfg)continue;
     const nv=nvSkill(id);
     if(f.cfg.danoBonus)b+=f.cfg.danoBonus*(1+(nv-1)*0.35);
+    if(id==='sede-sangue'&&typeof jogador!=='undefined'&&jogador&&jogador.vidaMax>0){
+      const faltando=Math.max(0,1-jogador.vida/jogador.vidaMax);
+      b+=faltando*0.42*(1+(nv-1)*0.3);
+    }
     if(f.cfg.porCombo&&typeof comboAbates==='number')b+=Math.min(0.6,comboAbates*0.008*nv);
   }
   return b;
@@ -703,9 +755,9 @@ function aplicarModTiro100Skills(f,e,danoFinal,critico){
     if(c.bonusQueimando&&e.queimando>0)e.vida-=danoFinal*c.bonusQueimando*m;
     if(c.aplicaVeneno){e.veneno=Math.max(e.veneno||0,4*m);e.venenoDano=Math.max(e.venenoDano||0,danoAtual()*0.45*m);}
     if(c.rouboPct&&jogador.vida<jogador.vidaMax)jogador.vida=Math.min(jogador.vidaMax,jogador.vida+Math.min(5,danoFinal*c.rouboPct*m));
-    if(c.marcaDano)e.vida-=danoFinal*c.marcaDano*0.35*m;
+    if(c.marcaDano){e.marca100=(e.marca100||0)+1;if(e.marca100>=3){e.marca100=0;if(typeof danoEmArea==='function')danoEmArea(e.x,e.y,95,(c.marcaDano||0.8)*m,null,false);if(typeof aneis!=='undefined')aneis.push({x:e.x,y:e.y,raio:10,max:95,cor:'rgba(250,204,21,',vida:0.4});}else e.vida-=danoFinal*c.marcaDano*0.25*m;}
     if(c.bonusMultiStatus){const st=(e.queimando>0?1:0)+(e.lento>0?1:0)+(e.veneno>0?1:0)+(e.medo>0?1:0)+(e.marcadoLuz>0?1:0);if(st>=2)e.vida-=danoFinal*c.bonusMultiStatus*m;}
-    if(c.executaLimiar&&!e.chefe&&e.vida>0&&e.vida<=e.vidaMax*Math.min(0.35,c.executaLimiar*m)){e.vida=0;if(typeof aneis!=='undefined')aneis.push({x:e.x,y:e.y,raio:8,max:80,cor:'rgba(250,204,21,',vida:0.4});}
+    if(c.executaLimiar&&!e.chefe&&e.vida>0&&e.vida<=e.vidaMax*Math.min(0.35,c.executaLimiar*m)){e.vida=0;if(typeof danoEmArea==='function')danoEmArea(e.x,e.y,90,1.1*m,null,false);if(typeof aneis!=='undefined')aneis.push({x:e.x,y:e.y,raio:8,max:90,cor:'rgba(250,204,21,',vida:0.45});}
     if(c.splashPct&&typeof explodir==='function')explodir(e.x,e.y,raioAreaSkill(c.splashRaio||85),danoFinal*c.splashPct*m,e);
     if(c.critRaio&&critico){
       let p=null,md=260;for(const o of inimigos)if(o!==e&&o.vida>0){const d=Math.hypot(o.x-e.x,o.y-e.y);if(d<md){md=d;p=o;}}

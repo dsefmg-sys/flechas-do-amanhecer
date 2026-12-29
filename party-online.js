@@ -9,11 +9,22 @@
   'use strict';
   var SERVIDOR_PARTY = ''; // ex.: 'https://party-salas.SEU-USUARIO.workers.dev'
 
+  function urlValidaServidor(raw) {
+    if (!raw) return '';
+    try {
+      var u = new URL(raw);
+      if (u.protocol === 'https:') return u.origin + u.pathname.replace(/\/+$/, '');
+      if (u.protocol === 'http:' && (u.hostname === 'localhost' || u.hostname === '127.0.0.1')) return u.origin + u.pathname.replace(/\/+$/, '');
+    } catch (e) {}
+    return '';
+  }
   function urlServidor() {
     try {
       var q = new URLSearchParams(location.search).get('servidor');
-      if (q) localStorage.setItem('partyServidorUrl', q);
-      return (q || localStorage.getItem('partyServidorUrl') || SERVIDOR_PARTY || '').trim();
+      if (q === 'off' || q === 'limpar') { localStorage.removeItem('partyServidorUrl'); return SERVIDOR_PARTY; }
+      var qOk = urlValidaServidor(q);
+      if (qOk) localStorage.setItem('partyServidorUrl', qOk);
+      return (qOk || urlValidaServidor(localStorage.getItem('partyServidorUrl')) || SERVIDOR_PARTY || '').trim();
     } catch (e) { return SERVIDOR_PARTY; }
   }
   function urlWs(base, codigo) {
@@ -106,6 +117,11 @@
   }
   function agendarReconectar(destino) {
     tentativa++;
+    if (tentativa > 6) {
+      estado = 'offline'; avisarStatus();
+      if (opcoes.onErro) opcoes.onErro({ mensagem: 'Servidor da sala indisponível — continuando no modo local por código.' });
+      return;
+    }
     estado = 'reconectando'; avisarStatus();
     var espera = Math.min(15000, 1000 * Math.pow(2, tentativa - 1));
     timerReconectar = setTimeout(function () { if (!fechamentoPedido) abrir(destino); }, espera);
@@ -136,6 +152,7 @@
     avancarTurno: function () { return enviar({ tipo: 'avancar_turno' }); },
     estado: function () { return estado; },
     snapshot: function () { return ultimoSnapshot; },
-    temServidor: function () { return !!urlWs(urlServidor(), 'ABCDE'); }
+    temServidor: function () { return !!urlWs(urlServidor(), 'ABCDE'); },
+    limparServidor: function () { try { localStorage.removeItem('partyServidorUrl'); } catch (e) {} desconectar(false); }
   };
 })();

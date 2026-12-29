@@ -255,11 +255,34 @@ function desenharBandeiraSvg(pais){
   };
 }
 
+let bandeirasOficiaisPromessa=null;
+function carregarBandeirasOficiaisSobDemanda(){
+  if(typeof BANDEIRAS_OFICIAIS_SVG!=='undefined')return Promise.resolve(true);
+  if(typeof document==='undefined'||typeof document.createElement!=='function')return Promise.resolve(false);
+  if(bandeirasOficiaisPromessa)return bandeirasOficiaisPromessa;
+  bandeirasOficiaisPromessa=new Promise(resolve=>{
+    const s=document.createElement('script');
+    s.src='bandeiras-oficiais.js?v=250';
+    s.async=true;
+    s.onload=()=>resolve(typeof BANDEIRAS_OFICIAIS_SVG!=='undefined');
+    s.onerror=()=>{bandeirasOficiaisPromessa=null;resolve(false);};
+    (document.head||document.body||document.documentElement).appendChild(s);
+  });
+  return bandeirasOficiaisPromessa;
+}
+
 function montarBandeira(item){
   const b=desenharBandeiraSvg(item);
   $('genPalavra').textContent='Qual é este país?';
   const caixa=document.createElement('div');caixa.className='segredoCaixa';
   const img=document.createElement('div');img.innerHTML=b.svg;
+  if(typeof BANDEIRAS_OFICIAIS_SVG==='undefined'){
+    carregarBandeirasOficiaisSobDemanda().then(ok=>{
+      if(ok&&img.isConnected&&typeof BANDEIRAS_OFICIAIS_SVG!=='undefined'&&BANDEIRAS_OFICIAIS_SVG[item]){
+        img.innerHTML=BANDEIRAS_OFICIAIS_SVG[item];
+      }
+    });
+  }
   const info=document.createElement('p');info.className='aviso';info.textContent='Olhem a bandeira e tentem acertar o país!';
   const botoes=document.createElement('p');
   const dica=document.createElement('button');dica.className='sec';dica.innerHTML=icoParty('lampada')+'Pedir dica';
@@ -283,15 +306,39 @@ function montarPistaFilme(item){
 }
 
 // ===== 3. ADIVINHE O NÚMERO INTERATIVO =====
+function ehPrimoNumero(n){
+  if(n<2)return false;
+  for(let d=2;d*d<=n;d++)if(n%d===0)return false;
+  return true;
+}
+function sortearNumeroDaCarta(item){
+  const txt=String(item||'');
+  const m=txt.match(/(-?\d+)\s*(?:a|até|e|-)\s*(-?\d+)/i);
+  const min=m?Math.min(parseInt(m[1],10),parseInt(m[2],10)):1;
+  const max=m?Math.max(parseInt(m[1],10),parseInt(m[2],10)):100;
+  const low=typeof semAcento==='function'?semAcento(txt):txt.toUpperCase();
+  const multMatch=low.match(/MULTIPLO DE\s+(\d+)/);
+  const termMatch=low.match(/TERMINA EM\s+(\d)/);
+  const candidatos=[];
+  for(let v=min;v<=max&&candidatos.length<5000;v++){
+    if(low.includes('IMPAR')&&Math.abs(v)%2!==1)continue;
+    if(/\bPAR\b/.test(low)&&Math.abs(v)%2!==0)continue;
+    if(multMatch&&v%parseInt(multMatch[1],10)!==0)continue;
+    if(low.includes('PRIMO')&&!ehPrimoNumero(v))continue;
+    if(low.includes('QUADRADO PERFEITO')&&(v<0||Math.round(Math.sqrt(v))**2!==v))continue;
+    if(termMatch&&Math.abs(v)%10!==parseInt(termMatch[1],10))continue;
+    candidatos.push(v);
+  }
+  const secreto=candidatos.length?candidatos[Math.floor(Math.random()*candidatos.length)]:(min+Math.floor(Math.random()*(max-min+1)));
+  return {min,max,secreto};
+}
 function montarNumero(item){
-  const m=String(item).match(/(\d+)\s*(?:a|até|-)\s*(\d+)/i);
-  const min=m?Math.min(+m[1],+m[2]):1,max=m?Math.max(+m[1],+m[2]):100;
-  const secreto=min+Math.floor(Math.random()*(max-min+1));
+  const {min,max,secreto}=sortearNumeroDaCarta(item);
   let tentativas=0;
   const caixa=document.createElement('div');caixa.className='segredoCaixa';
   const status=document.createElement('p');status.style.fontWeight='800';status.textContent='Pensei num número entre '+min+' e '+max+'. Chute abaixo!';
   const linha=document.createElement('div');linha.className='linhaCodigo';
-  const inp=document.createElement('input');inp.type='number';inp.min=min;inp.max=max;inp.placeholder=min+'..'+max;inp.inputMode='numeric';
+  const inp=document.createElement('input');inp.type='number';inp.min=min;inp.max=max;inp.placeholder=min+'..'+max;inp.inputMode=min<0?'text':'numeric';
   const btn=document.createElement('button');btn.className='principal';btn.innerHTML=icoParty('alvo')+'Chutar';
   const chutar=()=>{
     const v=parseInt(inp.value,10);
@@ -348,7 +395,9 @@ function montarRitmo(item){
         spans.forEach((s,j)=>s.style.background=j===i?'#d99a26':'rgba(255,255,255,.12)');
         const low=semAcento(p);
         if(low.includes('PAUSA'))return;
-        if(low.includes('PE')&&!low.includes('PEITO'))tocarSequenciaParty([[110,.16,'sine',55]]);
+        if(low.includes('QUATRO PALMAS'))tocarSequenciaParty([[1400,0,'ruido',.05],[0,.05],[1400,0,'ruido',.05],[0,.05],[1400,0,'ruido',.05],[0,.05],[1400,0,'ruido',.05]]);
+        else if(low.includes('JOELHO'))tocarSequenciaParty([[145,.11,'triangle',72]]);
+        else if(low.includes('PE')&&!low.includes('PEITO'))tocarSequenciaParty([[110,.16,'sine',55]]);
         else if(low.includes('PEITO'))tocarSequenciaParty([[180,.14,'triangle',90]]);
         else if(low.includes('ESTALO'))tocarSequenciaParty([[1900,.06,'square',900]]);
         else tocarSequenciaParty([[1400,0,'ruido',.11]]);
@@ -381,23 +430,60 @@ function montarTelefone(item){
 }
 
 // ===== 7. CONTAGEM COLETIVA INTERATIVA =====
+function analisarContagem(item){
+  const txt=String(item||'');
+  const low=typeof semAcento==='function'?semAcento(txt):txt.toUpperCase();
+  let inicio=1,fim=20,passo=1;
+  const mDoAo=txt.match(/do\s+(\d+)\s+ao\s+(\d+)/i);
+  const mComece=txt.match(/comecem\s+no\s+(\d+)\s+e\s+contem\s+at[ée]\s+(\d+)/i);
+  const mDeEmDe=txt.match(/de\s+(\d+)\s+em\s+(\d+)\s+at[ée]\s+(\d+)/i);
+  const mSomando=txt.match(/somando\s+(\d+)\s+a\s+partir\s+do\s+(\d+)\s+at[ée].*?(\d+)/i);
+  const mDimin=txt.match(/diminuindo\s+(\d+)\s+a\s+partir\s+do\s+(\d+)/i);
+  const mTab=txt.match(/tabuada\s+do\s+(\d+).*?do\s+(\d+)\s+at[ée]\s+o?\s*(\d+)/i);
+  const mAte=txt.match(/at[ée]\s+o?\s*(\d+)/i);
+  if(mTab){passo=+mTab[1];inicio=+mTab[2];fim=+mTab[3];}
+  else if(mDeEmDe){passo=+mDeEmDe[1];inicio=passo;fim=+mDeEmDe[3];}
+  else if(mSomando){passo=+mSomando[1];inicio=+mSomando[2];fim=+mSomando[3];}
+  else if(mDimin){passo=-parseInt(mDimin[1],10);inicio=+mDimin[2];fim=0;}
+  else if(mComece){inicio=+mComece[1];fim=+mComece[2];}
+  else if(mDoAo){inicio=+mDoAo[1];fim=+mDoAo[2];passo=inicio>fim?-1:1;}
+  else if(mAte){
+    fim=+mAte[1];
+    if(low.includes('IMPAR')){inicio=1;passo=2;}
+    else if(low.includes('PAR')&&!low.includes('TROCANDO')){inicio=2;passo=2;}
+    else if(low.includes('TERMINADOS EM ZERO')){inicio=10;passo=10;}
+    else{inicio=1;passo=1;}
+  }
+  const seq=[];
+  if(passo>0)for(let v=inicio;v<=fim&&seq.length<200;v+=passo)seq.push(v);
+  else if(passo<0)for(let v=inicio;v>=fim&&seq.length<200;v+=passo)seq.push(v);
+  return seq.length?seq:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20];
+}
 function montarContagem(item){
-  const mDesc=String(item).match(/do\s+(\d+)\s+ao\s+(\d+)/i);
-  const mAsc=String(item).match(/até\s+(\d+)/i);
-  const meta=mDesc?Math.max(+mDesc[1],+mDesc[2]):(mAsc?+mAsc[1]:20);
-  let atual=0,falhas=0;
+  const seq=analisarContagem(item);
+  const meta=seq[seq.length-1];
+  let idx=-1,falhas=0;
   const caixa=document.createElement('div');caixa.className='segredoCaixa';
-  const num=document.createElement('div');num.className='tempo';num.textContent='0 / '+meta;
-  const info=document.createElement('p');info.className='aviso';info.textContent='Toquem em +1 a cada número falado sem atropelar!';
-  const bMais=document.createElement('button');bMais.className='principal';bMais.innerHTML=icoParty('plus')+'+1 número';
+  const num=document.createElement('div');num.className='tempo';num.textContent='— / '+meta;
+  const info=document.createElement('p');info.className='aviso';info.textContent='Próximo número esperado: '+seq[0]+' ('+seq.length+' passos até '+meta+')';
+  const bMais=document.createElement('button');bMais.className='principal';bMais.innerHTML=icoParty('plus')+'Falar '+seq[0];
   const bErro=document.createElement('button');bErro.className='sec';bErro.innerHTML=icoParty('proibido')+'Atropelou! Zerar';
   bMais.onclick=()=>{
-    atual++;num.textContent=atual+' / '+meta;bip(500+Math.min(20,atual)*28);
-    if(atual>=meta){info.innerHTML=icoParty('trophy')+'CONSEGUIRAM! Chegaram em '+meta+' ('+falhas+' atropelos)!';confete();bMais.disabled=true;}
+    idx++;
+    const val=seq[idx];
+    num.textContent=val+' / '+meta;bip(500+Math.min(20,idx+1)*26);
+    if(idx>=seq.length-1){
+      info.innerHTML=icoParty('trophy')+'CONSEGUIRAM! Chegaram em '+meta+' ('+falhas+' atropelos)!';
+      confete();bMais.disabled=true;
+    }else{
+      const prox=seq[idx+1];
+      info.textContent='Faltam '+(seq.length-1-idx)+' · próximo: '+prox;
+      bMais.innerHTML=icoParty('plus')+'Falar '+prox;
+    }
   };
-  bErro.onclick=()=>{atual=0;falhas++;num.textContent='0 / '+meta;info.textContent='Atropelou! Recomeça do zero (tentativa '+(falhas+1)+').';bip(200);bMais.disabled=false;};
+  bErro.onclick=()=>{idx=-1;falhas++;num.textContent='— / '+meta;info.textContent='Atropelou! Recomeça em '+seq[0]+' (tentativa '+(falhas+1)+').';bMais.innerHTML=icoParty('plus')+'Falar '+seq[0];bip(200);bMais.disabled=false;};
   caixa.append(num,info,bMais,bErro);$('genModulo').appendChild(caixa);
-  modEstado={tipo:'contagem',meta};
+  modEstado={tipo:'contagem',meta,passos:seq.length,seq};
 }
 
 // ===== 8. QUEM SOU EU? (MODO TESTA) =====
@@ -415,14 +501,15 @@ function montarQuem(item){
   modEstado={tipo:'quem',item};
 }
 
-// ===== 9. DESENHA E ADIVINHA (ESCONDER PALAVRA + QUADRO) =====
+// ===== 9. DESENHA E ADIVINHA (COMEÇA OCULTA PRO GRUPO NÃO VER + QUADRO) =====
 function montarDesenhaOculto(item){
-  let oculta=false;
-  const b=document.createElement('button');b.className='sec';b.innerHTML=icoParty('naovejo')+'Esconder palavra (pro grupo não ver)';
+  let oculta=true;
+  $('genPalavra').textContent='Palavra escondida — só quem desenha espia!';
+  const b=document.createElement('button');b.className='sec';b.innerHTML=icoParty('eye')+'Espiar palavra secreta';
   b.onclick=()=>{
     oculta=!oculta;
     $('genPalavra').textContent=oculta?'Palavra escondida — desenhe!':item;
-    b.innerHTML=oculta?(icoParty('eye')+'Espiar palavra'):(icoParty('naovejo')+'Esconder palavra');
+    b.innerHTML=oculta?(icoParty('eye')+'Espiar palavra secreta'):(icoParty('naovejo')+'Esconder palavra');
     bip(660);
   };
   $('genModulo').appendChild(b);

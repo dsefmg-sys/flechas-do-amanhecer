@@ -62,17 +62,17 @@ const COMBINACOES=[
   {id:'armaduraArcana',icone:'🛡️✨',nome:'Armadura Arcana',cor:'#fde68a',desc:'armadura avançada recarrega o escudo rápido',
     tem:()=>nivelMutacao('escudo')&&armadura>=2},
   {id:'meteoroVulcanico',icone:'☄️🌋',nome:'Meteoro Vulcânico',cor:'#fb923c',desc:'meteoro deixa campo de chamas',
-    tem:()=>(especiaisLigados.includes('meteoro')||especiaisAtivos.includes('meteoro')||especiaisEquipados.includes('meteoro'))&&jogador.armas.fogo},
+    tem:()=>(especiaisLigados.includes('meteoro')||especiaisAtivos.includes('meteoro'))&&jogador.armas.fogo},
   {id:'tornadoToxico',icone:'🌪️☠️',nome:'Tornado Tóxico',cor:'#a3e635',desc:'tornado envenena e arrasta a horda',
-    tem:()=>(especiaisLigados.includes('tornado')||especiaisAtivos.includes('tornado')||especiaisEquipados.includes('tornado'))&&jogador.armas.veneno},
+    tem:()=>(especiaisLigados.includes('tornado')||especiaisAtivos.includes('tornado'))&&jogador.armas.veneno},
   {id:'fantasmasInvisiveis',icone:'👻🌌',nome:'Fantasmas Invisíveis',cor:'#e2e8f0',desc:'flechas fantasmas te deixam invisível',
-    tem:()=>(especiaisLigados.includes('fantasmas')||especiaisAtivos.includes('fantasmas')||especiaisEquipados.includes('fantasmas'))&&nivelMutacao('invisibilidade')},
+    tem:()=>(especiaisLigados.includes('fantasmas')||especiaisAtivos.includes('fantasmas'))&&nivelMutacao('invisibilidade')},
   {id:'solarEscudado',icone:'☀️🛡️',nome:'Sol Escudado',cor:'#fde047',desc:'explosão solar recarrega escudo e cura',
-    tem:()=>(especiaisLigados.includes('solar')||especiaisAtivos.includes('solar')||especiaisEquipados.includes('solar'))&&nivelMutacao('escudo')},
+    tem:()=>(especiaisLigados.includes('solar')||especiaisAtivos.includes('solar'))&&nivelMutacao('escudo')},
   {id:'nevascaEterna',icone:'❄️🧊',nome:'Nevasca Eterna',cor:'#7dd3fc',desc:'nevasca deixa lagos de gelo pelo campo',
-    tem:()=>(especiaisLigados.includes('nevasca')||especiaisAtivos.includes('nevasca')||especiaisEquipados.includes('nevasca'))&&jogador.armas.gelo},
+    tem:()=>(especiaisLigados.includes('nevasca')||especiaisAtivos.includes('nevasca'))&&jogador.armas.gelo},
   {id:'portalOrbital',icone:'🌌🔮',nome:'Portal Orbital',cor:'#f0abfc',desc:'portal da aurora dispara os orbes em rajada',
-    tem:()=>(especiaisLigados.includes('aurora')||especiaisAtivos.includes('aurora')||especiaisEquipados.includes('aurora'))&&nivelMutacao('orbes')},
+    tem:()=>(especiaisLigados.includes('aurora')||especiaisAtivos.includes('aurora'))&&nivelMutacao('orbes')},
   {id:'olhoExplosivo',icone:'🦅💥',nome:'Olho Explosivo',cor:'#fde047',desc:'críticos do Olho de Falcão explodem em área',
     tem:()=>reliquias.includes('falcao')&&nivelMutacao('bifurcacao')},
   {id:'botasSombra',icone:'🌫️👻',nome:'Botas da Sombra',cor:'#c4b5fd',desc:'Botas de Névoa prolongam a invisibilidade',
@@ -487,7 +487,7 @@ function desenharFantasma(){
 function resumoItens(){return{total:itens.length,vida:itens.filter(i=>i.tipo==='vida').length,ouro:itens.filter(i=>i.tipo==='ouro').length};}
 
 let estruturasE4=[],auraTimerE4=0,bencaoTimerE4=6,minaTimerE4=2,muralhaTimerE4=5,totemTimerE4=8;
-function reiniciarE4(){estruturasE4=[];auraTimerE4=0;bencaoTimerE4=6;minaTimerE4=2;muralhaTimerE4=5;totemTimerE4=8;}
+function reiniciarE4(){estruturasE4=[];auraTimerE4=0;bencaoTimerE4=6;minaTimerE4=2;muralhaTimerE4=5;totemTimerE4=8;ecosPendentes=[];rouboJanela=1;rouboCurado=0;}
 function corAuraE4(){const cores={fogo:'#fb923c',gelo:'#7dd3fc',raio:'#facc15',veneno:'#4ade80',vento:'#a7f3d0',luz:'#fde68a',sombra:'#c084fc',certeira:'#fde68a'};
   let melhor='certeira',nivel=0;for(const t in cores)if((jogador.armas[t]||0)>nivel){nivel=jogador.armas[t];melhor=t;}return cores[melhor];}
 function aplicarE4(f,e){
@@ -583,14 +583,15 @@ function desenharE4(camX,camY){
     ctx.fillStyle=corAuraE4();
     for(let i=0;i<6;i++){const a=tempo*1.6+i*Math.PI/3;
       ctx.beginPath();ctx.arc(x+Math.cos(a)*raio,y+Math.sin(a)*raio,2.6,0,7);ctx.fill();}}
+  const wz=W/(zoom||1),hz=H/(zoom||1);
   for(const s of estruturasE4){const x=s.x-camX,y=s.y-camY;
-    if(x<-70||x>W+70||y<-90||y>H+70)continue;
+    if(x<-70||x>wz+70||y<-90||y>hz+70)continue;
     if(s.tipo==='mina'){ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(x,y+6,15,5,0,0,7);ctx.fill();
       ctx.strokeStyle='#fbbf24';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,11+Math.sin(tempo*6+s.fase)*1.6,0,7);ctx.stroke();
       ctx.fillStyle='#fde68a';ctx.beginPath();ctx.moveTo(x,y-6);ctx.lineTo(x+2,y-2);ctx.lineTo(x+6,y);ctx.lineTo(x+2,y+2);ctx.lineTo(x,y+6);ctx.lineTo(x-2,y+2);ctx.lineTo(x-6,y);ctx.lineTo(x-2,y-2);ctx.closePath();ctx.fill();}
     if(s.tipo==='muralha')desenharMuralhaCampo(s,x,y);
     if(s.tipo==='totem')desenharTotemCampo(s,x,y);}
-  for(const e of inimigos){if(e.x-camX<-60||e.x-camX>W+60||e.y-camY<-60||e.y-camY>H+60)continue;
+  for(const e of inimigos){if(e.x-camX<-60||e.x-camX>wz+60||e.y-camY<-60||e.y-camY>hz+60)continue;
     if(e.marcaE4>0){ctx.fillStyle='#f0abfc';ctx.font='11px serif';
       ctx.fillText('◆'.repeat(e.marcaE4),e.x-camX,e.y-camY-e.raio-20);}
     if(e.pragaE4>0){const px2=e.x-camX+e.raio+8,py2=e.y-camY-e.raio-6;ctx.fillStyle='#a3e635';
@@ -624,7 +625,8 @@ function desbloquearEspeciaisDaNoite(){
       especiaisAtivos.push(id);mudou=true;
       if(!especiaisColetados.includes(id))especiaisColetados.push(id);
       if(typeof registrarSkillDescoberta==='function')registrarSkillDescoberta(id);
-      if(typeof ligarEspecial==='function')ligarEspecial(id,false);
+      const tetoAtivo=typeof TETO_SKILLS_LIGADAS==='number'?TETO_SKILLS_LIGADAS:4;
+      if(typeof ligarEspecial==='function'&&(typeof especiaisLigados==='undefined'||especiaisLigados.length<tetoAtivo))ligarEspecial(id,false);
       if(especiaisAtivos.length>1&&ESPECIAIS[id])anunciar('Skill da noite: '+ESPECIAIS[id].nome,ESPECIAIS[id].cor);
     }
   }

@@ -374,9 +374,9 @@ function desenharDetalhesNovoInimigo(e, r, fase) {
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(lado * r * 0.72, -r * 0.35); ctx.stroke();
       ctx.restore();
     }
-    if ((e.cdDash || 0) < 0.7) {
-      ctx.strokeStyle = 'rgba(232,121,249,.65)'; ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.arc(0, 0, r * 1.25, 0, Math.PI * 2); ctx.stroke();
+    if ((e.dashTimer || 9) < 0.7) {
+      ctx.strokeStyle = 'rgba(232,121,249,.75)'; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.28, 0, Math.PI * 2); ctx.stroke();
     }
     return false;
   }
@@ -551,27 +551,37 @@ function desenharProfundidadeTerrenoV21(camX, camY) {
   ctx.restore();
 }
 
+let cacheTopoAtm = { chave: '', grad: null, h: 0 };
 // Clima atmosférico leve por capítulo + profundidade de horizonte 2.5D + banner limpo no topo
 function desenharAtmosferaV21(camX, camY) {
   const cap = typeof capitulo === 'number' ? capitulo : 1;
-  // Horizonte superior sutil com profundidade atmosférica e silhuetas em paralaxe lenta
+  // Horizonte superior sutil com profundidade atmosférica em cache (sem recriar gradiente/frame)
   if (typeof W === 'number' && typeof H === 'number' && W > 0 && H > 0) {
-    const grdTopo = ctx.createLinearGradient(0, 0, 0, Math.min(130, H * 0.2));
-    grdTopo.addColorStop(0, cap === 4 ? 'rgba(28,8,6,0.52)' : cap === 3 ? 'rgba(14,18,28,0.48)' : 'rgba(4,12,18,0.52)');
-    grdTopo.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = grdTopo;
-    ctx.fillRect(0, 0, W, Math.min(130, H * 0.2));
-    // Silhueta distante de pinheiros/colinas em paralaxe 0.12x no topo
-    const pxOff = ((camX || 0) * 0.12) % 140;
-    ctx.fillStyle = cap === 4 ? 'rgba(32,10,8,0.32)' : 'rgba(5,16,14,0.34)';
-    ctx.beginPath();
-    ctx.moveTo(-140, 0);
-    for (let sx = -140 - pxOff; sx < W + 160; sx += 70) {
-      const alt = 22 + Math.abs(Math.sin(sx * 0.03)) * 22;
-      ctx.lineTo(sx + 35, alt);
-      ctx.lineTo(sx + 70, 8);
+    const hTopo = Math.min(130, H * 0.2);
+    const chaveTopo = cap + 'x' + Math.round(hTopo);
+    if (cacheTopoAtm.chave !== chaveTopo) {
+      const g = ctx.createLinearGradient(0, 0, 0, hTopo);
+      g.addColorStop(0, cap === 4 ? 'rgba(28,8,6,0.52)' : cap === 3 ? 'rgba(14,18,28,0.48)' : 'rgba(4,12,18,0.52)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      cacheTopoAtm = { chave: chaveTopo, grad: g, h: hTopo };
     }
-    ctx.lineTo(W + 160, 0);
+    ctx.fillStyle = cacheTopoAtm.grad;
+    ctx.fillRect(0, 0, W, cacheTopoAtm.h);
+    // Silhueta distante em paralaxe suave indexada no mundo (zero salto ao caminhar)
+    const passoCol = 70;
+    const baseMundo = (camX || 0) * 0.12;
+    const col0 = Math.floor(baseMundo / passoCol) - 2;
+    const col1 = col0 + Math.ceil(W / passoCol) + 4;
+    ctx.fillStyle = cap === 4 ? 'rgba(32,10,8,0.30)' : 'rgba(5,16,14,0.32)';
+    ctx.beginPath();
+    ctx.moveTo(-passoCol, 0);
+    for (let col = col0; col <= col1; col++) {
+      const sx = col * passoCol - baseMundo;
+      const alt = 20 + Math.abs(Math.sin(col * 1.13)) * 20;
+      ctx.lineTo(sx + 35, alt);
+      ctx.lineTo(sx + passoCol, 8);
+    }
+    ctx.lineTo(W + passoCol, 0);
     ctx.closePath();
     ctx.fill();
   }
@@ -596,27 +606,44 @@ function desenharAtmosferaV21(camX, camY) {
       }
     }
   }
-  // Banner cinematográfico discreto no topo (nunca sobrepõe o arqueiro no centro!)
+  // Banner discreto no topo com quebra automatica em ate 2 linhas (nunca trunca a frase no meio!)
   if (vfxV21.banner && vfxV21.banner.vida > 0) {
     const b = vfxV21.banner;
     const entrada = Math.min(1, (b.vidaMax - b.vida) / 0.22);
     const saida = Math.min(1, b.vida / 0.35);
     const alpha = Math.min(entrada, saida);
-    const by = Math.max(54, Math.min(92, H * 0.11)) - (1 - entrada) * 10;
+    const by = Math.max(58, Math.min(96, H * 0.115)) - (1 - entrada) * 10;
     ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.font = '700 ' + (W < 480 ? 12 : 14) + 'px system-ui,sans-serif';
-    const txt = b.texto.length > 56 ? b.texto.slice(0, 55) + '…' : b.texto;
-    const tw = ctx.measureText(txt).width;
-    const bw = Math.min(W - 28, tw + 34), bh = 30, bx = (W - bw) / 2;
-    ctx.fillStyle = 'rgba(8,18,14,0.84)';
+    const tamFonte = W < 480 ? 11.5 : 13.5;
+    ctx.font = '700 ' + tamFonte + 'px "Plus Jakarta Sans",system-ui,sans-serif';
+    const maxLarg = Math.min(540, W - 44);
+    const palavras = String(b.texto || '').split(/\s+/);
+    const linhas = [];
+    let linha = '';
+    for (const pal of palavras) {
+      const teste = linha ? linha + ' ' + pal : pal;
+      if (ctx.measureText(teste).width <= maxLarg || !linha) linha = teste;
+      else { linhas.push(linha); linha = pal; if (linhas.length >= 2) break; }
+    }
+    if (linha && linhas.length < 2) linhas.push(linha);
+    const largReal = Math.max(...linhas.map(l => ctx.measureText(l).width));
+    const bw = Math.min(W - 24, largReal + 30);
+    const altLinha = tamFonte + 5;
+    const bh = linhas.length > 1 ? altLinha * 2 + 14 : 30;
+    const bx = (W - bw) / 2;
+    ctx.fillStyle = 'rgba(8,18,14,0.88)';
     ctx.strokeStyle = b.cor;
     ctx.lineWidth = 1.4;
-    if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(bx, by - bh / 2, bw, bh, 999); ctx.fill(); ctx.stroke(); }
+    if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(bx, by - bh / 2, bw, bh, 14); ctx.fill(); ctx.stroke(); }
     else { ctx.fillRect(bx, by - bh / 2, bw, bh); ctx.strokeRect(bx, by - bh / 2, bw, bh); }
     ctx.fillStyle = b.cor;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(txt, W / 2, by + 0.5);
+    if (linhas.length === 1) ctx.fillText(linhas[0], W / 2, by + 0.5, bw - 16);
+    else {
+      ctx.fillText(linhas[0], W / 2, by - altLinha * 0.48, bw - 16);
+      ctx.fillText(linhas[1], W / 2, by + altLinha * 0.52, bw - 16);
+    }
     ctx.restore();
   }
 }

@@ -41,6 +41,7 @@ const FALAS_HUMOR={
   vharok:['Vharok: O amanhecer nao vira. Rowan: Ja ouvi isso de voce ontem.']
 };
 let falaCooldownGlobal=0,falaUltima='',falaPorEvento={},falaVidaArmada=true,falaFaseAnterior='';
+function reiniciarFalasNoite(){falaCooldownGlobal=0;falaUltima='';falaPorEvento={};falaVidaArmada=true;falaFaseAnterior='';besteirolTimer=95;besteirolUltimo='';}
 function falasLigadas(){return typeof perfil==='undefined'||perfil.falasHumor!==false;}
 function falar(evento,prioridade){
   if(!falasLigadas()||falaCooldownGlobal>0)return false;

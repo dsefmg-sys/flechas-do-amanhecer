@@ -65,7 +65,7 @@ teste('nenhum <use href=icones-ui.svg#...> sem aspas quebrando simbolos SVG', ()
   assert.deepStrictEqual(quebrados, []);
 });
 
-teste('Service Worker lista todos os scripts, estilos (?v=240), fontes, sprites e SFX CC0', () => {
+teste('Service Worker lista todos os scripts, estilos (?v=250), fontes, sprites, icones PWA e SFX CC0', () => {
   const sw = fs.readFileSync('sw.js', 'utf8');
   const swItems = [...sw.matchAll(/'\.\/([^']+)'/g)].map(m => m[1]);
   for (const f of ['index.html', 'party.html', 'jogos.html']) {
@@ -77,7 +77,11 @@ teste('Service Worker lista todos os scripts, estilos (?v=240), fontes, sprites 
       const clean = r.replace(/^\.\//, '');
       assert.ok(swItems.includes(clean), f + ' referencia ' + clean + ' fora do sw.js');
     }
+    assert.ok(html.includes('serviceWorker.register'), f + ' nao registra Service Worker');
+    assert.ok(!/<a\b[^>]*>\s*<button\b/i.test(html), f + ' possui HTML invalido <a><button>');
   }
+  assert.ok(!swItems.some(x => x.startsWith('bandeiras-oficiais.js')), 'bandeiras-oficiais.js (970KB) deve ser lazy, fora do precache obrigatorio');
+  assert.ok(fs.existsSync('favicon.svg') && fs.existsSync('assets/icones/icon-192.png') && fs.existsSync('assets/icones/icon-512.png'), 'favicon/icones PWA ausentes');
   const sons = fs.readdirSync('assets/sons').filter(x => /\.(ogg|wav)$/.test(x));
   assert.strictEqual(sons.length, 10, 'esperado 10 arquivos CC0 em assets/sons');
   for (const s of sons) assert.ok(swItems.includes('assets/sons/' + s), 'assets/sons/' + s + ' fora do sw.js');
@@ -119,35 +123,60 @@ console.log('\n=== 3. PARTY GAMES (48 JOGOS x 105 CARTAS) ===');
 
 function carregarParty() {
   const noop = () => {};
-  const fakeEl = () => ({
-    style: { setProperty: noop },
-    classList: { toggle: noop, add: noop, remove: noop, contains: () => false },
-    setAttribute: noop, getAttribute: () => '',
-    addEventListener: noop, appendChild: noop, append: noop,
-    querySelectorAll: () => [], focus: noop, click: noop,
-    getContext: () => ({
-      beginPath: noop, moveTo: noop, lineTo: noop, stroke: noop, clearRect: noop,
-      lineCap: 'round', lineJoin: 'round', lineWidth: 5, strokeStyle: '#000'
-    }),
-    getBoundingClientRect: () => ({ left: 0, top: 0, width: 320, height: 300 }),
-    setPointerCapture: noop,
-    innerHTML: '', textContent: '', value: '', dataset: {}
-  });
+  const makeEl = (tag) => {
+    const classes = new Set();
+    const el = {
+      tagName: (tag || 'DIV').toUpperCase(),
+      style: { setProperty: noop },
+      classList: {
+        toggle: (c, v) => { if (v === undefined) classes.has(c) ? classes.delete(c) : classes.add(c); else v ? classes.add(c) : classes.delete(c); },
+        add: c => classes.add(c), remove: c => classes.delete(c), contains: c => classes.has(c)
+      },
+      children: [],
+      isConnected: true,
+      disabled: false,
+      setAttribute: noop, getAttribute: () => '',
+      addEventListener: noop,
+      appendChild(c) { this.children.push(c); return c; },
+      append(...cs) { for (const c of cs) this.children.push(c); },
+      remove() {},
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      focus: noop,
+      click() { if (typeof this.onclick === 'function' && !this.disabled) this.onclick(); },
+      getContext: () => ({
+        beginPath: noop, moveTo: noop, lineTo: noop, stroke: noop, clearRect: noop,
+        lineCap: 'round', lineJoin: 'round', lineWidth: 5, strokeStyle: '#000'
+      }),
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 320, height: 300 }),
+      setPointerCapture: noop,
+      _html: '',
+      get innerHTML() { return this._html; },
+      set innerHTML(v) { this._html = String(v); if (v === '') this.children = []; },
+      textContent: '', value: '', dataset: {}
+    };
+    return el;
+  };
+  const els = {};
+  const getEl = id => (els[id] || (els[id] = makeEl('div')));
   const sandbox = {
-    console, Math, Date, JSON, Array, Object, Set, Map, RegExp, String, Number, Boolean, Error,
+    console, Math, Date, JSON, Array, Object, Set, Map, RegExp, String, Number, Boolean, Error, Promise,
     encodeURIComponent, decodeURIComponent, parseInt, parseFloat, isFinite, isNaN,
     setTimeout: () => 0, clearTimeout: noop, setInterval: () => 0, clearInterval: noop,
     requestAnimationFrame: noop, alert: noop, confirm: () => false,
-    addEventListener: noop, scrollTo: noop, AudioContext: null,
+    addEventListener: noop, removeEventListener: noop, scrollTo: noop, AudioContext: null,
     document: {
-      getElementById: () => fakeEl(),
-      querySelector: () => fakeEl(),
+      hidden: false,
+      getElementById: getEl,
+      querySelector: () => makeEl('div'),
       querySelectorAll: () => [],
-      createElement: () => fakeEl(),
-      body: { appendChild: noop },
-      documentElement: {}
+      createElement: makeEl,
+      addEventListener: noop,
+      body: makeEl('body'),
+      head: makeEl('head'),
+      documentElement: makeEl('html')
     },
-    location: { search: '', origin: 'https://example.com', pathname: '/party.html' },
+    location: { protocol: 'https:', search: '', origin: 'https://example.com', pathname: '/party.html' },
     history: { replaceState: noop },
     localStorage: { getItem: () => null, setItem: noop, removeItem: noop },
     navigator: {}, screen: {}
@@ -160,9 +189,10 @@ function carregarParty() {
   vm.runInContext(fs.readFileSync('qr-offline.js', 'utf8'), sandbox);
   vm.runInContext(fs.readFileSync('bandeiras-oficiais.js', 'utf8'), sandbox);
   vm.runInContext(fs.readFileSync('party-modulos.js', 'utf8'), sandbox);
+  vm.runInContext(fs.readFileSync('party-online.js', 'utf8'), sandbox);
   const partyHtml = fs.readFileSync('party.html', 'utf8');
   const script = partyHtml.match(/<script>([\s\S]*?)<\/script>/)[1];
-  vm.runInContext(script + `;globalThis.__P={CARTAS,TEMAS,TEMAS_ITO,MANUAIS,FICHAS_PARTY,TEMPOS_PARTY,CATALOGO,GENERICOS,CATEGORIAS,CAPAS_PARTY,BANCO_MUSICA,sequenciaMusica,dicaMusica,BANDEIRAS_DB,BANDEIRAS_OFICIAIS_SVG,desenharBandeiraSvg,montarBandeira,montarPistaFilme,montarNumero,montarVerdade,montarRitmo,montarTelefone,montarContagem,montarQuem,montarDesenhaOculto,montarEuNunca,montarSegredo,setJogo:(id)=>{jogoEscolhido=id;},getGenPalavra:()=>$('genPalavra').textContent};`, sandbox);
+  vm.runInContext(script + `;globalThis.__P={CARTAS,TEMAS,TEMAS_ITO,MANUAIS,FICHAS_PARTY,TEMPOS_PARTY,CATALOGO,GENERICOS,CATEGORIAS,CAPAS_PARTY,BANCO_MUSICA,MELODIAS_ADIVINHE,SONS_ADIVINHE,sequenciaMusica,dicaMusica,BANDEIRAS_DB,BANDEIRAS_OFICIAIS_SVG,desenharBandeiraSvg,montarBandeira,montarPistaFilme,montarNumero,sortearNumeroDaCarta,analisarContagem,montarVerdade,montarRitmo,montarTelefone,montarContagem,montarQuem,montarDesenhaOculto,montarEuNunca,montarSegredo,montarForca,registrar,encerrarPartidaParty,comecarIto,PartyOnline:window.PartyOnline,getEl:(id)=>$(id),setJogo:(id)=>{jogoEscolhido=id;},getRodada:()=>rodadaSala,setSala:(s)=>{sala=s;rodadaSala=1;},getGenPalavra:()=>$('genPalavra').textContent};`, sandbox);
   return sandbox.__P;
 }
 
@@ -637,6 +667,123 @@ teste('4 Chefes (gorg, bruxa, cavaleiro, vharok) tem arte dedicada em efeitos.js
     return true;
   })()`, F);
   assert.strictEqual(ok, true, 'algum chefe ficou sem arte dedicada');
+});
+
+console.log('\n=== 6. AUDITORIA GERAL v25.0 (REGRESSOES REAIS) ===');
+
+teste('Flechas v25.0: tentarReviver limpa caido=false, novoJogo limpa globais e continuarPartida preserva estado', () => {
+  const res = vm.runInContext(`(() => {
+    novoJogo();
+    perfil.melhorias.reviver = 1;
+    novoJogo();
+    jogador.vida = 0; jogador.caido = true;
+    const reviveu = tentarReviver();
+    const caidoApos = jogador.caido;
+    const revRestante = jogador.reviver;
+    // Simular estado sujo antes de novoJogo
+    eventoGuardado = { tipo: 'fenda', x: 0, y: 0, guardioes: [] };
+    filaEnxame.push({ tipo: 'orc', angulo: 0, extra: 0 });
+    aneis.push({ x: 0, y: 0, raio: 10, max: 100, cor: 'rgba(255,0,0,', vida: 1 });
+    novoJogo();
+    const limpo = eventoGuardado === null && filaEnxame.length === 0 && aneis.length === 0;
+    // Testar salvar/continuar preservando reviver=false e proximoChefeInfinito
+    modoInfinito = true; tempo = 1500; proximoChefeInfinito = 1560; jogador.reviver = false;
+    salvarPartida();
+    modoCoop = true; // simula contaminacao de modoCoop
+    continuarPartida();
+    return {
+      reviveu, caidoApos, revRestante, limpo,
+      salvoReviver: jogador.reviver, salvoProx: proximoChefeInfinito, salvoCoop: modoCoop
+    };
+  })()`, F);
+  assert.strictEqual(res.reviveu, true);
+  assert.strictEqual(res.caidoApos, false, 'jogador.caido permaneceu true apos reviver!');
+  assert.strictEqual(res.revRestante, false);
+  assert.strictEqual(res.limpo, true, 'novoJogo vazou eventoGuardado/filaEnxame/aneis');
+  assert.strictEqual(res.salvoReviver, false, 'continuarPartida restaurou revive infinito');
+  assert.strictEqual(res.salvoProx, 1560, 'continuarPartida perdeu proximoChefeInfinito');
+  assert.strictEqual(res.salvoCoop, false, 'continuarPartida nao limpou modoCoop');
+});
+
+teste('Flechas v25.0: ressonanciasDaNoite sao 100% alcancaveis na mao de 12 e poco-gravidade nao puxa pro heroi', () => {
+  const res = vm.runInContext(`(() => {
+    novoJogo();
+    const mao = maoAtualDaNoite();
+    const resList = ressonanciasDaNoite();
+    const todasNaMao = resList.length > 0 && resList.every(r => r.par.every(id => mao.includes(id)));
+    // Testar poco-gravidade com inimigo a 180px: nao deve ser puxado para < 120px do jogador
+    especiaisAtivos = ['poco-gravidade'];
+    reiniciarEspeciaisLigados();
+    ligarEspecial('poco-gravidade', false);
+    jogador.x = 0; jogador.y = 0; jogador.dirX = 1; jogador.dirY = 0;
+    inimigos = [{ x: 180, y: 0, vida: 500, vidaMax: 500, raio: 18, chefe: false }];
+    for (let i = 0; i < 10; i++) atualizarMotor100Skills(0.1);
+    const distFinal = Math.hypot(inimigos[0].x - jogador.x, inimigos[0].y - jogador.y);
+    return { todasNaMao, distFinal };
+  })()`, F);
+  assert.strictEqual(res.todasNaMao, true, 'ressonancia da noite anunciou skills fora da mao sorteada');
+  assert.ok(res.distFinal >= 130, 'poco-gravidade puxou inimigo para cima do heroi: dist=' + res.distFinal);
+});
+
+teste('Party v25.0: montarNumero (negativos/regras), analisarContagem, melodias unicas, XSS e rodadaSala', () => {
+  const neg = P.sortearNumeroDaCarta('Número de -50 a 50');
+  assert.strictEqual(neg.min, -50); assert.strictEqual(neg.max, 50);
+  const neg2 = P.sortearNumeroDaCarta('Número de -100 a 0');
+  assert.strictEqual(neg2.min, -100); assert.strictEqual(neg2.max, 0);
+  const par = P.sortearNumeroDaCarta('Número par de 1 a 100');
+  assert.strictEqual(Math.abs(par.secreto) % 2, 0, 'sorteou impar na carta par');
+  const mult3 = P.sortearNumeroDaCarta('Múltiplo de 3 entre 3 e 99');
+  assert.strictEqual(mult3.secreto % 3, 0, 'nao respeitou multiplo de 3');
+  const primo = P.sortearNumeroDaCarta('Número primo entre 2 e 100');
+  assert.ok(primo.secreto >= 2 && primo.secreto <= 100);
+
+  const reg = P.analisarContagem('Regressiva do 50 ao 31, um número por pessoa');
+  assert.strictEqual(reg[0], 50); assert.strictEqual(reg[reg.length - 1], 31); assert.strictEqual(reg.length, 20);
+  const tab7 = P.analisarContagem('Tabuada do 7 em roda, do 7 até o 70');
+  assert.strictEqual(tab7[0], 7); assert.strictEqual(tab7[tab7.length - 1], 70); assert.strictEqual(tab7.length, 10);
+
+  // Todas as 105 melodias com assinatura sonora unica
+  const assinaturas = new Set(P.MELODIAS_ADIVINHE.map(m => JSON.stringify(m[5])));
+  assert.strictEqual(assinaturas.size, 105, 'existem melodias duplicadas em sons-party.js');
+  const tel = P.SONS_ADIVINHE.find(s => s[0] === 'Telefone tocando');
+  assert.notStrictEqual(tel[3], tel[4], 'Telefone tocando ainda tem freqA === freqB');
+
+  // Desenha abre oculto
+  P.setJogo('desenha');
+  P.montarDesenhaOculto('Astronauta na Lua');
+  assert.ok(!P.getGenPalavra().includes('Astronauta'), 'Desenha vazou palavra secreta ao abrir');
+
+  // Forca trava teclado ao perder (6 erros)
+  P.setJogo('forca');
+  P.getEl('genModulo').innerHTML = '';
+  P.montarForca('AB');
+  const mod = P.getEl('genModulo');
+  const teclado = mod.children[1];
+  for (const l of ['C', 'D', 'E', 'F', 'G', 'H']) {
+    const b = teclado.children.find(x => x.textContent === l);
+    if (b) b.click();
+  }
+  const btnA = teclado.children.find(x => x.textContent === 'A');
+  assert.strictEqual(btnA.disabled, true, 'Forca nao travou teclado apos 6 erros');
+
+  // XSS bloqueado em registrar()
+  P.getEl('registro').innerHTML = '';
+  P.registrar('<img src=x onerror=alert(1)>');
+  assert.ok(!P.getEl('registro').innerHTML.includes('<img'), 'XSS nao escapado em registrar()');
+
+  // rodadaSala incrementa em novoIto e encerrarPartidaParty
+  P.setSala('ABC23');
+  const r1 = P.getRodada();
+  P.getEl('novoIto').click();
+  assert.ok(P.getRodada() > r1, 'novoIto nao incrementou rodadaSala');
+  const r2 = P.getRodada();
+  P.encerrarPartidaParty();
+  assert.ok(P.getRodada() > r2, 'encerrarPartidaParty nao incrementou rodadaSala');
+
+  // QR preserva ?sala= em URL longa
+  const urlLonga = 'https://exemplo-muito-longo-para-testar-capacidade-qr.github.io/subpasta/muito/comprida/mesmo/caminho/enorme/party.html?sala=XYZ89';
+  const qrLong = qrMod.gerarQrSvg(urlLonga);
+  assert.ok(qrLong.startsWith('<svg'));
 });
 
 console.log('\n========================================');

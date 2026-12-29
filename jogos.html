@@ -4,8 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a120f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icones/icon-192.png">
 <title>Plataforma de Jogos</title>
-<link rel="stylesheet" href="assets/fontes.css?v=240">
+<link rel="stylesheet" href="assets/fontes.css?v=250">
 <style>
 /* v22.0 Hub editorial: vitrine limpa, fontes próprias OFL, contraste tátil */
 *{box-sizing:border-box}
@@ -70,12 +73,12 @@ footer a{color:#e5b94c;overflow-wrap:anywhere}
 </span>
 <span class="corpo">
 <span class="nome"><svg class="ico" aria-hidden="true"><use href="icones-ui.svg#party"/></svg> Party Games</span>
-<span class="desc">48 jogos sociais de mesa e roda com 105 cartas cada, 105 bandeiras SVG, quadro de desenho, sons WebAudio e sala sincronizada por QR Code.</span>
+<span class="desc">48 jogos sociais de mesa e roda com 105 cartas cada, 105 bandeiras SVG sob demanda, quadro de desenho, sons WebAudio e sala offline por código/QR.</span>
 <span class="jogar"><svg class="ico" aria-hidden="true"><use href="icones-ui.svg#play"/></svg> Jogar</span>
 </span>
 </a>
 <footer>
-<p>v24.0 · Som ambient (não pausa YouTube), 4 Chefes ilustrados e Party polido</p>
+<p>v25.0 · Auditoria geral concluída: motor estável, 100 skills fiéis, Party revisado e offline completo</p>
 <p>Ícones <a href="https://game-icons.net" rel="noopener">game-icons.net</a> (CC BY 3.0), SFX/Sprites <a href="https://kenney.nl" rel="noopener">Kenney</a> (CC0), Trilha OpenGameArt (CC0), Bandeiras <a href="https://github.com/lipis/flag-icons" rel="noopener">flag-icons</a> (MIT) e Fontes OFL — <a href="CREDITOS-ICONES.md">CREDITOS-ICONES.md</a>.</p>
 </footer>
 </main>
@@ -83,6 +86,7 @@ footer a{color:#e5b94c;overflow-wrap:anywhere}
 function hubRetrato(){try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(e){}
  try{if(screen.orientation&&screen.orientation.lock){var p=screen.orientation.lock('portrait');if(p&&p.catch)p.catch(function(){});}}catch(e){}}
 hubRetrato();addEventListener('pageshow',hubRetrato);
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(function(){});}
 </script>
 </body>
 </html>

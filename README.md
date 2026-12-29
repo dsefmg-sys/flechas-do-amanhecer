@@ -2,7 +2,7 @@
 
 Plataforma leve de jogos 100% em HTML5/JS, jogável direto no navegador (PC ou celular) e **offline** após a primeira visita (PWA com Service Worker).
 
-**Versão atual: v24.0** — Áudio 100% WebAudio `ambient` (não pausa YouTube/Spotify em segundo plano), arte dedicada pros 4 Chefes (`Gorg`, `Morwen`, `Cavaleiro Sem Cabeça` e `Vharok`) com telegrafia de ataque, árvores/pedras 100% estáveis, Guardião Rowan renovado, fontes próprias (`Cinzel` + `Plus Jakarta Sans`), 105 bandeiras oficiais SVG, sprites/SFX/trilha CC0, 100 skills de ataque e Party Games polido.
+**Versão atual: v25.0** — Auditoria geral completa: motor estabilizado (reviver, reset total entre partidas, saves íntegros, culling com zoom e projéteis inimigos distintos), 100 skills e ressonâncias 100% fiéis, 60 FPS sem `shadowBlur`/gradientes por frame, Party Games revisado (Ito/Fluxo/Revanche, Número, Contagem, Forca, Artista Falso, Adedanha, Desenha oculto, 105 melodias únicas, bandeiras sob demanda -970 KB na abertura), PWA offline em todas as páginas com ícones PNG 192/512 + favicon e UI mobile/desktop polida.
 
 ## Jogos incluídos
 
@@ -14,7 +14,7 @@ Sobreviva a noites de **12 minutos** defendendo a Árvore-Mãe, sozinho ou em Co
 - **4 Capítulos + Noites Eternas + Desafio Diário + Coop 2 Arqueiros.**
 - **8 elementos, 31 mutações, 52 combinações, 6 armas de mão, relíquias, biomas procedurais, construções da Árvore-Mãe e lobo Fang.**
 - **Controles:**
-  - **PC:** `WASD`/setas para mover, `Espaço` para rolar, segurar clique para tiro carregado, `Q`/`E`/`R` para skills, `T` para trocar arma de mão, `F` para frasco.
+  - **PC:** `WASD`/setas para mover, `Espaço` para rolar, segurar clique para tiro carregado, `Q`/`E`/`R`/`V` para skills, `T` para trocar arma de mão, `F` para frasco, `Esc`/`P` para pausar.
   - **Celular:** arraste o dedo para mover (joystick invisível), botões de **Rolar** e **Trocar Arma** no canto inferior esquerdo, barra de skills em 2 linhas no retrato e 2 colunas na paisagem.
 
 ### 2. Party Games (`party.html`)

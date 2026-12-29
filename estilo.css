@@ -267,15 +267,19 @@ button{min-height:52px;touch-action:manipulation}/*botao52*/
   #barraVida,#barraXp{height:4px}
   #barrasLinha{font-size:10px;gap:5px}
   .infoFina{opacity:.85}
-  #comboHud,#missaoHud,.someEstreito{display:none!important}
+  #comboHud:empty,#missaoHud:empty{display:none!important}
+  #comboHud{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;background:rgba(250,204,21,.16);border:1px solid rgba(250,204,21,.45);color:#fde047;font-size:10.5px;font-weight:800;white-space:nowrap}
+  #missaoHud{display:none!important;align-items:center;padding:1px 7px;border-radius:999px;background:rgba(8,22,15,.72);border:1px solid rgba(255,255,255,.16);color:#d7e7dd;font-size:10px;font-weight:700;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .someEstreito{display:none!important}
+  @media(min-width:640px){.someEstreito,#missaoHud{display:inline-flex!important}}
   #chefeHud{margin-top:2px;gap:6px}
-  #chefeNome{font-size:10px;max-width:none}
-  #chefeBarra{height:4px;min-width:90px;border:0;box-shadow:none}
+  #chefeNome{font-size:10.5px;max-width:none}
+  #chefeBarra{height:5px;min-width:90px;border:0;box-shadow:none}
   #chefeBarra::after{display:none}
   #chefePct{display:none}
-  #topoBotoes{grid-template-columns:repeat(2,30px);opacity:.8}
-  #topoBotoes button{width:30px;height:30px;min-height:30px;border-radius:9px}
-  @media(orientation:landscape){#topoBotoes{grid-template-columns:repeat(2,30px)}}
+  #topoBotoes{grid-template-columns:repeat(2,44px);gap:6px;opacity:.92}
+  #topoBotoes button{width:44px;height:44px;min-height:44px;border-radius:12px}
+  @media(orientation:landscape){#topoBotoes{grid-template-columns:repeat(2,44px)}}
 
   /* P8 v13.9 transicoes vivas: paineis sobem em cascata, HUD respira na pausa */
   .painel:not(.oculto) .caixa>*{animation:sobeFilhoP8 .34s cubic-bezier(.22,.9,.3,1) both}
@@ -326,13 +330,33 @@ button{min-height:52px;touch-action:manipulation}/*botao52*/
   #topoBotoes button{background:rgba(8,20,14,.84)!important;border:1px solid rgba(212,175,95,.36)!important}
   .span2{grid-column:1/-1}
   #menu{align-items:flex-end;padding-bottom:max(20px,env(safe-area-inset-bottom))}
-  @media(orientation:landscape){#menu{align-items:center}}
+  @media(orientation:landscape) and (min-width:720px){
+    #menu{background-size:auto 100%!important;background-position:center top!important;background-color:#05140c!important;align-items:flex-end;padding-bottom:22px}
+  }
   .menuCaixa{margin:0 auto;max-width:min(440px,100%)}
+  .btnLinkMenu{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px;font-size:14.5px;font-weight:800;border-radius:14px;text-decoration:none;background:linear-gradient(180deg,rgba(24,44,33,.92),rgba(14,28,21,.96));border:1px solid rgba(212,175,95,.26);border-bottom:2px solid rgba(0,0,0,.55);color:#eaf2ed;box-shadow:0 4px 12px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.07);transition:border-color .15s ease,background .15s ease}
+  .btnLinkMenu:hover{border-color:rgba(212,175,95,.55);background:linear-gradient(180deg,rgba(31,56,42,.95),rgba(18,35,26,.98))}
+  .btnLinkMenu .ico{color:#e5b94c;width:18px;height:18px}
+  .modalTopo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid rgba(212,175,95,.2)}
+  .modalTopo h1{margin:0;font-size:clamp(20px,5.2vw,26px);text-align:left;display:flex;align-items:center;gap:8px}
+  .btnFecharTopo{flex:0 0 auto;min-height:42px!important;padding:8px 14px!important;font-size:13.5px!important;margin:0!important;width:auto!important}
+  .vilaCard{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:100%;text-align:left;padding:13px 14px;border-radius:14px;margin:0;cursor:pointer;font-family:inherit;transition:transform .12s ease,border-color .15s ease}
+  .vilaCard.compravel{background:linear-gradient(165deg,rgba(20,56,36,.94),rgba(11,30,20,.96));border:1.5px solid rgba(243,210,122,.62);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  .vilaCard.compravel:hover{border-color:#fde047;transform:translateY(-1px)}
+  .vilaCard.bloqueado{background:rgba(12,20,16,.84);border:1px solid rgba(255,255,255,.12);opacity:.78;cursor:not-allowed;box-shadow:none}
+  .vilaTopo{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+  .vilaNome{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14.5px;color:#f3f7f4;line-height:1.25}
+  .vilaNv{font-style:normal;font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.09);color:#fde68a}
+  .vilaPreco{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .vilaPreco.ok{background:linear-gradient(180deg,#f6d97a,#d99a26);color:#231404}
+  .vilaPreco.ok .ico{color:#422006}
+  .vilaPreco.falta{background:rgba(255,255,255,.07);color:#a7bdb0;border:1px solid rgba(255,255,255,.12)}
+  .vilaDesc{font-size:13px;color:#cbe0d4;line-height:1.4}
   #grimorioBarra{height:7px;background:rgba(255,255,255,.1);border-radius:999px;overflow:hidden;margin:0 0 10px;border:1px solid rgba(212,175,95,.24)}
   #grimorioProgresso{height:100%;width:0%;background:linear-gradient(90deg,#d97706,#facc15);transition:width .35s ease}
   #grimorioFiltros{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   #grimorioFiltros::-webkit-scrollbar{display:none}
-  .grimChip{flex:0 0 auto;min-height:36px!important;padding:6px 12px;margin:0;border-radius:999px;font-size:13px;font-weight:700;background:rgba(255,255,255,.07);color:#d7e7dd;border:1px solid rgba(212,175,95,.24);cursor:pointer}
+  .grimChip{flex:0 0 auto;min-height:40px!important;padding:6px 13px;margin:0;border-radius:999px;font-size:13px;font-weight:700;background:rgba(255,255,255,.07);color:#d7e7dd;border:1px solid rgba(212,175,95,.24);cursor:pointer}
   .grimChip[aria-pressed="true"]{background:#e5b94c;color:#231404;border-color:#f6d97a}
   .grimCard{background:rgba(12,24,18,.88);border:1px solid rgba(255,255,255,.08);border-left:3px solid var(--sc,#d4af5f);border-radius:11px;padding:9px 11px;opacity:.76;transition:opacity .15s ease}
   .grimCard.vista{opacity:1;background:rgba(18,36,26,.94);border-color:rgba(212,175,95,.28);border-left-color:var(--sc,#facc15)}

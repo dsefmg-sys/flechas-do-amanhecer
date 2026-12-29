@@ -70,7 +70,7 @@ const SONS_ADIVINHE=[
  ['Vulcão em erupção','Natureza','ruido',170,0,2,1.5,''],['Relâmpago estalando','Natureza','estouro',3400,0,3,.05,'square'],
  ['Brisa nas árvores','Natureza','ruido',620,0,4,.7,''],
  // Casa e cozinha
- ['Telefone tocando','Casa e cozinha','alterna',1046,1046,6,.13,'square'],['Despertador tocando','Casa e cozinha','pulso',1560,0,10,.09,'square'],
+ ['Telefone tocando','Casa e cozinha','alterna',940,1220,8,.10,'square'],['Despertador tocando','Casa e cozinha','pulso',1560,0,10,.09,'square'],
  ['Micro-ondas apitando','Casa e cozinha','pulso',1010,0,3,.28,'sine'],['Chaleira apitando','Casa e cozinha','gliss',1750,2350,2,.8,'sine'],
  ['Torneira pingando','Casa e cozinha','pulso',980,0,5,.1,'sine'],['Porta rangendo','Casa e cozinha','gliss',320,175,2,.8,'sawtooth'],
  ['Batida na porta','Casa e cozinha','batida',92,0,3,.14,'sine'],['Campainha ding-dong','Casa e cozinha','alterna',880,659,2,.55,'sine'],
@@ -239,7 +239,7 @@ const MELODIAS_ADIVINHE=[
  ['Hino Nacional (abertura)','Toques e fanfarras',262,.26,'triangle',[[0,1],[5,1.5],[4,.5],[5,1],[7,1.5],[5,.5],[7,1],[9,2],[7,1],[5,2]]],
  ['Toque de Alvorada','Toques e fanfarras',392,.16,'sawtooth',[[0,1],[5,1],[9,1],[5,1],[0,1],[5,1],[9,2],[12,1],[9,1],[5,1],[9,2]]],
  ['Toque de Silêncio','Toques e fanfarras',349,.42,'sine',[[0,1],[0,1],[5,3],[0,1],[5,1],[9,3],[5,1],[9,1],[12,4]]],
- ['Carga de Cavalaria','Toques e fanfarras',392,.16,'sawtooth',[[0,1],[4,1],[7,1],[12,2],[7,1],[12,3]]],
+ ['Carga de Cavalaria','Toques e fanfarras',392,.14,'sawtooth',[[0,1],[4,1],[7,1],[12,1.5],[7,1],[9,1],[12,1],[16,2.5]]],
  ['Fanfarra de Circo','Toques e fanfarras',523,.16,'square',[[0,1],[-1,1],[-2,1],[-3,1],[-4,1],[-3,1],[-2,1],[-1,1],[0,2],[7,2]]],
  ['Entrada de Gladiadores','Toques e fanfarras',440,.15,'sawtooth',[[0,1],[1,1],[2,1],[3,1],[4,1],[3,1],[2,1],[1,1],[0,1],[4,1],[7,2]]],
  ['Parabéns no Rock','Toques e fanfarras',294,.20,'sawtooth',[[0,1],[0,1],[2,2],[0,2],[5,2],[4,3],[0,1],[0,1],[2,2],[0,2],[7,2],[5,3]]],
@@ -250,7 +250,7 @@ const MELODIAS_ADIVINHE=[
  ['Marcha Fúnebre','Toques e fanfarras',220,.40,'sawtooth',[[0,2],[0,1.5],[0,.5],[0,2],[3,1.5],[2,.5],[2,1.5],[0,.5],[0,1.5],[-1,.5],[0,3]]],
  ['Sinos de Casamento','Toques e fanfarras',659,.30,'sine',[[0,1],[4,1],[7,2],[12,2],[7,1],[4,1],[0,3]]],
  ['Fanfarra de Gol','Toques e fanfarras',392,.18,'sawtooth',[[0,1],[4,1],[7,1],[12,1.5],[9,.5],[12,3]]],
- ['Hino à Bandeira (abertura)','Toques e fanfarras',349,.28,'triangle',[[0,1],[4,1],[7,2],[7,1],[9,1],[7,2],[5,1],[4,1],[2,2],[0,2]]]
+ ['Hino à Bandeira (abertura)','Toques e fanfarras',349,.26,'triangle',[[0,1.5],[4,.5],[7,1],[12,2],[11,1],[9,1],[7,2],[5,1],[7,1],[4,2],[0,2]]]
 ];
 const BANCO_MUSICA=MELODIAS_ADIVINHE.map(m=>m[0]);
 function receitaMusica(item){return MELODIAS_ADIVINHE.find(m=>m[0]===item)||MELODIAS_ADIVINHE[0];}

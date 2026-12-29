@@ -66,9 +66,10 @@ function atualizarEntrada() {
   if (entradaAvatar) {
     var foto = '';
     try { foto = localStorage.getItem('partyFoto') || ''; } catch (e) {}
+    var fotoSegura = /^(https:\/\/|data:image\/)/i.test(foto) ? foto.replace(/["'()\\]/g, '') : '';
     entradaAvatar.textContent = nome ? nome.charAt(0).toUpperCase() : '?';
-    entradaAvatar.style.backgroundImage = foto ? ('url(' + foto + ')') : '';
-    entradaAvatar.classList.toggle('comFoto', !!foto);
+    entradaAvatar.style.backgroundImage = fotoSegura ? ('url("' + fotoSegura + '")') : '';
+    entradaAvatar.classList.toggle('comFoto', !!fotoSegura);
   }
   if (entradaSair) entradaSair.style.display = (nome || entradaConvidado) ? '' : 'none';
   if (entradaEntrar) {
@@ -412,15 +413,17 @@ function montarEntrada() {
   entradaEl.appendChild(entradaTrilha);
 
   var setaEsq = elementoEntrada('button', 'entradaSeta entradaSetaEsq');
-  setaEsq.innerHTML = iconeEntrada('back');
+  setaEsq.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   setaEsq.setAttribute('type', 'button');
   setaEsq.setAttribute('aria-label', 'Jogo anterior');
+  setaEsq.title = 'Jogo anterior';
   setaEsq.onclick = function () { avancarEntrada(-1); };
   entradaEl.appendChild(setaEsq);
   var setaDir = elementoEntrada('button', 'entradaSeta entradaSetaDir');
-  setaDir.innerHTML = iconeEntrada('back');
+  setaDir.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   setaDir.setAttribute('type', 'button');
   setaDir.setAttribute('aria-label', 'Próximo jogo');
+  setaDir.title = 'Próximo jogo';
   setaDir.onclick = function () { avancarEntrada(1); };
   entradaEl.appendChild(setaDir);
 

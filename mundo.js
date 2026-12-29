@@ -169,8 +169,10 @@ let eventoGuardado=null;
 function nascerGuardiao(x,y,tipo,escala){
   const base={goblin:{raio:17,vida:26,vel:86,dano:11},orc:{raio:26,vida:320,vel:52,dano:24},
     elite:{raio:34,vida:950,vel:68,dano:28}}[tipo];
-  const g={x:x,y:y,tipo:tipo,raio:base.raio,vida:base.vida*escala,vidaMax:base.vida*escala,
-    velocidade:base.vel,dano:base.dano,ataqueTimer:0,pisca:0,fase:Math.random()*10,
+  const mc=(typeof modoDiario!=='undefined'&&!modoDiario&&typeof modoInfinito!=='undefined'&&!modoInfinito&&typeof multiplicadoresCampanha==='function')?multiplicadoresCampanha():{vida:1,dano:1,vel:1};
+  const mDano=(typeof maldicao!=='undefined'&&maldicao===1)?2:1;
+  const g={x:x,y:y,tipo:tipo,raio:base.raio,vida:Math.round(base.vida*escala*mc.vida),vidaMax:Math.round(base.vida*escala*mc.vida),
+    velocidade:base.vel*mc.vel,dano:Math.round(base.dano*mc.dano*mDano),ataqueTimer:0,pisca:0,fase:Math.random()*10,
     lento:0,queimando:0,veneno:0,venenoDano:0,magiaTimer:2,guardiaoEvento:true};
   if(tipo==='elite'&&typeof afinidadeElite==='function')afinidadeElite(g);
   inimigos.push(g);return g;
@@ -631,6 +633,7 @@ function qualidadeTesteP10(q){if(q!==undefined){qualidade=q;framesLentos=0;frame
 // (6 -> 16). Respeita o teto unico de 110 inimigos vivos: o que nao cabe
 // espera na fila da onda e entra conforme a horda cai.
 let enxameTimer=10,filaEnxame=[],ultimoEnxame=null;
+function reiniciarMundoNoite(){eventoGuardado=null;enxameTimer=10;filaEnxame=[];ultimoEnxame=null;}
 const TEMAS_ENXAME=[
   {nome:'Enxame de morcegos',tipo:'morcego',cor:'#c4b5fd',desde:20},
   {nome:'Horda de goblins',tipo:'goblin',cor:'#86efac',desde:0},
