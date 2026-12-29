@@ -65,11 +65,71 @@ function criarSegmentoMuro(id, cx, cy, larg, alt, tipo) {
   };
 }
 
+function gerarPoligonoLava(cx, cy, w, h, seed, shrink) {
+  const horiz = w >= h;
+  const meiaC = (horiz ? w : h) / 2 - shrink;
+  const meiaL = (horiz ? h : w) / 2 - shrink;
+  const passos = 10;
+  const pts = [];
+  // Borda superior/esquerda (organica e ondulada)
+  for (let i = 0; i <= passos; i++) {
+    const f = i / passos;
+    const pos = -meiaC + f * (meiaC * 2);
+    const ponta = Math.sin(f * Math.PI); // afina levemente nas extremidades como fenda natural
+    const onda = Math.sin(f * 8.5 + seed * 1.7) * 5.2 + (hashLab(i, seed, 11) - 0.5) * 9.5;
+    const larg = Math.max(5, meiaL * (0.68 + 0.36 * ponta) + onda);
+    if (horiz) pts.push([cx + pos, cy - larg + Math.sin(f * 5.1 + seed) * 6]);
+    else pts.push([cx - larg + Math.sin(f * 5.1 + seed) * 6, cy + pos]);
+  }
+  // Borda inferior/direita (volta fechando o poligono organico)
+  for (let i = passos; i >= 0; i--) {
+    const f = i / passos;
+    const pos = -meiaC + f * (meiaC * 2);
+    const ponta = Math.sin(f * Math.PI);
+    const onda = Math.cos(f * 7.8 + seed * 2.1) * 5.2 + (hashLab(i, seed, 29) - 0.5) * 9.5;
+    const larg = Math.max(5, meiaL * (0.68 + 0.36 * ponta) + onda);
+    if (horiz) pts.push([cx + pos, cy + larg + Math.sin(f * 5.1 + seed) * 6]);
+    else pts.push([cx + larg + Math.sin(f * 5.1 + seed) * 6, cy + pos]);
+  }
+  return pts;
+}
+
+function gerarVeioLava(cx, cy, w, h, seed) {
+  const horiz = w >= h;
+  const meiaC = (horiz ? w : h) / 2 - 14;
+  const pts = [];
+  for (let i = 0; i <= 8; i++) {
+    const f = i / 8;
+    const pos = -meiaC + f * (meiaC * 2);
+    const zig = Math.sin(f * 11 + seed * 2.3) * 6.5 + (hashLab(i, seed, 43) - 0.5) * 5;
+    if (horiz) pts.push([cx + pos, cy + zig + Math.sin(f * 5.1 + seed) * 5]);
+    else pts.push([cx + zig + Math.sin(f * 5.1 + seed) * 5, cy + pos]);
+  }
+  return pts;
+}
+
+function gerarPedrasMargemLava(cx, cy, w, h, seed) {
+  const horiz = w >= h;
+  const meiaC = (horiz ? w : h) / 2;
+  const meiaL = (horiz ? h : w) / 2;
+  const pedras = [];
+  const n = Math.max(5, Math.floor((horiz ? w : h) / 48));
+  for (let i = 0; i < n; i++) {
+    const f = (i + 0.5) / n;
+    const pos = -meiaC + f * (meiaC * 2);
+    const lado = (hashLab(i, seed, 71) < 0.5) ? -1 : 1;
+    const rx = 6 + hashLab(i, seed, 83) * 6;
+    const ry = 4 + hashLab(i, seed, 89) * 4;
+    if (horiz) pedras.push([cx + pos, cy + lado * (meiaL + 4) + Math.sin(f * 5.1 + seed) * 5, rx, ry]);
+    else pedras.push([cx + lado * (meiaL + 4) + Math.sin(f * 5.1 + seed) * 5, cy + pos, ry, rx]);
+  }
+  return pedras;
+}
+
 function gerarLavaCelula(gx, gy) {
   if (gx === 0 && gy === 0) return [];
   const sem = (typeof mundo !== 'undefined' && mundo && Number.isFinite(mundo.semente)) ? (mundo.semente % 9973) : 137;
   const h = hashLab(gx * 3 + 1, gy * 5 - 2, sem + 41);
-  // 85% dos setores tem pelo menos 1 canal de lava guiando o caminho
   if (h < 0.15) return [];
 
   const ox = gx * LAB_CEL + LAB_CEL / 2;
@@ -78,28 +138,33 @@ function gerarLavaCelula(gx, gy) {
   const esp = LAB_LAVA_ESP;
   const raw = [];
   if (mod === 0) {
-    // Canal horizontal superior guiando corredor sul
-    raw.push([ox, oy - 138, 250 + Math.round(h * 70), esp]);
-    if (h > 0.62) raw.push([ox + 128, oy + 62, esp, 190]);
+    raw.push([ox, oy - 138, 255 + Math.round(h * 75), esp]);
+    if (h > 0.62) raw.push([ox + 128, oy + 62, esp, 195]);
   } else if (mod === 1) {
-    // Canal vertical lateral formando corredor paralelo
-    raw.push([ox - 136, oy, esp, 250 + Math.round(h * 70)]);
-    if (h > 0.58) raw.push([ox + 56, oy + 126, 200, esp]);
+    raw.push([ox - 136, oy, esp, 255 + Math.round(h * 75)]);
+    if (h > 0.58) raw.push([ox + 56, oy + 126, 205, esp]);
   } else if (mod === 2) {
-    // Duas faixas de lava formando gargalo largo com ponte central livre (~110px)
-    raw.push([ox - 132, oy, 140, esp]);
-    raw.push([ox + 132, oy, 140, esp]);
+    raw.push([ox - 132, oy, 148, esp]);
+    raw.push([ox + 132, oy, 148, esp]);
   } else {
-    // Canal em L aberto em volta de ruina
-    raw.push([ox - 30, oy + 136, 240, esp]);
-    raw.push([ox + 134, oy - 16, esp, 210]);
+    raw.push([ox - 30, oy + 136, 245, esp]);
+    raw.push([ox + 134, oy - 16, esp, 215]);
   }
 
   const out = [];
   for (let i = 0; i < raw.length; i++) {
     const [cx, cy, w, hSeg] = raw[i];
     if (Math.hypot(cx, cy) < LAB_RAIO_LIVRE + Math.max(w, hSeg) * 0.42) continue;
-    out.push({ id: 'L:' + gx + ',' + gy + ':' + i, x: cx - w / 2, y: cy - hSeg / 2, w, h: hSeg, cx, cy });
+    const seedSeg = gx * 31 + gy * 17 + i * 7 + (sem % 97);
+    out.push({
+      id: 'L:' + gx + ',' + gy + ':' + i,
+      x: cx - w / 2, y: cy - hSeg / 2, w, h: hSeg, cx, cy, seed: seedSeg,
+      polyBorda: gerarPoligonoLava(cx, cy, w, hSeg, seedSeg, -7),
+      polyRim: gerarPoligonoLava(cx, cy, w, hSeg, seedSeg, 0),
+      polyMagma: gerarPoligonoLava(cx, cy, w, hSeg, seedSeg, 6),
+      veio: gerarVeioLava(cx, cy, w, hSeg, seedSeg),
+      pedras: gerarPedrasMargemLava(cx, cy, w, hSeg, seedSeg)
+    });
   }
   return out;
 }
@@ -469,6 +534,38 @@ function atualizarPiscaMuros(dt) {
   }
 }
 
+function estaEmMuro(x, y, pad) {
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
+  const p = pad || 8;
+  const segs = murosPerto(x, y, 1, 1);
+  for (let i = 0; i < segs.length; i++) {
+    const m = segs[i];
+    if (m.quebrado) continue;
+    if (x >= m.x - p && x <= m.x + m.w + p && y >= m.y - p && y <= m.y + m.h + p) return true;
+  }
+  return false;
+}
+
+function pontoSeguroLoot(x, y) {
+  if (!estaEmCanalLava(x, y) && !estaEmMuro(x, y, 16)) return { x, y };
+  for (let r = 36; r <= 180; r += 36) {
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const nx = x + Math.cos(a) * r;
+      const ny = y + Math.sin(a) * r;
+      if (!estaEmCanalLava(nx, ny) && !estaEmMuro(nx, ny, 16)) return { x: nx, y: ny };
+    }
+  }
+  return null;
+}
+
+function tracarPoligonoLab(pts, camX, camY) {
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0] - camX, pts[0][1] - camY);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0] - camX, pts[i][1] - camY);
+  ctx.closePath();
+}
+
 function desenharCanaisLava(camX, camY) {
   if (typeof ctx === 'undefined' || !ctx || typeof W !== 'number' || typeof H !== 'number') return 0;
   const z = (typeof zoom === 'number' && zoom > 0) ? zoom : 1;
@@ -477,56 +574,63 @@ function desenharCanaisLava(camX, camY) {
   const rx = Math.max(1, Math.ceil((wz / 2 + 220) / LAB_CEL));
   const ry = Math.max(1, Math.ceil((hz / 2 + 220) / LAB_CEL));
   const segs = canaisLavaPerto(camX + wz / 2, camY + hz / 2, rx, ry);
-  const pulso = 0.5 + 0.5 * Math.sin(t * 3.1);
+  const pulso = 0.5 + 0.5 * Math.sin(t * 2.8);
   let desenhados = 0;
 
+  // Passo 1: margens de rocha vulcanica escura (poligonos em cache, zero roundRect!)
+  ctx.fillStyle = '#1c0d09';
   for (let i = 0; i < segs.length; i++) {
     const c = segs[i];
-    const sx = c.x - camX;
-    const sy = c.y - camY;
-    if (sx + c.w < -40 || sx > wz + 40 || sy + c.h < -40 || sy > hz + 40) continue;
-
-    // Borda queimada / rocha vulcanica
-    ctx.fillStyle = 'rgba(28,10,6,0.92)';
-    if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(sx - 6, sy - 6, c.w + 12, c.h + 12, 18); ctx.fill(); }
-    else ctx.fillRect(sx - 6, sy - 6, c.w + 12, c.h + 12);
-
-    // Brilho quente externo
-    ctx.strokeStyle = 'rgba(249,115,22,' + (0.35 + 0.22 * pulso).toFixed(2) + ')';
-    ctx.lineWidth = 4;
-    if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(sx - 2, sy - 2, c.w + 4, c.h + 4, 14); ctx.stroke(); }
-    else ctx.strokeRect(sx - 2, sy - 2, c.w + 4, c.h + 4);
-
-    // Magma base laranja-vermelho
-    ctx.fillStyle = '#c2410c';
-    if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(sx, sy, c.w, c.h, 12); ctx.fill(); }
-    else ctx.fillRect(sx, sy, c.w, c.h);
-
-    // Veio central incandescente
-    ctx.fillStyle = '#f97316';
-    const mx = sx + 6, my = sy + 6, mw = Math.max(8, c.w - 12), mh = Math.max(8, c.h - 12);
-    if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 9); ctx.fill(); }
-    else ctx.fillRect(mx, my, mw, mh);
-
-    // Crosta/bolhas vivas correndo pelo canal
-    const horiz = c.w >= c.h;
-    const qtdBolhas = Math.max(2, Math.floor((horiz ? c.w : c.h) / 56));
-    ctx.fillStyle = '#fde047';
-    for (let b = 0; b < qtdBolhas; b++) {
-      const f = ((b / qtdBolhas) + t * 0.06 + hashLab(c.cx, c.cy, b) * 0.5) % 1;
-      const bx = horiz ? sx + 18 + f * (c.w - 36) : sx + c.w * (0.32 + 0.36 * hashLab(b, c.cy, 3));
-      const by = horiz ? sy + c.h * (0.32 + 0.36 * hashLab(b, c.cx, 5)) : sy + 18 + f * (c.h - 36);
-      const rB = 4 + 3.5 * Math.abs(Math.sin(t * 2.4 + b * 1.9));
-      ctx.globalAlpha = 0.55 + 0.3 * Math.sin(t * 3 + b);
-      ctx.beginPath(); ctx.arc(bx, by, rB, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    // Ilhas de crosta escura p/ dar profundidade real de lava
-    ctx.fillStyle = 'rgba(67,20,7,0.72)';
-    const bx2 = sx + c.w * 0.28 + Math.sin(t * 0.5 + c.cx) * 3;
-    const by2 = sy + c.h * 0.52;
-    ctx.beginPath(); ctx.ellipse(bx2, by2, horiz ? 14 : 7, horiz ? 7 : 14, 0.2, 0, Math.PI * 2); ctx.fill();
+    if (c.x + c.w - camX < -50 || c.x - camX > wz + 50 || c.y + c.h - camY < -50 || c.y - camY > hz + 50) continue;
+    tracarPoligonoLab(c.polyBorda, camX, camY);
+    ctx.fill();
+  }
+  // Passo 2: borda esfriada carmesim-ferrugem
+  ctx.fillStyle = '#7f1d1d';
+  for (let i = 0; i < segs.length; i++) {
+    const c = segs[i];
+    if (c.x + c.w - camX < -50 || c.x - camX > wz + 50 || c.y + c.h - camY < -50 || c.y - camY > hz + 50) continue;
+    tracarPoligonoLab(c.polyRim, camX, camY);
+    ctx.fill();
+  }
+  // Passo 3: magma fluido laranja-vermelho
+  ctx.fillStyle = '#ea580c';
+  for (let i = 0; i < segs.length; i++) {
+    const c = segs[i];
+    if (c.x + c.w - camX < -50 || c.x - camX > wz + 50 || c.y + c.h - camY < -50 || c.y - camY > hz + 50) continue;
+    tracarPoligonoLab(c.polyMagma, camX, camY);
+    ctx.fill();
     desenhados++;
+  }
+  // Passo 4: veio incandescente pulsante + pedras na margem + crostas flutuando
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (let i = 0; i < segs.length; i++) {
+    const c = segs[i];
+    if (c.x + c.w - camX < -50 || c.x - camX > wz + 50 || c.y + c.h - camY < -50 || c.y - camY > hz + 50) continue;
+    const v = c.veio;
+    ctx.strokeStyle = 'rgba(253,224,71,' + (0.62 + 0.28 * pulso).toFixed(2) + ')';
+    ctx.lineWidth = 6 + pulso * 2.5;
+    ctx.beginPath();
+    ctx.moveTo(v[0][0] - camX, v[0][1] - camY);
+    for (let k = 1; k < v.length; k++) ctx.lineTo(v[k][0] - camX, v[k][1] - camY);
+    ctx.stroke();
+
+    // Pedras vulcanicas na margem (quebram qualquer cara de barra reta!)
+    ctx.fillStyle = '#292524';
+    for (let p = 0; p < c.pedras.length; p++) {
+      const pd = c.pedras[p];
+      ctx.beginPath(); ctx.ellipse(pd[0] - camX, pd[1] - camY, pd[2], pd[3], 0.3, 0, Math.PI * 2); ctx.fill();
+    }
+    // Crostas escuras flutuando suavemente
+    const horiz = c.w >= c.h;
+    ctx.fillStyle = 'rgba(67,20,7,0.78)';
+    for (let b = 0; b < 2; b++) {
+      const f = ((b * 0.5) + t * 0.035 + (c.seed % 7) * 0.1) % 1;
+      const bx = horiz ? c.x + 28 + f * (c.w - 56) : c.cx + (b === 0 ? -7 : 7);
+      const by = horiz ? c.cy + (b === 0 ? -6 : 6) : c.y + 28 + f * (c.h - 56);
+      ctx.beginPath(); ctx.ellipse(bx - camX, by - camY, horiz ? 13 : 6, horiz ? 6 : 13, 0.25, 0, Math.PI * 2); ctx.fill();
+    }
   }
   return desenhados;
 }
@@ -712,6 +816,8 @@ if (typeof globalThis !== 'undefined') {
   globalThis.reiniciarLabirinto = reiniciarLabirinto;
   globalThis.canaisLavaPerto = canaisLavaPerto;
   globalThis.estaEmCanalLava = estaEmCanalLava;
+  globalThis.estaEmMuro = estaEmMuro;
+  globalThis.pontoSeguroLoot = pontoSeguroLoot;
   globalThis.desenharCanaisLava = desenharCanaisLava;
   globalThis.murosPerto = murosPerto;
   globalThis.colidirMuros = colidirMuros;

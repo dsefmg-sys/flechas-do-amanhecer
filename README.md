@@ -2,7 +2,7 @@
 
 Plataforma leve de jogos 100% em HTML5/JS, jogável direto no navegador (PC ou celular) e **offline** após a primeira visita (PWA com Service Worker).
 
-**Versão atual: v26.1** — **Labirinto real de lava** (canais incandescentes com bolhas animadas guiando corredores) + **labirinto conectado de muros quebráveis, caixas de suprimento e muros de ferro inquebráveis** ([`labirinto.js`](labirinto.js)) + **ataque direcionado exatamente ao ponteiro do mouse no PC** (auto-aim mantido no mobile). Inclui equipamentos com evolução visual viva, presentes flutuando sem caixa, skills Nv 2 Prata / Nv 3 Ouro e 3 especiais estilo PoE.
+**Versão atual: v26.2** — **Lava orgânica realista** (fendas e rios vulcânicos em polígonos ondulados em cache com pedras nas margens, veio pulsante e crostas flutuantes — sem `roundRect` lentos!), **itens inacessíveis ocultos e reposicionados fora da lava/muros** (`pontoSeguroLoot`), **banner de chefe compacto no topo**, **hit-flash limpo em borda**, **Gorg remodelado**, **ícones próprios de Elmo/Armadura**, e **menu full-bleed no PC**.
 
 ## Jogos incluídos
 

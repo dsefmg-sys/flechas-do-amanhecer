@@ -11,9 +11,9 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <title>Flechas do Amanhecer</title>
-<link rel="stylesheet" href="assets/fontes.css?v=261">
-<link rel="stylesheet" href="estilo.css?v=261">
-<link rel="stylesheet" href="ui.css?v=261">
+<link rel="stylesheet" href="assets/fontes.css?v=262">
+<link rel="stylesheet" href="estilo.css?v=262">
+<link rel="stylesheet" href="ui.css?v=262">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -23,8 +23,8 @@
   <div id="buffsHud" aria-label="Efeitos ativos"></div>
   <div id="equipHud" aria-label="Equipamentos">
     <span class="eqSlot" data-slot="arco" title="Arco: básico"><svg class="ico"><use href="icones-ui.svg#bow"/></svg></span>
-    <span class="eqSlot" data-slot="elmo" title="Elmo: básico"><svg class="ico"><use href="icones-ui.svg#shield"/></svg></span>
-    <span class="eqSlot" data-slot="armadura" title="Armadura: básico"><svg class="ico"><use href="icones-ui.svg#heart"/></svg></span>
+    <span class="eqSlot" data-slot="elmo" title="Elmo: básico"><svg class="ico"><use href="icones-ui.svg#capacete"/></svg></span>
+    <span class="eqSlot" data-slot="armadura" title="Armadura: básico"><svg class="ico"><use href="icones-ui.svg#armadura"/></svg></span>
     <span class="eqSlot" data-slot="capa" title="Capa: básico"><svg class="ico"><use href="icones-ui.svg#spark"/></svg></span>
     <span class="eqSlot" data-slot="botas" title="Botas: básico"><svg class="ico"><use href="icones-ui.svg#sprint"/></svg></span>
     <span class="eqSlot" data-slot="amuleto" title="Amuleto: básico"><svg class="ico"><use href="icones-ui.svg#crystal"/></svg></span>
@@ -95,7 +95,7 @@
       <p id="statsMenu" style="font-size:13px"></p>
     </div>
     <div id="progressoMenu"></div>
-    <p id="versaoMenu">v26.1 · Labirinto de lava + muros/caixas destrutíveis + mira direcionada no PC</p>
+    <p id="versaoMenu">v26.2 · Lava orgânica, drops seguros e chefes aprimorados</p>
   </div>
 </div>
 <div class="painel oculto" id="colecao" role="dialog" aria-modal="true" aria-label="Coleção de Combinações">
@@ -147,21 +147,21 @@
     <p id="rankingDiario" style="font-size:13px"></p>
   </div>
 </div>
-<script src="balanceamento.js?v=261"></script>
-<script src="labirinto.js?v=261"></script>
-<script src="equipamentos.js?v=261"></script>
-<script src="sons.js?v=261"></script>
-<script src="mundo.js?v=261"></script>
-<script src="skills-catalogo.js?v=261"></script>
-<script src="skills.js?v=261"></script>
-<script src="atributos.js?v=261"></script>
-<script src="combinacoes.js?v=261"></script>
-<script src="campo.js?v=261"></script>
-<script src="entrada.js?v=261"></script>
-<script src="builds.js?v=261"></script>
-<script src="falas.js?v=261"></script>
-<script src="mutadores.js?v=261"></script>
-<script src="efeitos.js?v=261"></script>
+<script src="balanceamento.js?v=262"></script>
+<script src="labirinto.js?v=262"></script>
+<script src="equipamentos.js?v=262"></script>
+<script src="sons.js?v=262"></script>
+<script src="mundo.js?v=262"></script>
+<script src="skills-catalogo.js?v=262"></script>
+<script src="skills.js?v=262"></script>
+<script src="atributos.js?v=262"></script>
+<script src="combinacoes.js?v=262"></script>
+<script src="campo.js?v=262"></script>
+<script src="entrada.js?v=262"></script>
+<script src="builds.js?v=262"></script>
+<script src="falas.js?v=262"></script>
+<script src="mutadores.js?v=262"></script>
+<script src="efeitos.js?v=262"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -922,9 +922,18 @@ const ITENS={
 };
 function danoAtual(){const adrenalina=jogador.vida>0&&jogador.vida<jogador.vidaMax*0.25?1.2:1;return jogador.dano*(efeitosItem.furia>0?1.5:1)*adrenalina;}
 function soltarItem(x,y,tipo,doMundo){
-  if(tipo==='vida'&&(jogador.vida>=jogador.vidaMax-1||itens.filter(i=>i.tipo==='vida').length>=2))return;
+  if(tipo==='vida'&&(jogador.vida>=jogador.vidaMax-1||itens.filter(i=>i.tipo==='vida').length>=2)){
+    // v26.2 nao spawna item que nao pode ser pego; vira ouro se cheio!
+    if(itens.filter(i=>i.tipo==='ouro').length>=2)return;
+    tipo='ouro';
+  }
   if(tipo==='ouro'&&itens.filter(i=>i.tipo==='ouro').length>=2)return;
   if(itens.length>=10)return;
+  if(typeof pontoSeguroLoot==='function'){
+    const seg=pontoSeguroLoot(x,y);
+    if(!seg)return;
+    x=seg.x;y=seg.y;
+  }
   itens.push({x:x,y:y,tipo:tipo,vida:20,doMundo:!!doMundo,fase:Math.random()*6.28});
 }
 function tipoItemDoMonstro(e){
@@ -1860,6 +1869,7 @@ function obstaculosPerto(x,y,rx,ry){ // v25.6 cache por quadro + raio dinamico s
     if(h<(capitulo<2?0.58:0.78)){
       const ox=gx*celula+70+h*200,oy=gy*celula+70+((h*7)%1)*200;
       if(Math.hypot(ox,oy)<145)continue; // mantem a clareira da Arvore-Mae livre
+      if(typeof estaEmCanalLava==='function'&&estaEmCanalLava(ox,oy))continue; // v26.2 nunca planta arvore dentro da lava
       lista.push({x:ox,y:oy,raio:30});
     }
   }
@@ -2637,7 +2647,7 @@ function desenhar(){
     desenharMonstro(e,e.x-camX,e.y-camY);
     if(e.chefe&&typeof desenharAuraChefeP6==='function')desenharAuraChefeP6(e,camX,camY); // P6 em mundo.js
     if(e.chefe&&typeof desenharAfixosChefe==='function')desenharAfixosChefe(e,e.x-camX,e.y-camY);
-    if(e.pisca>0){ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.arc(e.x-camX,e.y-camY,e.raio+4,0,7);ctx.fill();}
+    if(e.pisca>0){ctx.strokeStyle='rgba(255,255,255,.78)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x-camX,e.y-camY,e.raio+2,0,7);ctx.stroke();}
     if(e.vida<e.vidaMax){const pctE=Math.max(0,e.vida/e.vidaMax),bx=e.x-camX-16,by=e.y-camY-e.raio-11;ctx.fillStyle='rgba(0,0,0,.62)';ctx.fillRect(bx-1,by-1,34,6);ctx.fillStyle=pctE>0.55?'#4ade80':pctE>0.28?'#facc15':'#ef4444';ctx.fillRect(bx,by,32*pctE,4);}
     desenharStatusInimigo(e,camX,camY);
   }
@@ -2795,15 +2805,21 @@ function desenhar(){
     ctx.restore();
   }
   if(cartaoChefe&&cartaoChefe.vida>0){
+    // v26.2 aviso compacto de chefe logo abaixo da barra do topo (nunca tampa a luta!)
     const a=Math.min(1,cartaoChefe.vida,2.6-cartaoChefe.vida+0.4);
-    const largFaixa=W*Math.min(1,(2.6-cartaoChefe.vida)/0.35);
-    const yFaixa=H*0.22,altFaixa=W<480?56:68;
-    ctx.fillStyle='rgba(12,10,16,'+(0.72*a)+')';ctx.fillRect((W-largFaixa)/2,yFaixa,largFaixa,altFaixa);
-    ctx.fillStyle='rgba(239,68,68,'+a+')';ctx.fillRect((W-largFaixa)/2,yFaixa,largFaixa,2.5);ctx.fillRect((W-largFaixa)/2,yFaixa+altFaixa-2.5,largFaixa,2.5);
-    let tamF=Math.round(Math.min(30,Math.max(15,W/18)));
+    const yFaixa=W<720?126:112;
+    let tamF=W<480?13:16;
+    ctx.save();
     ctx.font='700 '+tamF+'px Cinzel,Georgia,serif';
-    while(tamF>13&&ctx.measureText(cartaoChefe.texto).width>W-36){tamF-=1;ctx.font='700 '+tamF+'px Cinzel,Georgia,serif';}
-    ctx.fillStyle='rgba(254,226,226,'+a+')';ctx.fillText(cartaoChefe.texto,W/2,yFaixa+altFaixa/2+2,W-32);
+    const largF=Math.min(W-32,Math.max(200,(ctx.measureText?ctx.measureText(cartaoChefe.texto).width:240)+34));
+    const altF=tamF+16;
+    ctx.globalAlpha=a;
+    ctx.fillStyle='rgba(22,8,10,0.88)';
+    ctx.strokeStyle='rgba(239,68,68,0.88)';ctx.lineWidth=1.6;
+    if(ctx.roundRect){ctx.beginPath();ctx.roundRect((W-largF)/2,yFaixa,largF,altF,999);ctx.fill();ctx.stroke();}
+    else{ctx.fillRect((W-largF)/2,yFaixa,largF,altF);ctx.strokeRect((W-largF)/2,yFaixa,largF,altF);}
+    ctx.fillStyle='#fee2e2';ctx.fillText(cartaoChefe.texto,W/2,yFaixa+altF/2+0.5,largF-20);
+    ctx.restore();
   }
   const indicadores=[];
   if(chefeAtual)indicadores.push({x:chefeAtual.x,y:chefeAtual.y,icone:'☠️',cor:'#ef4444'});

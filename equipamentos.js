@@ -144,6 +144,12 @@ function soltarEquipamento(x, y, origem, slotForcado, tierForcado) {
   }
   const info = infoSlotTier(slot, tier);
   if (!info) return null;
+  // v26.2 nunca solta equipamento dentro de canal de lava ou muro
+  if (typeof pontoSeguroLoot === 'function') {
+    const seg = pontoSeguroLoot(x, y);
+    if (!seg) return null;
+    x = seg.x; y = seg.y;
+  }
   // Limita drops no chao para manter 60 FPS e clareza visual
   if (itensEquip.length >= 12) itensEquip.shift();
   const drop = { x, y, slot, tier, nome: info.nome, vida: 35, fase: Math.random() * Math.PI * 2, origem: origem || 'mundo' };
@@ -176,9 +182,8 @@ function equiparOuConverter(drop) {
     aplicarStatsEquipamentos(true);
     const resumo = resumoCurtoEquip(drop.slot, drop.tier);
     if (typeof textos !== 'undefined' && Array.isArray(textos) && typeof jogador !== 'undefined' && jogador) {
-      const qtdGrandes = textos.filter(t => t.grande && t.vida > 0.2).length;
-      const offY = Math.min(3, qtdGrandes) * 34;
-      textos.push({ x: jogador.x, y: jogador.y - 68 - offY, texto: drop.nome + ' · ' + resumo, cor: rar.cor, vida: 2.3, grande: true });
+      for (const t of textos) if (t.equipToast) t.vida = 0;
+      textos.push({ x: jogador.x, y: jogador.y - 64, texto: drop.nome + ' · ' + resumo, cor: rar.cor, vida: 2.0, grande: true, equipToast: true });
     }
     if (typeof aneis !== 'undefined' && Array.isArray(aneis) && typeof jogador !== 'undefined' && jogador) {
       aneis.push({ x: jogador.x, y: jogador.y, raio: 10, max: 82, cor: hexParaRgbaPrefixo(rar.cor), vida: 0.65 });
@@ -275,6 +280,8 @@ function desenharItensEquip(camX, camY) {
   for (let i = 0; i < itensEquip.length; i++) {
     const d = itensEquip[i];
     if (d.vida < 4 && Math.floor(t * 8) % 2 === 0) continue;
+    // v26.2 item preso em lava/muro nunca fica visivel
+    if ((typeof estaEmCanalLava === 'function' && estaEmCanalLava(d.x, d.y)) || (typeof estaEmMuro === 'function' && estaEmMuro(d.x, d.y, 4))) continue;
     const rar = raridadeEquip(d.tier);
     const ix = d.x - camX;
     const iy = d.y - camY + Math.sin(t * 3.8 + d.fase) * 3.5;

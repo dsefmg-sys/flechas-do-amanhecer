@@ -148,6 +148,9 @@ function desenharItens(camX,camY){
   const wz=W/(zoom||1),hz=H/(zoom||1);
   for(const item of itens){
     if(item.vida<3&&Math.floor(tempo*8)%2===0)continue;
+    // v26.2 item que nao pode ser coletado agora ou esta preso em lava/muro NAO aparece!
+    if(typeof podeColetarItem==='function'&&!podeColetarItem(item))continue;
+    if((typeof estaEmCanalLava==='function'&&estaEmCanalLava(item.x,item.y))||(typeof estaEmMuro==='function'&&estaEmMuro(item.x,item.y,4)))continue;
     const info=ITENS[item.tipo];
     const ix=item.x-camX,iy=item.y-camY+Math.sin(tempo*4+item.fase)*3;
     if(ix<-80||ix>wz+80||iy<-90||iy>hz+80)continue;
@@ -286,40 +289,27 @@ function desenharPocasPerigo(camX,camY){
   for(const p of pocasPerigoPerto(camX+wz/2,camY+hz/2,rx,ry)){
     const px=p.x-camX,py=p.y-camY;
     if(px<-p.raio-40||px>wz+p.raio+40||py<-p.raio-40||py>hz+p.raio+40)continue;
-    const pulso=0.72+0.28*Math.sin(tempo*3.2+p.fase);
-    const ryE=p.raio*0.62;
-    const cBorda=p.tipo==='acido'?'#14532d':p.tipo==='brasa'?'#44403c':'#292524';
-    const cFundo=p.tipo==='acido'?'#16a34a':p.tipo==='brasa'?'#b45309':'#ea580c';
-    const cBrilho=p.tipo==='acido'?'#86efac':p.tipo==='brasa'?'#fde047':'#fde047';
-    // Borda de rocha escura irregular
-    ctx.fillStyle=cBorda;
-    ctx.beginPath();ctx.ellipse(px,py,p.raio+10,ryE+7,0,0,7);ctx.fill();
-    // Liquido pulsante
-    ctx.fillStyle=cFundo;
-    ctx.beginPath();ctx.ellipse(px,py,p.raio,ryE,0,0,7);ctx.fill();
-    // Nucleo quente interno
-    ctx.globalAlpha=0.55*pulso;ctx.fillStyle=cBrilho;
-    ctx.beginPath();ctx.ellipse(px-p.raio*0.08,py-ryE*0.06,p.raio*0.58,ryE*0.54,0,0,7);ctx.fill();
-    // Bolhas subindo
-    ctx.globalAlpha=0.8;ctx.strokeStyle=cBrilho;ctx.lineWidth=1.6;
-    for(let i=0;i<3;i++){
-      const bf=(tempo*1.2+p.fase+i*2.1)%1;
-      const bx=px+Math.cos(p.fase+i*2.3)*p.raio*0.42;
-      const by=py+Math.sin(p.fase+i*1.9)*ryE*0.36;
-      ctx.beginPath();ctx.arc(bx,by,2+bf*6,0,7);ctx.stroke();
-    }
+    const pulso=0.72+0.28*Math.sin(tempo*2.8+p.fase);
+    const ryE=p.raio*0.64;
+    const cBorda=p.tipo==='acido'?'#14532d':'#1c0d09';
+    const cMeio=p.tipo==='acido'?'#15803d':'#7f1d1d';
+    const cFundo=p.tipo==='acido'?'#22c55e':'#ea580c';
+    const cBrilho=p.tipo==='acido'?'#86efac':'#fde047';
+    // v26.2 cratera organica irregular (sem oval tracejado artificial!)
+    const drawCrater=(esc)=>{ctx.beginPath();for(let i=0;i<=12;i++){const a=(i/12)*Math.PI*2;const j=0.84+0.24*Math.sin(a*3+p.fase)+0.1*Math.cos(a*5-p.fase);const vx=px+Math.cos(a)*p.raio*esc*j,vy=py+Math.sin(a)*ryE*esc*j;if(i===0)ctx.moveTo(vx,vy);else ctx.lineTo(vx,vy);}ctx.closePath();ctx.fill();};
+    ctx.fillStyle=cBorda;drawCrater(1.16);
+    ctx.fillStyle=cMeio;drawCrater(1.0);
+    ctx.fillStyle=cFundo;drawCrater(0.84);
+    ctx.globalAlpha=0.58*pulso;ctx.fillStyle=cBrilho;drawCrater(0.46);
+    ctx.globalAlpha=0.7;ctx.fillStyle='rgba(28,10,6,.72)';
+    ctx.beginPath();ctx.ellipse(px+p.raio*0.18,py-ryE*0.1,11,6,0.3,0,7);ctx.fill();
     ctx.globalAlpha=1;
-    // Borda tracejada sutil de aviso
-    ctx.strokeStyle=p.tipo==='acido'?'rgba(134,239,172,.55)':'rgba(253,186,116,.55)';
-    ctx.lineWidth=1.6;ctx.setLineDash([6,5]);
-    ctx.beginPath();ctx.ellipse(px,py,p.raio+4,ryE+3,0,0,7);ctx.stroke();
-    ctx.setLineDash([]);
-    // Etiqueta discreta quando o heroi esta perto
-    if(jogador&&Math.hypot(jogador.x-p.x,jogador.y-p.y)<p.raio+190){
+    // Etiqueta discreta apenas quando bem perto
+    if(jogador&&Math.hypot(jogador.x-p.x,jogador.y-p.y)<p.raio+120){
       ctx.font='800 10px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
       ctx.strokeStyle='rgba(0,0,0,.78)';ctx.lineWidth=3;
       const txt=p.tipo==='acido'?'ÁCIDO -VIDA':p.tipo==='brasa'?'BRASA -VIDA':'LAVA -VIDA';
-      ctx.strokeText(txt,px,py+ryE+14);ctx.fillStyle=cBrilho;ctx.fillText(txt,px,py+ryE+14);
+      ctx.strokeText(txt,px,py+ryE+15);ctx.fillStyle=cBrilho;ctx.fillText(txt,px,py+ryE+15);
     }
   }
 }

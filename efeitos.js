@@ -181,33 +181,47 @@ function atualizarEfeitosV21(dt) {
 function desenharDetalhesNovoInimigo(e, r, fase) {
   const t = typeof tempo === 'number' ? tempo : 0;
   if (e.tipo === 'gorg') {
-    // Gorg, o Troll da Clareira: corpo maciço verde-musgo, presas, ombreira de couro e porrete gigante com espinhos
-    const passo = Math.sin(fase * 0.7) * r * 0.16;
-    ctx.fillStyle = '#14532d';
-    ctx.beginPath(); ctx.ellipse(-r * 0.42 + passo, r * 0.92, r * 0.34, r * 0.2, 0, 0, Math.PI * 2);
-    ctx.ellipse(r * 0.42 - passo, r * 0.92, r * 0.34, r * 0.2, 0, 0, Math.PI * 2); ctx.fill();
-    // Porrete com espinhos balançando na mão direita
-    ctx.save(); ctx.translate(r * 0.85, -r * 0.05); ctx.rotate(0.45 + Math.sin(t * 4.5) * 0.32);
-    ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2.4;
-    ctx.beginPath(); ctx.moveTo(-5, r * 0.55); ctx.lineTo(-9, -r * 0.85); ctx.lineTo(11, -r * 0.92); ctx.lineTo(6, r * 0.55); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#d6d3d1';
-    for (const sy of [-0.72, -0.45, -0.18]) { ctx.beginPath(); ctx.moveTo(9, r * sy); ctx.lineTo(18, r * (sy - 0.08)); ctx.lineTo(8, r * (sy + 0.12)); ctx.closePath(); ctx.fill(); }
+    // v26.2 Gorg, o Troll da Clareira: silhueta musculosa com ombros largos, couraça, presas e clava reforçada
+    const passo = Math.sin(fase * 0.7) * r * 0.14;
+    // Pernas macicas
+    ctx.fillStyle = '#0f3f21';
+    ctx.beginPath(); ctx.ellipse(-r * 0.42 + passo, r * 0.88, r * 0.30, r * 0.22, 0, 0, Math.PI * 2);
+    ctx.ellipse(r * 0.42 - passo, r * 0.88, r * 0.30, r * 0.22, 0, 0, Math.PI * 2); ctx.fill();
+    // Clava gigante com faixa de ferro e espinhos
+    ctx.save(); ctx.translate(r * 0.82, -r * 0.08); ctx.rotate(0.42 + Math.sin(t * 4.2) * 0.26);
+    ctx.fillStyle = '#5c2d0e'; ctx.strokeStyle = '#2b1204'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(-6, r * 0.56); ctx.lineTo(-10, -r * 0.78); ctx.lineTo(13, -r * 0.86); ctx.lineTo(7, r * 0.56); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#475569'; ctx.fillRect(-10, -r * 0.62, 22, r * 0.16);
+    ctx.fillStyle = '#e2e8f0';
+    for (const sy of [-0.74, -0.46, -0.2]) { ctx.beginPath(); ctx.moveTo(10, r * sy); ctx.lineTo(20, r * (sy - 0.08)); ctx.lineTo(9, r * (sy + 0.12)); ctx.closePath(); ctx.fill(); }
     ctx.restore();
-    // Corpo corpulento
-    ctx.fillStyle = '#15803d'; ctx.strokeStyle = '#052e16'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.ellipse(0, r * 0.05, r * 0.98, r * 0.92, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.ellipse(-r * 0.12, -r * 0.15, r * 0.7, r * 0.58, 0, 0, Math.PI * 2); ctx.fill();
-    // Faixa de couro transversal
-    ctx.strokeStyle = '#713f12'; ctx.lineWidth = r * 0.2;
-    ctx.beginPath(); ctx.moveTo(-r * 0.72, -r * 0.48); ctx.lineTo(r * 0.68, r * 0.52); ctx.stroke();
-    // Olhos ferozes + presas grandes de troll
+    // Ombros largos e tronco trapezoidal (silhueta de chefe, nao bola!)
+    ctx.fillStyle = '#166534'; ctx.strokeStyle = '#052e16'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.96, -r * 0.12); ctx.quadraticCurveTo(-r * 0.86, -r * 0.72, 0, -r * 0.76);
+    ctx.quadraticCurveTo(r * 0.86, -r * 0.72, r * 0.96, -r * 0.12);
+    ctx.quadraticCurveTo(r * 0.82, r * 0.68, 0, r * 0.78);
+    ctx.quadraticCurveTo(-r * 0.82, r * 0.68, -r * 0.96, -r * 0.12);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Peito musgoso mais claro + ombreira de couro e espinhos
+    ctx.fillStyle = '#15803d';
+    ctx.beginPath(); ctx.ellipse(0, -r * 0.14, r * 0.62, r * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#713f12'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(-r * 0.68, -r * 0.38, r * 0.34, r * 0.22, -0.45, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#78350f'; ctx.lineWidth = r * 0.18;
+    ctx.beginPath(); ctx.moveTo(-r * 0.62, -r * 0.42); ctx.lineTo(r * 0.62, r * 0.42); ctx.stroke();
+    // Cinto com fivela de ferro
+    ctx.fillStyle = '#451a03'; ctx.fillRect(-r * 0.68, r * 0.36, r * 1.36, r * 0.2);
+    ctx.fillStyle = '#94a3b8'; ctx.fillRect(-r * 0.16, r * 0.34, r * 0.32, r * 0.24);
+    // Sobrancelha pesada + olhos em brasa + mandibula com presas
+    ctx.fillStyle = '#052e16'; ctx.fillRect(-r * 0.46, -r * 0.36, r * 0.92, r * 0.14);
     ctx.fillStyle = '#facc15';
-    ctx.beginPath(); ctx.arc(-r * 0.28, -r * 0.22, r * 0.13, 0, Math.PI * 2); ctx.arc(r * 0.28, -r * 0.22, r * 0.13, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(-r * 0.24, -r * 0.18, r * 0.10, 0, Math.PI * 2); ctx.arc(r * 0.24, -r * 0.18, r * 0.10, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#1c1917';
-    ctx.beginPath(); ctx.arc(-r * 0.28, -r * 0.22, r * 0.06, 0, Math.PI * 2); ctx.arc(r * 0.28, -r * 0.22, r * 0.06, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(-r * 0.24, -r * 0.18, r * 0.045, 0, Math.PI * 2); ctx.arc(r * 0.24, -r * 0.18, r * 0.045, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.6;
     for (const ld of [-1, 1]) {
-      ctx.beginPath(); ctx.moveTo(ld * r * 0.34, r * 0.36); ctx.lineTo(ld * r * 0.48, -r * 0.02); ctx.lineTo(ld * r * 0.16, r * 0.32); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ld * r * 0.32, r * 0.28); ctx.lineTo(ld * r * 0.44, -r * 0.04); ctx.lineTo(ld * r * 0.16, r * 0.24); ctx.closePath(); ctx.fill(); ctx.stroke();
     }
     return true;
   }
