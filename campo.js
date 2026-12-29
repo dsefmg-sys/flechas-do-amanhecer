@@ -233,6 +233,10 @@ ctx.fillStyle='rgba(0,0,0,.42)';ctx.beginPath();ctx.ellipse(x,y+9,22,6,0,0,7);ct
 // pedra do cenario (movida do index na v17.4, anti-monolito)
 function desenharPedra(x,y,escala){
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,y+8*escala,24*escala,8*escala,0,0,7);ctx.fill();
+  if(typeof desenharSpriteCC0==='function'){
+    const chave=typeof capitulo==='number'&&capitulo===4?'rochaCinzas':((Math.abs(Math.floor(x+y))%4===0)?'pedraOuro':(Math.abs(Math.floor(x))%2===0?'pedra2':'pedra1'));
+    if(desenharSpriteCC0(chave,x,y+6*escala,68*escala,68*escala,0.72))return;
+  }
   ctx.fillStyle='#6b7280'; // P10 pedra em tom chapado + brilho
   ctx.beginPath();
   ctx.moveTo(x-24*escala,y+8*escala);ctx.lineTo(x-14*escala,y-14*escala);ctx.lineTo(x+2*escala,y-24*escala);

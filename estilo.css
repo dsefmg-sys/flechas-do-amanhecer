@@ -1,5 +1,5 @@
 
-  *{box-sizing:border-box} html,body{margin:0;height:100%;overflow:hidden;background:#07130c;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#e7f5ec}
+  *{box-sizing:border-box} html,body{margin:0;height:100%;overflow:hidden;background:#07130c;font-family:'Plus Jakarta Sans',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#e7f5ec}
   #tela{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
   #hud{position:fixed;top:env(safe-area-inset-top);left:0;right:0;padding:6px 8px;pointer-events:none;text-shadow:0 1px 3px #000;opacity:.92}
   #barraXp{height:6px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.25)}
@@ -11,7 +11,7 @@
   #vida{position:relative;z-index:1;height:100%;width:100%;background:#22c55e;transition:width .14s ease}
   .painel{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;background:rgba(3,10,6,.72);padding:10px;z-index:5;overflow-y:auto;-webkit-overflow-scrolling:touch}
   .caixa{width:min(560px,100%);margin:auto;background:rgba(8,30,18,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(250,204,21,.35);border-radius:22px;padding:18px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
-  h1{margin:0 0 8px;font-size:34px;font-family:Georgia,serif;letter-spacing:.5px;background:linear-gradient(180deg,#fef9c3,#facc15 55%,#b45309);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px rgba(250,204,21,.35))} p{color:#b7d8c2;line-height:1.55}
+  h1{margin:0 0 8px;font-size:32px;font-family:'Cinzel',Georgia,serif;letter-spacing:.6px;background:linear-gradient(180deg,#fef9c3,#facc15 55%,#b45309);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px rgba(250,204,21,.35))} p{color:#b7d8c2;line-height:1.55}
   button.principal{background:linear-gradient(180deg,#fde047,#f59e0b);color:#422006;border:0;border-radius:14px;padding:15px 26px;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 6px 24px rgba(245,158,11,.45),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .12s ease,box-shadow .12s ease;animation:pulsoBotao 2.2s ease-in-out infinite}
   button.principal:active{transform:scale(.96)}
   @keyframes pulsoBotao{0%,100%{box-shadow:0 6px 24px rgba(245,158,11,.4)}50%{box-shadow:0 6px 36px rgba(245,158,11,.75)}}

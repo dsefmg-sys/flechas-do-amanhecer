@@ -68,8 +68,36 @@ function ruido(dur,vol,freqFiltro,tipoFiltro){
 function beep(freq,dur,vol){nota(freq,dur,vol,'triangle');nota(freq*2,dur*0.6,(vol||0.04)*0.35,'sine');}
 const ESCALA=[220,261.63,293.66,329.63,392,440,523.25,587.33,659.25,783.99];
 const ACORDES=[[110,164.81,220,261.63],[87.31,130.81,174.61,220],[98,146.83,196,246.94],[110,164.81,220,329.63]];
+// v22.0 Trilha sonora loop CC0 (OpenGameArt: Dark Forest + Sinister Boss), com fallback procedural automatico
+const trilhasCC0={noite:null,chefe:null,ativa:null,pronta:{noite:false,chefe:false}};
+function prepararTrilhasCC0(){
+  if(trilhasCC0.noite||typeof Audio==='undefined'||typeof location==='undefined'||!location.protocol.startsWith('http'))return;
+  for(const [k,src] of [['noite','assets/musica/noite.mp3'],['chefe','assets/musica/chefe.mp3']]){
+    try{
+      const el=new Audio(src);el.loop=true;el.preload='none';el.volume=0.35;
+      el.addEventListener('canplaythrough',()=>{trilhasCC0.pronta[k]=true;},{once:true});
+      trilhasCC0[k]=el;
+    }catch(_){}
+  }
+}
+function sincronizarTrilhaCC0(){
+  prepararTrilhasCC0();
+  if(!trilhasCC0.noite)return false;
+  const volBase=musicaGain?Math.max(0,Math.min(1,musicaGain.gain.value)):0.5;
+  const alvo=(!som||!jogando||pausado)?null:(chefeAtual?'chefe':'noite');
+  for(const k of ['noite','chefe']){
+    const el=trilhasCC0[k];if(!el)continue;
+    if(k===alvo){
+      el.volume=Math.min(0.75,volBase*0.65);
+      if(el.paused){try{const p=el.play();if(p&&p.catch)p.catch(()=>{});}catch(_){}}
+    }else if(!el.paused){try{el.pause();}catch(_){}}
+  }
+  trilhasCC0.ativa=alvo;
+  return !!(alvo&&trilhasCC0[alvo]&&!trilhasCC0[alvo].paused&&trilhasCC0.pronta[alvo]);
+}
 function tocarMusica(){
-  if(!som||!jogando||pausado)return;
+  if(!som||!jogando||pausado){sincronizarTrilhaCC0();return;}
+  if(sincronizarTrilhaCC0())return; // trilha CC0 tocando: economiza CPU do sintetizador procedural
   iniciarAudio();if(!audio)return;
   const durNoite=(typeof DURACAO_NOITE==='number'?DURACAO_NOITE:720);
   const tensao=chefeAtual?1:Math.min(1,tempo/durNoite);

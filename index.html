@@ -9,8 +9,9 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <title>Flechas do Amanhecer</title>
-<link rel="stylesheet" href="estilo.css?v=210">
-<link rel="stylesheet" href="ui.css?v=210">
+<link rel="stylesheet" href="assets/fontes.css?v=220">
+<link rel="stylesheet" href="estilo.css?v=220">
+<link rel="stylesheet" href="ui.css?v=220">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -64,7 +65,7 @@
       <p id="recordeMenu"></p>
       <p id="statsMenu" style="font-size:13px"></p>
     </div>
-    <p id="versaoMenu">v21.0 · Perspectiva 2.5D, áudio CC0 e estética artesanal</p>
+    <p id="versaoMenu">v22.0 · Sprites e trilha CC0, fontes próprias e 105 bandeiras oficiais</p>
   </div>
 </div>
 <div class="painel oculto" id="colecao">
@@ -116,18 +117,18 @@
     <p id="rankingDiario" style="font-size:13px"></p>
   </div>
 </div>
-<script src="sons.js?v=210"></script>
-<script src="mundo.js?v=210"></script>
-<script src="skills-catalogo.js?v=210"></script>
-<script src="skills.js?v=210"></script>
-<script src="atributos.js?v=210"></script>
-<script src="combinacoes.js?v=210"></script>
-<script src="campo.js?v=210"></script>
-<script src="entrada.js?v=210"></script>
-<script src="builds.js?v=210"></script>
-<script src="falas.js?v=210"></script>
-<script src="mutadores.js?v=210"></script>
-<script src="efeitos.js?v=210"></script>
+<script src="sons.js?v=220"></script>
+<script src="mundo.js?v=220"></script>
+<script src="skills-catalogo.js?v=220"></script>
+<script src="skills.js?v=220"></script>
+<script src="atributos.js?v=220"></script>
+<script src="combinacoes.js?v=220"></script>
+<script src="campo.js?v=220"></script>
+<script src="entrada.js?v=220"></script>
+<script src="builds.js?v=220"></script>
+<script src="falas.js?v=220"></script>
+<script src="mutadores.js?v=220"></script>
+<script src="efeitos.js?v=220"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -267,9 +268,9 @@ $('capituloBtn').onclick=()=>{
   atualizarMenu();
 };
 $('volMusica').oninput=e=>{perfil.volMusica=+e.target.value;salvarPerfil();volMusicaMudou(e);};
-function volMusicaMudou(e){iniciarAudio();if(musicaGain)musicaGain.gain.value=e.target.value/100;}
+function volMusicaMudou(e){iniciarAudio();if(musicaGain)musicaGain.gain.value=e.target.value/100;if(typeof sincronizarTrilhaCC0==='function')sincronizarTrilhaCC0();}
 $('volEfeitos').oninput=e=>{perfil.volEfeitos=+e.target.value;salvarPerfil();iniciarAudio();if(efeitoGain)efeitoGain.gain.value=e.target.value/100;};
-$('somBtn').onclick=e=>{som=!som;e.currentTarget.innerHTML=iconeUI(som?'sound':'pause');e.currentTarget.style.opacity=som?'1':'.45';if(som)iniciarMusica();};
+$('somBtn').onclick=e=>{som=!som;e.currentTarget.innerHTML=iconeUI(som?'sound':'pause');e.currentTarget.style.opacity=som?'1':'.45';if(som)iniciarMusica();if(typeof sincronizarTrilhaCC0==='function')sincronizarTrilhaCC0();};
 function telaCheia(){
   try{
     if(document.fullscreenElement)document.exitFullscreen();
@@ -2088,6 +2089,10 @@ function fimDeJogo(vitoria){
 function pseudoAleatorio(gx,gy){return Math.abs(Math.sin(gx*127.1+gy*311.7)*43758.5453)%1;}
 function desenharPinheiro(x,y,escala,cor1,cor2){
   ctx.fillStyle='rgba(0,0,0,.38)';ctx.beginPath();ctx.ellipse(x,y+6*escala,26*escala,9*escala,0,0,7);ctx.fill();
+  if(typeof desenharSpriteCC0==='function'){
+    const varArv=['arvoreCopa','pinheiro','arvoreAlta'][Math.abs(Math.round((x+y)*0.07))%3];
+    if(desenharSpriteCC0(varArv,x,y+8*escala,106*escala,116*escala,0.88))return;
+  }
   ctx.fillStyle='#4a2f1d';ctx.fillRect(x-4*escala,y-14*escala,8*escala,20*escala);
   const camadas=[[34,0],[27,-24],[19,-46]];
   camadas.forEach(([largura,dy],i)=>{
@@ -2104,6 +2109,7 @@ function desenharPinheiro(x,y,escala,cor1,cor2){
 }
 function desenharArbusto(x,y,escala){
   ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+7*escala,24*escala,8*escala,0,0,7);ctx.fill();
+  if(typeof desenharSpriteCC0==='function'&&desenharSpriteCC0('arbusto',x,y+8*escala,72*escala,72*escala,0.78))return;
   for(const [dx,dy,r] of [[-14,0,15],[0,-9,19],[15,0,15],[0,3,17]]){
     ctx.fillStyle='#166534'; // P10 sem gradiente por tufo
     ctx.beginPath();ctx.arc(x+dx*escala,y+dy*escala,r*escala,0,7);ctx.fill();

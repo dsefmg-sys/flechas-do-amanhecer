@@ -2,9 +2,10 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Party Games — Não Pode!</title>
+<link rel="stylesheet" href="assets/fontes.css?v=220">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(180deg,rgba(14,10,28,.72),rgba(10,7,20,.93)),url(party-capa-v2.webp) center/cover fixed no-repeat;color:#f5f3ff;min-height:100dvh;padding:max(14px,env(safe-area-inset-top)) 14px max(22px,env(safe-area-inset-bottom));text-align:center}
-h1{font-family:Georgia,"Times New Roman",serif;letter-spacing:.3px;color:#f5d57a;font-size:30px;text-shadow:0 2px 10px rgba(0,0,0,.65)}
+*{box-sizing:border-box}body{margin:0;font-family:'Plus Jakarta Sans',system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(180deg,rgba(14,10,28,.72),rgba(10,7,20,.93)),url(party-capa-v2.webp) center/cover fixed no-repeat;color:#f5f3ff;min-height:100dvh;padding:max(14px,env(safe-area-inset-top)) 14px max(22px,env(safe-area-inset-bottom));text-align:center}
+h1{font-family:'Cinzel',Georgia,"Times New Roman",serif;letter-spacing:.5px;color:#f5d57a;font-size:29px;text-shadow:0 2px 10px rgba(0,0,0,.65)}
 .cartao{margin-top:10px;background:linear-gradient(176deg,rgba(25,18,46,.94),rgba(15,11,29,.97));border:1px solid rgba(229,185,76,.34);border-radius:20px;padding:18px;max-width:500px;margin:10px auto;box-shadow:0 20px 50px rgba(0,0,0,.62),inset 0 0 0 1px rgba(255,245,214,.06);animation:entra .28s ease}
 .palavra{font-size:38px;font-weight:900;margin:8px 0;line-height:1.15}
 .proibidas{color:#fca5a5;font-size:19px;line-height:1.65}
@@ -114,7 +115,7 @@ h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:te
 .capaFundo::after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,rgba(255,255,255,.18) 0%,rgba(255,255,255,0) 42%,rgba(0,0,0,.18) 100%);pointer-events:none}
 .capaArte{position:relative;flex:1;display:flex;align-items:center;justify-content:center;padding:12px 12px 0 18px;min-height:0}
 .capaArte svg{width:92%;height:auto;max-height:100%}
-.capaTitulo{position:relative;font-family:Georgia,serif;font-weight:900;text-transform:uppercase;letter-spacing:.02em;
+.capaTitulo{position:relative;font-family:'Cinzel',Georgia,serif;font-weight:700;text-transform:uppercase;letter-spacing:.03em;
  font-size:clamp(17px,5.2vw,24px);line-height:1.04;padding:0 10px 0 16px;text-shadow:0 2px 0 rgba(0,0,0,.5)}
 .capaLema{position:relative;font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;opacity:.94;padding:4px 10px 0 16px}
 .capaFaixa{position:relative;margin-top:9px;display:flex;justify-content:center;padding:8px 10px 10px 18px;
@@ -236,12 +237,13 @@ h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:te
  <button class="principal" id="revancheParty"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#rotate"/></svg>Revanche: jogar de novo</button>
  <button class="sec" id="trocarJogoParty"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#troca"/></svg>Trocar de jogo</button>
 </div>
-<p class="rodapeParty" id="versaoParty">v21.0 · 48 jogos · 105 cartas cada · QR offline</p>
-<script src="capas-party.js?v=210"></script>
-<script src="sons-party.js?v=210"></script>
-<script src="qr-offline.js?v=210"></script>
-<script src="party-modulos.js?v=210"></script>
-<script src="party-online.js?v=210"></script>
+<p class="rodapeParty" id="versaoParty">v22.0 · 48 jogos · 105 cartas · 105 bandeiras oficiais SVG</p>
+<script src="capas-party.js?v=220"></script>
+<script src="sons-party.js?v=220"></script>
+<script src="qr-offline.js?v=220"></script>
+<script src="bandeiras-oficiais.js?v=220"></script>
+<script src="party-modulos.js?v=220"></script>
+<script src="party-online.js?v=220"></script>
 <script>
 const CARTAS=[
 ['MONTANHA-RUSSA',['parque','looping','medo','carrinho']],

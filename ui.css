@@ -192,7 +192,7 @@ button.sec:hover{border-color:rgba(250,204,21,.75);background:linear-gradient(16
 /* v17.8 hub/retrato, pausa de verdade e entrada sem sobreposicao (relato 09:19 + auditoria visual 09:21) */
 #pausaPainel{position:fixed;inset:0;z-index:15;display:flex;align-items:center;justify-content:center;background:rgba(2,10,5,.62);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);padding:18px;box-sizing:border-box}
 .pausaCaixa{width:min(92vw,360px);box-sizing:border-box;padding:22px;border-radius:26px;background:linear-gradient(165deg,rgba(10,38,22,.96),rgba(4,18,10,.98));border:1px solid var(--borda-ouro);box-shadow:var(--sombra);color:var(--texto);text-align:center}
-.pausaCaixa h2{margin:0 0 6px;font-size:28px;color:var(--ouro-claro);display:flex;align-items:center;justify-content:center;gap:10px}
+.pausaCaixa h2{margin:0 0 6px;font-family:'Cinzel',Georgia,serif;font-size:26px;color:var(--ouro-claro);display:flex;align-items:center;justify-content:center;gap:10px}
 .pausaCaixa h2 .ico{width:28px;height:28px;color:var(--ouro)}
 #pausaResumo{margin:0 0 16px;font-weight:800;color:var(--texto-suave)}
 .pausaCaixa button{width:100%;min-height:54px;margin-top:9px;font-size:16px}

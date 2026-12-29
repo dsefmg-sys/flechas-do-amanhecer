@@ -2,7 +2,7 @@
 
 Plataforma leve de jogos 100% em HTML5/JS, jogável direto no navegador (PC ou celular) e **offline** após a primeira visita (PWA com Service Worker).
 
-**Versão atual: v21.0** — Perspectiva 2.5D e atmosfera por capítulo, 10 efeitos sonoros reais CC0 (Kenney), interfaces artesanais revisadas por auditoria visual, 100 skills personalizadas de ataque, aleatoriedade viva por noite e Party Games turbinado.
+**Versão atual: v22.0** — Fontes abertas próprias (`Cinzel` + `Plus Jakarta Sans`, OFL), 105 bandeiras oficiais SVG (`lipis/flag-icons`, MIT), 9 sprites 2D de cenário + 10 SFX reais (`Kenney`, CC0), 2 trilhas sonoras de fundo (`OpenGameArt`, CC0), perspectiva 2.5D, 100 skills de ataque, aleatoriedade viva e Party Games turbinado.
 
 ## Jogos incluídos
 

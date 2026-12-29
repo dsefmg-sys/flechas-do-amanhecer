@@ -1,4 +1,4 @@
-// testes.js — suíte automatizada de verificação do Flechas do Amanhecer + Party Games (v21.0)
+// testes.js — suíte automatizada de verificação do Flechas do Amanhecer + Party Games (v22.0)
 // Rode com: node testes.js
 'use strict';
 
@@ -65,7 +65,7 @@ teste('nenhum <use href=icones-ui.svg#...> sem aspas quebrando simbolos SVG', ()
   assert.deepStrictEqual(quebrados, []);
 });
 
-teste('Service Worker lista todos os scripts, estilos (?v=210) e 10 SFX CC0', () => {
+teste('Service Worker lista todos os scripts, estilos (?v=220), fontes, sprites e SFX CC0', () => {
   const sw = fs.readFileSync('sw.js', 'utf8');
   const swItems = [...sw.matchAll(/'\.\/([^']+)'/g)].map(m => m[1]);
   for (const f of ['index.html', 'party.html', 'jogos.html']) {
@@ -81,6 +81,13 @@ teste('Service Worker lista todos os scripts, estilos (?v=210) e 10 SFX CC0', ()
   const sons = fs.readdirSync('assets/sons').filter(x => /\.(ogg|wav)$/.test(x));
   assert.strictEqual(sons.length, 10, 'esperado 10 arquivos CC0 em assets/sons');
   for (const s of sons) assert.ok(swItems.includes('assets/sons/' + s), 'assets/sons/' + s + ' fora do sw.js');
+  const sprites = fs.readdirSync('assets/sprites').filter(x => /\.png$/.test(x));
+  assert.strictEqual(sprites.length, 9, 'esperado 9 sprites CC0 em assets/sprites');
+  for (const sp of sprites) assert.ok(swItems.includes('assets/sprites/' + sp), 'assets/sprites/' + sp + ' fora do sw.js');
+  const fontes = fs.readdirSync('assets/fontes').filter(x => /\.woff2$/.test(x));
+  assert.strictEqual(fontes.length, 6, 'esperado 6 arquivos .woff2 OFL em assets/fontes');
+  for (const fn of fontes) assert.ok(swItems.includes('assets/fontes/' + fn), 'assets/fontes/' + fn + ' fora do sw.js');
+  assert.ok(fs.existsSync('assets/musica/noite.mp3') && fs.existsSync('assets/musica/chefe.mp3'), 'trilhas CC0 ausentes em assets/musica');
 });
 
 teste('nenhum arquivo de imagem orfao (party-capa.webp removido) e CREDITOS-ICONES.md presente', () => {
@@ -151,10 +158,11 @@ function carregarParty() {
   vm.runInContext(fs.readFileSync('capas-party.js', 'utf8'), sandbox);
   vm.runInContext(fs.readFileSync('sons-party.js', 'utf8'), sandbox);
   vm.runInContext(fs.readFileSync('qr-offline.js', 'utf8'), sandbox);
+  vm.runInContext(fs.readFileSync('bandeiras-oficiais.js', 'utf8'), sandbox);
   vm.runInContext(fs.readFileSync('party-modulos.js', 'utf8'), sandbox);
   const partyHtml = fs.readFileSync('party.html', 'utf8');
   const script = partyHtml.match(/<script>([\s\S]*?)<\/script>/)[1];
-  vm.runInContext(script + `;globalThis.__P={CARTAS,TEMAS,TEMAS_ITO,MANUAIS,FICHAS_PARTY,TEMPOS_PARTY,CATALOGO,GENERICOS,CATEGORIAS,CAPAS_PARTY,BANCO_MUSICA,sequenciaMusica,dicaMusica,BANDEIRAS_DB,desenharBandeiraSvg,montarBandeira,montarPistaFilme,montarNumero,montarVerdade,montarRitmo,montarTelefone,montarContagem,montarQuem,montarDesenhaOculto,montarEuNunca,montarSegredo,setJogo:(id)=>{jogoEscolhido=id;},getGenPalavra:()=>$('genPalavra').textContent};`, sandbox);
+  vm.runInContext(script + `;globalThis.__P={CARTAS,TEMAS,TEMAS_ITO,MANUAIS,FICHAS_PARTY,TEMPOS_PARTY,CATALOGO,GENERICOS,CATEGORIAS,CAPAS_PARTY,BANCO_MUSICA,sequenciaMusica,dicaMusica,BANDEIRAS_DB,BANDEIRAS_OFICIAIS_SVG,desenharBandeiraSvg,montarBandeira,montarPistaFilme,montarNumero,montarVerdade,montarRitmo,montarTelefone,montarContagem,montarQuem,montarDesenhaOculto,montarEuNunca,montarSegredo,setJogo:(id)=>{jogoEscolhido=id;},getGenPalavra:()=>$('genPalavra').textContent};`, sandbox);
   return sandbox.__P;
 }
 
@@ -194,16 +202,16 @@ teste('FICHAS_PARTY, CAPAS_PARTY, TEMPOS_PARTY e CATEGORIAS 100% alinhados (incl
   assert.ok(P.FICHAS_PARTY['memoria'], 'chave memoria ausente');
 });
 
-teste('Party: todas as 105 bandeiras existem em BANDEIRAS_DB e geram SVG real', () => {
+teste('Party: todas as 105 bandeiras existem em BANDEIRAS_DB e BANDEIRAS_OFICIAIS_SVG (MIT)', () => {
   const paises = P.GENERICOS.bandeira.itens;
   assert.strictEqual(paises.length, 105);
   const faltando = [];
   for (const p of paises) {
-    if (!P.BANDEIRAS_DB[p]) faltando.push(p);
+    if (!P.BANDEIRAS_DB[p] || !P.BANDEIRAS_OFICIAIS_SVG[p]) faltando.push(p);
     const b = P.desenharBandeiraSvg(p);
     assert.ok(b && b.svg.startsWith('<svg') && b.svg.includes('</svg>') && b.continente, 'SVG invalido para ' + p);
   }
-  assert.deepStrictEqual(faltando, [], 'paises sem bandeira no BANDEIRAS_DB: ' + faltando.join(', '));
+  assert.deepStrictEqual(faltando, [], 'paises sem bandeira oficial: ' + faltando.join(', '));
 });
 
 teste('Party: Pose pra Foto tem 105 poses autenticas sem sufixos repetitivos', () => {

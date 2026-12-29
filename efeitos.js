@@ -1,7 +1,42 @@
-// efeitos.js — v21.0: Estética, VFX 60 FPS, arte dos 4 novos inimigos,
+// efeitos.js — v22.0: Estética, VFX 60 FPS, sprites 2D CC0 (Kenney), arte dos 4 novos inimigos,
 // halos de afixos de chefe, pós-imagem do rolamento, slashes de impacto,
 // telegrafia no chão e atmosfera viva por capítulo.
 'use strict';
+
+// Preload leve dos 9 sprites 2D CC0 (Kenney RTS Medieval Retina, ~11 KB totais)
+const SPRITES_CC0_MAPA = {
+  pinheiro: 'assets/sprites/pinheiro.png',
+  arvoreAlta: 'assets/sprites/arvore-alta.png',
+  arvoreCopa: 'assets/sprites/arvore-copa.png',
+  pedra1: 'assets/sprites/pedra-1.png',
+  pedra2: 'assets/sprites/pedra-2.png',
+  pedraOuro: 'assets/sprites/pedra-ouro.png',
+  rochaCinzas: 'assets/sprites/rocha-cinzas.png',
+  arbusto: 'assets/sprites/arbusto.png',
+  chama: 'assets/sprites/chama.png'
+};
+const spritesCC0 = {};
+function carregarSpritesCC0() {
+  if (typeof Image === 'undefined') return;
+  for (const [k, src] of Object.entries(SPRITES_CC0_MAPA)) {
+    if (spritesCC0[k]) continue;
+    try {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = src;
+      spritesCC0[k] = img;
+    } catch (_) {}
+  }
+}
+carregarSpritesCC0();
+
+function desenharSpriteCC0(chave, x, y, larg, alt, ancoraY) {
+  const img = spritesCC0[chave];
+  if (!img || !img.complete || !img.naturalWidth || !ctx || typeof ctx.drawImage !== 'function') return false;
+  const ay = typeof ancoraY === 'number' ? ancoraY : 0.82;
+  ctx.drawImage(img, x - larg / 2, y - alt * ay, larg, alt);
+  return true;
+}
 
 const vfxV21 = {
   ghosts: [],
@@ -474,6 +509,8 @@ function desenharAtmosferaV21(camX, camY) {
 
 if (typeof globalThis !== 'undefined') {
   globalThis.vfxV21 = vfxV21;
+  globalThis.SPRITES_CC0_MAPA = SPRITES_CC0_MAPA;
+  globalThis.desenharSpriteCC0 = desenharSpriteCC0;
   globalThis.reiniciarEfeitosV21 = reiniciarEfeitosV21;
   globalThis.mostrarBannerV21 = mostrarBannerV21;
   globalThis.registrarGhostRolar = registrarGhostRolar;

@@ -127,6 +127,9 @@ function estrelaSvg(cx,cy,r,cor){
 function desenharBandeiraSvg(pais){
   const cfg=BANDEIRAS_DB[pais]||['h',['#2563eb','#ffffff','#ef4444'],'Mundo'];
   const [tipo,c,cont,det]=cfg;
+  if(typeof BANDEIRAS_OFICIAIS_SVG!=='undefined'&&BANDEIRAS_OFICIAIS_SVG[pais]){
+    return {continente:cont,svg:BANDEIRAS_OFICIAIS_SVG[pais]};
+  }
   let body='';
   if(tipo==='h'||tipo==='h5'||tipo==='h6'){
     const h=120/c.length;
