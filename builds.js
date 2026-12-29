@@ -222,6 +222,7 @@ function objetivoCampanha(){
 }
 function anunciarFaseCampanha(){
   const fase=faseDoDia(tempo);
+  anunciarAmeacaNoite();
   const chave='fase'+Math.floor(Math.max(0,tempo)/DURACAO_NOITE)+fase.id;
   if(eventosFeitos[chave])return fase;
   eventosFeitos[chave]=true;
@@ -236,40 +237,74 @@ function multiplicadoresCampanha(dia){
   const n=Math.max(1,Math.floor(Number(dia)||diaCampanha())),e=n-1;
   return {
     noite:n,
-    vida:Math.pow(1.18,e),
-    dano:1+e*0.16+Math.pow(e,1.32)*0.035,
-    velocidade:1+0.55*(1-Math.exp(-e/14)),
-    intervalo:0.42+0.58*Math.exp(-e/12),
-    enxame:Math.min(16,e),
-    chefe:Math.pow(1.20,e),
-    ouro:Math.pow(1.16,e),
-    chanceMod:Math.min(0.75,0.20+e*0.035),
-    ritmoChefe:Math.max(0.62,1-e*0.025)
+    vida:Math.pow(1.22,e),
+    dano:1+e*0.18+Math.pow(e,1.32)*0.04,
+    velocidade:1+0.58*(1-Math.exp(-e/13)),
+    intervalo:0.40+0.60*Math.exp(-e/11),
+    enxame:Math.min(18,e),
+    chefe:Math.pow(1.24,e),
+    ouro:Math.pow(1.22,e),
+    chanceMod:Math.min(0.78,0.20+e*0.04),
+    ritmoChefe:Math.max(0.60,1-e*0.028)
   };
 }
-// v19.0 Maestria Permanente do Guardiao: cada partida (mesmo perdendo) soma
-// XP permanente e sobe nivel de Maestria infinito, garantindo evolucao real
-// a cada jogada (dano, vida, critico e ouro).
+const MARCOS_AMEACA=[
+  {t:0,nivel:1,romano:'I',vida:1,dano:1,ouro:1},
+  {t:120,nivel:2,romano:'II',vida:1.14,dano:1.08,ouro:1.12},
+  {t:240,nivel:3,romano:'III',vida:1.30,dano:1.18,ouro:1.25},
+  {t:360,nivel:4,romano:'IV',vida:1.48,dano:1.28,ouro:1.40},
+  {t:480,nivel:5,romano:'V',vida:1.70,dano:1.40,ouro:1.58},
+  {t:600,nivel:6,romano:'VI',vida:1.95,dano:1.54,ouro:1.78}
+];
+function ameacaDaNoite(t){
+  const seg=Math.max(0,Number(t!==undefined?t:(typeof tempo==='number'?tempo:0))||0);
+  let m=MARCOS_AMEACA[0];
+  for(const x of MARCOS_AMEACA)if(seg>=x.t)m=x;
+  return m;
+}
+function anunciarAmeacaNoite(){
+  const a=ameacaDaNoite();
+  if(a.nivel<=1)return a;
+  const ch='ameaca'+a.nivel;
+  if(typeof eventosFeitos!=='undefined'&&!eventosFeitos[ch]){
+    eventosFeitos[ch]=true;
+    if(typeof anunciar==='function')anunciar('Ameaça '+a.romano+': monstros '+Math.round((a.vida-1)*100)+'% mais resistentes · +'+Math.round((a.ouro-1)*100)+'% ouro','#fca5a5');
+  }
+  return a;
+}
+// v25.3 Maestria Permanente do Guardiao: toda partida (mesmo perdendo) fortalece o jogador
+// com XP permanente, dano, vida, critico, ouro, velocidade (a cada 3 nv) e escudo inicial (a cada 4 nv).
 function nivelMaestria(){
   const n=typeof perfil!=='undefined'&&perfil?Number(perfil.maestriaNivel):1;
   return Number.isFinite(n)&&n>=1?Math.floor(n):1;
 }
-function xpProximoMaestria(nv){return 100+Math.max(0,(nv||nivelMaestria())-1)*45;}
+function xpProximoMaestria(nv){return 90+Math.max(0,(nv||nivelMaestria())-1)*40;}
 function bonusMaestria(nv){
   const e=Math.max(0,(nv||nivelMaestria())-1);
-  return {nivel:e+1,dano:1+e*0.05,vida:e*10,critico:e*0.01,ouro:1+e*0.05};
+  return {
+    nivel:e+1,
+    dano:1+e*0.05,
+    vida:e*12,
+    critico:e*0.01,
+    ouro:1+e*0.05,
+    velocidade:1+Math.min(0.18,Math.floor(e/3)*0.02),
+    escudoInicial:Math.floor((e+1)/4)*12
+  };
 }
-function ganharMaestria(tempoSeg,abatesRun,vitoria){
-  if(typeof perfil==='undefined'||!perfil)return {xpGanho:0,subiu:0,nivel:1};
-  const xpGanho=Math.max(10,Math.floor((tempoSeg||0)/3.5)+Math.floor((abatesRun||0)/3)+(vitoria?180:0));
-  perfil.maestriaNivel=nivelMaestria();
+function ganharMaestria(tempoSeg,abatesRun,vitoria,chefesMortos){
+  if(typeof perfil==='undefined'||!perfil)return {xpGanho:0,subiu:0,nivel:1,nivelAntes:1,xp:0,proximo:90};
+  const nivelAntes=nivelMaestria();
+  const bonusAntes=bonusMaestria(nivelAntes);
+  const xpGanho=Math.max(18,Math.floor((tempoSeg||0)/2.6)+Math.floor((abatesRun||0)/2.2)+(chefesMortos||0)*45+(vitoria?220:0));
+  perfil.maestriaNivel=nivelAntes;
   perfil.maestriaXp=(Number.isFinite(perfil.maestriaXp)?perfil.maestriaXp:0)+xpGanho;
   let subiu=0;
   while(perfil.maestriaXp>=xpProximoMaestria(perfil.maestriaNivel)){
     perfil.maestriaXp-=xpProximoMaestria(perfil.maestriaNivel);
     perfil.maestriaNivel++;subiu++;
   }
-  return {xpGanho,subiu,nivel:perfil.maestriaNivel,xp:perfil.maestriaXp,proximo:xpProximoMaestria(perfil.maestriaNivel)};
+  const bonusDepois=bonusMaestria(perfil.maestriaNivel);
+  return {xpGanho,subiu,nivelAntes,nivel:perfil.maestriaNivel,xp:perfil.maestriaXp,proximo:xpProximoMaestria(perfil.maestriaNivel),bonusAntes,bonusDepois};
 }
 function rotuloCampanha(){
   const m=multiplicadoresCampanha(),bm=bonusMaestria();

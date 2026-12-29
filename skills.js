@@ -191,6 +191,7 @@ function maoDaNoite(semente,tamanho){
   return mao.slice(0,quantas);
 }
 let cacheMaoSkills={semente:null,mao:null};
+function resetarCacheMaoSkills(){cacheMaoSkills={semente:null,mao:null};}
 function maoAtualDaNoite(){
   const semente=(typeof mundo!=='undefined'&&mundo&&mundo.semente)||0;
   if(cacheMaoSkills.semente!==semente||!cacheMaoSkills.mao)

@@ -617,19 +617,29 @@ function explosaoVisual(x,y,cor,qtd,vel){
 }
 function desbloquearEspeciaisDaNoite(){
   const tetoMao=typeof TAMANHO_MAO_SKILLS==='number'?TAMANHO_MAO_SKILLS:12;
-  // v20.0 aleatoriedade viva: libera skills diretamente da mao de 12 sorteada do pool de 100!
+  // v25.3 aleatoriedade viva desde o segundo 0: comeca com 3 skills aleatorias da mao de 12 (1 ligada, 2 p/ escolher)
+  // e libera +1 a cada 2 niveis ou 35s, chegando as 12 por volta de 5 min!
   const mao=typeof maoAtualDaNoite==='function'?maoAtualDaNoite():especiaisColetados;
-  const cota=Math.min(tetoMao,mao.length,Math.max(1+Math.floor(((jogador?jogador.nivel:1)-1)/3),1+Math.floor((typeof tempo==='number'?tempo:0)/55)));
+  const porNivel=3+Math.floor(Math.max(0,(jogador?jogador.nivel:1)-1)/2);
+  const porTempo=3+Math.floor(Math.max(0,(typeof tempo==='number'?tempo:0))/35);
+  const cota=Math.min(tetoMao,mao.length,Math.max(porNivel,porTempo));
   let mudou=false;
+  const primeiraLeva=especiaisAtivos.length===0;
   for(let i=0;i<Math.min(cota,mao.length)&&especiaisAtivos.length<tetoMao;i++){
     const id=mao[i];
     if(!especiaisAtivos.includes(id)){
       especiaisAtivos.push(id);mudou=true;
       if(!especiaisColetados.includes(id))especiaisColetados.push(id);
       if(typeof registrarSkillDescoberta==='function')registrarSkillDescoberta(id);
-      const tetoAtivo=typeof TETO_SKILLS_LIGADAS==='number'?TETO_SKILLS_LIGADAS:4;
-      if(typeof ligarEspecial==='function'&&(typeof especiaisLigados==='undefined'||especiaisLigados.length<tetoAtivo))ligarEspecial(id,false);
-      if(especiaisAtivos.length>1&&ESPECIAIS[id])anunciar('Skill da noite: '+ESPECIAIS[id].nome,ESPECIAIS[id].cor);
+      const tetoAtivo=typeof MAXIMO_SKILLS_LIGADAS==='number'?MAXIMO_SKILLS_LIGADAS:4;
+      const ligadasQtd=typeof especiaisLigados!=='undefined'?especiaisLigados.length:0;
+      const deveAutoLigar=primeiraLeva?ligadasQtd<1:(ligadasQtd<tetoAtivo&&especiaisAtivos.length<=2);
+      if(deveAutoLigar&&typeof ligarEspecial==='function')ligarEspecial(id,false);
+      if(!primeiraLeva&&ESPECIAIS[id]){
+        const slot=especiaisAtivos.indexOf(id);
+        const tecla=(typeof TECLAS_SKILLS!=='undefined'&&TECLAS_SKILLS[slot])?' ['+TECLAS_SKILLS[slot]+']':'';
+        anunciar('Nova skill: '+ESPECIAIS[id].nome+tecla,ESPECIAIS[id].cor);
+      }
     }
   }
   if(mudou)atualizarBotoesEspeciais();

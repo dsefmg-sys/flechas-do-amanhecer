@@ -1,17 +1,17 @@
 // Flechas do Amanhecer & Party Games — funciona 100% offline depois da primeira visita
-const CACHE = 'flechas-v139';
+const CACHE = 'flechas-v140';
 const PRECACHE = [
   './', './index.html', './manifest.json', './favicon.svg',
   './assets/icones/icon-192.png', './assets/icones/icon-512.png',
   './capa.webp', './party.html', './party-capa-v2.webp', './jogos.html',
-  './assets/fontes.css?v=252',
+  './assets/fontes.css?v=253',
   './assets/fontes/cinzel-700-latin.woff2', './assets/fontes/cinzel-700-latin-ext.woff2',
   './assets/fontes/jakarta-500-latin.woff2', './assets/fontes/jakarta-500-latin-ext.woff2',
   './assets/fontes/jakarta-800-latin.woff2', './assets/fontes/jakarta-800-latin-ext.woff2',
-  './sons.js?v=252', './mundo.js?v=252', './skills-catalogo.js?v=252', './skills.js?v=252', './mutadores.js?v=252', './efeitos.js?v=252',
-  './estilo.css?v=252', './ui.css?v=252', './icones-ui.svg',
-  './atributos.js?v=252', './combinacoes.js?v=252', './campo.js?v=252', './entrada.js?v=252', './builds.js?v=252', './falas.js?v=252',
-  './party-online.js?v=252', './capas-party.js?v=252', './sons-party.js?v=252', './qr-offline.js?v=252', './party-modulos.js?v=252',
+  './sons.js?v=253', './mundo.js?v=253', './skills-catalogo.js?v=253', './skills.js?v=253', './mutadores.js?v=253', './efeitos.js?v=253',
+  './estilo.css?v=253', './ui.css?v=253', './icones-ui.svg',
+  './atributos.js?v=253', './combinacoes.js?v=253', './campo.js?v=253', './entrada.js?v=253', './builds.js?v=253', './falas.js?v=253',
+  './party-online.js?v=253', './capas-party.js?v=253', './sons-party.js?v=253', './qr-offline.js?v=253', './party-modulos.js?v=253',
   './assets/sons/click.wav', './assets/sons/switch.wav', './assets/sons/carta.ogg', './assets/sons/rolar.ogg', './assets/sons/corte.ogg',
   './assets/sons/acerto.ogg', './assets/sons/critico.ogg', './assets/sons/cristal.ogg', './assets/sons/escudo.ogg', './assets/sons/sino.ogg',
   './assets/sprites/pinheiro.png', './assets/sprites/arvore-alta.png', './assets/sprites/arvore-copa.png',

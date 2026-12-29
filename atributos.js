@@ -553,23 +553,26 @@ function resumoEspeciaisLigados(){const et=typeof bonusSinergiaEtiquetas==='func
   custo:typeof custoSkillsLigadas==='function'?custoSkillsLigadas(especiaisLigados):null,
   mao:typeof maoAtualDaNoite==='function'?maoAtualDaNoite():[],
   pool:typeof resumoPoolSkills==='function'?resumoPoolSkills():null};}
+const TECLAS_SKILLS=['Q','E','R','V','Z','X','C','B','G','H','J','K'];
 function atualizarBotoesEspeciais(){
   const caixa=$('especiais');if(!caixa)return;
   caixa.innerHTML='';
-  const teclas=['Q','E','R','V'];
-  (especiaisAtivos.length?especiaisAtivos:especiaisColetados.slice(0,1)).forEach(id=>{
+  (especiaisAtivos.length?especiaisAtivos:especiaisColetados.slice(0,1)).forEach((id,idx)=>{
     const esp=ESPECIAIS[id];if(!esp)return;
     const slot=especiaisAtivos.indexOf(id),nv=nivelEspecial(id);
+    const tecla=slot>=0&&slot<TECLAS_SKILLS.length?TECLAS_SKILLS[slot]:(TECLAS_SKILLS[idx]||'');
     const b=document.createElement('button');
     const ligado=especiaisLigados.includes(id);
     b.className='efeitoBtn nivel'+nv+(ligado?' ligado':' desligado');b.dataset.efeito=id;b.dataset.ligado=ligado?'1':'0';b.style.borderColor=esp.cor;b.style.color=esp.cor;
     b.setAttribute('aria-pressed',ligado?'true':'false');
-    b.title=nomeFormaEspecial(id)+' Nv '+nv+' — '+esp.desc+' (toque: liga/desliga, efeito continuo, ate 4 juntos com sinergias)';
-    b.setAttribute('aria-label',nomeFormaEspecial(id)+' nível '+nv);
+    b.title=nomeFormaEspecial(id)+' Nv '+nv+(tecla?' ['+tecla+']':'')+' — '+esp.desc;
+    b.setAttribute('aria-label',nomeFormaEspecial(id)+' nível '+nv+(tecla?', tecla '+tecla:''));
     b.innerHTML='<span class="preenche" style="background:'+esp.cor+'"></span>'+
-      (slot>=0&&slot<4?'<span class="tecla">'+teclas[slot]+'</span>':'')+
+      (tecla?'<span class="tecla">'+tecla+'</span>':'')+
       '<span class="iconeEfeito">'+iconeUI(esp.icone,'icoEspecial')+'</span>'+
-      '<span class="nivelEspecial">'+'●'.repeat(nv)+'○'.repeat(3-nv)+'</span><span class="recargaNum"></span>';
+      '<span class="nivelEspecial">'+'●'.repeat(nv)+'○'.repeat(3-nv)+'</span>'+
+      '<span class="dockTip" role="tooltip"><b>'+nomeFormaEspecial(id)+'</b> <em>Nv '+nv+(tecla?' · ['+tecla+']':'')+'</em><small>'+esp.desc+'</small></span>'+
+      '<span class="recargaNum"></span>';
     const tocar=e=>{if(e&&e.preventDefault)e.preventDefault();if(e&&e.stopPropagation)e.stopPropagation();
       const agora=Date.now();if(agora-(ultimoToqueEspecial[id]||0)<450)return; // pointerdown+click nao alterna 2x
       ultimoToqueEspecial[id]=agora;alternarEspecial(id);};

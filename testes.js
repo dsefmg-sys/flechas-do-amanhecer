@@ -65,7 +65,7 @@ teste('nenhum <use href=icones-ui.svg#...> sem aspas quebrando simbolos SVG', ()
   assert.deepStrictEqual(quebrados, []);
 });
 
-teste('Service Worker lista todos os scripts, estilos (?v=252), fontes, sprites, icones PWA e SFX CC0', () => {
+teste('Service Worker lista todos os scripts, estilos (?v=253), fontes, sprites, icones PWA e SFX CC0', () => {
   const sw = fs.readFileSync('sw.js', 'utf8');
   const swItems = [...sw.matchAll(/'\.\/([^']+)'/g)].map(m => m[1]);
   for (const f of ['index.html', 'party.html', 'jogos.html']) {
@@ -874,6 +874,53 @@ teste('Flechas v25.2: sem dano de inimigo morto, guardiao longe, mira mouse e co
   assert.strictEqual(res.selecionouAlvoMouse, true, 'mira com mouse nao selecionou o alvo sob o cursor!');
   assert.strictEqual(res.voltouAutoAim, true, 'desativar mouse nao voltou para o auto-aim!');
   assert.strictEqual(res.shiftMaisRapido, true, 'correr com Shift nao acelerou o jogador (~1.45x)!');
+});
+
+teste('Flechas v25.3: 12 atalhos livres, skills aleatorias no inicio e evolucao/ameaca crescentes', () => {
+  const res = vm.runInContext(`(() => {
+    // 1. 12 teclas de atalho unicas e sem conflito com WASD/F/T/P
+    const unicas = new Set(TECLAS_SKILLS);
+    const proibidas = ['W','A','S','D','F','T','P'];
+    const teclasOk = TECLAS_SKILLS.length === 12 && unicas.size === 12 && !TECLAS_SKILLS.some(t => proibidas.includes(t));
+
+    // 2. Aleatoriedade real: 8 partidas novas geram maos diferentes e comecam com 3 skills (1 ligada)
+    const assinatura = new Set();
+    let comecou3e1 = true;
+    for (let i = 0; i < 8; i++) {
+      novoJogo(true, 100000 + i * 7919);
+      assinatura.add(especiaisAtivos.join(','));
+      if (especiaisAtivos.length !== 3 || especiaisLigados.length !== 1) comecou3e1 = false;
+    }
+
+    // 3. Escalada de ameaca durante a noite (I -> VI) e entre noites
+    const a0 = ameacaDaNoite(0);
+    const a10 = ameacaDaNoite(600);
+    const m1 = multiplicadoresCampanha(1);
+    const m4 = multiplicadoresCampanha(4);
+
+    // 4. Evolucao permanente por partida (Maestria sobe, concede velocidade e escudo inicial)
+    const b1 = bonusMaestria(1);
+    const b8 = bonusMaestria(8);
+    perfil.maestriaNivel = 1; perfil.maestriaXp = 0;
+    const ganho = ganharMaestria(300, 150, false, 2);
+
+    return {
+      teclasOk,
+      comecou3e1,
+      variedade: assinatura.size,
+      ameacaCresce: a10.nivel === 6 && a10.vida > a0.vida && a10.dano > a0.dano && a10.ouro > a0.ouro,
+      noiteCresce: m4.vida > m1.vida && m4.dano > m1.dano && m4.ouro > m1.ouro,
+      maestriaForte: b8.dano > b1.dano && b8.vida > b1.vida && b8.velocidade > b1.velocidade && b8.escudoInicial > b1.escudoInicial,
+      xpMesmoPerdendo: ganho.xpGanho > 100 && ganho.subiu >= 1
+    };
+  })()`, F);
+  assert.strictEqual(res.teclasOk, true, 'TECLAS_SKILLS invalida ou com conflito!');
+  assert.strictEqual(res.comecou3e1, true, 'partida nao comecou com 3 skills aleatorias e 1 ligada!');
+  assert.ok(res.variedade >= 7, 'maos de skills nao estao variando de verdade: ' + res.variedade);
+  assert.strictEqual(res.ameacaCresce, true, 'ameaca da noite nao escalou de I a VI!');
+  assert.strictEqual(res.noiteCresce, true, 'multiplicadores entre noites nao cresceram!');
+  assert.strictEqual(res.maestriaForte, true, 'Maestria nao concedeu velocidade/escudo/dano/vida crescentes!');
+  assert.strictEqual(res.xpMesmoPerdendo, true, 'jogador nao evoluiu Maestria ao encerrar uma noite sem vencer!');
 });
 
 console.log('\n========================================');

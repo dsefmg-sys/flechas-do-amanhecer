@@ -2,7 +2,7 @@
 
 Plataforma leve de jogos 100% em HTML5/JS, jogável direto no navegador (PC ou celular) e **offline** após a primeira visita (PWA com Service Worker).
 
-**Versão atual: v25.2** — Elimina ataques de inimigos já mortos no quadro (queimadura/veneno), garante distância mínima de spawn para guardiões de Fenda/Baú, mostra o nome de quem causou dano, blindagem anti-`NaN` em `ferirArqueiro`, árvores translúcidas sobre inimigos escondidos, mira/seleção de alvo com mouse no PC (com retículo e anel dourado), corrida com `Shift` (1,45×), e corrige indicador visual dos pontinhos na entrada.
+**Versão atual: v25.3** — Dock de skills estilo macOS centralizado na base no PC (com magnificação no hover, tooltip e 12 letras de atalho `Q E R V Z X C B G H J K`), liberação aleatória aprimorada (3 skills aleatórias já no segundo 0, 1 ligada e 2 para escolher + desbloqueio a cada 2 níveis ou 35s), e progressão permanente mais clara por noite (Maestria com dano/vida/crítico/ouro/velocidade/escudo inicial, card de Evolução da Noite no menu e no pós-jogo, e escalada de Ameaça I–VI durante a partida + entre noites).
 
 ## Jogos incluídos
 
