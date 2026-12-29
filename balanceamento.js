@@ -49,7 +49,25 @@ const BALANCEAMENTO = {
     chanceFerro: 0.17,
     chanceOrbe: 0.20,
     chanceOuro: 0.08,
-    chanceVida: 0.03
+    chanceVida: 0.03,
+    chanceEquip: 0.055
+  },
+  equipamentos: {
+    raridades: [
+      { id: 0, nome: 'Básico',    cor: '#94a3b8' },
+      { id: 1, nome: 'Comum',     cor: '#86efac' },
+      { id: 2, nome: 'Raro',      cor: '#38bdf8' },
+      { id: 3, nome: 'Épico',     cor: '#c084fc' },
+      { id: 4, nome: 'Lendário',  cor: '#facc15' }
+    ],
+    slots: {
+      arco:     [null, { nome: 'Arco Recurvo',   dano: 4,  cad: 0.95 }, { nome: 'Arco Élfico',    dano: 10, cad: 0.89 }, { nome: 'Arco Dourado',    dano: 19, cad: 0.83 }, { nome: 'Arco Solar',      dano: 32, cad: 0.77 }],
+      elmo:     [null, { nome: 'Capuz de Couro', vida: 14, crit: 0.03 }, { nome: 'Elmo de Ferro',  vida: 32, crit: 0.06 }, { nome: 'Elmo Dourado',    vida: 56, crit: 0.10 }, { nome: 'Coroa Dracônica', vida: 90, crit: 0.15 }],
+      armadura: [null, { nome: 'Colete Couro',   vida: 20, red: 0.06 },  { nome: 'Peitoral Aço',   vida: 44, red: 0.12 },  { nome: 'Armadura Real',   vida: 78, red: 0.19 },  { nome: 'Couraça Solar',   vida: 125, red: 0.26 }],
+      capa:     [null, { nome: 'Manto Verde',    vel: 10,  rol: 0.12 },  { nome: 'Capa Real',      vel: 22,  rol: 0.24 },  { nome: 'Capa Carmesim',   vel: 36,  rol: 0.36 },  { nome: 'Manto Estelar',   vel: 52,  rol: 0.50 }],
+      botas:    [null, { nome: 'Botas de Couro', vel: 12,  ima: 28 },    { nome: 'Grevas de Aço',  vel: 26,  ima: 62 },    { nome: 'Botas do Vento',  vel: 42,  ima: 100 },   { nome: 'Botas Aladas',    vel: 60,  ima: 150 }],
+      amuleto:  [null, { nome: 'Amuleto Bronze', xp: 0.10, ouro: 0.10 }, { nome: 'Gema Esmeralda', xp: 0.22, ouro: 0.22 }, { nome: 'Orbe Ametista',   xp: 0.36, ouro: 0.36 }, { nome: 'Selo do Sol',     xp: 0.55, ouro: 0.55 }]
+    }
   },
   campanha: {
     vidaBase: 1.22,

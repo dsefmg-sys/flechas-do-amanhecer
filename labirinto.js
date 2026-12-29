@@ -168,6 +168,7 @@ function murosPerto(x, y, rx, ry) {
 }
 
 function soltarLootMuro(m) {
+  if (typeof tentarDropEquipMuro === 'function' && tentarDropEquipMuro(m)) return;
   const cfg = cfgMuros();
   const r = Math.random();
   if (r < cfg.chanceVida && typeof itens !== 'undefined' && Array.isArray(itens)) {

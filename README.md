@@ -2,7 +2,7 @@
 
 Plataforma leve de jogos 100% em HTML5/JS, jogável direto no navegador (PC ou celular) e **offline** após a primeira visita (PWA com Service Worker).
 
-**Versão atual: v25.8** — Labirinto destrutível (`labirinto.js`) com muros quebráveis (com rachaduras, explosão de escombros e chance de loot) e poucos muros de ferro inquebráveis, sem cones falsos de luz solar à noite, chefes muito mais resistentes com armadura/fases/rugido/destruição de muros em [`balanceamento.js`](balanceamento.js) e tela final compacta em grade (sem paredões de texto). Mantém os 3 especiais rápidos estilo **Path of Exile** no mouse/mobile.
+**Versão atual: v25.9** — Sistema de **equipamentos úteis encontrados durante a partida** (`equipamentos.js`: 6 slots — Arco, Elmo, Armadura, Capa, Botas e Amuleto, tiers 0→4 com feixe de raridade, drop em muros/elites/chefes/inimigos/mundo e conversão automática de repetidos em ouro) + **evolução visual viva do arqueiro** (`atributos.js`), além do labirinto destrutível (`labirinto.js`), chefes resistentes, tela final compacta e os 3 especiais estilo PoE.
 
 ## Jogos incluídos
 

@@ -65,7 +65,7 @@ teste('nenhum <use href=icones-ui.svg#...> sem aspas quebrando simbolos SVG', ()
   assert.deepStrictEqual(quebrados, []);
 });
 
-teste('Service Worker lista todos os scripts, estilos (?v=258), fontes, sprites, icones PWA e SFX CC0', () => {
+teste('Service Worker lista todos os scripts, estilos (?v=259), fontes, sprites, icones PWA e SFX CC0', () => {
   const sw = fs.readFileSync('sw.js', 'utf8');
   const swItems = [...sw.matchAll(/'\.\/([^']+)'/g)].map(m => m[1]);
   for (const f of ['index.html', 'party.html', 'jogos.html']) {
@@ -329,7 +329,7 @@ function carregarFlechas() {
   sandbox.globalThis = sandbox;
   sandbox.window = sandbox;
   vm.createContext(sandbox);
-  for (const mod of ['balanceamento.js', 'labirinto.js', 'sons.js', 'mundo.js', 'skills-catalogo.js', 'skills.js', 'atributos.js', 'combinacoes.js', 'mutadores.js', 'efeitos.js', 'campo.js', 'entrada.js', 'builds.js', 'falas.js']) {
+  for (const mod of ['balanceamento.js', 'labirinto.js', 'equipamentos.js', 'sons.js', 'mundo.js', 'skills-catalogo.js', 'skills.js', 'atributos.js', 'combinacoes.js', 'mutadores.js', 'efeitos.js', 'campo.js', 'entrada.js', 'builds.js', 'falas.js']) {
     vm.runInContext(fs.readFileSync(mod, 'utf8'), sandbox);
   }
   const indexHtml = fs.readFileSync('index.html', 'utf8');
@@ -1100,6 +1100,46 @@ teste('Flechas v25.8: labirinto destrutivel (ferro inquebravel), sem sol noturno
   assert.strictEqual(res.quebrouF, false, 'muro de ferro nao pode quebrar');
   assert.ok(res.vharokHp >= 30000 && res.dano1 < 5000 && res.danoBurst < res.dano1, 'chefe nao amorteceu rajada de DPS!');
   assert.strictEqual(res.fimCompacto, true, 'tela final ainda despeja texto longo!');
+});
+
+teste('Flechas v25.9: equipamentos uteis (6 slots, delta sem dobrar, repetido->ouro, save) e evolucao visual', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  assert.ok(html.includes('id="equipHud"') && html.includes('equipamentos.js?v=259'), 'equipHud ou script ausente no HTML');
+  const res = vm.runInContext(`(() => {
+    novoJogo(true, 991122);
+    const dano0 = jogador.dano, vida0 = jogador.vidaMax;
+    // Drop e equipar Arco Lendario + Elmo Raro + Armadura Epica
+    const ok1 = equiparOuConverter({ slot: 'arco', tier: 4, nome: 'Arco Solar' });
+    const ok2 = equiparOuConverter({ slot: 'elmo', tier: 2, nome: 'Elmo de Ferro' });
+    const ok3 = equiparOuConverter({ slot: 'armadura', tier: 3, nome: 'Armadura Real' });
+    const dano1 = jogador.dano, vida1 = jogador.vidaMax;
+    const red = bonusEquipamentos().reducaoDano;
+    // Repetido/inferior vira ouro, NAO dobra stats
+    const ouroAntes = ouroExtra;
+    const repetidoEquipou = equiparOuConverter({ slot: 'arco', tier: 2, nome: 'Arco Élfico' });
+    const ouroDepois = ouroExtra;
+    // Salvar e restaurar preserva tiers SEM dobrar stats
+    salvarPartida();
+    continuarPartida();
+    const danoPosSave = jogador.dano, vidaPosSave = jogador.vidaMax;
+    const eqPosSave = { ...equipamentos };
+    // Desenho do arqueiro em tier alto roda sem erro
+    desenharArqueiro3D(640, 400, 1, 1.5, 0, false);
+    return {
+      ok1, ok2, ok3, danoSubiu: dano1 > dano0, vidaSubiu: vida1 > vida0, redPos: red > 0,
+      repetidoEquipou, ouroGanhou: ouroDepois > ouroAntes,
+      semDobrarSave: Math.abs(danoPosSave - dano1) < 0.01 && Math.abs(vidaPosSave - vida1) < 0.01,
+      eqPosSave
+    };
+  })()`, F);
+  assert.strictEqual(res.ok1 && res.ok2 && res.ok3, true, 'falhou ao equipar pecas novas');
+  assert.strictEqual(res.danoSubiu && res.vidaSubiu && res.redPos, true, 'equipamentos nao aplicaram stats uteis');
+  assert.strictEqual(res.repetidoEquipou, false, 'peca inferior nao deve sobrescrever superior');
+  assert.strictEqual(res.ouroGanhou, true, 'peca repetida nao virou ouro');
+  assert.strictEqual(res.semDobrarSave, true, 'continuarPartida dobrou ou perdeu stats de equipamento!');
+  assert.strictEqual(res.eqPosSave.arco, 4);
+  assert.strictEqual(res.eqPosSave.elmo, 2);
+  assert.strictEqual(res.eqPosSave.armadura, 3);
 });
 
 console.log('\n========================================');
