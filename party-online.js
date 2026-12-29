@@ -7,13 +7,13 @@
 // se a conexão cair, reconecta sozinho com a mesma cadeira (id+token).
 (function () {
   'use strict';
-  var SERVIDOR_PARTY = ''; // ex.: 'https://party-salas.SEU-USUARIO.workers.dev'
+  var SERVIDOR_PARTY = 'https://party-salas.dsefmg.workers.dev'; // v26.3 mescla: sala ao vivo ligada (Worker no ar)
 
   function urlValidaServidor(raw) {
     if (!raw) return '';
     try {
       var u = new URL(raw);
-      if (u.protocol === 'https:') return u.origin + u.pathname.replace(/\/+$/, '');
+      if (u.protocol === 'https:' && /(^|\.)workers\.dev$/.test(u.hostname)) return u.origin; // trava v26.3: token so para o nosso Worker
       if (u.protocol === 'http:' && (u.hostname === 'localhost' || u.hostname === '127.0.0.1')) return u.origin + u.pathname.replace(/\/+$/, '');
     } catch (e) {}
     return '';

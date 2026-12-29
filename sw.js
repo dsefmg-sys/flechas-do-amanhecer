@@ -1,17 +1,17 @@
 // Flechas do Amanhecer & Party Games — funciona 100% offline depois da primeira visita
-const CACHE = 'flechas-v149';
+const CACHE = 'flechas-v163'; // v26.3 mescla: acima dos dois lados (Git v149, nosso v162)
 const PRECACHE = [
   './', './index.html', './manifest.json', './favicon.svg',
   './assets/icones/icon-192.png', './assets/icones/icon-512.png',
   './capa.webp', './party.html', './party-capa-v2.webp', './jogos.html',
-  './assets/fontes.css?v=262',
+  './assets/fontes.css?v=263',
   './assets/fontes/cinzel-700-latin.woff2', './assets/fontes/cinzel-700-latin-ext.woff2',
   './assets/fontes/jakarta-500-latin.woff2', './assets/fontes/jakarta-500-latin-ext.woff2',
   './assets/fontes/jakarta-800-latin.woff2', './assets/fontes/jakarta-800-latin-ext.woff2',
-  './balanceamento.js?v=262', './labirinto.js?v=262', './equipamentos.js?v=262', './sons.js?v=262', './mundo.js?v=262', './skills-catalogo.js?v=262', './skills.js?v=262', './mutadores.js?v=262', './efeitos.js?v=262',
-  './estilo.css?v=262', './ui.css?v=262', './icones-ui.svg',
-  './atributos.js?v=262', './combinacoes.js?v=262', './campo.js?v=262', './entrada.js?v=262', './builds.js?v=262', './falas.js?v=262',
-  './party-online.js?v=262', './capas-party.js?v=262', './sons-party.js?v=262', './qr-offline.js?v=262', './party-modulos.js?v=262',
+  './balanceamento.js?v=263', './labirinto.js?v=263', './equipamentos.js?v=263', './sons.js?v=263', './mundo.js?v=263', './skills-catalogo.js?v=263', './skills.js?v=263', './mutadores.js?v=263', './efeitos.js?v=263',
+  './estilo.css?v=263', './ui.css?v=263', './icones-ui.svg',
+  './atributos.js?v=263', './combinacoes.js?v=263', './campo.js?v=263', './entrada.js?v=263', './builds.js?v=263', './falas.js?v=263',
+  './party-online.js?v=263', './segredos-party.js?v=263', './sons-reais.js?v=263', './capas-party.js?v=263', './sons-party.js?v=263', './qr-offline.js?v=263', './party-modulos.js?v=263',
   './assets/sons/click.wav', './assets/sons/switch.wav', './assets/sons/carta.ogg', './assets/sons/rolar.ogg', './assets/sons/corte.ogg',
   './assets/sons/acerto.ogg', './assets/sons/critico.ogg', './assets/sons/cristal.ogg', './assets/sons/escudo.ogg', './assets/sons/sino.ogg',
   './assets/sprites/pinheiro.png', './assets/sprites/arvore-alta.png', './assets/sprites/arvore-copa.png',
@@ -20,7 +20,7 @@ const PRECACHE = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(PRECACHE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting())); // v26.3 precache tolerante: 1 arquivo falho nao derruba o offline
 });
 
 self.addEventListener('activate', e => {

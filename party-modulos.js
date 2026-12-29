@@ -262,7 +262,7 @@ function carregarBandeirasOficiaisSobDemanda(){
   if(bandeirasOficiaisPromessa)return bandeirasOficiaisPromessa;
   bandeirasOficiaisPromessa=new Promise(resolve=>{
     const s=document.createElement('script');
-    s.src='bandeiras-oficiais.js?v=262';
+    s.src='bandeiras-oficiais.js?v=263';
     s.async=true;
     s.onload=()=>resolve(typeof BANDEIRAS_OFICIAIS_SVG!=='undefined');
     s.onerror=()=>{bandeirasOficiaisPromessa=null;resolve(false);};
@@ -296,7 +296,8 @@ function montarBandeira(item){
 // ===== 2. FILME EM PISTAS (RESPOSTA OCULTA!) =====
 function montarPistaFilme(item){
   const partes=String(item).split('—').map(s=>s.trim());
-  const pistas=partes[0]||item,resposta=partes[1]||'';
+  let pistas=partes[0]||item;const resposta=partes[1]||'';
+  if(resposta){const esc=resposta.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');pistas=pistas.replace(new RegExp(esc,'gi'),'???');} /* v26.3 pista nao vaza o titulo */
   $('genPalavra').textContent=pistas;
   if(!resposta)return;
   const b=document.createElement('button');b.className='sec';b.innerHTML=icoParty('eye')+'Revelar filme';

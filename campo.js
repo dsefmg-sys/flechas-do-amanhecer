@@ -2,9 +2,28 @@
 // lugares especiais do mapa, itens de recompensa e estruturas E4.
 // So desenha; estado e regras ficam em mundo.js/combinacoes.js/index.
 
+// v26.3 mescla pseudo-isometrico pacote 2 (nosso v18.12): volume nos POIs.
+let poisNaTela=[];
+function baseLosangoPoi(x,y,rx,corTopo,corFrente){
+  const ry=rx*0.42,alt=9;
+  ctx.fillStyle='rgba(0,0,0,.38)';ctx.beginPath();ctx.ellipse(x,y+ry+alt-2,rx*0.92,ry*0.55,0,0,7);ctx.fill();
+  ctx.fillStyle=corFrente;ctx.beginPath();
+  ctx.moveTo(x-rx,y);ctx.lineTo(x,y+ry);ctx.lineTo(x,y+ry+alt);ctx.lineTo(x-rx,y+alt);ctx.closePath();ctx.fill();
+  ctx.globalAlpha=0.72;ctx.beginPath();
+  ctx.moveTo(x+rx,y);ctx.lineTo(x,y+ry);ctx.lineTo(x,y+ry+alt);ctx.lineTo(x+rx,y+alt);ctx.closePath();ctx.fill();ctx.globalAlpha=1;
+  ctx.fillStyle=corTopo;ctx.beginPath();
+  ctx.moveTo(x,y-ry);ctx.lineTo(x+rx,y);ctx.lineTo(x,y+ry);ctx.lineTo(x-rx,y);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(253,224,71,.28)';ctx.lineWidth=1.4;ctx.stroke();
+}
+function faceLateralPoi(x,y,larg,alt,cor){
+  ctx.fillStyle=cor;ctx.beginPath();
+  ctx.moveTo(x+larg/2,y-alt);ctx.lineTo(x+larg/2+9,y-alt-7);
+  ctx.lineTo(x+larg/2+9,y-7);ctx.lineTo(x+larg/2,y);ctx.closePath();ctx.fill();
+}
+
 function desenharPoi(poi,camX,camY){
   const x=poi.x-camX,y=poi.y-camY,perto=Math.hypot(jogador.x-poi.x,jogador.y-poi.y)<340;
-  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,y+14,34,10,0,0,7);ctx.fill();
+  baseLosangoPoi(x,y+14,poi.tipo.id==='bauForte'?52:46,'rgba(87,83,78,.55)','rgba(41,37,36,.72)');
   if(poi.tipo.id==='fonte'){ // poco de agua luminosa entre pedras
     ctx.fillStyle='rgba(56,189,248,.5)';ctx.beginPath();ctx.ellipse(x,y+6,30,13,0,0,7);ctx.fill();
     ctx.fillStyle='rgba(186,230,253,.85)';ctx.beginPath();ctx.ellipse(x-6,y+3,15,6,0,0,7);ctx.fill();
@@ -66,12 +85,12 @@ function desenharPoi(poi,camX,camY){
     ctx.beginPath();ctx.moveTo(x,y-34);ctx.lineTo(x+9,y-2);ctx.lineTo(x,y+8);ctx.lineTo(x-9,y-2);ctx.fill();
   }
   if(perto){ctx.font='bold 12px system-ui';ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=3; // P10 nome do lugar legivel em qualquer fundo
-    ctx.strokeText(poi.tipo.nome,x,y+38);ctx.fillStyle='#fde68a';ctx.fillText(poi.tipo.nome,x,y+38);}
+    const nomePoi=semEmoji(poi.tipo.nome);ctx.strokeText(nomePoi,x,y+38);ctx.fillStyle='#fde68a';ctx.fillText(nomePoi,x,y+38);}
 }
 
 function desenharPoiVisitado(poi,camX,camY){ // v17.4 lugar ja coletado vira marco apagado, nao some
   const x=poi.x-camX,y=poi.y-camY;
-  ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+12,30,9,0,0,7);ctx.fill();
+  baseLosangoPoi(x,y+12,40,'rgba(68,64,60,.42)','rgba(28,25,23,.6)');
   ctx.fillStyle='#57534e';
   for(let i=0;i<7;i++){const a=i/7*Math.PI*2;ctx.beginPath();
     ctx.ellipse(x+Math.cos(a)*26,y+8+Math.sin(a)*9,5,7,0,0,7);ctx.fill();}
@@ -79,8 +98,8 @@ function desenharPoiVisitado(poi,camX,camY){ // v17.4 lugar ja coletado vira mar
   ctx.moveTo(x,y-16);ctx.lineTo(x+6,y+2);ctx.lineTo(x,y+8);ctx.lineTo(x-6,y+2);ctx.closePath();ctx.fill();
   if(Math.hypot(jogador.x-poi.x,jogador.y-poi.y)<300){
     ctx.font='bold 11px system-ui';ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=3;
-    ctx.strokeText(poi.tipo.nome+' · visitado',x,y+34);
-    ctx.fillStyle='rgba(214,211,209,.8)';ctx.fillText(poi.tipo.nome+' · visitado',x,y+34);}
+    const nomeVisitado=semEmoji(poi.tipo.nome)+' · visitado';ctx.strokeText(nomeVisitado,x,y+34);
+    ctx.fillStyle='rgba(214,211,209,.8)';ctx.fillText(nomeVisitado,x,y+34);}
 }
 
 // v25.4 itens 100% literais: cada icone mostra exatamente o efeito
@@ -264,6 +283,7 @@ function filaProfundidade(camX,camY){
   const rx=Math.ceil((wz/2+200)/340),ry=Math.ceil((hz/2+200)/340);
   for(const o of obstaculosPerto(cx,cy,Math.max(2,rx),Math.max(2,ry)))
     fila.push({y:o.y+24,tipo:'obstaculo',ref:o});
+  for(const p of poisNaTela)fila.push({y:p.poi.y+18,tipo:'poi',ref:p}); /* v26.3 POI na profundidade */
   return ordenarProfundidade(fila);
 }
 // v25.4 Pocas de perigo ambientais em TODOS os capitulos (lava, acido, brasas)

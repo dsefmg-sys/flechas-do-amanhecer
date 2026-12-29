@@ -170,8 +170,8 @@ function somTiro(tipo){
   const agora=Date.now();
   if(agora-ultimoTiroSom<85)return; // teto de vozes: tiro legivel, sem estourar
   ultimoTiroSom=agora;
-  cordaArco(1);
-  ruidoVarredura(0.22,0.045,700,2600,'bandpass');
+  const tocouReal=typeof tocarAmostraReal==='function'&&tocarAmostraReal('arco',1); /* v26.3 arco real CC0 */
+  if(tocouReal)tocarAmostraReal('voo',0.8); else {cordaArco(1);ruidoVarredura(0.22,0.045,700,2600,'bandpass');}
   somElemento(tipo,'tiro');
 }
 let ultimoImpacto=0;
@@ -180,6 +180,7 @@ function somImpacto(tipo,critico,x){const destino=destinoPan(x);
   const agora=Date.now();
   if(agora-ultimoImpacto<70)return;
   ultimoImpacto=agora;
+  const tocouRealImp=typeof tocarAmostraReal==='function'&&tocarAmostraReal('impacto',critico?1.25:0.85,x,critico?0.8:1); /* v26.3 impacto real CC0 em camada */
   tocarSfx(critico?'critico':tipo==='gelo'?'cristal':'acerto',critico?0.42:0.26,0.12,destino);
   if(critico)tocarSfx('corte',0.22,0.1,destino);
   ruidoVarredura(0.09,critico?0.075:0.045,1400,220,'lowpass');

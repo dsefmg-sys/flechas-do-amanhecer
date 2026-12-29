@@ -464,7 +464,7 @@ function desenharArvoreMae(camX,camY){
       ctx.lineTo(cx+6,cy-8);ctx.lineTo(cx,cy+6);ctx.lineTo(cx-6,cy-8);ctx.closePath();ctx.fill();
     }
     if(pertoRotulo){ctx.font='bold 11px system-ui';ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=3;
-      ctx.strokeText(c.nome,cx,cy+30);ctx.fillStyle=c.cor;ctx.fillText(c.nome,cx,cy+30);}
+      const nomeConstrucao=semEmoji(c.nome);ctx.strokeText(nomeConstrucao,cx,cy+30);ctx.fillStyle=c.cor;ctx.fillText(nomeConstrucao,cx,cy+30);}
   }
 }
 function construcoesTeste(){
@@ -515,4 +515,66 @@ $('zeroCampanhaBtn').onclick=()=>{const r=comecarCampanhaDoZero();
   if(r.confirmar)rotuloBotao('zeroCampanhaBtn','lock','Toque de novo: zerar a campanha (mantém ouro e Vila)');
   else{rotuloBotao('zeroCampanhaBtn','sunrise','Começar do zero');rotuloBotao('salvarCampanhaBtn','save','Salvar jogo');}};
 $('pausaSalvar').onclick=()=>{const r=salvarJogoCampanha();$('pausaResumo').textContent='Jogo salvo no aparelho · Noite '+r.noite+' da campanha';};
+}
+
+// v26.3 mescla P0 (nosso v18.38): rede de seguranca de armazenamento +
+// sanitizacao de save/perfil, estendida aos campos novos do Git v26.2
+// (maestria, equipamentos, frascoCargas, noiteCampanha, especiais...).
+// Armazenamento cheio/bloqueado nunca trava; save hostil e corrigido.
+function lerTextoLocal(chave){try{return localStorage.getItem(chave);}catch(e){return null;}}
+function gravarTextoLocal(chave,valor){try{localStorage.setItem(chave,String(valor));return true;}catch(e){return false;}}
+function apagarTextoLocal(chave){try{localStorage.removeItem(chave);}catch(e){}}
+function objetoSeguro(v){return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}
+function numeroSeguro(v,padrao,min,max){v=Number(v);return Number.isFinite(v)?Math.min(max,Math.max(min,v)):padrao;}
+function limparPerfil(p){
+  p=Object.assign({ouro:0,arqueiro:'rowan',vitorias:0,noitesJogadas:0,abatesTotais:0,melhorTempo:0,diasCampanha:1,maestriaNivel:1,maestriaXp:0,sequenciaDias:0},objetoSeguro(p));
+  p.melhorias=Object.assign({dano:0,vida:0,velocidade:0,ima:0,reviver:0,critico:0,xp:0},objetoSeguro(p.melhorias));
+  p.diarioRecorde=objetoSeguro(p.diarioRecorde);p.conquistas=objetoSeguro(p.conquistas);
+  for(const k of['ouro','vitorias','noitesJogadas','abatesTotais','melhorTempo','diasCampanha','maestriaNivel','maestriaXp','sequenciaDias'])
+    p[k]=numeroSeguro(p[k],(k==='diasCampanha'||k==='maestriaNivel')?1:0,(k==='diasCampanha'||k==='maestriaNivel')?1:0,1e9);
+  for(const k of Object.keys(p.melhorias))p.melhorias[k]=numeroSeguro(p.melhorias[k],0,0,9999);
+  if(typeof p.arqueiro!=='string'||!p.arqueiro)p.arqueiro='rowan';
+  if(typeof p.ultimoDia!=='string')delete p.ultimoDia;
+  if(Array.isArray(p.especiaisColetados))p.especiaisColetados=p.especiaisColetados.filter(id=>typeof id==='string');
+  if(Array.isArray(p.especiaisEquipados))p.especiaisEquipados=p.especiaisEquipados.filter(id=>typeof id==='string');
+  return p;
+}
+function limparSavePartida(d){
+  d=objetoSeguro(d);
+  if(!d.jogador||typeof d.jogador!=='object'||Array.isArray(d.jogador))return null;
+  const j={};
+  for(const k of['x','y','vida','vidaMax','nivel','xp','xpProximo','dano','cadencia','velocidade','ima','flechasExtra','tamanho','tempoRecargaRolar'])
+    if(Number.isFinite(Number(d.jogador[k])))j[k]=Number(d.jogador[k]);
+  j.nivel=numeroSeguro(j.nivel,1,1,999);j.vidaMax=numeroSeguro(j.vidaMax,100,1,1e9);
+  j.vida=numeroSeguro(j.vida,j.vidaMax,0,j.vidaMax);j.xp=numeroSeguro(j.xp,0,0,1e9);
+  j.xpProximo=numeroSeguro(j.xpProximo,10,1,1e9);j.reviver=!!d.jogador.reviver;
+  if(d.jogador.armas&&typeof d.jogador.armas==='object'&&!Array.isArray(d.jogador.armas)){
+    j.armas={};
+    for(const k of Object.keys(d.jogador.armas))
+      if(/^[a-zA-Z][\w-]*$/.test(k))j.armas[k]=numeroSeguro(d.jogador.armas[k],0,0,999);
+  }
+  const atributos=Object.assign({forca:0,vitalidade:0,agilidade:0,precisao:0,arcano:0,sorte:0},objetoSeguro(d.atributos));
+  for(const k of Object.keys(atributos))atributos[k]=numeroSeguro(atributos[k],0,0,9999);
+  return {tempo:numeroSeguro(d.tempo,0,0,86400),abates:numeroSeguro(d.abates,0,0,1e9),
+    capitulo:numeroSeguro(d.capitulo,1,1,4),noiteCampanha:numeroSeguro(d.noiteCampanha,1,1,1e6),
+    modoDiario:!!d.modoDiario,modoInfinito:!!d.modoInfinito,
+    proximoChefeInfinito:Number.isFinite(Number(d.proximoChefeInfinito))?Number(d.proximoChefeInfinito):undefined,
+    cicloInfinito:Number.isFinite(Number(d.cicloInfinito))?Number(d.cicloInfinito):undefined,
+    melhorLoot:Number.isFinite(Number(d.melhorLoot))?Number(d.melhorLoot):undefined,
+    frascoCargas:Number.isFinite(Number(d.frascoCargas))?numeroSeguro(d.frascoCargas,0,0,99):undefined,
+    equipamentos:(d.equipamentos&&typeof d.equipamentos==='object'&&!Array.isArray(d.equipamentos))?d.equipamentos:null,
+    sementeNoite:Number.isFinite(Number(d.sementeNoite))?Number(d.sementeNoite):0,
+    especiaisAtivos:Array.isArray(d.especiaisAtivos)?d.especiaisAtivos.filter(id=>typeof id==='string').slice(0,12):[],
+    especiaisLigados:Array.isArray(d.especiaisLigados)?d.especiaisLigados.filter(id=>typeof id==='string').slice(0,4):[],
+    maldicao:numeroSeguro(d.maldicao,0,0,99),companheiro:numeroSeguro(d.companheiro,0,0,99),
+    arco:numeroSeguro(d.arco,0,0,99),armaMao:d.armaMao,ouroExtra:numeroSeguro(d.ouroExtra,0,0,1e9),
+    reliquias:Array.isArray(d.reliquias)?d.reliquias.filter(id=>typeof id==='string'):[],
+    critBonus:numeroSeguro(d.critBonus,0,0,10),maiorCombo:numeroSeguro(d.maiorCombo,0,0,1e9),
+    pactoXp:numeroSeguro(d.pactoXp,1,0.1,10),pactoCura:numeroSeguro(d.pactoCura,1,0.1,10),
+    mutacoes:objetoSeguro(d.mutacoes),
+    combinacoesAtivas:Array.isArray(d.combinacoesAtivas)?d.combinacoesAtivas.filter(id=>typeof id==='string'):[],
+    formaLendaria:typeof d.formaLendaria==='string'?d.formaLendaria:null,
+    orbeDano:numeroSeguro(d.orbeDano,1,0,1e9),armadura:numeroSeguro(d.armadura,0,0,5),
+    atributos,sementeMundo:d.sementeMundo,regioes:d.regioes,pois:d.pois,
+    jogador:j,eventosFeitos:objetoSeguro(d.eventosFeitos)};
 }

@@ -10,12 +10,16 @@ const LAB_RAIO_LIVRE = 270;
 let murosEstado = {};
 let cacheMuros = { chave: '', lista: [] };
 let cacheLava = { chave: '', lista: [] };
+let cacheCelulaLava = new Map(); // v26.3 cache por celula: chave unica thrashava entre chamadas (62ms/frame no teste)
+let cacheCelulaMuros = new Map();
 let ultimoClinkFerro = 0;
 
 function reiniciarLabirinto() {
   murosEstado = {};
   cacheMuros = { chave: '', lista: [] };
   cacheLava = { chave: '', lista: [] };
+  cacheCelulaLava = new Map();
+  cacheCelulaMuros = new Map();
   ultimoClinkFerro = 0;
 }
 
@@ -127,6 +131,15 @@ function gerarPedrasMargemLava(cx, cy, w, h, seed) {
 }
 
 function gerarLavaCelula(gx, gy) {
+  const semCache = (typeof mundo !== 'undefined' && mundo && Number.isFinite(mundo.semente)) ? (mundo.semente % 9973) : 137;
+  const chaveCel = gx + ',' + gy + ',' + semCache;
+  if (cacheCelulaLava.has(chaveCel)) return cacheCelulaLava.get(chaveCel);
+  const resultado = gerarLavaCelulaSemCache(gx, gy);
+  if (cacheCelulaLava.size > 400) cacheCelulaLava.clear();
+  cacheCelulaLava.set(chaveCel, resultado);
+  return resultado;
+}
+function gerarLavaCelulaSemCache(gx, gy) {
   if (gx === 0 && gy === 0) return [];
   const sem = (typeof mundo !== 'undefined' && mundo && Number.isFinite(mundo.semente)) ? (mundo.semente % 9973) : 137;
   const h = hashLab(gx * 3 + 1, gy * 5 - 2, sem + 41);
@@ -212,6 +225,15 @@ function sobrepoeCanalLava(sx, sy, sw, sh, canais) {
 }
 
 function gerarMurosCelula(gx, gy) {
+  const semCache = (typeof mundo !== 'undefined' && mundo && Number.isFinite(mundo.semente)) ? (mundo.semente % 9973) : 137;
+  const chaveCel = gx + ',' + gy + ',' + semCache + ',' + (typeof capitulo === 'number' ? capitulo : 1);
+  if (cacheCelulaMuros.has(chaveCel)) return cacheCelulaMuros.get(chaveCel);
+  const resultado = gerarMurosCelulaSemCache(gx, gy);
+  if (cacheCelulaMuros.size > 400) cacheCelulaMuros.clear();
+  cacheCelulaMuros.set(chaveCel, resultado);
+  return resultado;
+}
+function gerarMurosCelulaSemCache(gx, gy) {
   const sem = (typeof mundo !== 'undefined' && mundo && Number.isFinite(mundo.semente)) ? (mundo.semente % 9973) : 137;
   const ox = gx * LAB_CEL + LAB_CEL / 2;
   const oy = gy * LAB_CEL + LAB_CEL / 2;

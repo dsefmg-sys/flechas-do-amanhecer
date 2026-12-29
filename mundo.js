@@ -307,6 +307,7 @@ function trilhaCurva(a,b,camX,camY,sal){
   ctx.quadraticCurveTo(mx-camX,my-camY,b.x-camX,b.y-camY);ctx.stroke();
 }
 function desenharMapaExploravel(camX,camY){
+  poisNaTela=[]; /* v26.3 */
   if(!mundo)return {trilhas:0,pois:0,visitados:0};
   const rx0=Math.floor(camX/TAM_REGIAO)-1,rx1=Math.floor((camX+W/Math.max(zoom,0.4))/TAM_REGIAO)+1;
   const ry0=Math.floor(camY/TAM_REGIAO)-1,ry1=Math.floor((camY+H/Math.max(zoom,0.4))/TAM_REGIAO)+1;
@@ -325,8 +326,8 @@ function desenharMapaExploravel(camX,camY){
   for(let rx=rx0;rx<=rx1;rx++)for(let ry=ry0;ry<=ry1;ry++){
     const poi=poiDaRegiao(rx,ry);
     if(!poi)continue;
-    if(poisColetados.has(poi.chave)){desenharPoiVisitado(poi,camX,camY);visitados++;}
-    else{desenharPoi(poi,camX,camY);pois++;}
+    if(poisColetados.has(poi.chave)){poisNaTela.push({poi:poi,visitado:true});visitados++;}
+    else{poisNaTela.push({poi:poi,visitado:false});pois++;} /* v26.3 desenhado na fila de profundidade */
   }
   return {trilhas:trilhas,pois:pois,visitados:visitados};
 }
