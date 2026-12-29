@@ -174,6 +174,10 @@ function nascerGuardiao(x,y,tipo,escala){
   const mVida=Number.isFinite(mc.vida)?mc.vida:1;
   const mDanoCamp=Number.isFinite(mc.dano)?mc.dano:1;
   const mDano=(typeof maldicao!=='undefined'&&maldicao===1)?2:1;
+  if(typeof jogador!=='undefined'&&jogador&&Number.isFinite(jogador.x)&&Number.isFinite(jogador.y)){
+    const dxJ=x-jogador.x,dyJ=y-jogador.y,dJ=Math.hypot(dxJ,dyJ);
+    if(dJ<130){const ang=dJ>0.01?Math.atan2(dyJ,dxJ):Math.random()*Math.PI*2;x=jogador.x+Math.cos(ang)*145;y=jogador.y+Math.sin(ang)*145;}
+  }
   const g={x:x,y:y,tipo:tipo,raio:base.raio,vida:Math.round(base.vida*escala*mVida),vidaMax:Math.round(base.vida*escala*mVida),
     velocidade:base.vel*mVel,dano:Math.round(base.dano*mDanoCamp*mDano),ataqueTimer:0,pisca:0,fase:Math.random()*10,
     lento:0,queimando:0,veneno:0,venenoDano:0,magiaTimer:2,guardiaoEvento:true};

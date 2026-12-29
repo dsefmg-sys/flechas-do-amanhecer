@@ -2,7 +2,7 @@
 
 Plataforma leve de jogos 100% em HTML5/JS, jogável direto no navegador (PC ou celular) e **offline** após a primeira visita (PWA com Service Worker).
 
-**Versão atual: v25.1** — Corrige bug crítico `mc.vel` → `mc.velocidade` que fazia Elites e Guardiões virarem `(NaN, NaN)` invisíveis/imortais batendo de qualquer lugar do mapa, blindagem anti-`NaN` no loop de combate, fim do vazamento `esp-raio` no texto de chefes/elites, cadência justa das flechas elementais e timers de anúncio limpos entre partidas.
+**Versão atual: v25.2** — Elimina ataques de inimigos já mortos no quadro (queimadura/veneno), garante distância mínima de spawn para guardiões de Fenda/Baú, mostra o nome de quem causou dano, blindagem anti-`NaN` em `ferirArqueiro`, árvores translúcidas sobre inimigos escondidos, mira/seleção de alvo com mouse no PC (com retículo e anel dourado), corrida com `Shift` (1,45×), e corrige indicador visual dos pontinhos na entrada.
 
 ## Jogos incluídos
 

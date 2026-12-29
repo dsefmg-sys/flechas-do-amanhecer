@@ -175,8 +175,10 @@ button.sec:hover{border-color:rgba(250,204,21,.75);background:linear-gradient(16
 .entradaAcao .ico{width:24px;height:24px;color:inherit}
 .entradaSeta .ico{width:30px;height:30px;color:#fff}
 .entradaSetaDir .ico{transform:scaleX(-1)}
-.entradaPonto{width:44px;height:44px;padding:16px 14px;background-clip:content-box;background-color:rgba(255,255,255,.35);border:0;border-radius:999px}
-.entradaPonto.ativo{width:56px;height:44px;padding:16px 12px;background-color:var(--ouro)}
+.entradaPonto{position:relative;width:44px;height:44px;min-height:0!important;padding:0;background:transparent!important;border:0;border-radius:999px;display:inline-flex;align-items:center;justify-content:center}
+.entradaPonto::after{content:'';width:11px;height:11px;border-radius:999px;background:rgba(255,255,255,.38);transition:width .25s ease,background .25s ease}
+.entradaPonto.ativo{width:56px;height:44px;background:transparent!important}
+.entradaPonto.ativo::after{width:30px;background:var(--ouro);box-shadow:0 0 8px rgba(250,204,21,.45)}
 .entradaSair{min-height:44px}
 .entradaConvidado{min-height:44px;text-decoration:none}
 .entradaAjustesFundo{position:absolute;inset:0;z-index:6;display:flex;align-items:flex-end;justify-content:center;background:rgba(2,10,5,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}

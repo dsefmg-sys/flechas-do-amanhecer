@@ -65,7 +65,7 @@ teste('nenhum <use href=icones-ui.svg#...> sem aspas quebrando simbolos SVG', ()
   assert.deepStrictEqual(quebrados, []);
 });
 
-teste('Service Worker lista todos os scripts, estilos (?v=251), fontes, sprites, icones PWA e SFX CC0', () => {
+teste('Service Worker lista todos os scripts, estilos (?v=252), fontes, sprites, icones PWA e SFX CC0', () => {
   const sw = fs.readFileSync('sw.js', 'utf8');
   const swItems = [...sw.matchAll(/'\.\/([^']+)'/g)].map(m => m[1]);
   for (const f of ['index.html', 'party.html', 'jogos.html']) {
@@ -814,6 +814,66 @@ teste('Flechas v25.1: Elites, Guardioes e Chefes nunca viram NaN e nao vazam esp
   assert.strictEqual(res.eliteOk, true, 'guardiao nasceu com velocidade invalida!');
   assert.strictEqual(res.semEspRaio, true, 'texto do chefe vazou ID interno esp-raio!');
   assert.strictEqual(res.danoOk, true, 'guardiao nasceu sem dano valido!');
+});
+
+teste('Flechas v25.2: sem dano de inimigo morto, guardiao longe, mira mouse e corrida com Shift', () => {
+  const res = vm.runInContext(`(() => {
+    modoDiario = false; modoInfinito = false; modoCoop = false; capitulo = 1;
+    novoJogo();
+    // 1. Inimigo com vida <= 0 (morto por veneno/queimadura no mesmo frame) NAO pode bater no jogador
+    inimigos = [{ x: 0, y: 0, tipo: 'morcego', raio: 13, vida: 0.01, vidaMax: 10, velocidade: 100, dano: 20, ataqueTimer: 0, pisca: 0, fase: 0, lento: 0, queimando: 3, veneno: 0, venenoDano: 0, magiaTimer: 5 }];
+    const vidaAntesMorto = jogador.vida;
+    jogador.invencivel = 0;
+    atualizar(0.05);
+    const vidaDepoisMorto = jogador.vida;
+
+    // 2. ferirArqueiro rejeita NaN
+    const rejeitouNaN = !ferirArqueiro(jogador, NaN, 0.4) && Number.isFinite(jogador.vida);
+
+    // 3. Guardiao de Fenda/Bau nao nasce em cima do jogador
+    jogador.x = 0; jogador.y = 0;
+    const gPerto = nascerGuardiao(10, 5, 'orc', 1);
+    const distGuardiao = Math.hypot(gPerto.x - jogador.x, gPerto.y - jogador.y);
+
+    // 4. Mira e selecao com mouse no PC (escolhe criatura sob o cursor, nao a mais proxima)
+    jogador.x = 0; jogador.y = 0; camSuaveX = 0; camSuaveY = 0; zoom = 1;
+    const ePerto = { x: 80, y: 0, tipo: 'goblin', raio: 17, vida: 50, vidaMax: 50 };
+    const eLonge = { x: -300, y: 0, tipo: 'orc', raio: 26, vida: 200, vidaMax: 200 };
+    inimigos = [ePerto, eLonge];
+    mouse.ativo = true;
+    mouse.x = W / 2 - 290;
+    mouse.y = H / 2;
+    const miraMouse = alvoMiraAtual();
+    // Touch/mobile desativa mouse.ativo e volta pro auto-aim
+    mouse.ativo = false;
+    const miraAuto = alvoMiraAtual();
+
+    // 5. Corrida com Shift (1.45x mais rapido)
+    inimigos = []; jogador.x = 0; jogador.y = 0; jogador.rolando = 0; carregando = 0;
+    teclas = { d: true };
+    atualizar(0.02);
+    const distAndando = jogador.x;
+    jogador.x = 0;
+    teclas = { d: true, shift: true };
+    atualizar(0.02);
+    const distCorrendo = jogador.x;
+    teclas = {};
+
+    return {
+      semDanoMorto: vidaDepoisMorto === vidaAntesMorto,
+      rejeitouNaN,
+      guardiaoAfastado: distGuardiao >= 125,
+      selecionouAlvoMouse: miraMouse.selecionado === true && miraMouse.alvo === eLonge,
+      voltouAutoAim: miraAuto.selecionado === false && miraAuto.alvo === ePerto,
+      shiftMaisRapido: distCorrendo > distAndando * 1.35 && distCorrendo < distAndando * 1.55
+    };
+  })()`, F);
+  assert.strictEqual(res.semDanoMorto, true, 'inimigo morto no quadro ainda causou dano!');
+  assert.strictEqual(res.rejeitouNaN, true, 'ferirArqueiro nao rejeitou NaN!');
+  assert.strictEqual(res.guardiaoAfastado, true, 'guardiao nasceu em cima do jogador!');
+  assert.strictEqual(res.selecionouAlvoMouse, true, 'mira com mouse nao selecionou o alvo sob o cursor!');
+  assert.strictEqual(res.voltouAutoAim, true, 'desativar mouse nao voltou para o auto-aim!');
+  assert.strictEqual(res.shiftMaisRapido, true, 'correr com Shift nao acelerou o jogador (~1.45x)!');
 });
 
 console.log('\n========================================');

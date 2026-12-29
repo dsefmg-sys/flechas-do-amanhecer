@@ -295,10 +295,13 @@ function desenharObstaculoCampo(o,camX,camY){
     for(const dx of [-8,0,8]){ctx.beginPath();ctx.moveTo(x+dx,y-48);ctx.lineTo(x+dx,y+16);ctx.stroke();}
   }else desenharPinheiro(x,y+18,1.45,'#15803d','#166534',Math.round(o.x*0.03+o.y*0.07));
 }
-function desenharObstaculosFrente(camX,camY){ // oclusao translucida sobre o arqueiro
+function desenharObstaculosFrente(camX,camY){ // oclusao translucida sobre arqueiro e inimigos atras de arvores
   for(const o of obstaculosPerto(jogador.x,jogador.y)){
-    if(o.y<=jogador.y+6)continue;
-    if(Math.hypot(o.x-jogador.x,o.y-jogador.y)>125)continue;
+    let cobrindo=o.y>jogador.y+6&&Math.hypot(o.x-jogador.x,o.y-jogador.y)<125;
+    if(!cobrindo)for(const e of inimigos){
+      if(e.vida>0&&o.y>e.y-6&&Math.abs(o.x-e.x)<52&&o.y-e.y<110){cobrindo=true;break;}
+    }
+    if(!cobrindo)continue;
     ctx.globalAlpha=0.36;desenharObstaculoCampo(o,camX,camY);ctx.globalAlpha=1;
   }
 }
