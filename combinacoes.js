@@ -615,6 +615,7 @@ function danoEmArea(x,y,raio,mult,extra,comPoder){raio=raioAreaSkill(raio);
   if(typeof danificarMurosNoRaio==='function')danificarMurosNoRaio(x,y,raio,danoAtual()*mult*poder*0.9);
 }
 function explosaoVisual(x,y,cor,qtd,vel){
+  if(typeof danificarMurosNoRaio==='function'&&typeof danoAtual==='function')danificarMurosNoRaio(x,y,95,Math.max(18,danoAtual()*0.85));
   const n=Math.round(qtd*qualidade);
   for(let i=0;i<n;i++){const a=Math.random()*7,v=vel*(0.3+Math.random());
     particulas.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,vida:0.5+Math.random()*0.6,cor,tamanho:2+Math.random()*4});}

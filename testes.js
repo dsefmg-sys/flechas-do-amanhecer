@@ -65,7 +65,7 @@ teste('nenhum <use href=icones-ui.svg#...> sem aspas quebrando simbolos SVG', ()
   assert.deepStrictEqual(quebrados, []);
 });
 
-teste('Service Worker lista todos os scripts, estilos (?v=260), fontes, sprites, icones PWA e SFX CC0', () => {
+teste('Service Worker lista todos os scripts, estilos (?v=261), fontes, sprites, icones PWA e SFX CC0', () => {
   const sw = fs.readFileSync('sw.js', 'utf8');
   const swItems = [...sw.matchAll(/'\.\/([^']+)'/g)].map(m => m[1]);
   for (const f of ['index.html', 'party.html', 'jogos.html']) {
@@ -1104,7 +1104,7 @@ teste('Flechas v25.8: labirinto destrutivel (ferro inquebravel), sem sol noturno
 
 teste('Flechas v25.9: equipamentos uteis (6 slots, delta sem dobrar, repetido->ouro, save) e evolucao visual', () => {
   const html = fs.readFileSync('index.html', 'utf8');
-  assert.ok(html.includes('id="equipHud"') && html.includes('equipamentos.js?v=260'), 'equipHud ou script ausente no HTML');
+  assert.ok(html.includes('id="equipHud"') && html.includes('equipamentos.js?v=261'), 'equipHud ou script ausente no HTML');
   const res = vm.runInContext(`(() => {
     novoJogo(true, 991122);
     const dano0 = jogador.dano, vida0 = jogador.vidaMax;
@@ -1147,6 +1147,37 @@ teste('Flechas v26.0: presente flutua acima do heroi sem caixa solida e skills e
   assert.ok(css.includes('align-items:flex-start') && css.includes('.presBox{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;background:none;border:0'), 'presenteReveal nao esta flutuando sem caixa solida!');
   const atr = fs.readFileSync('atributos.js', 'utf8');
   assert.ok(atr.includes("nv>=3?'#facc15':nv===2?'#e2e8f0':esp.cor"), 'skills nao mudam cor para prata (Nv2) e ouro (Nv3)!');
+});
+
+teste('Flechas v26.1: canais de lava, muros/caixas destrutiveis e mira direcionada ao mouse no PC (auto-aim no mobile)', () => {
+  const res = vm.runInContext(`(() => {
+    novoJogo(true, 333777);
+    const canais = canaisLavaPerto(0, 0, 2, 2);
+    const segs = murosPerto(0, 0, 2, 2);
+    const caixas = segs.filter(m => m.tipo === 'caixa');
+    const c0 = canais[0];
+    const emLava = c0 ? estaEmCanalLava(c0.cx, c0.cy) : false;
+    const origemSegura = !estaEmCanalLava(0, 0);
+    // Mira direcionada no PC: aponta exatamente para o cursor mesmo sem inimigo!
+    inimigos = [{ x: -200, y: 0, raio: 16, vida: 100, vidaMax: 100 }];
+    jogador.x = 0; jogador.y = 0; camSuaveX = 0; camSuaveY = 0; zoom = 1;
+    mouse.ativo = true; mouse.pressionado = false;
+    mouse.x = W / 2 + 180; mouse.y = H / 2; // direita (angulo 0), inimigo esta na esquerda!
+    const miraPC = alvoMiraAtual();
+    // No mobile (touch), mouse.ativo = false volta para auto-aim!
+    mouse.ativo = false;
+    const miraMob = alvoMiraAtual();
+    return {
+      nCanais: canais.length, nCaixas: caixas.length, emLava, origemSegura,
+      pcManual: miraPC.manualMouse && Math.abs(miraPC.angulo) < 0.05,
+      mobAuto: !miraMob.manualMouse && !!miraMob.alvo && Math.abs(Math.abs(miraMob.angulo) - Math.PI) < 0.05
+    };
+  })()`, F);
+  assert.ok(res.nCanais >= 10, 'esperado canais de lava ao redor do mapa: ' + res.nCanais);
+  assert.ok(res.nCaixas >= 8, 'esperado caixas quebraveis no labirinto: ' + res.nCaixas);
+  assert.strictEqual(res.emLava && res.origemSegura, true, 'estaEmCanalLava falhou ou invadiu (0,0)!');
+  assert.strictEqual(res.pcManual, true, 'PC nao mirou exatamente para o ponteiro do mouse!');
+  assert.strictEqual(res.mobAuto, true, 'mobile nao manteve auto-aim!');
 });
 
 console.log('\n========================================');

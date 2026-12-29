@@ -11,9 +11,9 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <title>Flechas do Amanhecer</title>
-<link rel="stylesheet" href="assets/fontes.css?v=260">
-<link rel="stylesheet" href="estilo.css?v=260">
-<link rel="stylesheet" href="ui.css?v=260">
+<link rel="stylesheet" href="assets/fontes.css?v=261">
+<link rel="stylesheet" href="estilo.css?v=261">
+<link rel="stylesheet" href="ui.css?v=261">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -95,7 +95,7 @@
       <p id="statsMenu" style="font-size:13px"></p>
     </div>
     <div id="progressoMenu"></div>
-    <p id="versaoMenu">v26.0 · Presentes flutuando acima do herói + skills Nv 2 Prata / Nv 3 Ouro</p>
+    <p id="versaoMenu">v26.1 · Labirinto de lava + muros/caixas destrutíveis + mira direcionada no PC</p>
   </div>
 </div>
 <div class="painel oculto" id="colecao" role="dialog" aria-modal="true" aria-label="Coleção de Combinações">
@@ -147,21 +147,21 @@
     <p id="rankingDiario" style="font-size:13px"></p>
   </div>
 </div>
-<script src="balanceamento.js?v=260"></script>
-<script src="labirinto.js?v=260"></script>
-<script src="equipamentos.js?v=260"></script>
-<script src="sons.js?v=260"></script>
-<script src="mundo.js?v=260"></script>
-<script src="skills-catalogo.js?v=260"></script>
-<script src="skills.js?v=260"></script>
-<script src="atributos.js?v=260"></script>
-<script src="combinacoes.js?v=260"></script>
-<script src="campo.js?v=260"></script>
-<script src="entrada.js?v=260"></script>
-<script src="builds.js?v=260"></script>
-<script src="falas.js?v=260"></script>
-<script src="mutadores.js?v=260"></script>
-<script src="efeitos.js?v=260"></script>
+<script src="balanceamento.js?v=261"></script>
+<script src="labirinto.js?v=261"></script>
+<script src="equipamentos.js?v=261"></script>
+<script src="sons.js?v=261"></script>
+<script src="mundo.js?v=261"></script>
+<script src="skills-catalogo.js?v=261"></script>
+<script src="skills.js?v=261"></script>
+<script src="atributos.js?v=261"></script>
+<script src="combinacoes.js?v=261"></script>
+<script src="campo.js?v=261"></script>
+<script src="entrada.js?v=261"></script>
+<script src="builds.js?v=261"></script>
+<script src="falas.js?v=261"></script>
+<script src="mutadores.js?v=261"></script>
+<script src="efeitos.js?v=261"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -718,23 +718,18 @@ function alvoSobMouse(){
   return melhor;
 }
 function alvoMiraAtual(){
-  if(!jogador)return {alvo:null,angulo:0,selecionado:false};
-  const sobMouse=alvoSobMouse();
+  if(!jogador)return {alvo:null,angulo:0,selecionado:false,manualMouse:false};
+  const ehPC=!!mouse.ativo;
+  const sobMouse=ehPC?alvoSobMouse():null;
   alvoMouseAtual=sobMouse;
-  if(sobMouse){
-    return {alvo:sobMouse,angulo:Math.atan2(sobMouse.y-jogador.y,sobMouse.x-jogador.x),selecionado:true};
-  }
-  if(mouse.ativo&&mouse.pressionado){
+  if(ehPC){
+    // v26.1 no PC a mira e sempre direcionada para o ponteiro do mouse (permite quebrar muros/caixas livremente!)
     const mw=mouseParaMundo();
-    return {alvo:null,angulo:Math.atan2(mw.y-jogador.y,mw.x-jogador.x),selecionado:false};
+    return {alvo:sobMouse,angulo:Math.atan2(mw.y-jogador.y,mw.x-jogador.x),selecionado:!!sobMouse,manualMouse:true};
   }
   const auto=alvoMaisProximo();
-  if(auto)return {alvo:auto,angulo:Math.atan2(auto.y-jogador.y,auto.x-jogador.x),selecionado:false};
-  if(mouse.ativo){
-    const mw=mouseParaMundo();
-    return {alvo:null,angulo:Math.atan2(mw.y-jogador.y,mw.x-jogador.x),selecionado:false};
-  }
-  return {alvo:null,angulo:0,selecionado:false};
+  if(auto)return {alvo:auto,angulo:Math.atan2(auto.y-jogador.y,auto.x-jogador.x),selecionado:false,manualMouse:false};
+  return {alvo:null,angulo:0,selecionado:false,manualMouse:false};
 }
 function correndoShift(dir){
   return !!(jogando&&!pausado&&!escolhendo&&jogador&&jogador.vida>0&&teclas['shift']&&dir&&(dir.x||dir.y)&&jogador.rolando<=0&&carregando<=0.1);
@@ -753,7 +748,7 @@ function criarProjetil(x,y,angulo,velocidade,dano,tipo,nivel,extra){
 }
 function atirarTipo(tipo,nivelArma){
   const mira=alvoMiraAtual();
-  if(!mira.alvo&&!(mouse.ativo&&mouse.pressionado))return;
+  if(!mira.alvo&&!mira.manualMouse)return;
   const base=mira.angulo;
   const bifurcacao=nivelMutacao('bifurcacao'),mao=armaAtualInfo();
   /* v18.0 ataque basico apenas: UM projetil por tiro; excedente vira dano */
@@ -1928,6 +1923,7 @@ function atualizarLava(dt){
       const resto=((alvo.y%faixa)+faixa)%faixa;
       if(resto<largura)tipoPerigo='lava';
     }
+    if(!tipoPerigo&&typeof estaEmCanalLava==='function'&&estaEmCanalLava(alvo.x,alvo.y))tipoPerigo='lava';
     if(!tipoPerigo){
       for(const p of pocas){
         const dx=alvo.x-p.x,dy=(alvo.y-p.y)/0.62;
@@ -1955,6 +1951,7 @@ function atualizarLava(dt){
   for(const e of inimigos){
     if(e.chefe)continue;
     if(capitulo===4){const r=((e.y%faixa)+faixa)%faixa;if(r<largura)e.vida-=26*dt;}
+    if(typeof estaEmCanalLava==='function'&&estaEmCanalLava(e.x,e.y)){e.vida-=26*dt;continue;}
     for(const p of pocas){const dx=e.x-p.x,dy=(e.y-p.y)/0.62;if(Math.hypot(dx,dy)<p.raio){e.vida-=22*dt;break;}}
   }
 }
@@ -2629,6 +2626,7 @@ function desenhar(){
   }
   desenharZonas(camX,camY);
   if(typeof desenharPocasPerigo==='function')desenharPocasPerigo(camX,camY);
+  if(typeof desenharCanaisLava==='function')desenharCanaisLava(camX,camY);
   if(typeof desenharMurosLabirinto==='function')desenharMurosLabirinto(camX,camY);
   if(typeof desenharEfeitosFundoV21==='function')desenharEfeitosFundoV21(camX,camY);
   for(const itemProf of filaProfundidade(camX,camY)){ // v25.4 cobre toda a camera sem pop-in de arvores
@@ -2782,9 +2780,15 @@ function desenhar(){
     ctx.restore();
   }
   if(jogando&&!pausado&&!escolhendo&&mouse.ativo){
-    const corRet=alvoMouseAtual?'#facc15':'rgba(231,245,236,.72)';
+    const corRet=alvoMouseAtual?'#facc15':'rgba(231,245,236,.78)';
     const rRet=alvoMouseAtual?11:8;
-    ctx.save();ctx.translate(mouse.x,mouse.y);ctx.strokeStyle=corRet;ctx.lineWidth=alvoMouseAtual?2.2:1.5;
+    const hxTela=(jogador.x-camX-W/(2*zoom))*zoom+W/2,hyTela=(jogador.y-camY-H/(2*zoom))*zoom+H/2;
+    ctx.save();
+    ctx.strokeStyle=alvoMouseAtual?'rgba(250,204,21,.28)':'rgba(231,245,236,.16)';
+    ctx.lineWidth=1.5;ctx.setLineDash([6,8]);
+    ctx.beginPath();ctx.moveTo(hxTela,hyTela);ctx.lineTo(mouse.x,mouse.y);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.translate(mouse.x,mouse.y);ctx.strokeStyle=corRet;ctx.lineWidth=alvoMouseAtual?2.2:1.6;
     ctx.beginPath();ctx.arc(0,0,rRet,0,7);ctx.stroke();
     ctx.beginPath();ctx.moveTo(-rRet-5,0);ctx.lineTo(-rRet+3,0);ctx.moveTo(rRet-3,0);ctx.lineTo(rRet+5,0);
     ctx.moveTo(0,-rRet-5);ctx.lineTo(0,-rRet+3);ctx.moveTo(0,rRet-3);ctx.lineTo(0,rRet+5);ctx.stroke();

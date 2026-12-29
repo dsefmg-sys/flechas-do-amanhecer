@@ -1,17 +1,17 @@
 // Flechas do Amanhecer & Party Games — funciona 100% offline depois da primeira visita
-const CACHE = 'flechas-v147';
+const CACHE = 'flechas-v148';
 const PRECACHE = [
   './', './index.html', './manifest.json', './favicon.svg',
   './assets/icones/icon-192.png', './assets/icones/icon-512.png',
   './capa.webp', './party.html', './party-capa-v2.webp', './jogos.html',
-  './assets/fontes.css?v=260',
+  './assets/fontes.css?v=261',
   './assets/fontes/cinzel-700-latin.woff2', './assets/fontes/cinzel-700-latin-ext.woff2',
   './assets/fontes/jakarta-500-latin.woff2', './assets/fontes/jakarta-500-latin-ext.woff2',
   './assets/fontes/jakarta-800-latin.woff2', './assets/fontes/jakarta-800-latin-ext.woff2',
-  './balanceamento.js?v=260', './labirinto.js?v=260', './equipamentos.js?v=260', './sons.js?v=260', './mundo.js?v=260', './skills-catalogo.js?v=260', './skills.js?v=260', './mutadores.js?v=260', './efeitos.js?v=260',
-  './estilo.css?v=260', './ui.css?v=260', './icones-ui.svg',
-  './atributos.js?v=260', './combinacoes.js?v=260', './campo.js?v=260', './entrada.js?v=260', './builds.js?v=260', './falas.js?v=260',
-  './party-online.js?v=260', './capas-party.js?v=260', './sons-party.js?v=260', './qr-offline.js?v=260', './party-modulos.js?v=260',
+  './balanceamento.js?v=261', './labirinto.js?v=261', './equipamentos.js?v=261', './sons.js?v=261', './mundo.js?v=261', './skills-catalogo.js?v=261', './skills.js?v=261', './mutadores.js?v=261', './efeitos.js?v=261',
+  './estilo.css?v=261', './ui.css?v=261', './icones-ui.svg',
+  './atributos.js?v=261', './combinacoes.js?v=261', './campo.js?v=261', './entrada.js?v=261', './builds.js?v=261', './falas.js?v=261',
+  './party-online.js?v=261', './capas-party.js?v=261', './sons-party.js?v=261', './qr-offline.js?v=261', './party-modulos.js?v=261',
   './assets/sons/click.wav', './assets/sons/switch.wav', './assets/sons/carta.ogg', './assets/sons/rolar.ogg', './assets/sons/corte.ogg',
   './assets/sons/acerto.ogg', './assets/sons/critico.ogg', './assets/sons/cristal.ogg', './assets/sons/escudo.ogg', './assets/sons/sino.ogg',
   './assets/sprites/pinheiro.png', './assets/sprites/arvore-alta.png', './assets/sprites/arvore-copa.png',
