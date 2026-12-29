@@ -65,7 +65,7 @@ teste('nenhum <use href=icones-ui.svg#...> sem aspas quebrando simbolos SVG', ()
   assert.deepStrictEqual(quebrados, []);
 });
 
-teste('Service Worker lista todos os scripts, estilos (?v=256), fontes, sprites, icones PWA e SFX CC0', () => {
+teste('Service Worker lista todos os scripts, estilos (?v=257), fontes, sprites, icones PWA e SFX CC0', () => {
   const sw = fs.readFileSync('sw.js', 'utf8');
   const swItems = [...sw.matchAll(/'\.\/([^']+)'/g)].map(m => m[1]);
   for (const f of ['index.html', 'party.html', 'jogos.html']) {
@@ -431,7 +431,8 @@ teste('Coop: morte de J1 por dano de evento nao encerra partida com J2 vivo', ()
 
 teste('skills passivas escalam de Nv 1 para Nv 3 e mao respeita teto de 12', () => {
   vm.runInContext(`
-    novoJogo();
+    novoJogo(true, 123456);
+    if (typeof aneis !== 'undefined') aneis.length = 0;
     especiaisColetados = idsPoolSkills();
     tempo = 999; jogador.nivel = 40;
     desbloquearEspeciaisDaNoite();
@@ -460,7 +461,8 @@ teste('desenharPedra chama beginPath separado da sombra e Fang foi removido', ()
 teste('simulacao de partida de 12 min: loop, Vharok aos 720s, vitoria sobe Noite e fortalece o jogador', () => {
   vm.runInContext(`
     perfil.diasCampanha = 1; perfil.maestriaNivel = 1; perfil.maestriaXp = 0; perfil.ouro = 0;
-    novoJogo();
+    novoJogo(true, 123456);
+    if (typeof aneis !== 'undefined') aneis.length = 0;
     const bm1 = bonusMaestria();
     const multNoite1 = multiplicadoresCampanha();
     // Simula frames durante a noite, incluindo lobos (180s), Lua de Sangue (570s) e Vharok (720s)
@@ -488,7 +490,8 @@ teste('simulacao de partida de 12 min: loop, Vharok aos 720s, vitoria sobe Noite
 
 teste('salvarPartida e continuarPartida preservam mao da noite, skills ligadas e frascoCargas', () => {
   vm.runInContext(`(() => {
-    novoJogo();
+    novoJogo(true, 123456);
+    if (typeof aneis !== 'undefined') aneis.length = 0;
     tempo = 300; jogador.nivel = 10;
     desbloquearEspeciaisDaNoite();
     const sA = especiaisAtivos[0], sB = especiaisAtivos[1];
@@ -542,7 +545,8 @@ teste('maoDaNoite sorteia 12 skills variadas das 100 cobrindo todas as 6 familia
 
 teste('todas as 100 skills executam sem erro no motor de combate, desenho, rolamento e contra-ataque', () => {
   const ok = vm.runInContext(`
-    novoJogo();
+    novoJogo(true, 123456);
+    if (typeof aneis !== 'undefined') aneis.length = 0;
     inimigos = [
       { x: jogador.x + 120, y: jogador.y, vida: 5000, vidaMax: 5000, raio: 18, vx: 0, vy: 0, tipo: 'goblin' },
       { x: jogador.x - 140, y: jogador.y + 60, vida: 5000, vidaMax: 5000, raio: 18, vx: 0, vy: 0, tipo: 'orc' }
@@ -575,7 +579,8 @@ teste('mutadores da noite, afixos de chefe, agenda aleatoria, 4 novos inimigos e
     perfil.diasCampanha = 2; aplicarAfixosChefe(c2);
     perfil.diasCampanha = 5; aplicarAfixosChefe(c5);
     perfil.diasCampanha = 1;
-    novoJogo();
+    novoJogo(true, 123456);
+    if (typeof aneis !== 'undefined') aneis.length = 0;
     inimigos = [
       { x: 200, y: 0, vida: 100, vidaMax: 100, raio: 16, velocidade: 70, dano: 10, tipo: 'esqueleto', cdTiro: 0 },
       { x: 220, y: 0, vida: 100, vidaMax: 100, raio: 15, velocidade: 100, dano: 12, tipo: 'assassino', cdDash: 0 },
@@ -612,7 +617,8 @@ teste('mutadores da noite, afixos de chefe, agenda aleatoria, 4 novos inimigos e
 
 teste('efeitos.js v21.0: perspectiva 2.5D, novos inimigos, afixos, banner e VFX rodam sem erro', () => {
   const ok = vm.runInContext(`(() => {
-    novoJogo();
+    novoJogo(true, 123456);
+    if (typeof aneis !== 'undefined') aneis.length = 0;
     reiniciarEfeitosV21();
     mostrarBannerV21('Teste de Banner', '#fde047');
     registrarGhostRolar(0, 0, 1, 0);
@@ -674,9 +680,11 @@ console.log('\n=== 6. AUDITORIA GERAL v25.0 (REGRESSOES REAIS) ===');
 
 teste('Flechas v25.0: tentarReviver limpa caido=false, novoJogo limpa globais e continuarPartida preserva estado', () => {
   const res = vm.runInContext(`(() => {
-    novoJogo();
+    novoJogo(true, 123456);
+    if (typeof aneis !== 'undefined') aneis.length = 0;
     perfil.melhorias.reviver = 1;
-    novoJogo();
+    novoJogo(true, 123456);
+    if (typeof aneis !== 'undefined') aneis.length = 0;
     jogador.vida = 0; jogador.caido = true;
     const reviveu = tentarReviver();
     const caidoApos = jogador.caido;
@@ -685,7 +693,7 @@ teste('Flechas v25.0: tentarReviver limpa caido=false, novoJogo limpa globais e 
     eventoGuardado = { tipo: 'fenda', x: 0, y: 0, guardioes: [] };
     filaEnxame.push({ tipo: 'orc', angulo: 0, extra: 0 });
     aneis.push({ x: 0, y: 0, raio: 10, max: 100, cor: 'rgba(255,0,0,', vida: 1 });
-    novoJogo();
+    novoJogo(true, 123456);
     const limpo = eventoGuardado === null && filaEnxame.length === 0 && aneis.length === 0;
     // Testar salvar/continuar preservando reviver=false e proximoChefeInfinito
     modoInfinito = true; tempo = 1500; proximoChefeInfinito = 1560; jogador.reviver = false;
@@ -708,7 +716,8 @@ teste('Flechas v25.0: tentarReviver limpa caido=false, novoJogo limpa globais e 
 
 teste('Flechas v25.0: ressonanciasDaNoite sao 100% alcancaveis na mao de 12 e poco-gravidade nao puxa pro heroi', () => {
   const res = vm.runInContext(`(() => {
-    novoJogo();
+    novoJogo(true, 123456);
+    if (typeof aneis !== 'undefined') aneis.length = 0;
     const mao = maoAtualDaNoite();
     const resList = ressonanciasDaNoite();
     const todasNaMao = resList.length > 0 && resList.every(r => r.par.every(id => mao.includes(id)));
@@ -790,7 +799,8 @@ teste('Party v25.0: montarNumero (negativos/regras), analisarContagem, melodias 
 teste('Flechas v25.1: Elites, Guardioes e Chefes nunca viram NaN e nao vazam esp-raio', () => {
   const res = vm.runInContext(`(() => {
     modoDiario = false; modoInfinito = false; modoCoop = false; capitulo = 1;
-    novoJogo();
+    novoJogo(true, 123456);
+    if (typeof aneis !== 'undefined') aneis.length = 0;
     jogador.armas = { certeira: 1, raio: 5 };
     eliteTimer = 0.01;
     atualizarElite(0.05);
@@ -820,7 +830,8 @@ teste('Flechas v25.1: Elites, Guardioes e Chefes nunca viram NaN e nao vazam esp
 teste('Flechas v25.2: sem dano de inimigo morto, guardiao longe, mira mouse e corrida com Shift', () => {
   const res = vm.runInContext(`(() => {
     modoDiario = false; modoInfinito = false; modoCoop = false; capitulo = 1;
-    novoJogo();
+    novoJogo(true, 123456);
+    if (typeof aneis !== 'undefined') aneis.length = 0;
     // 1. Inimigo com vida <= 0 (morto por veneno/queimadura no mesmo frame) NAO pode bater no jogador
     inimigos = [{ x: 0, y: 0, tipo: 'morcego', raio: 13, vida: 0.01, vidaMax: 10, velocidade: 100, dano: 20, ataqueTimer: 0, pisca: 0, fase: 0, lento: 0, queimando: 3, veneno: 0, venenoDano: 0, magiaTimer: 5 }];
     const vidaAntesMorto = jogador.vida;
@@ -1013,6 +1024,40 @@ teste('Flechas v25.6: revelacao visual de presentes e cache de obstaculos por qu
   })()`, F);
   assert.strictEqual(res.revelou, true, 'abrir presente nao disparou revelacao visual com os 2 itens!');
   assert.strictEqual(res.cacheOk, true, 'obstaculosPerto nao reaproveitou cache do mesmo quadro!');
+});
+
+teste('Flechas v25.7: 3 especiais PoE (mouse Esq/Meio/Dir e mobile) com limite e recarga por abates', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  assert.ok(html.includes('id="frascosPoE"') && html.includes('data-frasco="ima"') && html.includes('data-frasco="ataque"') && html.includes('data-frasco="vida"'), 'frascosPoE incompleto no HTML');
+  assert.ok(html.includes("contextmenu"), 'menu de contexto do botao direito nao bloqueado no canvas');
+
+  const res = vm.runInContext(`(() => {
+    novoJogo(true, 555333);
+    const cInit = { ima: frascosPoE.ima.cargas, atk: frascosPoE.ataque.cargas, vida: frascosPoE.vida.cargas };
+    // 1. Ima (esq) gasta 1 carga e liga efeito
+    const usouIma = usarFrascoPoE('ima');
+    const imaAtivo = efeitosItem.ima >= 4.5 && frascosPoE.ima.cargas === cInit.ima - 1;
+    // 2. Ataque (meio) gasta 1 carga e liga furia
+    const usouAtk = usarFrascoPoE('ataque');
+    const atkAtivo = efeitosItem.furia >= 4.5 && frascosPoE.ataque.cargas === cInit.atk - 1;
+    // 3. Vida (dir) com vida cheia NAO desperdiça carga
+    const recusouCheia = usarFrascoPoE('vida') === false && frascosPoE.vida.cargas === cInit.vida;
+    // 4. Vida com dano cura 40% e respeita limite 0 (nao e infinita!)
+    jogador.vida = 20;
+    const u1 = usarFrascoPoE('vida');
+    jogador.vida = 20; const u2 = usarFrascoPoE('vida');
+    jogador.vida = 20; const u3 = usarFrascoPoE('vida');
+    jogador.vida = 20; const bloqueouQuarta = usarFrascoPoE('vida') === false && frascosPoE.vida.cargas === 0;
+    // 5. Abates recarregam frasco (PoE)
+    recarregarFrascosPorAbate(30);
+    const recarregouVida = frascosPoE.vida.cargas === 1;
+    return { usouIma, imaAtivo, usouAtk, atkAtivo, recusouCheia, u3Ok: u1 && u2 && u3, bloqueouQuarta, recarregouVida };
+  })()`, F);
+  assert.strictEqual(res.usouIma && res.imaAtivo, true, 'frasco Ima nao ativou ou nao gastou carga!');
+  assert.strictEqual(res.usouAtk && res.atkAtivo, true, 'frasco Ataque nao ativou ou nao gastou carga!');
+  assert.strictEqual(res.recusouCheia, true, 'frasco Vida gastou carga com vida cheia!');
+  assert.strictEqual(res.u3Ok && res.bloqueouQuarta, true, 'frasco Vida nao respeitou o limite de 3 cargas!');
+  assert.strictEqual(res.recarregouVida, true, 'abates nao recarregaram carga do frasco de Vida!');
 });
 
 console.log('\n========================================');

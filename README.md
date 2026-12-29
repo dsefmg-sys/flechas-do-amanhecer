@@ -2,7 +2,7 @@
 
 Plataforma leve de jogos 100% em HTML5/JS, jogável direto no navegador (PC ou celular) e **offline** após a primeira visita (PWA com Service Worker).
 
-**Versão atual: v25.6** — Animação visual central de revelação ao abrir presentes/fontes/fendas (`#presenteReveal` mostrando ícone SVG, nome e efeito antes de sumir sem travar o jogo), estradas suavizadas sem círculos rígidos nos cruzamentos, coroa prateada menor para Elites (diferenciando de Chefes dourados), cache por quadro em `obstaculosPerto()` para frames mais leves, tela final compactada sem barra de rolagem no PC, empurrão defensivo automático quando uma skill de zona é a única ativa e ajuste de Gorg em [`balanceamento.js`](balanceamento.js).
+**Versão atual: v25.7** — 3 especiais rápidos com limite de cargas estilo **Path of Exile** (recarregam por abates): no PC ficam no mouse (**Esquerdo** = Ímã 5s `3/3`, **Meio** = +50% Ataque 5s `2/2`, **Direito** = Poção de Vida +40% `3/3` sem cura automática infinita), e no mobile aparecem como 3 botões táteis dedicados (`#frascosPoE`). Configurados na fonte única [`balanceamento.js`](balanceamento.js).
 
 ## Jogos incluídos
 

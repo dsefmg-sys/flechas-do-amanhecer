@@ -288,7 +288,7 @@ function atualizarExploracao(entidade){
     else if(poi.tipo.id==='bau'){ouroExtra+=60;if(typeof evoluirAutomaticamente==='function')evoluirAutomaticamente('bau');}
     else if(poi.tipo.id==='santuarioTemp')ativarSantuarioTemp(poi);
     else if(poi.tipo.id==='orbeMoeda')usarOrbeMoeda(poi);
-    else if(poi.tipo.id==='fonte'){entidade.vida=Math.min(entidade.vidaMax,entidade.vida+Math.round(entidade.vidaMax*0.4));frascoCargas=Math.min(3,frascoCargas+1);atualizarBotaoFrasco();}
+    else if(poi.tipo.id==='fonte'){entidade.vida=Math.min(entidade.vidaMax,entidade.vida+Math.round(entidade.vidaMax*0.4));frascoCargas=Math.min(3,frascoCargas+1);if(typeof frascosPoE!=='undefined'&&frascosPoE.vida)frascosPoE.vida.cargas=Math.min(3,frascosPoE.vida.cargas+1);atualizarBotaoFrasco();}
     else{ouroExtra+=90;tentarLoot({x:poi.x,y:poi.y,tipo:'elite'});}
     if(poi.tipo.id!=='fenda'&&poi.tipo.id!=='bauForte'&&poi.tipo.id!=='santuarioTemp'&&poi.tipo.id!=='orbeMoeda')anunciar(poi.tipo.icone+' '+poi.tipo.nome+' descoberto explorando!','#fde68a');
     aneis.push({x:poi.x,y:poi.y,raio:16,max:170,cor:'rgba(253,224,71,',vida:0.8});
@@ -402,7 +402,7 @@ function gerarLoot(forcar){
     nome:base.icone+' '+base.nome+' '+PREFIXOS[Math.floor(Math.random()*PREFIXOS.length)]};
 }
 function tentarLoot(e){
-  frascoCargas=Math.min(3,frascoCargas+0.04);
+  frascoCargas=Math.min(3,frascoCargas+0.04);if(typeof frascosPoE!=='undefined'&&frascosPoE.vida&&frascosPoE.vida.cargas<3)frascosPoE.vida.cargas=Math.min(3,Math.max(frascosPoE.vida.cargas,Math.floor(frascoCargas)));
   atualizarBotaoFrasco();
   const loot=gerarLoot(e.chefe||e.tipo==='elite');
   if(!loot)return;
@@ -430,22 +430,19 @@ function tentarLoot(e){
     navigator.vibrate([40,40,80]);
 }
 function usarFrasco(){
-  if(!jogando||pausado||frascoCargas<1||jogador.vida>=jogador.vidaMax)return;
+  if(typeof usarFrascoPoE==='function')return usarFrascoPoE('vida');
+  if(!jogando||pausado||frascoCargas<1||jogador.vida>=jogador.vidaMax)return false;
   frascoCargas-=1;
-  const cura=Math.round(jogador.vidaMax*0.38);
+  const cura=Math.round(jogador.vidaMax*0.40);
   jogador.vida=Math.min(jogador.vidaMax,jogador.vida+cura);
-  textos.push({x:jogador.x,y:jogador.y-64,texto:'🧪 +'+cura+' vida',cor:'#f87171',vida:1.2,grande:true});
-  explosaoVisual(jogador.x,jogador.y,'#f87171',30,260);
+  textos.push({x:jogador.x,y:jogador.y-64,texto:'+'+cura+' vida',cor:'#f87171',vida:1.2,grande:true});
+  explosaoVisual(jogador.x,jogador.y,'#f87171',26,240);
   nota(660,0.25,0.05,'sine');nota(880,0.3,0.045,'sine');
   atualizarBotaoFrasco();
+  return true;
 }
 function atualizarBotaoFrasco(){
-  const botao=document.getElementById('frascoBtn');
-  if(!botao)return;
-  const cargas=Math.floor(frascoCargas);
-  botao.innerHTML=iconeUI('flask','icoGrande')+'<b>'+cargas+'</b>';
-  botao.style.opacity=cargas>0?'1':'0.4';
-  botao.style.boxShadow=cargas>0?'0 0 14px rgba(248,113,113,.8)':'none';
+  if(typeof atualizarHudFrascosPoE==='function')atualizarHudFrascosPoE();
 }
 
 function resumoComboTeste(){return{combo:comboAbates,marcos:Object.keys(marcosCombo).length};}

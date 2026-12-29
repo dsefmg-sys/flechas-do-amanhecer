@@ -38,6 +38,11 @@ const BALANCEAMENTO = {
     espinho: 16,
     raioOrigemSegura: 280
   },
+  frascos: {
+    ima:    { max: 3, abatesPorCarga: 18, duracao: 5, cor: '#38bdf8', rotulo: 'Ímã',    mouse: 'ESQ', icone: 'crystal' },
+    ataque: { max: 2, abatesPorCarga: 25, duracao: 5, cor: '#fb923c', rotulo: 'Ataque', mouse: 'MEIO', icone: 'fire' },
+    vida:   { max: 3, abatesPorCarga: 30, curaPct: 0.40, cor: '#ef4444', rotulo: 'Vida', mouse: 'DIR', icone: 'heart' }
+  },
   campanha: {
     vidaBase: 1.22,
     danoLinear: 0.18,

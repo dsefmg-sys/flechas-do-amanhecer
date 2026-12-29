@@ -470,3 +470,26 @@ button{min-height:52px;touch-action:manipulation}/*botao52*/
   .presIco .ico{width:28px;height:28px;color:var(--pc,#fde047)}
   .presCard b{font-size:12px;color:#f8fafc;line-height:1.25}
   .presCard small{font-size:10.5px;color:#b8cfc0;line-height:1.25}
+
+  /* v25.7 3 Especiais rapidos estilo PoE (Mouse no PC / Botoes no Mobile) */
+  #frascosPoE{display:none;position:fixed;z-index:6;gap:8px;align-items:center}
+  body.jogando #frascosPoE{display:flex}
+  .frascoPoE{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:52px;height:52px;min-height:52px;padding:0;border-radius:14px;background:rgba(10,22,16,.88);border:1.5px solid var(--fc,#fde047);color:#f8fafc;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.12);touch-action:manipulation;font-variant-numeric:tabular-nums;transition:transform .1s ease,opacity .15s ease}
+  .frascoPoE[data-frasco="ima"]{--fc:#38bdf8}
+  .frascoPoE[data-frasco="ataque"]{--fc:#fb923c}
+  .frascoPoE[data-frasco="vida"]{--fc:#ef4444}
+  .frascoPoE .ico{width:22px;height:22px;color:var(--fc)}
+  .frascoPoE:active{transform:scale(.93)}
+  .frascoPoE.vazio{opacity:.42;filter:saturate(.35)}
+  .fpKey{position:absolute;top:-7px;left:50%;transform:translateX(-50%);padding:1px 5px;border-radius:6px;background:rgba(6,14,10,.95);border:1px solid var(--fc);color:var(--fc);font-size:9px;font-weight:900;line-height:1.1;white-space:nowrap}
+  .fpNum{position:absolute;right:4px;bottom:5px;font-size:11px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000}
+  .fpBar{position:absolute;left:5px;right:5px;bottom:3px;height:3px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden}
+  .fpBar i{display:block;height:100%;width:100%;background:var(--fc);transition:width .2s ease}
+  @media(min-width:720px){
+    #frascosPoE{left:16px;bottom:16px;flex-direction:row}
+  }
+  @media(max-width:719px){
+    #frascosPoE{right:10px;bottom:calc(182px + env(safe-area-inset-bottom,0px));flex-direction:row;gap:7px}
+    .frascoPoE{width:46px;height:46px;min-height:46px;border-radius:13px}
+    .fpKey{display:none}
+  }
