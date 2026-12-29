@@ -2,7 +2,7 @@
 
 Plataforma leve de jogos 100% em HTML5/JS, jogável direto no navegador (PC ou celular) e **offline** após a primeira visita (PWA com Service Worker).
 
-**Versão atual: v25.5** — Remoção completa do cão (Fang), zero auréolas/halos padrão ao redor do arqueiro (só aparecem com skills ativas), ataque básico tratado como skill de reserva (desliga automaticamente ao ativar qualquer outra skill e religa se desligar todas), rebalanceamento geral via fonte única [`balanceamento.js`](balanceamento.js) (com compensação automática de +38% dano / -20% recarga nas skills), e skill reutilizável `balanceamento-flechas` para rebalancear facilmente no futuro.
+**Versão atual: v25.6** — Animação visual central de revelação ao abrir presentes/fontes/fendas (`#presenteReveal` mostrando ícone SVG, nome e efeito antes de sumir sem travar o jogo), estradas suavizadas sem círculos rígidos nos cruzamentos, coroa prateada menor para Elites (diferenciando de Chefes dourados), cache por quadro em `obstaculosPerto()` para frames mais leves, tela final compactada sem barra de rolagem no PC, empurrão defensivo automático quando uma skill de zona é a única ativa e ajuste de Gorg em [`balanceamento.js`](balanceamento.js).
 
 ## Jogos incluídos
 

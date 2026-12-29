@@ -11,9 +11,9 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <title>Flechas do Amanhecer</title>
-<link rel="stylesheet" href="assets/fontes.css?v=255">
-<link rel="stylesheet" href="estilo.css?v=255">
-<link rel="stylesheet" href="ui.css?v=255">
+<link rel="stylesheet" href="assets/fontes.css?v=256">
+<link rel="stylesheet" href="estilo.css?v=256">
+<link rel="stylesheet" href="ui.css?v=256">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -40,6 +40,7 @@
   <span class="lnFim" title="Amanhecer · Sol (12:00)"><svg class="ico lnIcoSol"><use href="icones-ui.svg#esp-solar"/></svg></span>
   <span id="lnFalta">-12:00</span>
 </aside>
+<div id="presenteReveal" aria-live="polite"></div>
 <div id="zonaBaixo"><div id="botoes"><div id="especiais"></div></div></div>
 <div class="painel" id="menu" aria-label="Flechas do Amanhecer" style="background:linear-gradient(180deg,rgba(4,12,8,.18) 0%,rgba(4,12,8,.42) 38%,rgba(4,12,8,.92) 84%),url(capa.webp) center top/cover no-repeat">
   <div class="caixa menuCaixa">
@@ -81,7 +82,7 @@
       <p id="statsMenu" style="font-size:13px"></p>
     </div>
     <div id="progressoMenu"></div>
-    <p id="versaoMenu">v25.5 · Sem cão/auréolas padrão, básico vira skill e balanceamento único</p>
+    <p id="versaoMenu">v25.6 · Revelação visual de presentes, estradas suaves e otimização de frame</p>
   </div>
 </div>
 <div class="painel oculto" id="colecao" role="dialog" aria-modal="true" aria-label="Coleção de Combinações">
@@ -133,19 +134,19 @@
     <p id="rankingDiario" style="font-size:13px"></p>
   </div>
 </div>
-<script src="balanceamento.js?v=255"></script>
-<script src="sons.js?v=255"></script>
-<script src="mundo.js?v=255"></script>
-<script src="skills-catalogo.js?v=255"></script>
-<script src="skills.js?v=255"></script>
-<script src="atributos.js?v=255"></script>
-<script src="combinacoes.js?v=255"></script>
-<script src="campo.js?v=255"></script>
-<script src="entrada.js?v=255"></script>
-<script src="builds.js?v=255"></script>
-<script src="falas.js?v=255"></script>
-<script src="mutadores.js?v=255"></script>
-<script src="efeitos.js?v=255"></script>
+<script src="balanceamento.js?v=256"></script>
+<script src="sons.js?v=256"></script>
+<script src="mundo.js?v=256"></script>
+<script src="skills-catalogo.js?v=256"></script>
+<script src="skills.js?v=256"></script>
+<script src="atributos.js?v=256"></script>
+<script src="combinacoes.js?v=256"></script>
+<script src="campo.js?v=256"></script>
+<script src="entrada.js?v=256"></script>
+<script src="builds.js?v=256"></script>
+<script src="falas.js?v=256"></script>
+<script src="mutadores.js?v=256"></script>
+<script src="efeitos.js?v=256"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -1267,21 +1268,42 @@ function opcoesEvolucao(){
   });
   return opcoes;
 }
-function evoluirAutomaticamente(origem){
+let presenteRevealTimer=null,ultimaRevelacaoPresente=[];
+function mostrarRevelacaoPresente(lista,titulo){
+  const arr=(Array.isArray(lista)?lista:[lista]).filter(Boolean).slice(0,4);
+  if(!arr.length)return;
+  ultimaRevelacaoPresente=arr.map(x=>({nome:x.nome,desc:x.desc,cor:x.cor}));
+  const el=$('presenteReveal');
+  if(!el)return;
+  const cab=semEmoji(titulo||'Presente aberto!');
+  el.innerHTML='<div class="presBox"><div class="presCab">'+iconeUI('presente','icoHud')+' '+cab+'</div><div class="presGrade">'
+    +arr.map(item=>'<div class="presCard" style="--pc:'+(item.cor||'#fde047')+'"><span class="presIco">'+iconePainel(item.icone||'🎁','icoGrande')+'</span><b>'+semEmoji(item.nome)+'</b>'+(item.desc?'<small>'+semEmoji(item.desc)+'</small>':'')+'</div>').join('')
+    +'</div></div>';
+  el.classList.remove('ativo');
+  void el.offsetWidth;
+  el.classList.add('ativo');
+  if(presenteRevealTimer)clearTimeout(presenteRevealTimer);
+  presenteRevealTimer=setTimeout(()=>{el.classList.remove('ativo');presenteRevealTimer=null;},1950);
+}
+function evoluirAutomaticamente(origem,silencioso){
   const opcoes=opcoesEvolucao();
   if(!opcoes.length){
-    ouroExtra+=50;anunciar('🧬 Build completa! Evolução virou +50 ouro','#fde047');return '+50 de ouro';
+    ouroExtra+=50;anunciar('Build completa! Evolução virou +50 ouro','#fde047');
+    return silencioso?{icone:'🪙',nome:'+50 de ouro',desc:'build completa',cor:'#fde047'}:'+50 de ouro';
   }
   let sorte=Math.random()*opcoes.reduce((soma,opcao)=>soma+opcao.peso,0);
   let escolhida=opcoes[opcoes.length-1];
   for(const opcao of opcoes){sorte-=opcao.peso;if(sorte<=0){escolhida=opcao;break;}}
   escolhida.aplicar();ganharAtributo();verificarCombinacoes();
-  anunciar('🧬 EVOLUÇÃO: '+escolhida.icone+' '+escolhida.nome+' — '+escolhida.desc,escolhida.cor);
-  explosaoDeRecompensa(jogador.x,jogador.y,escolhida.cor,42);
-  aneis.push({x:jogador.x,y:jogador.y,raio:14,max:110,cor:'rgba(240,171,252,',vida:0.6});
+  anunciar('EVOLUÇÃO: '+escolhida.nome+' — '+escolhida.desc,escolhida.cor);
+  explosaoDeRecompensa(jogador.x,jogador.y,escolhida.cor,38);
+  aneis.push({x:jogador.x,y:jogador.y,raio:14,max:105,cor:'rgba(240,171,252,',vida:0.5});
   nota(880,0.3,0.055,'triangle');nota(1175,0.34,0.045,'sine');nota(1568,0.4,0.04,'sine');
   atualizarHud();if(typeof falar==='function'&&Math.random()<0.35)falar('evolucao');
-  return escolhida.icone+' '+escolhida.nome;
+  if(!silencioso&&['fenda','bauForte','fonte','orbeMoeda'].includes(origem)){
+    mostrarRevelacaoPresente([escolhida],origem==='fonte'?'Fonte da Evolução!':'Recompensa aberta!');
+  }
+  return silencioso?{icone:escolhida.icone,nome:escolhida.nome,desc:escolhida.desc,cor:escolhida.cor}:(escolhida.icone+' '+escolhida.nome);
 }
 function tentarNova(e){
   if(!ataqueExtraPermitido())return; // v18.3
@@ -1710,11 +1732,15 @@ function atualizarClima(dt){
              '🍃 Vento Favorável! Flechas mais rápidas','#bae6fd');
   }
 }
-function obstaculosPerto(x,y,rx,ry){ // v25.4 raio dinamico para cobrir toda a tela desktop sem pop-in
-  const lista=[];const celula=340;
-  const nx=rx||1,ny=ry||1;
+let cacheObsFrame={chave:'',lista:[]};
+function obstaculosPerto(x,y,rx,ry){ // v25.6 cache por quadro + raio dinamico sem pop-in
+  const celula=340,nx=rx||1,ny=ry||1;
+  const cx=Math.floor(x/celula),cy=Math.floor(y/celula);
+  const chave=cx+','+cy+','+nx+','+ny+','+capitulo;
+  if(cacheObsFrame.chave===chave)return cacheObsFrame.lista;
+  const lista=[];
   for(let i=-nx;i<=nx;i++)for(let j=-ny;j<=ny;j++){
-    const gx=Math.floor(x/celula)+i,gy=Math.floor(y/celula)+j;
+    const gx=cx+i,gy=cy+j;
     const h=Math.abs(Math.sin(gx*127.1+gy*311.7)*43758.5453)%1;
     if(h<(capitulo<2?0.58:0.78)){
       const ox=gx*celula+70+h*200,oy=gy*celula+70+((h*7)%1)*200;
@@ -1722,6 +1748,7 @@ function obstaculosPerto(x,y,rx,ry){ // v25.4 raio dinamico para cobrir toda a t
       lista.push({x:ox,y:oy,raio:30});
     }
   }
+  cacheObsFrame={chave,lista};
   return lista;
 }
 function colidirObstaculos(obj){
@@ -2084,7 +2111,7 @@ function atualizar(dt){
         if(alvo.invencivel<=0){beep(200,0.12,0.05);ferirArqueiro(alvo,mg.dano,0.35,'Magia -'+Math.round(mg.dano));}break;}
     }}
   magias=magias.filter(mg=>mg.vida>0);
-  if(bau&&Math.hypot(bau.x-jogador.x,bau.y-jogador.y)<jogador.raio+20){const qtdBau=bau.qtd||2;bau=null;const ganhos=[];for(let i=0;i<qtdBau;i++)ganhos.push(evoluirAutomaticamente('bau'));anunciar('🎁 Presente aberto: '+ganhos.join(' + '),'#fde047');}
+  if(bau&&Math.hypot(bau.x-jogador.x,bau.y-jogador.y)<jogador.raio+20){const qtdBau=bau.qtd||2;bau=null;const ganhos=[];for(let i=0;i<qtdBau;i++)ganhos.push(evoluirAutomaticamente('bau',true));mostrarRevelacaoPresente(ganhos,'Presente aberto!');anunciar('Presente aberto: '+ganhos.map(g=>g.nome).join(' + '),'#fde047');}
   const bonusImaOrb=temCombinacao('imaOrbital')?260:0;
   const bonusImaSkill=(typeof bonusImaXp100Skills==='function'?bonusImaXp100Skills().ima:0)+(typeof temMutador==='function'&&temMutador('mareMagnetica')?260:0);
   const raioIma=(efeitosItem.ima>0?820:jogador.ima+nivelMutacao('ima')*80)+bonusImaOrb+bonusImaSkill; // v20.0 imaOrbital + 100 skills + mutador
@@ -2428,11 +2455,11 @@ function desenharMonstro(e,x,y){
     ctx.fillStyle='#fff';
     for(const dx of[-0.3,-0.1,0.1,0.3]){ctx.beginPath();ctx.moveTo(dx*r-2.4,r*0.42);ctx.lineTo(dx*r,r*0.62);ctx.lineTo(dx*r+2.4,r*0.42);ctx.fill();}
   }
-  if(e.tipo==='elite'){ // U8: coroa desenhada do elite, sem emoji
-    const cyE=-r*1.28+Math.sin(tempo*6)*2,cw=r*0.5;
-    ctx.fillStyle='#facc15';ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=1.6;
-    ctx.beginPath();ctx.moveTo(-cw,cyE+cw*0.5);ctx.lineTo(-cw,cyE-cw*0.35);ctx.lineTo(-cw*0.45,cyE+cw*0.1);
-    ctx.lineTo(0,cyE-cw*0.62);ctx.lineTo(cw*0.45,cyE+cw*0.1);ctx.lineTo(cw,cyE-cw*0.35);
+  if(e.tipo==='elite'){ // v25.6 coroa de prata menor p/ diferenciar claramente de Chefe (ouro)
+    const cyE=-r*1.24+Math.sin(tempo*6)*1.8,cw=r*0.36;
+    ctx.fillStyle='#e2e8f0';ctx.strokeStyle='rgba(15,23,42,.7)';ctx.lineWidth=1.4;
+    ctx.beginPath();ctx.moveTo(-cw,cyE+cw*0.5);ctx.lineTo(-cw,cyE-cw*0.32);ctx.lineTo(-cw*0.45,cyE+cw*0.1);
+    ctx.lineTo(0,cyE-cw*0.58);ctx.lineTo(cw*0.45,cyE+cw*0.1);ctx.lineTo(cw,cyE-cw*0.32);
     ctx.lineTo(cw,cyE+cw*0.5);ctx.closePath();ctx.fill();ctx.stroke();
   }
   ctx.restore();
@@ -2520,7 +2547,7 @@ function desenhar(){
   for(const f of flechas){if(f.x-camX<-60||f.x-camX>W/zoom+60||f.y-camY<-60||f.y-camY>H/zoom+60)continue;desenharProjetil(f,camX,camY);} // P10 culling de projeteis
   desenharOrbitais(camX,camY);desenharOrbes(camX,camY);if(typeof desenharMotor100Skills==='function')desenharMotor100Skills(camX,camY);if(typeof desenharE4==='function')desenharE4(camX,camY);if(typeof desenharEspeciaisDuracao==='function')desenharEspeciaisDuracao(camX,camY);
   if(typeof desenharEfeitosFrenteV21==='function')desenharEfeitosFrenteV21(camX,camY);
-  for(const a of aneis){ctx.strokeStyle=a.cor+(a.vida*0.85)+')';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(a.x-camX,a.y-camY,a.raio,0,7);ctx.stroke();}
+  for(const a of aneis){ctx.strokeStyle=a.cor+(Math.min(0.55,a.vida*0.7))+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(a.x-camX,a.y-camY,a.raio,0,7);ctx.stroke();}
   for(const p of particulas){if(p.x-camX<-30||p.x-camX>W/zoom+30||p.y-camY<-30||p.y-camY>H/zoom+30)continue;ctx.fillStyle=p.cor;ctx.beginPath() /* P10 culling de particulas */;ctx.globalAlpha=Math.max(0,Math.min(1,p.vida*2));ctx.arc(p.x-camX,p.y-camY,p.tamanho||3,0,7);ctx.fill();ctx.globalAlpha=1;}
   // Rowan — v25.5 sem aureolas padrao ao redor do arqueiro; so skills ativas desenham aura
   const px=jogador.x-camX,py=jogador.y-camY;

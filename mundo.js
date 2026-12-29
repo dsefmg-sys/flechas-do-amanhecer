@@ -311,15 +311,15 @@ function desenharMapaExploravel(camX,camY){
   const rx0=Math.floor(camX/TAM_REGIAO)-1,rx1=Math.floor((camX+W/Math.max(zoom,0.4))/TAM_REGIAO)+1;
   const ry0=Math.floor(camY/TAM_REGIAO)-1,ry1=Math.floor((camY+H/Math.max(zoom,0.4))/TAM_REGIAO)+1;
   let trilhas=0,pois=0,visitados=0;
-  ctx.lineWidth=30;ctx.lineCap='round';
+  ctx.lineWidth=24;ctx.lineCap='butt';ctx.lineJoin='round';
   for(let rx=rx0;rx<=rx1;rx++)for(let ry=ry0;ry<=ry1;ry++){
     const c=centroRegiao(rx,ry);
-    ctx.strokeStyle='rgba(196,154,96,.13)';
+    ctx.strokeStyle='rgba(196,154,96,.085)';
     trilhaCurva(c,centroRegiao(rx+1,ry),camX,camY,11);trilhas++; // liga ao vizinho leste
     trilhaCurva(c,centroRegiao(rx,ry+1),camX,camY,13);trilhas++; // liga ao vizinho sul
     const poi=poiDaRegiao(rx,ry);
     if(poi){ // v17.4 caminho permanente: coletar o item nao apaga a trilha
-      ctx.strokeStyle=poisColetados.has(poi.chave)?'rgba(196,154,96,.07)':'rgba(196,154,96,.15)';
+      ctx.strokeStyle=poisColetados.has(poi.chave)?'rgba(196,154,96,.05)':'rgba(196,154,96,.10)';
       trilhaCurva(c,poi,camX,camY,17);trilhas++;}
   }
   for(let rx=rx0;rx<=rx1;rx++)for(let ry=ry0;ry<=ry1;ry++){

@@ -65,7 +65,7 @@ teste('nenhum <use href=icones-ui.svg#...> sem aspas quebrando simbolos SVG', ()
   assert.deepStrictEqual(quebrados, []);
 });
 
-teste('Service Worker lista todos os scripts, estilos (?v=255), fontes, sprites, icones PWA e SFX CC0', () => {
+teste('Service Worker lista todos os scripts, estilos (?v=256), fontes, sprites, icones PWA e SFX CC0', () => {
   const sw = fs.readFileSync('sw.js', 'utf8');
   const swItems = [...sw.matchAll(/'\.\/([^']+)'/g)].map(m => m[1]);
   for (const f of ['index.html', 'party.html', 'jogos.html']) {
@@ -996,6 +996,23 @@ teste('Flechas v25.5: ataque basico desliga com skill ativa, zero aureola padrao
   assert.strictEqual(res.ttkInicioOk, true, 'TTK inicial do goblin fora da faixa justa (<= 0.65s)!');
   assert.strictEqual(res.escalaNoiteOk, true, 'escala da Noite 4 nao superou Noite 1!');
   assert.strictEqual(res.compensaSkill, true, 'skills nao compensam o desligamento do ataque basico!');
+});
+
+teste('Flechas v25.6: revelacao visual de presentes e cache de obstaculos por quadro', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  assert.ok(html.includes('id="presenteReveal"'), 'presenteReveal ausente no HTML');
+  const res = vm.runInContext(`(() => {
+    novoJogo(true, 999111);
+    bau = { x: jogador.x, y: jogador.y, qtd: 2 };
+    ultimaRevelacaoPresente = [];
+    atualizar(0.05);
+    const revelou = !bau && ultimaRevelacaoPresente.length === 2 && ultimaRevelacaoPresente.every(x => !!x.nome);
+    const o1 = obstaculosPerto(100, 100, 2, 2);
+    const o2 = obstaculosPerto(100, 100, 2, 2);
+    return { revelou, cacheOk: o1 === o2, qtd: ultimaRevelacaoPresente.length };
+  })()`, F);
+  assert.strictEqual(res.revelou, true, 'abrir presente nao disparou revelacao visual com os 2 itens!');
+  assert.strictEqual(res.cacheOk, true, 'obstaculosPerto nao reaproveitou cache do mesmo quadro!');
 });
 
 console.log('\n========================================');

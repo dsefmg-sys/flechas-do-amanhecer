@@ -1,17 +1,17 @@
 // Flechas do Amanhecer & Party Games — funciona 100% offline depois da primeira visita
-const CACHE = 'flechas-v142';
+const CACHE = 'flechas-v143';
 const PRECACHE = [
   './', './index.html', './manifest.json', './favicon.svg',
   './assets/icones/icon-192.png', './assets/icones/icon-512.png',
   './capa.webp', './party.html', './party-capa-v2.webp', './jogos.html',
-  './assets/fontes.css?v=255',
+  './assets/fontes.css?v=256',
   './assets/fontes/cinzel-700-latin.woff2', './assets/fontes/cinzel-700-latin-ext.woff2',
   './assets/fontes/jakarta-500-latin.woff2', './assets/fontes/jakarta-500-latin-ext.woff2',
   './assets/fontes/jakarta-800-latin.woff2', './assets/fontes/jakarta-800-latin-ext.woff2',
-  './balanceamento.js?v=255', './sons.js?v=255', './mundo.js?v=255', './skills-catalogo.js?v=255', './skills.js?v=255', './mutadores.js?v=255', './efeitos.js?v=255',
-  './estilo.css?v=255', './ui.css?v=255', './icones-ui.svg',
-  './atributos.js?v=255', './combinacoes.js?v=255', './campo.js?v=255', './entrada.js?v=255', './builds.js?v=255', './falas.js?v=255',
-  './party-online.js?v=255', './capas-party.js?v=255', './sons-party.js?v=255', './qr-offline.js?v=255', './party-modulos.js?v=255',
+  './balanceamento.js?v=256', './sons.js?v=256', './mundo.js?v=256', './skills-catalogo.js?v=256', './skills.js?v=256', './mutadores.js?v=256', './efeitos.js?v=256',
+  './estilo.css?v=256', './ui.css?v=256', './icones-ui.svg',
+  './atributos.js?v=256', './combinacoes.js?v=256', './campo.js?v=256', './entrada.js?v=256', './builds.js?v=256', './falas.js?v=256',
+  './party-online.js?v=256', './capas-party.js?v=256', './sons-party.js?v=256', './qr-offline.js?v=256', './party-modulos.js?v=256',
   './assets/sons/click.wav', './assets/sons/switch.wav', './assets/sons/carta.ogg', './assets/sons/rolar.ogg', './assets/sons/corte.ogg',
   './assets/sons/acerto.ogg', './assets/sons/critico.ogg', './assets/sons/cristal.ogg', './assets/sons/escudo.ogg', './assets/sons/sino.ogg',
   './assets/sprites/pinheiro.png', './assets/sprites/arvore-alta.png', './assets/sprites/arvore-copa.png',

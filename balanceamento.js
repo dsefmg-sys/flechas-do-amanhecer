@@ -62,7 +62,7 @@ const BALANCEAMENTO = {
     aranha:      { raio: 18, vida: 40,  vel: 134, dano: 11 }
   },
   chefes: {
-    gorg:      { nome: '🧌 GORG, O TROLL',            raio: 44, vida: 3400,  vel: 60, dano: 26 },
+    gorg:      { nome: '🧌 GORG, O TROLL',            raio: 44, vida: 3100,  vel: 58, dano: 22 },
     bruxa:     { nome: '🧙‍♀️ MORWEN, BRUXA DA NÉVOA',  raio: 34, vida: 2900,  vel: 76, dano: 20 },
     cavaleiro: { nome: '🎃 CAVALEIRO SEM CABEÇA',     raio: 38, vida: 4100,  vel: 70, dano: 28 },
     vharok:    { nome: '🐉 VHAROK, DRAGÃO DAS CINZAS', raio: 54, vida: 12000, vel: 84, dano: 36, vidaCap4: 17500, velCap4: 94, danoCap4: 44 }

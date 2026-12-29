@@ -607,7 +607,8 @@ function atualizarMotor100Skills(dt){
           if(e.vida<=0||Math.hypot(e.x-jogador.x,e.y-jogador.y)>raio+e.raio)continue;
           e.vida-=dBase*(c.dano||0.58);e.pisca=0.1;aplicarStatusSkill100(e,c.status,dBase,nv);
           if(c.lento)e.lento=Math.max(e.lento||0,c.lento);
-          if(c.empurraForca&&!e.chefe){const a=Math.atan2(e.y-jogador.y,e.x-jogador.x);e.x+=Math.cos(a)*c.empurraForca;e.y+=Math.sin(a)*c.empurraForca;}
+          const empZ=c.empurraForca||(ligadas.length===1?16:0);
+          if(empZ&&!e.chefe){const a=Math.atan2(e.y-jogador.y,e.x-jogador.x);e.x+=Math.cos(a)*empZ;e.y+=Math.sin(a)*empZ;}
         }
       }
     }else if(ficha.arq==='invocacao_caca'){
