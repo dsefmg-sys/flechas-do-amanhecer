@@ -190,8 +190,8 @@ const FASES_DIA=[
   {inicio:0,id:'crepusculo',nome:'Crepúsculo',ceu:[52,38,64],anuncio:'Crepúsculo: acenda a fogueira, a horda vem aí'},
   {inicio:90,id:'noite',nome:'Noite fechada',ceu:[7,19,32],anuncio:'Noite fechada: segure a clareira'},
   {inicio:360,id:'madrugada',nome:'Madrugada',ceu:[10,16,44],anuncio:'Madrugada: metade da noite de 12 min já foi'},
-  {inicio:570,id:'luaSangue',nome:'Lua de Sangue',ceu:[64,18,22],anuncio:null},
-  {inicio:645,id:'amanhecer',nome:'Primeira luz',ceu:[92,64,42],anuncio:'Primeira luz: o amanhecer de 12:00 está perto'}
+  {inicio:570,id:'luaSangue',nome:'Lua de Sangue',ceu:[58,16,24],anuncio:null},
+  {inicio:645,id:'amanhecer',nome:'Fim da Noite',ceu:[22,28,54],anuncio:'Reta final: Vharok desperta em breve'}
 ];
 function faseDoDia(t){
   const ciclo=((Number(t)||0)%DURACAO_NOITE+DURACAO_NOITE)%DURACAO_NOITE;

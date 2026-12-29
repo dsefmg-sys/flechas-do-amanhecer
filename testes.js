@@ -65,7 +65,7 @@ teste('nenhum <use href=icones-ui.svg#...> sem aspas quebrando simbolos SVG', ()
   assert.deepStrictEqual(quebrados, []);
 });
 
-teste('Service Worker lista todos os scripts, estilos (?v=257), fontes, sprites, icones PWA e SFX CC0', () => {
+teste('Service Worker lista todos os scripts, estilos (?v=258), fontes, sprites, icones PWA e SFX CC0', () => {
   const sw = fs.readFileSync('sw.js', 'utf8');
   const swItems = [...sw.matchAll(/'\.\/([^']+)'/g)].map(m => m[1]);
   for (const f of ['index.html', 'party.html', 'jogos.html']) {
@@ -329,7 +329,7 @@ function carregarFlechas() {
   sandbox.globalThis = sandbox;
   sandbox.window = sandbox;
   vm.createContext(sandbox);
-  for (const mod of ['balanceamento.js', 'sons.js', 'mundo.js', 'skills-catalogo.js', 'skills.js', 'atributos.js', 'combinacoes.js', 'mutadores.js', 'efeitos.js', 'campo.js', 'entrada.js', 'builds.js', 'falas.js']) {
+  for (const mod of ['balanceamento.js', 'labirinto.js', 'sons.js', 'mundo.js', 'skills-catalogo.js', 'skills.js', 'atributos.js', 'combinacoes.js', 'mutadores.js', 'efeitos.js', 'campo.js', 'entrada.js', 'builds.js', 'falas.js']) {
     vm.runInContext(fs.readFileSync(mod, 'utf8'), sandbox);
   }
   const indexHtml = fs.readFileSync('index.html', 'utf8');
@@ -1058,6 +1058,48 @@ teste('Flechas v25.7: 3 especiais PoE (mouse Esq/Meio/Dir e mobile) com limite e
   assert.strictEqual(res.recusouCheia, true, 'frasco Vida gastou carga com vida cheia!');
   assert.strictEqual(res.u3Ok && res.bloqueouQuarta, true, 'frasco Vida nao respeitou o limite de 3 cargas!');
   assert.strictEqual(res.recarregouVida, true, 'abates nao recarregaram carga do frasco de Vida!');
+});
+
+teste('Flechas v25.8: labirinto destrutivel (ferro inquebravel), sem sol noturno, chefes resistentes e fim compacto', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  assert.ok(!html.includes('for(let i=0;i<12;i++){ctx.rotate(Math.PI/6)'), 'cones giratorios de sol ainda existem no canvas!');
+  assert.ok(!html.includes('Combinações despertadas:'), 'paredao de texto de combinacoes ainda aparece na tela final!');
+
+  const res = vm.runInContext(`(() => {
+    novoJogo(true, 777444);
+    // 1. Geracao do labirinto: maioria quebravel, minoria de ferro, clareira (0,0) livre
+    const segs = murosPerto(0, 0, 2, 2);
+    const livresOrigem = segs.every(m => Math.hypot(m.cx, m.cy) >= 280);
+    const quebraveis = segs.filter(m => m.tipo === 'quebravel');
+    const ferros = segs.filter(m => m.tipo === 'ferro');
+    // 2. Muro quebravel quebra e vira escombro; muro de ferro NAO quebra
+    const mQ = quebraveis[0];
+    const quebrouQ = mQ ? danificarMuro(mQ, mQ.vidaMax + 20) : false;
+    const mF = ferros[0];
+    const quebrouF = mF ? danificarMuro(mF, 99999) : false;
+    // 3. Chefe resiste a rajada instantanea (armadura + limite suave de DPS/s)
+    const vharok = { chefe: true, tipo: 'vharok', vida: 36000, vidaMax: 36000, dpsJan: -1, dpsUsado: 0, invulFase: 0 };
+    const dano1 = aplicarDefesaChefeBalanceada(vharok, 10000, 10.1);
+    const danoBurst = aplicarDefesaChefeBalanceada(vharok, 10000, 10.2);
+    // 4. Tela final compacta com grade e sem despejo de combinacoes/reliquias
+    reliquias = ['bolsa', 'bolsa', 'bota', 'coracao'];
+    combinacoesAtivas = COMBINACOES.slice(0, 20).map(c => c.id);
+    fimDeJogo(true);
+    const htmlFim = document.getElementById('fimTexto').innerHTML;
+    return {
+      total: segs.length, nQ: quebraveis.length, nF: ferros.length,
+      livresOrigem, quebrouQ, quebrouF,
+      dano1, danoBurst,
+      vharokHp: BALANCEAMENTO.chefes.vharok.vida,
+      fimCompacto: htmlFim.includes('fimGrade') && !htmlFim.includes('Diretor da Noite') && !htmlFim.includes('Bolsa Sem Fundo')
+    };
+  })()`, F);
+  assert.ok(res.total >= 10 && res.nQ > res.nF, 'labirinto precisa ter mais muros quebraveis que de ferro: ' + JSON.stringify(res));
+  assert.strictEqual(res.livresOrigem, true, 'clareira (0,0) precisa estar livre de muros');
+  assert.strictEqual(res.quebrouQ, true, 'muro quebravel nao quebrou');
+  assert.strictEqual(res.quebrouF, false, 'muro de ferro nao pode quebrar');
+  assert.ok(res.vharokHp >= 30000 && res.dano1 < 5000 && res.danoBurst < res.dano1, 'chefe nao amorteceu rajada de DPS!');
+  assert.strictEqual(res.fimCompacto, true, 'tela final ainda despeja texto longo!');
 });
 
 console.log('\n========================================');

@@ -2,7 +2,7 @@
 
 Plataforma leve de jogos 100% em HTML5/JS, jogável direto no navegador (PC ou celular) e **offline** após a primeira visita (PWA com Service Worker).
 
-**Versão atual: v25.7** — 3 especiais rápidos com limite de cargas estilo **Path of Exile** (recarregam por abates): no PC ficam no mouse (**Esquerdo** = Ímã 5s `3/3`, **Meio** = +50% Ataque 5s `2/2`, **Direito** = Poção de Vida +40% `3/3` sem cura automática infinita), e no mobile aparecem como 3 botões táteis dedicados (`#frascosPoE`). Configurados na fonte única [`balanceamento.js`](balanceamento.js).
+**Versão atual: v25.8** — Labirinto destrutível (`labirinto.js`) com muros quebráveis (com rachaduras, explosão de escombros e chance de loot) e poucos muros de ferro inquebráveis, sem cones falsos de luz solar à noite, chefes muito mais resistentes com armadura/fases/rugido/destruição de muros em [`balanceamento.js`](balanceamento.js) e tela final compacta em grade (sem paredões de texto). Mantém os 3 especiais rápidos estilo **Path of Exile** no mouse/mobile.
 
 ## Jogos incluídos
 

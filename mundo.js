@@ -473,11 +473,11 @@ function gradientesP5(){
   if(cacheP5.chave===chave)return cacheP5;
   const vinheta=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.42,W/2,H/2,Math.max(W,H)*0.78);
   vinheta.addColorStop(0,'rgba(0,0,0,0)');vinheta.addColorStop(1,'rgba(0,0,0,.42)');
-  const luz=ctx.createRadialGradient(W/2,H/2,10,W/2,H/2,Math.max(W,H)*0.62);
-  const calor=fase/8; // noite fria -> amanhecer dourado
-  luz.addColorStop(0,'rgba(255,'+Math.round(214+30*calor)+','+Math.round(150+60*calor)+','+(0.05+0.09*calor)+')');
-  luz.addColorStop(0.55,'rgba(255,190,110,'+(0.02+0.04*calor)+')');
-  luz.addColorStop(1,'rgba(255,170,90,0)');
+  const luz=ctx.createRadialGradient(W/2,H/2,10,W/2,H/2,Math.max(W,H)*0.58);
+  // v25.8 lua fria sutil para leitura noturna (sem luz solar artificial no meio da noite)
+  luz.addColorStop(0,'rgba(186,230,253,0.045)');
+  luz.addColorStop(0.55,'rgba(148,163,184,0.02)');
+  luz.addColorStop(1,'rgba(15,23,42,0)');
   const chao=ctx.createLinearGradient(0,0,0,H);
   if(capitulo===4){chao.addColorStop(0,'rgba(69,26,3,.55)');chao.addColorStop(1,'rgba(0,0,0,.25)');}
   else if(capitulo===3){chao.addColorStop(0,'rgba(68,64,60,.5)');chao.addColorStop(1,'rgba(0,0,0,.3)');}

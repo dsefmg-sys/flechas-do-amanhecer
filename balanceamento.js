@@ -43,6 +43,14 @@ const BALANCEAMENTO = {
     ataque: { max: 2, abatesPorCarga: 25, duracao: 5, cor: '#fb923c', rotulo: 'Ataque', mouse: 'MEIO', icone: 'fire' },
     vida:   { max: 3, abatesPorCarga: 30, curaPct: 0.40, cor: '#ef4444', rotulo: 'Vida', mouse: 'DIR', icone: 'heart' }
   },
+  labirinto: {
+    vidaMuroBase: 48,
+    vidaMuroPorCap: 14,
+    chanceFerro: 0.17,
+    chanceOrbe: 0.20,
+    chanceOuro: 0.08,
+    chanceVida: 0.03
+  },
   campanha: {
     vidaBase: 1.22,
     danoLinear: 0.18,
@@ -67,10 +75,17 @@ const BALANCEAMENTO = {
     aranha:      { raio: 18, vida: 40,  vel: 134, dano: 11 }
   },
   chefes: {
-    gorg:      { nome: '🧌 GORG, O TROLL',            raio: 44, vida: 3100,  vel: 58, dano: 22 },
-    bruxa:     { nome: '🧙‍♀️ MORWEN, BRUXA DA NÉVOA',  raio: 34, vida: 2900,  vel: 76, dano: 20 },
-    cavaleiro: { nome: '🎃 CAVALEIRO SEM CABEÇA',     raio: 38, vida: 4100,  vel: 70, dano: 28 },
-    vharok:    { nome: '🐉 VHAROK, DRAGÃO DAS CINZAS', raio: 54, vida: 12000, vel: 84, dano: 36, vidaCap4: 17500, velCap4: 94, danoCap4: 44 }
+    gorg:      { nome: '🧌 GORG, O TROLL',            raio: 46, vida: 5600,  vel: 62, dano: 26 },
+    bruxa:     { nome: '🧙‍♀️ MORWEN, BRUXA DA NÉVOA',  raio: 36, vida: 5200,  vel: 78, dano: 24 },
+    cavaleiro: { nome: '🎃 CAVALEIRO SEM CABEÇA',     raio: 40, vida: 7200,  vel: 74, dano: 32 },
+    vharok:    { nome: '🐉 VHAROK, DRAGÃO DAS CINZAS', raio: 56, vida: 36000, vel: 88, dano: 42, vidaCap4: 52000, velCap4: 98, danoCap4: 52 }
+  },
+  chefeDefesa: {
+    armaduraFase1: 0.35,      // reducao inicial de dano (chefe aguenta rajadas)
+    armaduraFase2: 0.45,      // abaixo de 50% vida fica mais resistente
+    dpsCapPctVidaPorSeg: 0.042, // limite suave por seg (~24s minimo de luta mesmo c/ build quebrada)
+    excessoMult: 0.14,        // dano acima do limite ainda soma, mas amortecido
+    transicaoInvulSeg: 0.85   // breve rugido invulneravel ao entrar na fase 2
   }
 };
 
@@ -110,9 +125,30 @@ function resumoBalanceamento(noite) {
   return { noite: n, dpsBasico, skillMultSemBasico: BALANCEAMENTO.skills.danoSemBasicoMult, marcos };
 }
 
+function aplicarDefesaChefeBalanceada(chefe, danoBruto, tempoSeg) {
+  if (!chefe || !chefe.chefe || !Number.isFinite(danoBruto) || danoBruto <= 0) return Number(danoBruto) || 0;
+  const def = BALANCEAMENTO.chefeDefesa;
+  const vMax = Math.max(1, Number(chefe.vidaMax) || 1);
+  const t = Number.isFinite(tempoSeg) ? tempoSeg : 0;
+  if (chefe.invulFase > 0 && t < chefe.invulFase) return 0;
+  const fase2 = chefe.vida <= vMax * 0.5;
+  const arm = fase2 ? def.armaduraFase2 : def.armaduraFase1;
+  let d = danoBruto * (1 - arm);
+  const jan = Math.floor(t);
+  if (chefe.dpsJan !== jan) { chefe.dpsJan = jan; chefe.dpsUsado = 0; }
+  const cap = vMax * def.dpsCapPctVidaPorSeg;
+  const resto = Math.max(0, cap - (chefe.dpsUsado || 0));
+  if (d > resto) {
+    d = resto + (d - resto) * def.excessoMult;
+  }
+  chefe.dpsUsado = (chefe.dpsUsado || 0) + d;
+  return d;
+}
+
 if (typeof globalThis !== 'undefined') {
   globalThis.BALANCEAMENTO = BALANCEAMENTO;
   globalThis.calcularDificuldadeBalanceada = calcularDificuldadeBalanceada;
   globalThis.xpProximoNivelBalanceado = xpProximoNivelBalanceado;
   globalThis.resumoBalanceamento = resumoBalanceamento;
+  globalThis.aplicarDefesaChefeBalanceada = aplicarDefesaChefeBalanceada;
 }

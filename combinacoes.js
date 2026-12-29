@@ -606,8 +606,13 @@ function danoEmArea(x,y,raio,mult,extra,comPoder){raio=raioAreaSkill(raio);
   const poder=comPoder&&typeof poderCombinacaoEspecial==='number'?poderCombinacaoEspecial:1; // v18.1 continuo tambem sente o conjunto
   for(const e of inimigos){
     const d=Math.hypot(e.x-x,e.y-y);
-    if(d<raio+e.raio){e.vida-=danoAtual()*mult*poder;e.pisca=0.14;if(extra)extra(e,d);}
+    if(d<raio+e.raio){
+      const raw=danoAtual()*mult*poder;
+      const fin=(e.chefe&&typeof aplicarDefesaChefeBalanceada==='function')?aplicarDefesaChefeBalanceada(e,raw,typeof tempo==='number'?tempo:0):raw;
+      e.vida-=fin;e.pisca=0.14;if(extra)extra(e,d);
+    }
   }
+  if(typeof danificarMurosNoRaio==='function')danificarMurosNoRaio(x,y,raio,danoAtual()*mult*poder*0.9);
 }
 function explosaoVisual(x,y,cor,qtd,vel){
   const n=Math.round(qtd*qualidade);

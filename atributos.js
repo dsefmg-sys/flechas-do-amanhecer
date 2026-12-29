@@ -600,15 +600,23 @@ function verificarFaseChefe(e){ // v14.5 tres fases: 50% enraivece, 25% fase fin
   if(!e.fase2&&e.vida<=e.vidaMax*0.5){
     e.fase2=true;e.faseAtual=2;e.velocidade*=1.25;e.dano*=1.2;
     e.habilidadeTimer=Math.min(e.habilidadeTimer,1);
+    const inv=(typeof BALANCEAMENTO!=='undefined'&&BALANCEAMENTO.chefeDefesa)?BALANCEAMENTO.chefeDefesa.transicaoInvulSeg:0.85;
+    e.invulFase=(typeof tempo==='number'?tempo:0)+inv;
+    if(typeof tremida==='number')tremida=Math.max(tremida,2.6);
+    if(typeof danificarMurosNoRaio==='function')danificarMurosNoRaio(e.x,e.y,170,9999);
     anunciar('FASE 2: '+(e.nome||'O chefe')+' '+(ASSINATURA_FASE[e.tipo]||'enraiveceu')+'!','#f87171');
-    aneis.push({x:e.x,y:e.y,raio:20,max:170,cor:'rgba(248,113,113,',vida:0.7});
+    aneis.push({x:e.x,y:e.y,raio:20,max:190,cor:'rgba(248,113,113,',vida:0.75});
     for(let i=0;i<4&&inimigos.length<140;i++)nascerInimigo();
   }
   if(e.fase2&&!e.fase3&&e.vida<=e.vidaMax*0.25){
     e.fase3=true;e.faseAtual=3;e.velocidade*=1.18;e.dano*=1.15;
     e.habilidadeTimer=Math.min(e.habilidadeTimer,0.6);
-    anunciar('FASE FINAL: '+(e.nome||'O chefe')+' nao tem mais nada a perder!','#fca5a5');
-    aneis.push({x:e.x,y:e.y,raio:20,max:230,cor:'rgba(252,165,165,',vida:0.9});
+    const inv3=(typeof BALANCEAMENTO!=='undefined'&&BALANCEAMENTO.chefeDefesa)?BALANCEAMENTO.chefeDefesa.transicaoInvulSeg*0.75:0.65;
+    e.invulFase=(typeof tempo==='number'?tempo:0)+inv3;
+    if(typeof tremida==='number')tremida=Math.max(tremida,3.2);
+    if(typeof danificarMurosNoRaio==='function')danificarMurosNoRaio(e.x,e.y,220,9999);
+    anunciar('FASE FINAL: '+(e.nome||'O chefe')+' enlouqueceu!','#fca5a5');
+    aneis.push({x:e.x,y:e.y,raio:20,max:240,cor:'rgba(252,165,165,',vida:0.9});
     for(let i=0;i<6&&inimigos.length<140;i++)nascerInimigo();
   }
 }

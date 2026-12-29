@@ -11,9 +11,9 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <title>Flechas do Amanhecer</title>
-<link rel="stylesheet" href="assets/fontes.css?v=257">
-<link rel="stylesheet" href="estilo.css?v=257">
-<link rel="stylesheet" href="ui.css?v=257">
+<link rel="stylesheet" href="assets/fontes.css?v=258">
+<link rel="stylesheet" href="estilo.css?v=258">
+<link rel="stylesheet" href="ui.css?v=258">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -87,7 +87,7 @@
       <p id="statsMenu" style="font-size:13px"></p>
     </div>
     <div id="progressoMenu"></div>
-    <p id="versaoMenu">v25.7 · 3 especiais no mouse/botões (Ímã, Ataque e Vida estilo PoE)</p>
+    <p id="versaoMenu">v25.8 · Labirinto destrutível, muros de ferro, chefes mais fortes e tela final enxuta</p>
   </div>
 </div>
 <div class="painel oculto" id="colecao" role="dialog" aria-modal="true" aria-label="Coleção de Combinações">
@@ -139,19 +139,20 @@
     <p id="rankingDiario" style="font-size:13px"></p>
   </div>
 </div>
-<script src="balanceamento.js?v=257"></script>
-<script src="sons.js?v=257"></script>
-<script src="mundo.js?v=257"></script>
-<script src="skills-catalogo.js?v=257"></script>
-<script src="skills.js?v=257"></script>
-<script src="atributos.js?v=257"></script>
-<script src="combinacoes.js?v=257"></script>
-<script src="campo.js?v=257"></script>
-<script src="entrada.js?v=257"></script>
-<script src="builds.js?v=257"></script>
-<script src="falas.js?v=257"></script>
-<script src="mutadores.js?v=257"></script>
-<script src="efeitos.js?v=257"></script>
+<script src="balanceamento.js?v=258"></script>
+<script src="labirinto.js?v=258"></script>
+<script src="sons.js?v=258"></script>
+<script src="mundo.js?v=258"></script>
+<script src="skills-catalogo.js?v=258"></script>
+<script src="skills.js?v=258"></script>
+<script src="atributos.js?v=258"></script>
+<script src="combinacoes.js?v=258"></script>
+<script src="campo.js?v=258"></script>
+<script src="entrada.js?v=258"></script>
+<script src="builds.js?v=258"></script>
+<script src="falas.js?v=258"></script>
+<script src="mutadores.js?v=258"></script>
+<script src="efeitos.js?v=258"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -350,6 +351,7 @@ function novoJogo(semBonus,sementeForcada){
   if(typeof resetarCacheMaoSkills==='function')resetarCacheMaoSkills();
   gerarMundo(semUso);
   if(typeof reiniciarMotor100Skills==='function')reiniciarMotor100Skills();
+  if(typeof reiniciarLabirinto==='function')reiniciarLabirinto();
   if(typeof reiniciarEfeitosV21==='function')reiniciarEfeitosV21();
   desbloquearEspeciaisDaNoite();atualizarBotoesEspeciais(); // v20.0 mao de 12 sorteada do pool de 100
   if(typeof sortearMutadoresNoite==='function'){
@@ -769,9 +771,11 @@ function atirarTipo(tipo,nivelArma){
 function explodir(x,y,raio,dano,excluir){
   for(const outro of inimigos){
     if(outro!==excluir&&outro.vida>0&&Math.hypot(outro.x-x,outro.y-y)<raio+outro.raio){
-      outro.vida-=dano;outro.pisca=0.12;
+      const fin=(outro.chefe&&typeof aplicarDefesaChefeBalanceada==='function')?aplicarDefesaChefeBalanceada(outro,dano,tempo):dano;
+      outro.vida-=fin;outro.pisca=0.12;
     }
   }
+  if(typeof danificarMurosNoRaio==='function')danificarMurosNoRaio(x,y,raio,dano*0.9);
   for(let i=0;i<Math.round(14*qualidade);i++){
     const a=Math.random()*7,v=90+Math.random()*300;
     particulas.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-50,vida:0.45+Math.random()*0.4,
@@ -798,7 +802,8 @@ function aplicarEfeito(f,e){
   if(f.puxaAlvo&&!e.chefe&&jogador){const pdx=jogador.x-e.x,pdy=jogador.y-e.y,pm=Math.hypot(pdx,pdy)||1;if(pm>95){e.x+=pdx/pm*48;e.y+=pdy/pm*48;}}
   if(arco===1&&!f.filho)e.lento=Math.max(e.lento||0,0.75); // Arco Gelo Eterno aplica lentidao real
   if(f.splash&&ataqueExtraPermitido())explodir(e.x,e.y,f.splash,f.dano*0.55,e); // v18.3
-  e.vida-=danoFinal;e.pisca=0.1;somImpacto(f.tipo,critico,e.x);if(typeof aplicarGeadaSkill==='function')aplicarGeadaSkill(e); // v18.5 geada
+  const danoAplicado=(e.chefe&&typeof aplicarDefesaChefeBalanceada==='function')?aplicarDefesaChefeBalanceada(e,danoFinal,tempo):danoFinal;
+  e.vida-=danoAplicado;e.pisca=0.1;somImpacto(f.tipo,critico,e.x);if(typeof aplicarGeadaSkill==='function')aplicarGeadaSkill(e); // v18.5 geada
   {const vm=Math.hypot(f.vx||0,f.vy||0)||1,emp=e.chefe?1.5:e.tipo==='golem'?3.5:(critico?13:8);e.x+=(f.vx||0)/vm*emp;e.y+=(f.vy||0)/vm*emp;} // v23.0 knockback tatil
   if(typeof impactoP4==='function')impactoP4(e.x,e.y,f.tipo,critico); // P4 anel+faiscas com teto
   if(typeof registrarImpactoVisual==='function')registrarImpactoVisual(e.x,e.y,Math.atan2(f.vy||0,f.vx||1),(ARMAS[f.tipo]&&ARMAS[f.tipo].cor)||'#e0f2fe',critico);
@@ -1858,6 +1863,7 @@ function colidirObstaculos(obj){
     const dx=obj.x-o.x,dy=obj.y-o.y,m=Math.hypot(dx,dy);
     if(m<o.raio+obj.raio&&m>0){obj.x=o.x+dx/m*(o.raio+obj.raio);obj.y=o.y+dy/m*(o.raio+obj.raio);}
   }
+  if(typeof colidirMuros==='function')colidirMuros(obj);
 }
 function ferirArqueiro(alvo,dano,invSeg,rotulo){
   if(!alvo||alvo.invencivel>0||alvo.vida<=0||!Number.isFinite(dano)||dano<=0)return false;
@@ -2133,7 +2139,7 @@ function atualizar(dt){
       for(let i=0;i<26;i++)particulas.push({x:e.x,y:e.y,vx:(Math.random()-0.5)*420,vy:(Math.random()-0.5)*420,vida:0.55,cor:'#fb923c'});
       if(alvoJog.invencivel<=0)ferirArqueiro(alvoJog,30,0.4,'Barril -30');
     }
-    e.x+=vx*dt;e.y+=vy*dt;if(!e.chefe)colidirObstaculos(e);
+    e.x+=vx*dt;e.y+=vy*dt;if(!e.chefe)colidirObstaculos(e);else if(typeof colidirMuros==='function')colidirMuros(e);
     if(qualidade>0.7&&Math.random()<dt*2.2)particulas.push({x:e.x,y:e.y+e.raio*0.8,vx:-vx*0.12,vy:-14,vida:0.4,cor:'rgba(214,211,209,.5)',tamanho:2.4});e.pisca-=dt;e.ataqueTimer-=dt;
     if(e.vida>0&&distRaw<e.raio+alvoJog.raio&&e.ataqueTimer<=0&&!(invisivel>0&&alvoJog===jogador)){
       e.ataqueTimer=0.8;
@@ -2151,7 +2157,9 @@ function atualizar(dt){
       }
     }
   }
+  if(typeof atualizarPiscaMuros==='function')atualizarPiscaMuros(dt);
   for(const f of flechas){
+    if(f.vida>0&&typeof projetilAtingiuMuro==='function'&&projetilAtingiuMuro(f))continue;
     for(const e of inimigos){
       if(e.vida>0&&!(f.atingidos&&f.atingidos.has(e))&&Math.hypot(e.x-f.x,e.y-f.y)<e.raio+(f.raio||5)){
         aplicarEfeito(f,e);
@@ -2333,19 +2341,11 @@ function fimDeJogo(vitoria){
   fimProcessado=true;
   jogando=false;document.body.classList.remove('jogando');if(typeof sincronizarTrilhaCC0==='function')sincronizarTrilhaCC0();beep(140,0.4,0.07);
   sequenciaNoites=Math.min(5,sequenciaNoites+1);bonusProximaNoite=sequenciaNoites;
-  rotuloBotao('deNovo','rotate','Só mais uma noite (bônus x'+sequenciaNoites+')');
+  rotuloBotao('deNovo','rotate','Mais uma noite (×'+sequenciaNoites+')');
   const recorde=recordeSegundos(),novo=tempo>recorde;
   if(novo)localStorage.setItem('flechasAmanhecerRecorde',Math.floor(tempo));
   hudRecorde.textContent=formatarTempo(Math.max(recorde,tempo));
   $('fimTitulo').innerHTML=iconeUI(vitoria?'trophy':'sunrise','icoTitulo')+' '+(vitoria?(capitulo===4?'LENDA DO AMANHECER!':'O AMANHECER CHEGOU!'):'A noite venceu…');
-  $('fimTexto').innerHTML=(vitoria?(capitulo===4?'Você venceu no <b>Pico das Cinzas</b>, o capítulo final da campanha! A Árvore-Mãe floresce de novo e seu nome vira lenda.<br>':'Você derrotou <b>Vharok, o Dragão das Cinzas</b> e salvou a Árvore-Mãe!<br>'):'')
-    +'Você sobreviveu <b>'+formatarTempo(tempo)+'</b>, chegou ao nível <b>'+jogador.nivel+'</b> e derrotou <b>'+abates+' monstros</b>.'
-    +(novo?'<br>'+iconePainel('🏆')+' Novo recorde!':'<br>'+iconePainel('🏆')+' Recorde: '+formatarTempo(recorde))
-    +'<br><span style="font-size:14px">Atributos ('+iconePainel(estiloAtual().icone)+' '+estiloAtual().nome+'): '+(typeof resumoAtributosPainel==='function'?resumoAtributosPainel():resumoAtributos())+'</span>'
-    +'<br><span style="font-size:14px">Sua build: '+Object.entries(jogador.armas).map(([t,n])=>iconePainel((ARMAS[t]||{icone:'🏹'}).icone)+' '+(ARMAS[t]?ARMAS[t].nome:t)+' nv '+n).join(' · ')+'</span>'
-    +'<br><span style="font-size:14px">'+iconePainel('🔥')+' Maior combo: <b>x'+maiorCombo+'</b>'+(reliquias.length?' · '+iconePainel('🏺')+' Relíquias: '+reliquias.filter(id=>RELIQUIAS[id]).map(id=>iconePainel(RELIQUIAS[id].icone)+' '+RELIQUIAS[id].nome).join(' · '):'')+'</span>';
-  if(formaLendaria&&FORMAS_LENDARIAS[formaLendaria])$('fimTexto').innerHTML+='<br>'+iconePainel(FORMAS_LENDARIAS[formaLendaria].icone)+' Forma lendária: <b>'+FORMAS_LENDARIAS[formaLendaria].nome+'</b>';
-  if(combinacoesAtivas.length)$('fimTexto').innerHTML+='<br>'+iconePainel('✨')+' Combinações despertadas: <b>'+combinacoesAtivas.map(id=>{const c=COMBINACOES.find(x=>x.id===id);return c?iconePainel(c.icone)+' '+c.nome:'';}).join(' · ')+'</b>';
   const multMaestriaOuro=typeof bonusMaestria==='function'?bonusMaestria().ouro:1;
   const multSabedoria=1+0.10*(perfil.melhorias.xp||0);
   const multLuaDourada=(typeof temMutador==='function'&&temMutador('luaDourada'))?1.45:1;
@@ -2355,8 +2355,7 @@ function fimDeJogo(vitoria){
   perfil.melhorTempo=Math.max(perfil.melhorTempo,Math.floor(tempo));
   const maestriaRes=typeof ganharMaestria==='function'?ganharMaestria(tempo,abates,vitoria,chefesMortosNoite):null;
   if(vitoria){perfil.vitorias++;perfil.diasCampanha=(typeof diaCampanha==='function'?diaCampanha():1)+1;} // v19.0 campanha infinita de 12 min
-  if(modoInfinito){perfil.recordeInfinito=Math.max(perfil.recordeInfinito||0,Math.floor(tempo));
-    $('fimTexto').innerHTML+='<br>'+iconePainel('♾️')+' Recorde das Noites Eternas: <b>'+formatarTempo(perfil.recordeInfinito)+'</b>';}
+  if(modoInfinito)perfil.recordeInfinito=Math.max(perfil.recordeInfinito||0,Math.floor(tempo));
   if(modoDiario){const hoje=new Date().toISOString().slice(0,10);
     perfil.diarioRecorde[hoje]=Math.max(perfil.diarioRecorde[hoje]||0,Math.floor(tempo));}
   if(modoDiario){
@@ -2364,31 +2363,42 @@ function fimDeJogo(vitoria){
     perfil.rankingDiario.push({data:new Date().toISOString().slice(0,10),tempo:Math.floor(tempo),abates});
     perfil.rankingDiario.sort((a,b)=>b.tempo-a.tempo);
     perfil.rankingDiario=perfil.rankingDiario.slice(0,5);
-    $('rankingDiario').innerHTML=iconePainel('🏆')+' <b>Seus melhores Desafios Diários</b><br>'+perfil.rankingDiario.map((r,i)=>(i+1)+'º '+formatarTempo(r.tempo)+' · '+r.abates+' abates · '+r.data).join('<br>');
+    $('rankingDiario').innerHTML=iconeUI('trophy')+' <b>Top Diário</b> · '+perfil.rankingDiario.slice(0,3).map((r,i)=>(i+1)+'º '+formatarTempo(r.tempo)).join(' · ');
   }else $('rankingDiario').innerHTML='';
   perfil.telemetria=perfil.telemetria||{partidas:0,mortesPorMinuto:{}};
   perfil.telemetria.partidas++;
   if(!vitoria){const m=Math.min(12,Math.floor(tempo/60));perfil.telemetria.mortesPorMinuto[m]=(perfil.telemetria.mortesPorMinuto[m]||0)+1;}
   if(typeof registrarBuild==='function')registrarBuild(vitoria);verificarConquistas();salvarPerfil();atualizarMenu();
+  // v25.8 tela final limpa e escaneavel (zero paredao de texto!)
+  const multProx=typeof multiplicadoresCampanha==='function'?multiplicadoresCampanha():{noite:1,vida:1,dano:1,ouro:1};
+  const subTxt=vitoria
+    ?(capitulo===4?'Pico das Cinzas vencido':'Vharok derrotado')+(novo?' · Novo recorde!':'')
+    :'Recorde: '+formatarTempo(Math.max(recorde,tempo))+(modoInfinito&&perfil.recordeInfinito?' · Eterno: '+formatarTempo(perfil.recordeInfinito):'');
+  let htmlFim='<div class="fimSub">'+subTxt+'</div>'
+    +'<div class="fimGrade">'
+    +'<div class="fimCard"><span>'+iconeUI('moon')+' Tempo</span><b>'+formatarTempo(tempo)+'</b></div>'
+    +'<div class="fimCard"><span>'+iconeUI('star')+' Nível</span><b>'+jogador.nivel+'</b></div>'
+    +'<div class="fimCard"><span>'+iconeUI('skull')+' Abates</span><b>'+abates+'</b></div>'
+    +'<div class="fimCard"><span>'+iconeUI('coin')+' Ouro</span><b>+'+ouroGanho+'</b></div>'
+    +'</div>'
+    +'<div class="fimResumo">'
+    +'<span class="fimChip">'+iconeUI('fire')+' Combo ×'+maiorCombo+'</span>'
+    +(reliquias.length?'<span class="fimChip">'+iconeUI('crystal')+' Relíquias: '+reliquias.length+'</span>':'')
+    +(combinacoesAtivas.length?'<span class="fimChip">'+iconeUI('spark')+' Combos: '+combinacoesAtivas.length+'</span>':'')
+    +(formaLendaria&&FORMAS_LENDARIAS[formaLendaria]?'<span class="fimChip lendaria">'+iconeUI('star')+' '+FORMAS_LENDARIAS[formaLendaria].nome+'</span>':'')
+    +'<span class="fimChip">'+iconeUI('sunrise')+' Noite '+multProx.noite+'</span>'
+    +'</div>';
   if(maestriaRes){
     const pctFim=Math.min(100,Math.round((maestriaRes.xp/Math.max(1,maestriaRes.proximo))*100));
     const bDep=maestriaRes.bonusDepois||{dano:1,vida:0,critico:0,ouro:1,velocidade:1,escudoInicial:0};
-    const subiuTxt=maestriaRes.subiu?' · <b>SUBIU '+maestriaRes.nivelAntes+' → '+maestriaRes.nivel+'!</b>':' · '+maestriaRes.xp+'/'+maestriaRes.proximo;
-    $('fimTexto').innerHTML+='<div class="cardEvolucao"><div class="evoTopo">'+iconePainel('👑')+' <b>Maestria Nv '+maestriaRes.nivel+'</b> (+'+maestriaRes.xpGanho+' XP)'+subiuTxt+'</div>'
+    const subiuTxt=maestriaRes.subiu?' · <b>'+maestriaRes.nivelAntes+' → '+maestriaRes.nivel+'!</b>':' · '+maestriaRes.xp+'/'+maestriaRes.proximo;
+    htmlFim+='<div class="cardEvolucao"><div class="evoTopo">'+iconeUI('trophy')+' <b>Maestria Nv '+maestriaRes.nivel+'</b> (+'+maestriaRes.xpGanho+' XP)'+subiuTxt+'</div>'
       +'<div class="progBarra"><div style="width:'+pctFim+'%"></div></div>'
-      +'<div class="evoStats">Poder permanente: <b>+'+Math.round((bDep.dano-1)*100)+'% dano</b> · <b>+'+bDep.vida+' vida</b> · <b>+'+Math.round(bDep.critico*100)+'% crít</b>'+(bDep.velocidade>1?' · <b>+'+Math.round((bDep.velocidade-1)*100)+'% vel</b>':'')+(bDep.escudoInicial?' · <b>+'+bDep.escudoInicial+' escudo</b>':'')+'</div></div>';
+      +'<div class="evoStats"><b>+'+Math.round((bDep.dano-1)*100)+'% dano</b> · <b>+'+bDep.vida+' vida</b> · <b>+'+Math.round(bDep.critico*100)+'% crít</b></div></div>';
   }
-  const multProx=typeof multiplicadoresCampanha==='function'?multiplicadoresCampanha():{noite:1,vida:1,dano:1,ouro:1};
-  $('fimTexto').innerHTML+='<br>'+iconePainel('🌅')+' <b>Noite '+multProx.noite+' ('+Math.round(multProx.vida*100)+'% vida · '+Math.round(multProx.dano*100)+'% dano · '+Math.round(multProx.ouro*100)+'% ouro):</b> '+(typeof objetivoCampanha==='function'?objetivoCampanha():'')+'.'+(vitoria?' Amanheceu! Os monstros ficaram mais fortes e pagam mais ouro!':'');
+  $('fimTexto').innerHTML=htmlFim;
   const podeVilaFim=MELHORIAS_VILA.some(m=>perfil.ouro>=precoMelhoria(m.id));
   const vfb=$('vilaFimBtn');if(vfb)vfb.classList.toggle('destaqueVila',podeVilaFim);
-  $('fimTexto').innerHTML+='<br>'+iconePainel('🪙')+' Você ganhou <b>'+ouroGanho+' de ouro</b> para a Vila (total: '+perfil.ouro+').';
-  const quase=[];
-  if(!vitoria&&recorde>tempo)quase.push('faltaram '+formatarTempo(recorde-tempo)+' para o recorde');
-  if(maiorCombo<50)quase.push('faltaram '+(50-maiorCombo)+' de combo para LENDA VIVA');
-  if(reliquias.length<3)quase.push('colecionou '+reliquias.length+'/3 relíquias');
-  if(quase.length)$('fimTexto').innerHTML+='<br>'+iconePainel('🎯')+' <b>Quase lá:</b> '+quase.join(' · ')+'.';
-  $('fimTexto').innerHTML+='<br>'+iconePainel('🌙')+' <b>Só mais uma noite x'+sequenciaNoites+':</b> a próxima começa com +'+(15*sequenciaNoites)+' de ouro, item forte e orbes ao redor.';
   modoDiario=false;modoInfinito=false;modoCoop=false;
   $('fim').classList.remove('oculto');
 }
@@ -2603,6 +2613,7 @@ function desenhar(){
   }
   desenharZonas(camX,camY);
   if(typeof desenharPocasPerigo==='function')desenharPocasPerigo(camX,camY);
+  if(typeof desenharMurosLabirinto==='function')desenharMurosLabirinto(camX,camY);
   if(typeof desenharEfeitosFundoV21==='function')desenharEfeitosFundoV21(camX,camY);
   for(const itemProf of filaProfundidade(camX,camY)){ // v25.4 cobre toda a camera sem pop-in de arvores
     if(itemProf.tipo==='obstaculo'){desenharObstaculoCampo(itemProf.ref,camX,camY);continue;}
@@ -2725,12 +2736,7 @@ function desenhar(){
     grad.addColorStop(0,'rgba(180,200,190,0)');grad.addColorStop(1,capitulo===3?'rgba(120,105,80,0.52)':'rgba(160,185,175,0.78)');
     cacheNevoaP10={chave:chaveN,grad};}
     ctx.fillStyle=cacheNevoaP10.grad;ctx.fillRect(0,0,W,H);}
-  if(tempo>645&&jogando){
-    ctx.save();ctx.translate(W/2,-90);ctx.rotate(tempo*0.045);
-    ctx.fillStyle='rgba(253,224,71,'+(0.045+Math.min(0.09,(tempo-645)/700))+')';
-    for(let i=0;i<12;i++){ctx.rotate(Math.PI/6);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-52,H+260);ctx.lineTo(52,H+260);ctx.closePath();ctx.fill();}
-    ctx.restore();
-  }
+  // v25.8 removidos os 12 cones giratorios de luz do sol no meio da noite
   if(typeof desenharLuzAmbienteP5==='function')desenharLuzAmbienteP5(); // P5 luz+vinheta em cache
   if(typeof desenharEspetaculo==='function')desenharEspetaculo(); // v13.7 clima+aurora da semente
   if(typeof desenharAtmosferaV21==='function')desenharAtmosferaV21(camX,camY);

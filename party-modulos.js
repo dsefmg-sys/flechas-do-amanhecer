@@ -262,7 +262,7 @@ function carregarBandeirasOficiaisSobDemanda(){
   if(bandeirasOficiaisPromessa)return bandeirasOficiaisPromessa;
   bandeirasOficiaisPromessa=new Promise(resolve=>{
     const s=document.createElement('script');
-    s.src='bandeiras-oficiais.js?v=257';
+    s.src='bandeiras-oficiais.js?v=258';
     s.async=true;
     s.onload=()=>resolve(typeof BANDEIRAS_OFICIAIS_SVG!=='undefined');
     s.onerror=()=>{bandeirasOficiaisPromessa=null;resolve(false);};
