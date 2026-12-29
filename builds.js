@@ -235,15 +235,16 @@ function anunciarFaseCampanha(){
 function nivelNoiteCampanha(){return diaCampanha();}
 function multiplicadoresCampanha(dia){
   const n=Math.max(1,Math.floor(Number(dia)||diaCampanha())),e=n-1;
+  const bc=(typeof BALANCEAMENTO!=='undefined'&&BALANCEAMENTO.campanha)?BALANCEAMENTO.campanha:{vidaBase:1.22,danoLinear:0.18,danoPow:0.04,danoExpo:1.32,chefeBase:1.24,ouroBase:1.22};
   return {
     noite:n,
-    vida:Math.pow(1.22,e),
-    dano:1+e*0.18+Math.pow(e,1.32)*0.04,
+    vida:Math.pow(bc.vidaBase,e),
+    dano:1+e*bc.danoLinear+Math.pow(e,bc.danoExpo)*bc.danoPow,
     velocidade:1+0.58*(1-Math.exp(-e/13)),
     intervalo:0.40+0.60*Math.exp(-e/11),
     enxame:Math.min(18,e),
-    chefe:Math.pow(1.24,e),
-    ouro:Math.pow(1.22,e),
+    chefe:Math.pow(bc.chefeBase,e),
+    ouro:Math.pow(bc.ouroBase,e),
     chanceMod:Math.min(0.78,0.20+e*0.04),
     ritmoChefe:Math.max(0.60,1-e*0.028)
   };

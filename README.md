@@ -2,7 +2,7 @@
 
 Plataforma leve de jogos 100% em HTML5/JS, jogável direto no navegador (PC ou celular) e **offline** após a primeira visita (PWA com Service Worker).
 
-**Versão atual: v25.4** — Itens literais com rótulos curtos e chips de efeitos ativos no HUD (`#buffsHud`), remoção dos botões de troca de arma e rolamento (`Espaço` rola, `Shift` corre), árvores/obstáculos cobrindo toda a tela sem pop-in, aviso direcional de enxames, poças ambientais que drenam vida (lava/ácido/brasa) em todos os capítulos, e linha do tempo gráfica da noite (Sol → Noite → Amanhecer) na lateral direita no PC (e barra compacta no mobile).
+**Versão atual: v25.5** — Remoção completa do cão (Fang), zero auréolas/halos padrão ao redor do arqueiro (só aparecem com skills ativas), ataque básico tratado como skill de reserva (desliga automaticamente ao ativar qualquer outra skill e religa se desligar todas), rebalanceamento geral via fonte única [`balanceamento.js`](balanceamento.js) (com compensação automática de +38% dano / -20% recarga nas skills), e skill reutilizável `balanceamento-flechas` para rebalancear facilmente no futuro.
 
 ## Jogos incluídos
 

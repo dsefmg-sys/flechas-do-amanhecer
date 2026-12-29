@@ -472,8 +472,8 @@ function desenharEfeitosFundoV21(camX, camY) {
     ctx.beginPath(); ctx.arc(gx, gy - 12, 8, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
-  // Aura rúnica discreta ao redor do arqueiro quando há sinergia de etiqueta ativa
-  if (vfxV21.auraSinergiaCor && typeof jogador !== 'undefined' && jogador && (typeof invisivel === 'undefined' || invisivel <= 0)) {
+  // Aura rúnica discreta ao redor do arqueiro APENAS quando há skill + sinergia ativa
+  if (vfxV21.auraSinergiaCor && typeof algumaSkillLigada === 'function' && algumaSkillLigada() && typeof jogador !== 'undefined' && jogador && (typeof invisivel === 'undefined' || invisivel <= 0)) {
     const px = jogador.x - camX, py = jogador.y - camY;
     ctx.save();
     ctx.translate(px, py + 20);
@@ -591,19 +591,6 @@ function desenharAtmosferaV21(camX, camY) {
       const a = 0.16 + 0.24 * Math.abs(Math.sin(m.fase));
       ctx.fillStyle = corMote + a.toFixed(2) + ')';
       ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill();
-    }
-    if (typeof jogador !== 'undefined' && jogador && (typeof invisivel === 'undefined' || invisivel <= 0)) {
-      const px = (jogador.x - camX - W / (2 * zoom)) * zoom + W / 2;
-      const py = (jogador.y - camY - H / (2 * zoom)) * zoom + H / 2;
-      if (Number.isFinite(px) && Number.isFinite(py)) {
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.fillStyle = 'rgba(253,224,71,0.045)';
-        ctx.beginPath(); ctx.arc(px, py, 95, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = 'rgba(254,240,138,0.055)';
-        ctx.beginPath(); ctx.arc(px, py, 44, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      }
     }
   }
   // Banner discreto no topo com quebra automatica em ate 2 linhas (nunca trunca a frase no meio!)

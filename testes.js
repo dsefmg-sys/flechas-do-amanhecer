@@ -65,7 +65,7 @@ teste('nenhum <use href=icones-ui.svg#...> sem aspas quebrando simbolos SVG', ()
   assert.deepStrictEqual(quebrados, []);
 });
 
-teste('Service Worker lista todos os scripts, estilos (?v=254), fontes, sprites, icones PWA e SFX CC0', () => {
+teste('Service Worker lista todos os scripts, estilos (?v=255), fontes, sprites, icones PWA e SFX CC0', () => {
   const sw = fs.readFileSync('sw.js', 'utf8');
   const swItems = [...sw.matchAll(/'\.\/([^']+)'/g)].map(m => m[1]);
   for (const f of ['index.html', 'party.html', 'jogos.html']) {
@@ -329,7 +329,7 @@ function carregarFlechas() {
   sandbox.globalThis = sandbox;
   sandbox.window = sandbox;
   vm.createContext(sandbox);
-  for (const mod of ['sons.js', 'mundo.js', 'skills-catalogo.js', 'skills.js', 'atributos.js', 'combinacoes.js', 'mutadores.js', 'efeitos.js', 'campo.js', 'entrada.js', 'builds.js', 'falas.js']) {
+  for (const mod of ['balanceamento.js', 'sons.js', 'mundo.js', 'skills-catalogo.js', 'skills.js', 'atributos.js', 'combinacoes.js', 'mutadores.js', 'efeitos.js', 'campo.js', 'entrada.js', 'builds.js', 'falas.js']) {
     vm.runInContext(fs.readFileSync(mod, 'utf8'), sandbox);
   }
   const indexHtml = fs.readFileSync('index.html', 'utf8');
@@ -447,13 +447,14 @@ teste('skills passivas escalam de Nv 1 para Nv 3 e mao respeita teto de 12', () 
   assert.ok(F.__nv3.crit > F.__nv1.crit, 'olho-falcao nao escalou');
 });
 
-teste('desenharPedra chama beginPath separado da sombra e Fang existe em jogo', () => {
+teste('desenharPedra chama beginPath separado da sombra e Fang foi removido', () => {
   const campo = fs.readFileSync('campo.js', 'utf8');
   assert.ok(!/\/\/[^\n]*ctx\.beginPath/.test(campo), 'beginPath comentado em campo.js');
+  assert.ok(!campo.includes('function desenharFang'), 'desenharFang ainda existe em campo.js');
   const idx = fs.readFileSync('index.html', 'utf8');
   assert.ok(!/\/\/[^\n]*ctx\.beginPath/.test(idx), 'beginPath comentado em index.html');
   vm.runInContext('novoJogo();', F);
-  assert.ok(vm.runInContext('!!fang', F), 'Fang nao nasceu no novoJogo');
+  assert.strictEqual(vm.runInContext('typeof fang', F), 'undefined', 'Fang ainda existe em runtime!');
 });
 
 teste('simulacao de partida de 12 min: loop, Vharok aos 720s, vitoria sobe Noite e fortalece o jogador', () => {
@@ -883,13 +884,13 @@ teste('Flechas v25.3: 12 atalhos livres, skills aleatorias no inicio e evolucao/
     const proibidas = ['W','A','S','D','F','T','P'];
     const teclasOk = TECLAS_SKILLS.length === 12 && unicas.size === 12 && !TECLAS_SKILLS.some(t => proibidas.includes(t));
 
-    // 2. Aleatoriedade real: 8 partidas novas geram maos diferentes e comecam com 3 skills (1 ligada)
+    // 2. Aleatoriedade real: 8 partidas novas geram maos diferentes e comecam com 3 skills (0 auto-ligadas -> Arco Basico)
     const assinatura = new Set();
-    let comecou3e1 = true;
+    let comecou3e0 = true;
     for (let i = 0; i < 8; i++) {
       novoJogo(true, 100000 + i * 7919);
       assinatura.add(especiaisAtivos.join(','));
-      if (especiaisAtivos.length !== 3 || especiaisLigados.length !== 1) comecou3e1 = false;
+      if (especiaisAtivos.length !== 3 || especiaisLigados.length !== 0) comecou3e0 = false;
     }
 
     // 3. Escalada de ameaca durante a noite (I -> VI) e entre noites
@@ -906,7 +907,7 @@ teste('Flechas v25.3: 12 atalhos livres, skills aleatorias no inicio e evolucao/
 
     return {
       teclasOk,
-      comecou3e1,
+      comecou3e0,
       variedade: assinatura.size,
       ameacaCresce: a10.nivel === 6 && a10.vida > a0.vida && a10.dano > a0.dano && a10.ouro > a0.ouro,
       noiteCresce: m4.vida > m1.vida && m4.dano > m1.dano && m4.ouro > m1.ouro,
@@ -915,7 +916,7 @@ teste('Flechas v25.3: 12 atalhos livres, skills aleatorias no inicio e evolucao/
     };
   })()`, F);
   assert.strictEqual(res.teclasOk, true, 'TECLAS_SKILLS invalida ou com conflito!');
-  assert.strictEqual(res.comecou3e1, true, 'partida nao comecou com 3 skills aleatorias e 1 ligada!');
+  assert.strictEqual(res.comecou3e0, true, 'partida nao comecou com 3 skills aleatorias e 0 auto-ligadas!');
   assert.ok(res.variedade >= 7, 'maos de skills nao estao variando de verdade: ' + res.variedade);
   assert.strictEqual(res.ameacaCresce, true, 'ameaca da noite nao escalou de I a VI!');
   assert.strictEqual(res.noiteCresce, true, 'multiplicadores entre noites nao cresceram!');
@@ -965,6 +966,36 @@ teste('Flechas v25.4: itens claros, sem botao de arma/rolar, pocas de lava, enxa
   assert.strictEqual(res.drenouLava, true, 'poca de lava no Cap 1 nao drenou vida!');
   assert.strictEqual(res.avisoEnxameOk, true, 'aviso direcional do enxame nao foi gerado!');
   assert.strictEqual(res.semTroca, true, 'trocarArma nao foi desativado!');
+});
+
+teste('Flechas v25.5: ataque basico desliga com skill ativa, zero aureola padrao e balanceamento.js', () => {
+  const res = vm.runInContext(`(() => {
+    modoDiario = false; modoInfinito = false; modoCoop = false; capitulo = 1;
+    novoJogo(true, 777777);
+    const basicoSemSkill = ataqueBasicoPermitido() === true;
+    // Liga primeira skill da mao -> basico deve DESLIGAR automaticamente
+    const sk0 = especiaisAtivos[0];
+    alternarEspecial(sk0);
+    const basicoComSkill = ataqueBasicoPermitido() === false;
+    // Desliga -> basico VOLTA automaticamente
+    alternarEspecial(sk0);
+    const basicoVoltou = ataqueBasicoPermitido() === true;
+
+    // Balanceamento centralizado
+    const bal1 = resumoBalanceamento(1);
+    const bal4 = resumoBalanceamento(4);
+    const ttkInicioOk = bal1.marcos[0].ttkGoblin > 0 && bal1.marcos[0].ttkGoblin <= 0.65;
+    const escalaNoiteOk = bal4.marcos[6].hpGoblin > bal1.marcos[6].hpGoblin;
+    const compensaSkill = BALANCEAMENTO.skills.danoSemBasicoMult >= 1.3 && BALANCEAMENTO.skills.cdSemBasicoMult <= 0.85;
+
+    return { basicoSemSkill, basicoComSkill, basicoVoltou, ttkInicioOk, escalaNoiteOk, compensaSkill };
+  })()`, F);
+  assert.strictEqual(res.basicoSemSkill, true, 'ataque basico deveria funcionar sem skills ativas!');
+  assert.strictEqual(res.basicoComSkill, true, 'ataque basico deveria desligar quando outra skill ativa!');
+  assert.strictEqual(res.basicoVoltou, true, 'ataque basico deveria voltar ao desligar todas as skills!');
+  assert.strictEqual(res.ttkInicioOk, true, 'TTK inicial do goblin fora da faixa justa (<= 0.65s)!');
+  assert.strictEqual(res.escalaNoiteOk, true, 'escala da Noite 4 nao superou Noite 1!');
+  assert.strictEqual(res.compensaSkill, true, 'skills nao compensam o desligamento do ataque basico!');
 });
 
 console.log('\n========================================');

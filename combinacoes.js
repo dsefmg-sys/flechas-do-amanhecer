@@ -169,6 +169,7 @@ function atualizarFormaLendaria(dt){
   }
 }
 function desenharAuraLendaria(px,py){
+  if(typeof algumaSkillLigada==='function'&&!algumaSkillLigada())return; // v25.5 sem aureola sem skill ativa
   if(formaLendaria){
     const forma=FORMAS_LENDARIAS[formaLendaria];
     const raioL=42+Math.sin(tempo*5)*3;
@@ -624,17 +625,14 @@ function desbloquearEspeciaisDaNoite(){
   const porTempo=3+Math.floor(Math.max(0,(typeof tempo==='number'?tempo:0))/35);
   const cota=Math.min(tetoMao,mao.length,Math.max(porNivel,porTempo));
   let mudou=false;
-  const primeiraLeva=especiaisAtivos.length===0;
+      const primeiraLeva=especiaisAtivos.length===0;
   for(let i=0;i<Math.min(cota,mao.length)&&especiaisAtivos.length<tetoMao;i++){
     const id=mao[i];
     if(!especiaisAtivos.includes(id)){
       especiaisAtivos.push(id);mudou=true;
       if(!especiaisColetados.includes(id))especiaisColetados.push(id);
       if(typeof registrarSkillDescoberta==='function')registrarSkillDescoberta(id);
-      const tetoAtivo=typeof MAXIMO_SKILLS_LIGADAS==='number'?MAXIMO_SKILLS_LIGADAS:4;
-      const ligadasQtd=typeof especiaisLigados!=='undefined'?especiaisLigados.length:0;
-      const deveAutoLigar=primeiraLeva?ligadasQtd<1:(ligadasQtd<tetoAtivo&&especiaisAtivos.length<=2);
-      if(deveAutoLigar&&typeof ligarEspecial==='function')ligarEspecial(id,false);
+      // v25.5: nenhuma skill ligada por padrao — jogador comeca no Arco Basico e ativa quando quiser!
       if(!primeiraLeva&&ESPECIAIS[id]){
         const slot=especiaisAtivos.indexOf(id);
         const tecla=(typeof TECLAS_SKILLS!=='undefined'&&TECLAS_SKILLS[slot])?' ['+TECLAS_SKILLS[slot]+']':'';

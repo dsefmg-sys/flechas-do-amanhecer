@@ -265,6 +265,7 @@ function skillLigada(id){return typeof especiaisLigados!=='undefined'&&especiais
 // skill limpa projeteis extras, zonas e ecos em voo no mesmo toque.
 const FONTES_ATAQUE_EXTRA=['orbes','totem','torre','anel','chuva-passiva','orbital','aura','mina','praga','forma-lendaria','companheiro','divide','eco-mutacao','nova','marca','elemental-completo','bumerangue-espiral','zona','cadeia','splash','combinacao'];
 function algumaSkillLigada(){return typeof especiaisLigados!=='undefined'&&especiaisLigados.length>0;}
+function ataqueBasicoPermitido(){return !algumaSkillLigada();} // v25.5 basico desliga quando outras skills estao ativas
 function ataqueExtraPermitido(){return algumaSkillLigada();}
 function fonteAtaqueAutorizada(fonte){
   if(!fonte||fonte==='basico')return true;
@@ -466,9 +467,10 @@ function maiorGrupoInimigos(alcance){
 }
 function atualizarMotor100Skills(dt){
   if(typeof jogador==='undefined'||!jogador||jogador.vida<=0)return;
+  const balSk=(typeof BALANCEAMENTO!=='undefined'&&BALANCEAMENTO.skills)?BALANCEAMENTO.skills:{danoSemBasicoMult:1.38,cdSemBasicoMult:0.80};
   const multTemp=(typeof temMutador==='function'&&temMutador('tempestadeElemental'))?1.25:1;
-  const multEcl=(typeof temMutador==='function'&&temMutador('eclipseArcano'))?0.82:1;
-  const poder=(typeof poderCombinacaoEspecial==='number'?poderCombinacaoEspecial:1)*multTemp*multiplicadorDano100Skills();
+  const multEcl=((typeof temMutador==='function'&&temMutador('eclipseArcano'))?0.82:1)*balSk.cdSemBasicoMult;
+  const poder=(typeof poderCombinacaoEspecial==='number'?poderCombinacaoEspecial:1)*multTemp*multiplicadorDano100Skills()*balSk.danoSemBasicoMult;
   for(const id of Object.keys(motor100Invoc))if(!skillLigada(id))delete motor100Invoc[id];
   for(const f of motor100Feixes)f.vida-=dt;
   motor100Feixes=motor100Feixes.filter(f=>f.vida>0);
