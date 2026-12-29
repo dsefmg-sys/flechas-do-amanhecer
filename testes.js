@@ -1,4 +1,4 @@
-// testes.js — suíte automatizada de verificação do Flechas do Amanhecer + Party Games (v23.0)
+// testes.js — suíte automatizada de verificação do Flechas do Amanhecer + Party Games (v24.0)
 // Rode com: node testes.js
 'use strict';
 
@@ -65,7 +65,7 @@ teste('nenhum <use href=icones-ui.svg#...> sem aspas quebrando simbolos SVG', ()
   assert.deepStrictEqual(quebrados, []);
 });
 
-teste('Service Worker lista todos os scripts, estilos (?v=230), fontes, sprites e SFX CC0', () => {
+teste('Service Worker lista todos os scripts, estilos (?v=240), fontes, sprites e SFX CC0', () => {
   const sw = fs.readFileSync('sw.js', 'utf8');
   const swItems = [...sw.matchAll(/'\.\/([^']+)'/g)].map(m => m[1]);
   for (const f of ['index.html', 'party.html', 'jogos.html']) {
@@ -618,6 +618,25 @@ teste('arvores e pedras nao mudam de sprite quando a camera anda (zero tremor v2
   assert.strictEqual(res[0], res[1], 'arvore mudou de sprite ao mover a camera');
   assert.strictEqual(res[1], res[2], 'arvore mudou de sprite ao mover a camera');
   assert.strictEqual(res[3], res[4], 'pedra mudou de sprite ao mover a camera');
+});
+
+teste('audio 100% WebAudio ambient (zero HTMLAudioElement para nunca pausar YouTube/Spotify)', () => {
+  const sonsCode = fs.readFileSync('sons.js', 'utf8');
+  const partyCode = fs.readFileSync('party.html', 'utf8');
+  assert.ok(!/\bnew\s+Audio\s*\(/.test(sonsCode), 'sons.js ainda usa new Audio() que pausa YouTube/Spotify');
+  assert.ok(!/\bnew\s+Audio\s*\(/.test(partyCode), 'party.html usa new Audio()');
+  assert.ok(sonsCode.includes("audioSession.type"), 'sons.js nao configura audioSession ambient');
+  assert.ok(partyCode.includes("audioSession.type"), 'party.html nao configura audioSession ambient');
+});
+
+teste('4 Chefes (gorg, bruxa, cavaleiro, vharok) tem arte dedicada em efeitos.js', () => {
+  const ok = vm.runInContext(`(() => {
+    for (const tp of ['gorg', 'bruxa', 'cavaleiro', 'vharok']) {
+      if (!desenharDetalhesNovoInimigo({ tipo: tp, x: 0, y: 0, vida: 500, vidaMax: 1000 }, 42, 1)) return false;
+    }
+    return true;
+  })()`, F);
+  assert.strictEqual(ok, true, 'algum chefe ficou sem arte dedicada');
 });
 
 console.log('\n========================================');

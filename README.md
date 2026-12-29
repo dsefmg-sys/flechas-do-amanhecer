@@ -2,7 +2,7 @@
 
 Plataforma leve de jogos 100% em HTML5/JS, jogável direto no navegador (PC ou celular) e **offline** após a primeira visita (PWA com Service Worker).
 
-**Versão atual: v23.0** — Árvores e pedras 100% estáveis (zero tremor de câmera), Guardião Rowan redesenhado com capuz/aljava desde o nível 1, Árvore-Mãe em camadas, combate com knockback tátil, fontes abertas próprias (`Cinzel` + `Plus Jakarta Sans`), 105 bandeiras oficiais SVG, sprites/SFX CC0 (Kenney), trilha CC0 (OpenGameArt), 100 skills de ataque e Party Games turbinado.
+**Versão atual: v24.0** — Áudio 100% WebAudio `ambient` (não pausa YouTube/Spotify em segundo plano), arte dedicada pros 4 Chefes (`Gorg`, `Morwen`, `Cavaleiro Sem Cabeça` e `Vharok`) com telegrafia de ataque, árvores/pedras 100% estáveis, Guardião Rowan renovado, fontes próprias (`Cinzel` + `Plus Jakarta Sans`), 105 bandeiras oficiais SVG, sprites/SFX/trilha CC0, 100 skills de ataque e Party Games polido.
 
 ## Jogos incluídos
 

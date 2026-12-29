@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Party Games — Não Pode!</title>
-<link rel="stylesheet" href="assets/fontes.css?v=230">
+<link rel="stylesheet" href="assets/fontes.css?v=240">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:'Plus Jakarta Sans',system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(180deg,rgba(14,10,28,.72),rgba(10,7,20,.93)),url(party-capa-v2.webp) center/cover fixed no-repeat;color:#f5f3ff;min-height:100dvh;padding:max(14px,env(safe-area-inset-top)) 14px max(22px,env(safe-area-inset-bottom));text-align:center}
 h1{font-family:'Cinzel',Georgia,"Times New Roman",serif;letter-spacing:.5px;color:#f5d57a;font-size:29px;text-shadow:0 2px 10px rgba(0,0,0,.65)}
@@ -237,13 +237,13 @@ h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:te
  <button class="principal" id="revancheParty"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#rotate"/></svg>Revanche: jogar de novo</button>
  <button class="sec" id="trocarJogoParty"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#troca"/></svg>Trocar de jogo</button>
 </div>
-<p class="rodapeParty" id="versaoParty">v23.0 · 48 jogos · 105 cartas · 105 bandeiras oficiais SVG</p>
-<script src="capas-party.js?v=230"></script>
-<script src="sons-party.js?v=230"></script>
-<script src="qr-offline.js?v=230"></script>
-<script src="bandeiras-oficiais.js?v=230"></script>
-<script src="party-modulos.js?v=230"></script>
-<script src="party-online.js?v=230"></script>
+<p class="rodapeParty" id="versaoParty">v24.0 · 48 jogos · 105 cartas · som ambient · bandeiras oficiais SVG</p>
+<script src="capas-party.js?v=240"></script>
+<script src="sons-party.js?v=240"></script>
+<script src="qr-offline.js?v=240"></script>
+<script src="bandeiras-oficiais.js?v=240"></script>
+<script src="party-modulos.js?v=240"></script>
+<script src="party-online.js?v=240"></script>
 <script>
 const CARTAS=[
 ['MONTANHA-RUSSA',['parque','looping','medo','carrinho']],
@@ -400,17 +400,22 @@ function animarCartaParty(elId,estado){
   if(estado)setTimeout(()=>el.classList.remove('flashAcerto','flashErro'),380);
 }
 const partySfxBufs={};
+function garantirAudioParty(){
+  try{if(typeof navigator!=='undefined'&&navigator.audioSession&&navigator.audioSession.type!=='ambient')navigator.audioSession.type='ambient';}catch(_){}
+  audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+  if(audio.state==='suspended')audio.resume();
+  return audio;
+}
 function tocarPartySfx(nome){
   try{
     if(typeof location==='undefined'||!location.protocol.startsWith('http'))return;
-    audio=audio||new(window.AudioContext||window.webkitAudioContext)();
-    if(audio.state==='suspended')audio.resume();
+    garantirAudioParty();
     const play=b=>{const s=audio.createBufferSource(),g=audio.createGain();s.buffer=b;g.gain.value=0.35;s.connect(g);g.connect(audio.destination);s.start(0);};
     if(partySfxBufs[nome]){play(partySfxBufs[nome]);return;}
     fetch('assets/sons/'+nome).then(r=>r.ok?r.arrayBuffer():null).then(ab=>ab?audio.decodeAudioData(ab):null).then(b=>{if(b){partySfxBufs[nome]=b;play(b);}}).catch(()=>{});
   }catch(e){}
 }
-function bip(f){try{if(navigator.vibrate)navigator.vibrate(15);}catch(e){}if(f>=800)tocarPartySfx('click.wav');try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();
+function bip(f){try{if(navigator.vibrate)navigator.vibrate(15);}catch(e){}if(f>=800)tocarPartySfx('click.wav');try{garantirAudioParty();
  const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=f;
  g.gain.setValueAtTime(.16,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.22);
  o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.24);}catch(e){}}
@@ -593,6 +598,7 @@ function comecarRodada(){
   timer=setInterval(()=>{
     const resta=Math.max(0,Math.ceil((fimEm-Date.now())/1000));
     $('tempo').textContent=resta;
+    $('tempo').classList.toggle('urgente',resta<=10&&resta>0);
     $('tempo').style.color=resta<=10?'#f87171':'#fff';
     if(resta<=0){clearInterval(timer);placar[timeDaVez]+=pontos;if(souHost&&window.PartyOnline&&pontos)PartyOnline.pontuarTime(timeDaVez,pontos,'Nao Pode'); /* v15.5 placar de times ao vivo */
       $('pontosAzul').textContent=placar.azul;$('pontosVermelho').textContent=placar.vermelho;
@@ -661,6 +667,7 @@ function comecarFluxo(){
 function reiniciarTimerFluxo(){
   clearInterval(timerFluxo);let resta=tempoEfetivo('fluxo')||8; /* v17.5 5s por vez x ritmo */$('tempoFluxo').textContent=resta;
   timerFluxo=setInterval(()=>{resta--;$('tempoFluxo').textContent=Math.max(0,resta);
+    $('tempoFluxo').classList.toggle('urgente',resta<=2&&resta>0);
     if(resta<=2)bip(990);
     if(resta<=0)travarFluxo();},1000);
 }
@@ -809,7 +816,7 @@ $('favoritarAtual').onclick=()=>{
 function atualizarEscolher(){ /* cabeçalho/CTA conforme tem sala ou não */
  $('tituloEscolher').textContent=sala?'Sala '+sala+' · escolha o jogo':'Escolha o jogo';
  $('convite').classList.toggle('oculto',!sala);
- $('comecar').innerHTML=icoParty('play')+(sala?'Jogar':'Criar e jogar');
+ $('comecar').innerHTML=icoParty('play')+'Jogar';
 }
 function jogarEscolhido(){
  if(!sala){
@@ -867,7 +874,7 @@ renderChips();renderGrade();selecionarJogo(jogoEscolhido);
 // (Adedanha), desenho na tela (Desenha/Telefone) e resposta escondida (Quiz).
 let modEstado=null;
 function semAcento(t){return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();}
-function limparModulo(){if(modEstado&&modEstado.pararSom)modEstado.pararSom();$('genModulo').innerHTML='';modEstado=null;}
+function limparModulo(){if(modEstado&&modEstado.pararSom)modEstado.pararSom();if(modEstado&&modEstado.limparTeclado)modEstado.limparTeclado();$('genModulo').innerHTML='';modEstado=null;}
 function montarModulo(){
   limparModulo();
   const id=jogoEscolhido,item=GENERICOS[id].itens[genIndice];
@@ -897,7 +904,7 @@ const MELODIAS_PARTY={
  'Borboletinha':[[659,.35],[587,.35],[523,.7],[587,.35],[659,.35],[784,.7]]
 };
 function tocarSequenciaParty(notas,aoFim){
-  let ctx;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();ctx=audio;}catch(e){if(aoFim)aoFim();return()=>{};}
+  let ctx;try{ctx=garantirAudioParty();}catch(e){if(aoFim)aoFim();return()=>{};}
   let t=ctx.currentTime+.05;const fontes=[];
   for(const n of notas){
     const [freq,dur,tipo,fim]=n;
@@ -979,13 +986,19 @@ function montarForca(palavra){
     else if(erros>=6){aviso.innerHTML=icoParty('skull')+'Era: '+escapar(palavra);bip(220);}
     modEstado.erros=erros;modEstado.venceu=venceu;
   }
+  const mapaTeclas={};
   for(const letra of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){
     const b=document.createElement('button');b.className='tecla';b.textContent=letra;
     b.onclick=()=>{if(b.disabled)return;b.disabled=true;usadas.add(letra);
       const boa=letras.some(l=>semAcento(l)===letra);
-      b.classList.add(boa?'boa':'ruim');if(!boa)erros++;bip(boa?880:300);desenhar();};
-    teclado.appendChild(b);
+      b.classList.add(boa?'boa':'ruim');if(!boa)erros++;
+      animarCartaParty('generico',boa?'acerto':'erro');
+      bip(boa?880:300);desenhar();};
+    mapaTeclas[letra]=b;teclado.appendChild(b);
   }
+  const onKey=e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName||''))return;const k=semAcento(e.key||'');if(k.length===1&&mapaTeclas[k]&&!mapaTeclas[k].disabled)mapaTeclas[k].click();};
+  if(typeof addEventListener==='function')addEventListener('keydown',onKey);
+  modEstado.limparTeclado=()=>{if(typeof removeEventListener==='function')removeEventListener('keydown',onKey);};
   $('genModulo').append(boneco,teclado,aviso);desenhar();
 }
 function montarAdedanha(item){
@@ -1012,18 +1025,23 @@ function montarAdedanha(item){
 function montarDesenho(){
   const tela=document.createElement('canvas');tela.id='quadroDesenho';tela.width=320;tela.height=300;
   const ctx=tela.getContext('2d');ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=5;
-  const cores=['#111827','#dc2626','#2563eb','#16a34a','#f59e0b','#9333ea'];let cor=0,desenhando=false;
-  ctx.strokeStyle=cores[0];
+  const cores=[['#111827','Preto'],['#dc2626','Vermelho'],['#2563eb','Azul'],['#16a34a','Verde'],['#f59e0b','Amarelo'],['#9333ea','Roxo']];
+  let cor=0,grosso=false,desenhando=false;
+  ctx.strokeStyle=cores[0][0];
   const pos=e=>{const r=tela.getBoundingClientRect();return[(e.clientX-r.left)*320/r.width,(e.clientY-r.top)*300/r.height];};
   tela.onpointerdown=e=>{desenhando=true;tela.setPointerCapture(e.pointerId);const[x,y]=pos(e);ctx.beginPath();ctx.moveTo(x,y);};
   tela.onpointermove=e=>{if(!desenhando)return;const[x,y]=pos(e);ctx.lineTo(x,y);ctx.stroke();};
   tela.onpointerup=tela.onpointercancel=()=>{desenhando=false;};
   const barra=document.createElement('p');
-  const btnCor=document.createElement('button');btnCor.className='sec';btnCor.innerHTML=icoParty('palette')+'Trocar cor';
-  btnCor.onclick=()=>{cor=(cor+1)%cores.length;ctx.strokeStyle=cores[cor];bip(660);};
+  const btnCor=document.createElement('button');btnCor.className='sec';
+  const atualizarCor=()=>{btnCor.innerHTML='<span style="display:inline-block;width:13px;height:13px;border-radius:50%;background:'+cores[cor][0]+';border:2px solid #fff;margin-right:6px;vertical-align:-2px"></span>'+cores[cor][1];};
+  atualizarCor();
+  btnCor.onclick=()=>{cor=(cor+1)%cores.length;ctx.strokeStyle=cores[cor][0];atualizarCor();bip(660);};
+  const btnTraco=document.createElement('button');btnTraco.className='sec';btnTraco.textContent='Traço: Fino';
+  btnTraco.onclick=()=>{grosso=!grosso;ctx.lineWidth=grosso?11:5;btnTraco.textContent=grosso?'Traço: Grosso':'Traço: Fino';bip(620);};
   const btnLimpar=document.createElement('button');btnLimpar.className='sec';btnLimpar.innerHTML=icoParty('back')+'Limpar';
   btnLimpar.onclick=()=>ctx.clearRect(0,0,320,300);
-  barra.append(btnCor,btnLimpar);
+  barra.append(btnCor,btnTraco,btnLimpar);
   $('genModulo').append(tela,barra);
   modEstado={tipo:'desenho'};
 }

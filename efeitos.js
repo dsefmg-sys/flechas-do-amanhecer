@@ -177,9 +177,137 @@ function atualizarEfeitosV21(dt) {
   }
 }
 
-// Arte dedicada para os 4 novos inimigos (chamada dentro de desenharMonstro)
+// Arte dedicada para os 4 novos inimigos e os 4 Chefes (Gorg, Morwen, Cavaleiro, Vharok)
 function desenharDetalhesNovoInimigo(e, r, fase) {
   const t = typeof tempo === 'number' ? tempo : 0;
+  if (e.tipo === 'gorg') {
+    // Gorg, o Troll da Clareira: corpo maciço verde-musgo, presas, ombreira de couro e porrete gigante com espinhos
+    const passo = Math.sin(fase * 0.7) * r * 0.16;
+    ctx.fillStyle = '#14532d';
+    ctx.beginPath(); ctx.ellipse(-r * 0.42 + passo, r * 0.92, r * 0.34, r * 0.2, 0, 0, Math.PI * 2);
+    ctx.ellipse(r * 0.42 - passo, r * 0.92, r * 0.34, r * 0.2, 0, 0, Math.PI * 2); ctx.fill();
+    // Porrete com espinhos balançando na mão direita
+    ctx.save(); ctx.translate(r * 0.85, -r * 0.05); ctx.rotate(0.45 + Math.sin(t * 4.5) * 0.32);
+    ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(-5, r * 0.55); ctx.lineTo(-9, -r * 0.85); ctx.lineTo(11, -r * 0.92); ctx.lineTo(6, r * 0.55); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#d6d3d1';
+    for (const sy of [-0.72, -0.45, -0.18]) { ctx.beginPath(); ctx.moveTo(9, r * sy); ctx.lineTo(18, r * (sy - 0.08)); ctx.lineTo(8, r * (sy + 0.12)); ctx.closePath(); ctx.fill(); }
+    ctx.restore();
+    // Corpo corpulento
+    ctx.fillStyle = '#15803d'; ctx.strokeStyle = '#052e16'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(0, r * 0.05, r * 0.98, r * 0.92, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.ellipse(-r * 0.12, -r * 0.15, r * 0.7, r * 0.58, 0, 0, Math.PI * 2); ctx.fill();
+    // Faixa de couro transversal
+    ctx.strokeStyle = '#713f12'; ctx.lineWidth = r * 0.2;
+    ctx.beginPath(); ctx.moveTo(-r * 0.72, -r * 0.48); ctx.lineTo(r * 0.68, r * 0.52); ctx.stroke();
+    // Olhos ferozes + presas grandes de troll
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath(); ctx.arc(-r * 0.28, -r * 0.22, r * 0.13, 0, Math.PI * 2); ctx.arc(r * 0.28, -r * 0.22, r * 0.13, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1c1917';
+    ctx.beginPath(); ctx.arc(-r * 0.28, -r * 0.22, r * 0.06, 0, Math.PI * 2); ctx.arc(r * 0.28, -r * 0.22, r * 0.06, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.6;
+    for (const ld of [-1, 1]) {
+      ctx.beginPath(); ctx.moveTo(ld * r * 0.34, r * 0.36); ctx.lineTo(ld * r * 0.48, -r * 0.02); ctx.lineTo(ld * r * 0.16, r * 0.32); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    return true;
+  }
+  if (e.tipo === 'bruxa') {
+    // Morwen, a Bruxa da Névoa: manto violeta flutuante, chapéu pontudo com lua crescente e grimório orbitando
+    const flut = Math.sin(t * 4.2) * 4;
+    ctx.save(); ctx.translate(0, flut);
+    // Manto esvoaçante em pontas
+    ctx.fillStyle = '#312e81'; ctx.strokeStyle = '#1e1b4b'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(0, -r * 0.8); ctx.quadraticCurveTo(r * 0.95, 0, r * 0.82, r * 0.95);
+    ctx.lineTo(r * 0.3, r * 0.72); ctx.lineTo(0, r * 1.05); ctx.lineTo(-r * 0.3, r * 0.72);
+    ctx.lineTo(-r * 0.82, r * 0.95); ctx.quadraticCurveTo(-r * 0.95, 0, 0, -r * 0.8); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Rosto sombreado + olhos ciano brilhantes
+    ctx.fillStyle = '#1e1b4b'; ctx.beginPath(); ctx.arc(0, -r * 0.34, r * 0.45, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#67e8f9';
+    ctx.beginPath(); ctx.arc(-r * 0.16, -r * 0.34, r * 0.09, 0, Math.PI * 2); ctx.arc(r * 0.16, -r * 0.34, r * 0.09, 0, Math.PI * 2); ctx.fill();
+    // Chapéu pontudo com crescente dourada
+    ctx.fillStyle = '#4c1d95'; ctx.strokeStyle = '#1e1b4b'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(0, -r * 0.66, r * 1.15, r * 0.28, -0.08, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-r * 0.65, -r * 0.7); ctx.quadraticCurveTo(-r * 0.1, -r * 1.95, r * 0.72, -r * 1.62);
+    ctx.quadraticCurveTo(r * 0.28, -r * 1.05, r * 0.62, -r * 0.7); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(0, -r * 1.02, r * 0.15, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#4c1d95'; ctx.beginPath(); ctx.arc(r * 0.06, -r * 1.04, r * 0.12, 0, Math.PI * 2); ctx.fill();
+    // Orbe espectral orbitando ao lado
+    const ox = Math.cos(t * 3.5) * r * 1.15, oy = Math.sin(t * 3.5) * r * 0.45;
+    ctx.fillStyle = 'rgba(192,132,252,.4)'; ctx.beginPath(); ctx.arc(ox, oy, r * 0.34, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#e879f9'; ctx.beginPath(); ctx.arc(ox, oy, r * 0.18, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    return true;
+  }
+  if (e.tipo === 'cavaleiro') {
+    // O Cavaleiro Sem Cabeça: armadura de aço, capa carmesim, escudo e abóbora flamejante flutuando
+    // Capa carmesim esvoaçante atrás
+    ctx.fillStyle = '#991b1b'; ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-r * 0.75, -r * 0.45); ctx.quadraticCurveTo(-r * 1.15, r * 0.35, -r * 0.85, r * 1.05);
+    ctx.lineTo(r * 0.85, r * 1.05); ctx.quadraticCurveTo(r * 1.15, r * 0.35, r * 0.75, -r * 0.45); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Peitoral metálico + ombreiras
+    ctx.fillStyle = '#334155'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-r * 0.68, -r * 0.45, r * 1.36, r * 1.25, 10) : ctx.rect(-r * 0.68, -r * 0.45, r * 1.36, r * 1.25);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#64748b';
+    ctx.beginPath(); ctx.arc(-r * 0.72, -r * 0.3, r * 0.32, Math.PI, 0); ctx.arc(r * 0.72, -r * 0.3, r * 0.32, Math.PI, 0); ctx.fill();
+    // Escudo heráldico + lâmina espectral
+    ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(-r * 1.05, -r * 0.15); ctx.lineTo(-r * 0.55, -r * 0.15); ctx.lineTo(-r * 0.55, r * 0.45); ctx.lineTo(-r * 0.8, r * 0.72); ctx.lineTo(-r * 1.05, r * 0.45); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.moveTo(r * 0.85, r * 0.25); ctx.lineTo(r * 1.35, -r * 0.85); ctx.stroke();
+    // Abóbora flamejante flutuando acima da gola!
+    const fy = -r * 0.92 + Math.sin(t * 7) * 3.5;
+    ctx.fillStyle = 'rgba(251,146,60,.35)'; ctx.beginPath(); ctx.arc(0, fy, r * 0.56, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ea580c'; ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(0, fy, r * 0.44, r * 0.38, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath(); ctx.moveTo(-r * 0.2, fy - r * 0.08); ctx.lineTo(-r * 0.06, fy - r * 0.14); ctx.lineTo(-r * 0.08, fy + r * 0.02); ctx.closePath();
+    ctx.moveTo(r * 0.2, fy - r * 0.08); ctx.lineTo(r * 0.06, fy - r * 0.14); ctx.lineTo(r * 0.08, fy + r * 0.02); ctx.closePath(); ctx.fill();
+    return true;
+  }
+  if (e.tipo === 'vharok') {
+    // Vharok, o Dragão das Cinzas: asas enormes batendo, chifres obsidiana, fendas de magma no peito
+    const furia = e.vida < e.vidaMax * 0.5;
+    const batida = Math.sin(t * (furia ? 11 : 7)) * 0.42;
+    // Asas enormes de dragão nos dois lados
+    for (const lado of [-1, 1]) {
+      ctx.save(); ctx.scale(lado, 1); ctx.rotate(-batida);
+      ctx.fillStyle = furia ? '#991b1b' : '#450a0a'; ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(r * 0.35, -r * 0.2);
+      ctx.quadraticCurveTo(r * 1.45, -r * 1.25, r * 2.15, -r * 0.35);
+      ctx.quadraticCurveTo(r * 1.55, r * 0.15, r * 1.45, r * 0.65);
+      ctx.quadraticCurveTo(r * 0.95, r * 0.35, r * 0.45, r * 0.55);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Nervuras da asa
+      ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(r * 0.45, -r * 0.1); ctx.lineTo(r * 1.9, -r * 0.32);
+      ctx.moveTo(r * 0.45, 0); ctx.lineTo(r * 1.4, r * 0.45); ctx.stroke();
+      ctx.restore();
+    }
+    // Corpo escamoso carmesim-obsidiana
+    ctx.fillStyle = '#5c1010'; ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(0, r * 0.05, r * 0.92, r * 0.95, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Chifres curvos de obsidiana
+    ctx.fillStyle = '#292524';
+    for (const lado of [-1, 1]) {
+      ctx.beginPath(); ctx.moveTo(lado * r * 0.35, -r * 0.72); ctx.quadraticCurveTo(lado * r * 0.95, -r * 1.45, lado * r * 0.75, -r * 1.65);
+      ctx.quadraticCurveTo(lado * r * 0.5, -r * 1.2, lado * r * 0.16, -r * 0.8); ctx.closePath(); ctx.fill();
+    }
+    // Peito com rachaduras de magma pulsante
+    const pul = 0.65 + 0.35 * Math.sin(t * 8);
+    ctx.strokeStyle = 'rgba(251,191,36,' + pul + ')'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(0, -r * 0.1); ctx.lineTo(-r * 0.25, r * 0.35); ctx.lineTo(0, r * 0.65); ctx.lineTo(r * 0.25, r * 0.35); ctx.closePath(); ctx.stroke();
+    // Olhos dracônicos dourados + fenda de fogo na boca
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath(); ctx.ellipse(-r * 0.32, -r * 0.3, r * 0.15, r * 0.1, 0.3, 0, Math.PI * 2);
+    ctx.ellipse(r * 0.32, -r * 0.3, r * 0.15, r * 0.1, -0.3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#7f1d1d';
+    ctx.fillRect(-r * 0.33, -r * 0.37, 2.5, r * 0.14); ctx.fillRect(r * 0.31, -r * 0.37, 2.5, r * 0.14);
+    ctx.fillStyle = furia ? '#fef08a' : '#fb923c';
+    ctx.beginPath(); ctx.ellipse(0, r * 0.15, r * 0.34, r * 0.12 * pul, 0, 0, Math.PI * 2); ctx.fill();
+    return true;
+  }
   if (e.tipo === 'esqueleto') {
     // Crânio + fenda nasal + arco tenso apontando para o jogador
     ctx.fillStyle = '#f5f5f4';
