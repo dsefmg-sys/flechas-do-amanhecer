@@ -11,9 +11,9 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <title>Flechas do Amanhecer</title>
-<link rel="stylesheet" href="assets/fontes.css?v=250">
-<link rel="stylesheet" href="estilo.css?v=250">
-<link rel="stylesheet" href="ui.css?v=250">
+<link rel="stylesheet" href="assets/fontes.css?v=251">
+<link rel="stylesheet" href="estilo.css?v=251">
+<link rel="stylesheet" href="ui.css?v=251">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -67,7 +67,7 @@
       <p id="recordeMenu"></p>
       <p id="statsMenu" style="font-size:13px"></p>
     </div>
-    <p id="versaoMenu">v25.0 · Motor estabilizado, 100 skills fiéis, UI responsiva e offline total</p>
+    <p id="versaoMenu">v25.1 · Corrige Elite/Guardião invisível (NaN), cadência elemental e texto de chefes</p>
   </div>
 </div>
 <div class="painel oculto" id="colecao" role="dialog" aria-modal="true" aria-label="Coleção de Combinações">
@@ -119,18 +119,18 @@
     <p id="rankingDiario" style="font-size:13px"></p>
   </div>
 </div>
-<script src="sons.js?v=250"></script>
-<script src="mundo.js?v=250"></script>
-<script src="skills-catalogo.js?v=250"></script>
-<script src="skills.js?v=250"></script>
-<script src="atributos.js?v=250"></script>
-<script src="combinacoes.js?v=250"></script>
-<script src="campo.js?v=250"></script>
-<script src="entrada.js?v=250"></script>
-<script src="builds.js?v=250"></script>
-<script src="falas.js?v=250"></script>
-<script src="mutadores.js?v=250"></script>
-<script src="efeitos.js?v=250"></script>
+<script src="sons.js?v=251"></script>
+<script src="mundo.js?v=251"></script>
+<script src="skills-catalogo.js?v=251"></script>
+<script src="skills.js?v=251"></script>
+<script src="atributos.js?v=251"></script>
+<script src="combinacoes.js?v=251"></script>
+<script src="campo.js?v=251"></script>
+<script src="entrada.js?v=251"></script>
+<script src="builds.js?v=251"></script>
+<script src="falas.js?v=251"></script>
+<script src="mutadores.js?v=251"></script>
+<script src="efeitos.js?v=251"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -629,14 +629,18 @@ function nascerInimigo(op){ /* v17.6 op do enxame: {angulo,tipo,extra} */
 }
 const ARMAS={
   certeira:{icone:'🏹',nome:'Flecha Certeira',cadencia:0.45,cor:'#fde68a'},
-  fogo:{icone:'🔥',nome:'Flecha de Fogo',cadencia:0.9,cor:'#fb923c'},
-  gelo:{icone:'❄️',nome:'Flecha de Gelo',cadencia:0.8,cor:'#7dd3fc'},
-  raio:{icone:'esp-raio',nome:'Flecha de Raio',cadencia:1.1,cor:'#facc15'},
-  veneno:{icone:'☠️',nome:'Flecha de Veneno',cadencia:0.7,cor:'#4ade80'},
-  vento:{icone:'🌪️',nome:'Flecha do Vento',cadencia:1.2,cor:'#e2e8f0'},
-  luz:{icone:'☀️',nome:'Flecha de Luz',cadencia:1.0,cor:'#fef08a'},
-  sombra:{icone:'🌑',nome:'Flecha da Sombra',cadencia:0.85,cor:'#c084fc'}
+  fogo:{icone:'🔥',nome:'Flecha de Fogo',cadencia:0.62,cor:'#fb923c'},
+  gelo:{icone:'❄️',nome:'Flecha de Gelo',cadencia:0.58,cor:'#7dd3fc'},
+  raio:{icone:'⚡',nome:'Flecha de Raio',cadencia:0.68,cor:'#facc15'},
+  veneno:{icone:'☠️',nome:'Flecha de Veneno',cadencia:0.55,cor:'#4ade80'},
+  vento:{icone:'🌪️',nome:'Flecha do Vento',cadencia:0.64,cor:'#e2e8f0'},
+  luz:{icone:'☀️',nome:'Flecha de Luz',cadencia:0.60,cor:'#fef08a'},
+  sombra:{icone:'🌑',nome:'Flecha da Sombra',cadencia:0.58,cor:'#c084fc'}
 };
+function nomeCurtoElemento(id){
+  const a=ARMAS[id];if(!a)return String(id||'');
+  return a.nome.replace(/^Flecha (?:de |do |da )?/i,'');
+}
 function alvoMaisProximo(){
   let alvo=null,menor=Infinity;
   for(const e of inimigos){const d=Math.hypot(e.x-jogador.x,e.y-jogador.y);if(d<menor){menor=d;alvo=e;}}
@@ -1785,13 +1789,14 @@ function atualizarElite(dt){
   if(eliteTimer>0)return;
   eliteTimer=(typeof temMutador==='function'&&temMutador('hordaElites'))?55:110;
   const a=Math.random()*Math.PI*2,d=Math.max(W,H)/2+60;
-  const mc=(!modoDiario&&!modoInfinito&&typeof multiplicadoresCampanha==='function')?multiplicadoresCampanha():{vida:1,dano:1,vel:1};
-  const vidaEl=Math.round(850*(1+tempo/300)*mc.vida);
-  const danoEl=Math.round(26*mc.dano*(maldicao===1?2:1));
-  const elite={x:jogador.x+Math.cos(a)*d,y:jogador.y+Math.sin(a)*d,tipo:'elite',raio:34,vida:vidaEl,vidaMax:vidaEl,velocidade:66*mc.vel,dano:danoEl,ataqueTimer:0,pisca:0,fase:0,lento:0,queimando:0,veneno:0,venenoDano:0,magiaTimer:0};
+  const mc=(!modoDiario&&!modoInfinito&&typeof multiplicadoresCampanha==='function')?multiplicadoresCampanha():{vida:1,dano:1,velocidade:1};
+  const mVel=Number.isFinite(mc.velocidade)?mc.velocidade:1;
+  const vidaEl=Math.round(850*(1+tempo/300)*(Number.isFinite(mc.vida)?mc.vida:1));
+  const danoEl=Math.round(26*(Number.isFinite(mc.dano)?mc.dano:1)*(maldicao===1?2:1));
+  const elite={x:jogador.x+Math.cos(a)*d,y:jogador.y+Math.sin(a)*d,tipo:'elite',raio:34,vida:vidaEl,vidaMax:vidaEl,velocidade:66*mVel,dano:danoEl,ataqueTimer:0,pisca:0,fase:0,lento:0,queimando:0,veneno:0,venenoDano:0,magiaTimer:0};
   if(typeof afinidadeElite==='function')afinidadeElite(elite);
   inimigos.push(elite);
-  textos.push({x:jogador.x,y:jogador.y-70,texto:'⭐ ELITE '+(elite.afinidade?ARMAS[elite.afinidade].icone+' fraqueza '+ARMAS[elite.fraqueza].icone:'')+' se aproxima!',cor:'#facc15',vida:2});
+  textos.push({x:jogador.x,y:jogador.y-70,texto:'ELITE'+(elite.afinidade?' · fraco contra '+nomeCurtoElemento(elite.fraqueza):'')+' se aproxima!',cor:'#facc15',vida:2});
   beep(220,0.3,0.06);
 }
 function atualizar(dt){
@@ -1871,9 +1876,14 @@ function atualizar(dt){
   }
   atualizarProjeteis(dt);atualizarEvolucoes(dt);atualizarOrbes(dt);atualizarZonas(dt);if(typeof atualizarE4==='function')atualizarE4(dt);
   for(const e of inimigos){
+    if(!Number.isFinite(e.x)||!Number.isFinite(e.y)||!Number.isFinite(e.velocidade)){
+      e.x=jogador.x+420;e.y=jogador.y;e.velocidade=Number.isFinite(e.velocidade)?e.velocidade:66;
+    }
     let alvoJog=jogador;
     if(jogador2&&!jogador2.caido&&(jogador.vida<=0||Math.hypot(jogador2.x-e.x,jogador2.y-e.y)<Math.hypot(jogador.x-e.x,jogador.y-e.y)))alvoJog=jogador2;
-    const dx=alvoJog.x-e.x,dy=alvoJog.y-e.y,m=Math.hypot(dx,dy)||1;
+    const dx=alvoJog.x-e.x,dy=alvoJog.y-e.y,distRaw=Math.hypot(dx,dy);
+    if(!Number.isFinite(distRaw))continue;
+    const m=distRaw||1;
     let vx=dx/m*e.velocidade,vy=dy/m*e.velocidade;
     if(e.tipo==='morcego'){const zigue=Math.sin(tempo*7+e.fase)*55;vx+=-dy/m*zigue;vy+=dx/m*zigue;}
     if(typeof inteligenciaHorda==='function'&&!e.chefe){const fl=inteligenciaHorda(e,dx,dy,m,tempo);vx+=fl[0]*e.velocidade;vy+=fl[1]*e.velocidade;}
@@ -1904,7 +1914,7 @@ function atualizar(dt){
     }
     e.x+=vx*dt;e.y+=vy*dt;if(!e.chefe)colidirObstaculos(e);
     if(qualidade>0.7&&Math.random()<dt*2.2)particulas.push({x:e.x,y:e.y+e.raio*0.8,vx:-vx*0.12,vy:-14,vida:0.4,cor:'rgba(214,211,209,.5)',tamanho:2.4});e.pisca-=dt;e.ataqueTimer-=dt;
-    if(m<e.raio+alvoJog.raio&&e.ataqueTimer<=0&&!(invisivel>0&&alvoJog===jogador)){
+    if(distRaw<e.raio+alvoJog.raio&&e.ataqueTimer<=0&&!(invisivel>0&&alvoJog===jogador)){
       e.ataqueTimer=0.8;
       if(alvoJog.invencivel<=0){
         if(e.tipo==='aranha')alvoJog.teia=1.2;
@@ -1965,7 +1975,7 @@ function atualizar(dt){
     tentarSoltarItem(e);
     const qtd=e.tipo==='vharok'?40:e.chefe?25:e.tipo==='elite'?12:e.tipo==='orc'?5:e.tipo==='xama'?3:1;
     soltarOrbeXp(e.x,e.y,qtd);
-    if(e.tipo==='elite'||e.chefe){const bonusCaca=(e.chefe&&typeof temMutador==='function'&&temMutador('cacaChefe'))?4:2;bau={x:e.x,y:e.y,qtd:(bau?bau.qtd+bonusCaca:bonusCaca)};coletarEspecial();anunciar('🎁 Presente caiu! Dentro: '+bau.qtd+' evoluções — pegue para abrir','#fde047');} // v20.0 presente identificado
+    if(e.tipo==='elite'||e.chefe){const bonusCaca=(e.chefe&&typeof temMutador==='function'&&temMutador('cacaChefe'))?4:2;bau={x:e.x,y:e.y,qtd:(bau?bau.qtd+bonusCaca:bonusCaca)};coletarEspecial();anunciar('Presente caiu! Dentro: '+bau.qtd+' evoluções — pegue para abrir','#fde047');} // v20.0 presente identificado
     if(e.chefe)ganharReliquia('chefe');else if(e.tipo==='elite'&&Math.random()<0.35)ganharReliquia('elite');
     if(typeof recompensaBuild==='function')recompensaBuild(e); // E6
     if(e.chefe){if(chefeAtual===e){const outroChefe=inimigos.find(x=>x!==e&&x.chefe&&x.vida>0);chefeAtual=outroChefe||null;if(!chefeAtual)$('chefeHud').classList.add('oculto');}anunciar(e.tipo==='vharok'?'VHAROK CAIU! O SOL NASCE!':e.tipo==='bruxa'?'Morwen se dissipou na névoa!':e.tipo==='cavaleiro'?'O Cavaleiro caiu!':'Gorg derrotado!','#fde047');}

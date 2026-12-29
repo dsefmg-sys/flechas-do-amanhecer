@@ -169,10 +169,13 @@ let eventoGuardado=null;
 function nascerGuardiao(x,y,tipo,escala){
   const base={goblin:{raio:17,vida:26,vel:86,dano:11},orc:{raio:26,vida:320,vel:52,dano:24},
     elite:{raio:34,vida:950,vel:68,dano:28}}[tipo];
-  const mc=(typeof modoDiario!=='undefined'&&!modoDiario&&typeof modoInfinito!=='undefined'&&!modoInfinito&&typeof multiplicadoresCampanha==='function')?multiplicadoresCampanha():{vida:1,dano:1,vel:1};
+  const mc=(typeof modoDiario!=='undefined'&&!modoDiario&&typeof modoInfinito!=='undefined'&&!modoInfinito&&typeof multiplicadoresCampanha==='function')?multiplicadoresCampanha():{vida:1,dano:1,velocidade:1};
+  const mVel=Number.isFinite(mc.velocidade)?mc.velocidade:1;
+  const mVida=Number.isFinite(mc.vida)?mc.vida:1;
+  const mDanoCamp=Number.isFinite(mc.dano)?mc.dano:1;
   const mDano=(typeof maldicao!=='undefined'&&maldicao===1)?2:1;
-  const g={x:x,y:y,tipo:tipo,raio:base.raio,vida:Math.round(base.vida*escala*mc.vida),vidaMax:Math.round(base.vida*escala*mc.vida),
-    velocidade:base.vel*mc.vel,dano:Math.round(base.dano*mc.dano*mDano),ataqueTimer:0,pisca:0,fase:Math.random()*10,
+  const g={x:x,y:y,tipo:tipo,raio:base.raio,vida:Math.round(base.vida*escala*mVida),vidaMax:Math.round(base.vida*escala*mVida),
+    velocidade:base.vel*mVel,dano:Math.round(base.dano*mDanoCamp*mDano),ataqueTimer:0,pisca:0,fase:Math.random()*10,
     lento:0,queimando:0,veneno:0,venenoDano:0,magiaTimer:2,guardiaoEvento:true};
   if(tipo==='elite'&&typeof afinidadeElite==='function')afinidadeElite(g);
   inimigos.push(g);return g;

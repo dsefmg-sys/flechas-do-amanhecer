@@ -65,7 +65,7 @@ teste('nenhum <use href=icones-ui.svg#...> sem aspas quebrando simbolos SVG', ()
   assert.deepStrictEqual(quebrados, []);
 });
 
-teste('Service Worker lista todos os scripts, estilos (?v=250), fontes, sprites, icones PWA e SFX CC0', () => {
+teste('Service Worker lista todos os scripts, estilos (?v=251), fontes, sprites, icones PWA e SFX CC0', () => {
   const sw = fs.readFileSync('sw.js', 'utf8');
   const swItems = [...sw.matchAll(/'\.\/([^']+)'/g)].map(m => m[1]);
   for (const f of ['index.html', 'party.html', 'jogos.html']) {
@@ -784,6 +784,36 @@ teste('Party v25.0: montarNumero (negativos/regras), analisarContagem, melodias 
   const urlLonga = 'https://exemplo-muito-longo-para-testar-capacidade-qr.github.io/subpasta/muito/comprida/mesmo/caminho/enorme/party.html?sala=XYZ89';
   const qrLong = qrMod.gerarQrSvg(urlLonga);
   assert.ok(qrLong.startsWith('<svg'));
+});
+
+teste('Flechas v25.1: Elites, Guardioes e Chefes nunca viram NaN e nao vazam esp-raio', () => {
+  const res = vm.runInContext(`(() => {
+    modoDiario = false; modoInfinito = false; modoCoop = false; capitulo = 1;
+    novoJogo();
+    jogador.armas = { certeira: 1, raio: 5 };
+    eliteTimer = 0.01;
+    atualizarElite(0.05);
+    const g = nascerGuardiao(200, 100, 'orc', 1.2);
+    nascerChefe('gorg', 0.5);
+    const chefeNome = chefeAtual ? chefeAtual.nome : '';
+    for (let i = 0; i < 60; i++) atualizar(0.05);
+    const todosFinitos = inimigos.every(e =>
+      Number.isFinite(e.x) && Number.isFinite(e.y) &&
+      Number.isFinite(e.velocidade) && Number.isFinite(e.vida) && Number.isFinite(e.dano)
+    );
+    const jogFinito = Number.isFinite(jogador.x) && Number.isFinite(jogador.y) && Number.isFinite(jogador.vida);
+    return {
+      todosFinitos, jogFinito,
+      eliteOk: Number.isFinite(g.velocidade) && g.velocidade > 0,
+      semEspRaio: !chefeNome.includes('esp-raio'),
+      danoOk: g.dano > 0
+    };
+  })()`, F);
+  assert.strictEqual(res.todosFinitos, true, 'algum inimigo ficou com x/y/velocidade/vida/dano NaN!');
+  assert.strictEqual(res.jogFinito, true, 'jogador ficou com coordenada ou vida NaN!');
+  assert.strictEqual(res.eliteOk, true, 'guardiao nasceu com velocidade invalida!');
+  assert.strictEqual(res.semEspRaio, true, 'texto do chefe vazou ID interno esp-raio!');
+  assert.strictEqual(res.danoOk, true, 'guardiao nasceu sem dano valido!');
 });
 
 console.log('\n========================================');

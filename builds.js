@@ -36,8 +36,9 @@ function aplicarSementeNoite(retomando){
   else if(d.bonus==='vida'){jogador.vidaMax+=12;jogador.vida=jogador.vidaMax;}
   else if(d.bonus==='velocidade')jogador.velocidade*=1.06;
   else if(d.bonus==='ima')jogador.ima+=30;
-  if(!retomando)setTimeout(()=>anunciar(d.codigo+' · '+d.nome+': comece com '+
-    ARMAS[d.elemento].nome+' — '+d.desc+' e ganhe +'+d.premio+' de ouro','#fde047'),1500);
+  if(!retomando){const fnSem=()=>anunciar(d.codigo+' · '+d.nome+': comece com '+
+    ARMAS[d.elemento].nome+' — '+d.desc+' e ganhe +'+d.premio+' de ouro','#fde047');
+    if(typeof agendarNoite==='function')agendarNoite(fnSem,1500);else setTimeout(fnSem,1500);}
   return d;
 }
 function nomeCombinacao(id){

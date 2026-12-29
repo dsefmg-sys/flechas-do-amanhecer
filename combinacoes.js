@@ -194,8 +194,9 @@ function adaptarChefe(chefe){
     chefe.resistencia=dominante;
     chefe.fraqueza=OPOSTOS[dominante];
   }
+  const nomeEl=el=>typeof nomeCurtoElemento==='function'?nomeCurtoElemento(el):((ARMAS[el]&&ARMAS[el].nome)||el);
   const adaptacoes=[];
-  if(dominante)adaptacoes.push('resiste a '+ARMAS[dominante].icone);
+  if(dominante)adaptacoes.push('resiste a '+nomeEl(dominante));
   if(nivelMutacao('orbes')>=2){chefe.velocidade*=1.18;adaptacoes.push('caça os orbes');}
   if(nivelMutacao('invisibilidade')){chefe.fareja=true;adaptacoes.push('fareja invisibilidade');}
   if(combinacoesAtivas.length>=6){chefe.vida*=1.25;chefe.vidaMax*=1.25;adaptacoes.push('teme suas combinações');}
@@ -206,8 +207,9 @@ function adaptarChefe(chefe){
   }
   if(adaptacoes.length){
     chefe.nome+=' · '+adaptacoes.join(' · ');
-    setTimeout(()=>anunciar('☠️ O chefe se adaptou: '+adaptacoes.join(' · ')+
-      (chefe.fraqueza?' — fraqueza: '+ARMAS[chefe.fraqueza].icone+' '+ARMAS[chefe.fraqueza].nome:''),'#fca5a5'),900);
+    const fnAviso=()=>anunciar('O chefe se adaptou: '+adaptacoes.join(' · ')+
+      (chefe.fraqueza?' — fraqueza: '+nomeEl(chefe.fraqueza):''),'#fca5a5');
+    if(typeof agendarNoite==='function')agendarNoite(fnAviso,900);else setTimeout(fnAviso,900);
   }
 }
 function registrarNaColecao(combinacao){

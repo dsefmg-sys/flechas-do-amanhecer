@@ -2,7 +2,7 @@
 
 Plataforma leve de jogos 100% em HTML5/JS, jogável direto no navegador (PC ou celular) e **offline** após a primeira visita (PWA com Service Worker).
 
-**Versão atual: v25.0** — Auditoria geral completa: motor estabilizado (reviver, reset total entre partidas, saves íntegros, culling com zoom e projéteis inimigos distintos), 100 skills e ressonâncias 100% fiéis, 60 FPS sem `shadowBlur`/gradientes por frame, Party Games revisado (Ito/Fluxo/Revanche, Número, Contagem, Forca, Artista Falso, Adedanha, Desenha oculto, 105 melodias únicas, bandeiras sob demanda -970 KB na abertura), PWA offline em todas as páginas com ícones PNG 192/512 + favicon e UI mobile/desktop polida.
+**Versão atual: v25.1** — Corrige bug crítico `mc.vel` → `mc.velocidade` que fazia Elites e Guardiões virarem `(NaN, NaN)` invisíveis/imortais batendo de qualquer lugar do mapa, blindagem anti-`NaN` no loop de combate, fim do vazamento `esp-raio` no texto de chefes/elites, cadência justa das flechas elementais e timers de anúncio limpos entre partidas.
 
 ## Jogos incluídos
 
