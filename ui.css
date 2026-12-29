@@ -76,8 +76,9 @@ button.sec:hover{border-color:rgba(250,204,21,.75);background:linear-gradient(16
 @media(orientation:landscape){.entradaSlide{padding-top:4vh}.entradaTitulo{font-size:clamp(26px,5vw,40px)}.entradaSub{font-size:14px}.entradaAcao{margin-bottom:calc(148px + env(safe-area-inset-bottom,0px));padding:10px 38px;font-size:17px}.entradaSeta{top:36%;height:60px}.entradaPontos{bottom:calc(134px + env(safe-area-inset-bottom,0px))}.entradaLogin{width:min(92vw,450px);padding:9px 14px 5px}.entradaTopo{margin-bottom:6px}.entradaAvatar{width:32px;height:32px;font-size:15px}.entradaSaudacao{font-size:16px}.entradaNome,.entradaEntrar{min-height:42px}}
 @media(prefers-reduced-motion:reduce){.entradaTrilha{transition:none}.entradaSeta{animation:none}}
 
-.efeitoBtn .nivelEspecial{position:absolute;left:0;right:0;bottom:1px;z-index:3;font-size:7px;letter-spacing:2px;line-height:1;color:#fde68a;text-shadow:0 1px 2px #000;pointer-events:none}
-.efeitoBtn.nivel3{box-shadow:0 0 10px currentColor,inset 0 0 0 1px rgba(253,230,138,.75)}
+.efeitoBtn .nivelEspecial{position:absolute;left:0;right:0;bottom:1px;z-index:3;font-size:7px;letter-spacing:2px;line-height:1;color:currentColor;text-shadow:0 1px 2px #000;pointer-events:none}
+.efeitoBtn.nivel2{box-shadow:0 0 10px rgba(226,232,240,.4),inset 0 0 0 1px rgba(226,232,240,.58)}
+.efeitoBtn.nivel3{box-shadow:0 0 12px rgba(250,204,21,.58),inset 0 0 0 1.2px rgba(253,230,138,.82)}
 
 /* v13.0 entrada NA VERTICAL (retrato): arte em tela cheia, login embaixo,
    sobe quando o teclado abre pra nao ficar escondido atras dele */

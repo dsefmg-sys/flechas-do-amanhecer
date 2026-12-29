@@ -2,7 +2,7 @@
 
 Plataforma leve de jogos 100% em HTML5/JS, jogável direto no navegador (PC ou celular) e **offline** após a primeira visita (PWA com Service Worker).
 
-**Versão atual: v25.9** — Sistema de **equipamentos úteis encontrados durante a partida** (`equipamentos.js`: 6 slots — Arco, Elmo, Armadura, Capa, Botas e Amuleto, tiers 0→4 com feixe de raridade, drop em muros/elites/chefes/inimigos/mundo e conversão automática de repetidos em ouro) + **evolução visual viva do arqueiro** (`atributos.js`), além do labirinto destrutível (`labirinto.js`), chefes resistentes, tela final compacta e os 3 especiais estilo PoE.
+**Versão atual: v26.0** — Revelação de presentes **flutuando acima do herói (sem caixa sólida)** e evolução de cor dos ícones das skills na barra (**Nv 1 cor original · Nv 2 Prata `#e2e8f0` · Nv 3 Ouro `#facc15`**). Inclui equipamentos com evolução visual viva (`equipamentos.js`), labirinto destrutível (`labirinto.js`), chefes resistentes, tela final compacta e 3 especiais estilo PoE.
 
 ## Jogos incluídos
 

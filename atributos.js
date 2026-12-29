@@ -577,11 +577,13 @@ function atualizarBotoesEspeciais(){
     const tecla=slot>=0&&slot<TECLAS_SKILLS.length?TECLAS_SKILLS[slot]:(TECLAS_SKILLS[idx]||'');
     const b=document.createElement('button');
     const ligado=especiaisLigados.includes(id);
-    b.className='efeitoBtn nivel'+nv+(ligado?' ligado':' desligado');b.dataset.efeito=id;b.dataset.ligado=ligado?'1':'0';b.style.borderColor=esp.cor;b.style.color=esp.cor;
+    // v26.0 cores de evolucao da skill: Nv 1 original, Nv 2 prata, Nv 3 ouro
+    const corNivel=nv>=3?'#facc15':nv===2?'#e2e8f0':esp.cor;
+    b.className='efeitoBtn nivel'+nv+(ligado?' ligado':' desligado');b.dataset.efeito=id;b.dataset.ligado=ligado?'1':'0';b.dataset.nivel=String(nv);b.style.borderColor=corNivel;b.style.color=corNivel;
     b.setAttribute('aria-pressed',ligado?'true':'false');
     b.title=nomeFormaEspecial(id)+' Nv '+nv+(tecla?' ['+tecla+']':'')+' — '+esp.desc;
     b.setAttribute('aria-label',nomeFormaEspecial(id)+' nível '+nv+(tecla?', tecla '+tecla:''));
-    b.innerHTML='<span class="preenche" style="background:'+esp.cor+'"></span>'+
+    b.innerHTML='<span class="preenche" style="background:'+corNivel+'"></span>'+
       (tecla?'<span class="tecla">'+tecla+'</span>':'')+
       '<span class="iconeEfeito">'+iconeUI(esp.icone,'icoEspecial')+'</span>'+
       '<span class="nivelEspecial">'+'●'.repeat(nv)+'○'.repeat(3-nv)+'</span>'+

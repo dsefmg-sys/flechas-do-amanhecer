@@ -65,7 +65,7 @@ teste('nenhum <use href=icones-ui.svg#...> sem aspas quebrando simbolos SVG', ()
   assert.deepStrictEqual(quebrados, []);
 });
 
-teste('Service Worker lista todos os scripts, estilos (?v=259), fontes, sprites, icones PWA e SFX CC0', () => {
+teste('Service Worker lista todos os scripts, estilos (?v=260), fontes, sprites, icones PWA e SFX CC0', () => {
   const sw = fs.readFileSync('sw.js', 'utf8');
   const swItems = [...sw.matchAll(/'\.\/([^']+)'/g)].map(m => m[1]);
   for (const f of ['index.html', 'party.html', 'jogos.html']) {
@@ -1104,7 +1104,7 @@ teste('Flechas v25.8: labirinto destrutivel (ferro inquebravel), sem sol noturno
 
 teste('Flechas v25.9: equipamentos uteis (6 slots, delta sem dobrar, repetido->ouro, save) e evolucao visual', () => {
   const html = fs.readFileSync('index.html', 'utf8');
-  assert.ok(html.includes('id="equipHud"') && html.includes('equipamentos.js?v=259'), 'equipHud ou script ausente no HTML');
+  assert.ok(html.includes('id="equipHud"') && html.includes('equipamentos.js?v=260'), 'equipHud ou script ausente no HTML');
   const res = vm.runInContext(`(() => {
     novoJogo(true, 991122);
     const dano0 = jogador.dano, vida0 = jogador.vidaMax;
@@ -1140,6 +1140,13 @@ teste('Flechas v25.9: equipamentos uteis (6 slots, delta sem dobrar, repetido->o
   assert.strictEqual(res.eqPosSave.arco, 4);
   assert.strictEqual(res.eqPosSave.elmo, 2);
   assert.strictEqual(res.eqPosSave.armadura, 3);
+});
+
+teste('Flechas v26.0: presente flutua acima do heroi sem caixa solida e skills evoluem cor (original / prata / ouro)', () => {
+  const css = fs.readFileSync('estilo.css', 'utf8');
+  assert.ok(css.includes('align-items:flex-start') && css.includes('.presBox{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;background:none;border:0'), 'presenteReveal nao esta flutuando sem caixa solida!');
+  const atr = fs.readFileSync('atributos.js', 'utf8');
+  assert.ok(atr.includes("nv>=3?'#facc15':nv===2?'#e2e8f0':esp.cor"), 'skills nao mudam cor para prata (Nv2) e ouro (Nv3)!');
 });
 
 console.log('\n========================================');
