@@ -2,7 +2,7 @@
 
 Plataforma leve de jogos 100% em HTML5/JS, jogável direto no navegador (PC ou celular) e **offline** após a primeira visita (PWA com Service Worker).
 
-**Versão atual: v25.3** — Dock de skills estilo macOS centralizado na base no PC (com magnificação no hover, tooltip e 12 letras de atalho `Q E R V Z X C B G H J K`), liberação aleatória aprimorada (3 skills aleatórias já no segundo 0, 1 ligada e 2 para escolher + desbloqueio a cada 2 níveis ou 35s), e progressão permanente mais clara por noite (Maestria com dano/vida/crítico/ouro/velocidade/escudo inicial, card de Evolução da Noite no menu e no pós-jogo, e escalada de Ameaça I–VI durante a partida + entre noites).
+**Versão atual: v25.4** — Itens literais com rótulos curtos e chips de efeitos ativos no HUD (`#buffsHud`), remoção dos botões de troca de arma e rolamento (`Espaço` rola, `Shift` corre), árvores/obstáculos cobrindo toda a tela sem pop-in, aviso direcional de enxames, poças ambientais que drenam vida (lava/ácido/brasa) em todos os capítulos, e linha do tempo gráfica da noite (Sol → Noite → Amanhecer) na lateral direita no PC (e barra compacta no mobile).
 
 ## Jogos incluídos
 

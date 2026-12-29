@@ -65,7 +65,7 @@ teste('nenhum <use href=icones-ui.svg#...> sem aspas quebrando simbolos SVG', ()
   assert.deepStrictEqual(quebrados, []);
 });
 
-teste('Service Worker lista todos os scripts, estilos (?v=253), fontes, sprites, icones PWA e SFX CC0', () => {
+teste('Service Worker lista todos os scripts, estilos (?v=254), fontes, sprites, icones PWA e SFX CC0', () => {
   const sw = fs.readFileSync('sw.js', 'utf8');
   const swItems = [...sw.matchAll(/'\.\/([^']+)'/g)].map(m => m[1]);
   for (const f of ['index.html', 'party.html', 'jogos.html']) {
@@ -921,6 +921,50 @@ teste('Flechas v25.3: 12 atalhos livres, skills aleatorias no inicio e evolucao/
   assert.strictEqual(res.noiteCresce, true, 'multiplicadores entre noites nao cresceram!');
   assert.strictEqual(res.maestriaForte, true, 'Maestria nao concedeu velocidade/escudo/dano/vida crescentes!');
   assert.strictEqual(res.xpMesmoPerdendo, true, 'jogador nao evoluiu Maestria ao encerrar uma noite sem vencer!');
+});
+
+teste('Flechas v25.4: itens claros, sem botao de arma/rolar, pocas de lava, enxame e arvores sem pop-in', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  assert.ok(!html.includes('id="armaBtn"'), 'armaBtn ainda existe no HTML');
+  assert.ok(!html.includes('id="rolar"'), 'botao rolar ainda existe no HTML');
+  assert.ok(html.includes('id="linhaNoite"') && html.includes('id="buffsHud"'), 'linhaNoite ou buffsHud ausente no HTML');
+
+  const res = vm.runInContext(`(() => {
+    modoDiario = false; modoInfinito = false; modoCoop = false; capitulo = 1;
+    novoJogo(true, 424242);
+    // 1. Todos os itens tem rotulo curto claro
+    const itensOk = Object.keys(ITENS).every(k => ITENS[k].curto && ITENS[k].curto.length <= 16);
+    // 2. Arvores cobrem raio maior e mantem origem (0,0) livre
+    const arvs = obstaculosPerto(0, 0, 3, 3);
+    const origemLivre = arvs.every(o => Math.hypot(o.x, o.y) >= 145);
+    // 3. Pocas de perigo drenam vida em Cap 1 (fora da origem)
+    const pocas = pocasPerigoPerto(0, 0, 3, 3);
+    let drenouLava = false;
+    if (pocas.length) {
+      jogador.x = pocas[0].x; jogador.y = pocas[0].y;
+      jogador.rolando = 0; jogador.invencivel = 0;
+      const v0 = jogador.vida;
+      atualizarLava(0.5);
+      drenouLava = jogador.vida < v0 && jogador.naLava === true;
+    }
+    // 4. Enxame gera aviso direcional
+    const ex = soltarEnxame();
+    // 5. trocarArma desabilitado (sempre Arco)
+    const semTroca = trocarArma() === false && armaAtualInfo().id === 'arco';
+    return {
+      itensOk, arvsQtd: arvs.length, origemLivre,
+      pocasQtd: pocas.length, drenouLava,
+      avisoEnxameOk: !!(avisoEnxame && Number.isFinite(avisoEnxame.angulo) && ex.total >= 6),
+      semTroca
+    };
+  })()`, F);
+  assert.strictEqual(res.itensOk, true, 'algum item sem rotulo curto claro');
+  assert.ok(res.arvsQtd >= 8, 'poucas arvores no raio estendido: ' + res.arvsQtd);
+  assert.strictEqual(res.origemLivre, true, 'arvore nasceu dentro da clareira da Arvore-Mae!');
+  assert.ok(res.pocasQtd >= 1, 'nenhuma poca de lava/perigo gerada!');
+  assert.strictEqual(res.drenouLava, true, 'poca de lava no Cap 1 nao drenou vida!');
+  assert.strictEqual(res.avisoEnxameOk, true, 'aviso direcional do enxame nao foi gerado!');
+  assert.strictEqual(res.semTroca, true, 'trocarArma nao foi desativado!');
 });
 
 console.log('\n========================================');

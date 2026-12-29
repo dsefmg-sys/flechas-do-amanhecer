@@ -97,36 +97,19 @@ function pecasHeroi(nivel){
   for(const peca of PECAS_HEROI)p[peca.id]=n>=peca.nivel;
   return p;
 }
-function verificarProgressaoHeroi(nivelAntes){ // anuncia peca/arma nova e equipa a arma
+function verificarProgressaoHeroi(nivelAntes){ // v25.4: foca no Arco; so anuncia pecas visuais da armadura
   const n=nivelHeroiAtual();
   if(typeof anunciar!=='function')return;
   for(const peca of PECAS_HEROI)
     if(nivelAntes<peca.nivel&&n>=peca.nivel)anunciar(peca.icone+' Nova peça: '+peca.nome+'!','#fde68a');
-  let nova=-1;
-  ARMAS_MAO.forEach((a,i)=>{if(nivelAntes<(a.nivelMin||1)&&n>=(a.nivelMin||1))nova=i;});
-  if(nova>=0){armaMao=nova;atualizarBotaoArma();
-    anunciar(ARMAS_MAO[nova].icone+' Nova arma: '+ARMAS_MAO[nova].nome+' — '+ARMAS_MAO[nova].desc,ARMAS_MAO[nova].cor);}
 }
-function armaAtualInfo(){return ARMAS_MAO[armaMao]||ARMAS_MAO[0];}
+function armaAtualInfo(){return ARMAS_MAO[0];} // v25.4: sempre Arco (sem troca confusa de armas)
 function atualizarBotaoArma(){
-  const a=armaAtualInfo(),b=document.getElementById('armaBtn');
+  const b=document.getElementById('armaBtn');
   if(!b)return;
-  b.innerHTML=iconeUI({arco:'bow',besta:'bow',cajado:'crystal',varinha:'spark',canhao:'fire',metralhadora:'star'}[a.id]||'bow','icoGrande')+'<small>'+a.nome.split(' ')[0]+'</small>';
-  const prox=ARMAS_MAO.filter(x=>nivelHeroiAtual()<(x.nivelMin||1)).sort((x,y)=>x.nivelMin-y.nivelMin)[0];
-  b.title=a.nome+': '+a.desc+' (toque ou T para trocar)'+(prox?' · próxima: '+prox.icone+' '+prox.nome+' no nivel '+prox.nivelMin:'');
-  b.style.borderColor=a.cor;
+  b.innerHTML=iconeUI('bow','icoGrande')+'<small>Arco</small>';
 }
-function trocarArma(){ // v10.9: so circula entre armas ja desbloqueadas
-  for(let i=0;i<ARMAS_MAO.length;i++){armaMao=(armaMao+1)%ARMAS_MAO.length;
-    if(nivelHeroiAtual()>=(ARMAS_MAO[armaMao].nivelMin||1))break;}
-  atualizarBotaoArma();
-  const a=armaAtualInfo();
-  if(typeof jogador!=='undefined'&&jogador&&typeof anunciar==='function')
-    anunciar(a.icone+' '+a.nome+' — '+a.desc,a.cor);
-  if(typeof beep==='function')beep(660+armaMao*110,0.09,0.045);
-  if(typeof navigator!=='undefined'&&navigator.vibrate)navigator.vibrate(15);
-}
-document.getElementById('armaBtn').onclick=()=>trocarArma();
+function trocarArma(){return false;}
 atualizarBotaoArma();
 function somArma(id){
   if(id==='arco'||Math.random()<0.4)return; // arco já tem o som da corda

@@ -83,70 +83,64 @@ function desenharPoiVisitado(poi,camX,camY){ // v17.4 lugar ja coletado vira mar
     ctx.fillStyle='rgba(214,211,209,.8)';ctx.fillText(poi.tipo.nome+' · visitado',x,y+34);}
 }
 
-// v17.4 itens com cara de recompensa especial: cada um desenhado como o
-// que e (coracao, moeda, bota alada, chama, pedra-ima, escudo, cristal),
-// flutuando sobre anel de runas com feixe de luz nos itens do mundo.
-// Teto continua o mesmo (max 10 itens), sem entidade nova.
+// v25.4 itens 100% literais: cada icone mostra exatamente o efeito
 function desenharSimboloItem(tipo,x,y,cor){
-  ctx.save();ctx.translate(x,y);ctx.lineJoin='round';
-  if(tipo==='vida'){ // coracao da floresta com folha
-    ctx.fillStyle='#f43f5e';ctx.strokeStyle='#881337';ctx.lineWidth=2;
-    ctx.beginPath();ctx.moveTo(0,11);
-    ctx.bezierCurveTo(-15,-1,-11,-13,-4.5,-13);ctx.bezierCurveTo(-1,-13,0,-10,0,-8);
-    ctx.bezierCurveTo(0,-10,1,-13,4.5,-13);ctx.bezierCurveTo(11,-13,15,-1,0,11);ctx.fill();ctx.stroke();
-    ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.ellipse(-5,-7,3,4.4,-0.5,0,7);ctx.fill();
-    ctx.fillStyle='#22c55e';ctx.beginPath();ctx.ellipse(4,-13,5,2.6,-0.6,0,7);ctx.fill();
-  }else if(tipo==='ouro'){ // moeda da aurora com estrela gravada
-    ctx.fillStyle='#b45309';ctx.beginPath();ctx.arc(2.5,2.5,12,0,7);ctx.fill();
+  ctx.save();ctx.translate(x,y);ctx.lineJoin='round';ctx.lineCap='round';
+  if(tipo==='vida'){ // Coracao vermelho com sinal + branco (Cura)
+    ctx.fillStyle='#ef4444';ctx.strokeStyle='#7f1d1d';ctx.lineWidth=2.2;
+    ctx.beginPath();ctx.moveTo(0,12);
+    ctx.bezierCurveTo(-16,-1,-12,-14,-5,-14);ctx.bezierCurveTo(-1.5,-14,0,-10.5,0,-8.5);
+    ctx.bezierCurveTo(0,-10.5,1.5,-14,5,-14);ctx.bezierCurveTo(12,-14,16,-1,0,12);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#ffffff';
+    ctx.fillRect(-2.2,-6.5,4.4,11.5);ctx.fillRect(-5.8,-2.9,11.6,4.4);
+  }else if(tipo==='ouro'){ // Moeda dourada brilhante com estrela (+Ouro)
+    ctx.fillStyle='#b45309';ctx.beginPath();ctx.arc(2,2,12.5,0,7);ctx.fill();
     ctx.fillStyle='#facc15';ctx.strokeStyle='#92400e';ctx.lineWidth=2;
-    ctx.beginPath();ctx.arc(0,0,12,0,7);ctx.fill();ctx.stroke();
-    ctx.strokeStyle='#b45309';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(0,0,8.6,0,7);ctx.stroke();
-    ctx.fillStyle='#fef08a';ctx.beginPath();
-    for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?2.8:6.2;
-      const px=Math.cos(a)*r,py=Math.sin(a)*r;i?ctx.lineTo(px,py):ctx.moveTo(px,py);}
-    ctx.closePath();ctx.fill();
-  }else if(tipo==='velocidade'){ // bota do vendaval com asa
-    ctx.fillStyle='#0369a1';ctx.strokeStyle='#082f49';ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(0,0,12.5,0,7);ctx.fill();ctx.stroke();
+    ctx.strokeStyle='#b45309';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,9,0,7);ctx.stroke();
+    ctx.fillStyle='#fef9c3';ctx.font='900 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle='#78350f';ctx.fillText('$',0,0.8);
+  }else if(tipo==='velocidade'){ // Bota azul alada (Velocidade)
+    ctx.fillStyle='#0284c7';ctx.strokeStyle='#082f49';ctx.lineWidth=2;
     ctx.beginPath();ctx.moveTo(-7,-12);ctx.lineTo(3,-12);ctx.lineTo(3,2);
     ctx.quadraticCurveTo(13,3,13,8);ctx.lineTo(13,11);ctx.lineTo(-7,11);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.fillStyle='#facc15';ctx.fillRect(-8,-14,12,4);
-    ctx.fillStyle='#e0f2fe';
+    ctx.fillStyle='#bae6fd';ctx.fillRect(-8,-14,12,4);
+    ctx.fillStyle='#f0f9ff';
     for(const [dy,comp] of [[-8,15],[-3,12],[2,9]]){
       ctx.beginPath();ctx.moveTo(-6,dy);ctx.quadraticCurveTo(-6-comp,dy-4,-8-comp,dy+2);
       ctx.quadraticCurveTo(-8-comp/2,dy+3,-6,dy+3);ctx.closePath();ctx.fill();}
-  }else if(tipo==='furia'){ // chama da furia
-    const trem=Math.sin(tempo*11+x)*1.6;
-    ctx.fillStyle='#c026d3';ctx.beginPath();
-    ctx.moveTo(0,-15+trem);ctx.bezierCurveTo(9,-6,12,1,9,7);
-    ctx.bezierCurveTo(6,13,-6,13,-9,7);ctx.bezierCurveTo(-12,1,-7,-6,0,-15+trem);ctx.fill();
-    ctx.fillStyle='#f0abfc';ctx.beginPath();
-    ctx.moveTo(0,-7+trem);ctx.bezierCurveTo(5,-2,6,3,4,7);
-    ctx.bezierCurveTo(2,11,-2,11,-4,7);ctx.bezierCurveTo(-6,3,-4,-2,0,-7+trem);ctx.fill();
-    ctx.fillStyle='#fdf4ff';ctx.beginPath();ctx.ellipse(0,6,2.6,4,0,0,7);ctx.fill();
-  }else if(tipo==='ima'){ // pedra-ima ancestral: cristal com aneis puxando
-    ctx.strokeStyle='rgba(252,165,165,.75)';ctx.lineWidth=1.8;
-    for(const r of [13,18]){ctx.beginPath();ctx.ellipse(0,2,r,r*0.42,0,Math.PI*0.15,Math.PI*0.85);ctx.stroke();
-      ctx.beginPath();ctx.ellipse(0,2,r,r*0.42,0,Math.PI*1.15,Math.PI*1.85);ctx.stroke();}
-    ctx.fillStyle='#7f1d1d';ctx.beginPath();
-    ctx.moveTo(0,-14);ctx.lineTo(8,-3);ctx.lineTo(5,11);ctx.lineTo(-5,11);ctx.lineTo(-8,-3);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#ef4444';ctx.beginPath();
-    ctx.moveTo(0,-14);ctx.lineTo(8,-3);ctx.lineTo(0,2);ctx.lineTo(-8,-3);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#fecaca';ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(3.4,-4);ctx.lineTo(0,-1);ctx.lineTo(-3.4,-4);ctx.closePath();ctx.fill();
-  }else if(tipo==='escudo'){ // escudo da arvore-mae com folha gravada
-    ctx.fillStyle='#065f46';ctx.strokeStyle='#facc15';ctx.lineWidth=2.2;
-    ctx.beginPath();ctx.moveTo(0,-14);ctx.quadraticCurveTo(10,-11,12,-10);
-    ctx.quadraticCurveTo(12,4,0,14);ctx.quadraticCurveTo(-12,4,-12,-10);
-    ctx.quadraticCurveTo(-10,-11,0,-14);ctx.fill();ctx.stroke();
-    ctx.fillStyle='#34d399';ctx.beginPath();ctx.ellipse(0,-1,4.6,8,0.5,0,7);ctx.fill();
-    ctx.strokeStyle='#065f46';ctx.lineWidth=1.6;ctx.beginPath();
-    ctx.moveTo(-3,6);ctx.quadraticCurveTo(0,0,3,-7);ctx.stroke();
-  }else{ // cristal de energia com raio dentro
-    ctx.fillStyle='#155e75';ctx.beginPath();
-    ctx.moveTo(0,-15);ctx.lineTo(8,-4);ctx.lineTo(5,12);ctx.lineTo(-5,12);ctx.lineTo(-8,-4);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#22d3ee';ctx.beginPath();
-    ctx.moveTo(0,-15);ctx.lineTo(8,-4);ctx.lineTo(0,1);ctx.lineTo(-8,-4);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#fef08a';ctx.beginPath();
-    ctx.moveTo(2,-9);ctx.lineTo(-3.4,1);ctx.lineTo(0.4,1);ctx.lineTo(-2,9);ctx.lineTo(4.4,-2);ctx.lineTo(0.8,-2);ctx.closePath();ctx.fill();
+  }else if(tipo==='furia'){ // Espada flamejante vermelha-dourada (Dano +50%)
+    const trem=Math.sin(tempo*10+x)*1.2;
+    ctx.fillStyle='rgba(249,115,22,.4)';ctx.beginPath();ctx.arc(0,-1,15+trem*0.5,0,7);ctx.fill();
+    ctx.save();ctx.rotate(0.55);
+    ctx.fillStyle='#fed7aa';ctx.strokeStyle='#c2410c';ctx.lineWidth=1.8;
+    ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(4.2,-6);ctx.lineTo(3.2,6);ctx.lineTo(-3.2,6);ctx.lineTo(-4.2,-6);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#f59e0b';ctx.fillRect(-8,5.5,16,3.4);
+    ctx.fillStyle='#78350f';ctx.fillRect(-2.2,8.8,4.4,7);
+    ctx.restore();
+  }else if(tipo==='ima'){ // Ima em ferradura vermelho e prata classico (Puxa XP)
+    ctx.lineWidth=6.5;ctx.lineCap='butt';
+    ctx.strokeStyle='#dc2626';
+    ctx.beginPath();ctx.arc(0,-2,9,Math.PI,0,false);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-9,-2);ctx.lineTo(-9,6);ctx.moveTo(9,-2);ctx.lineTo(9,6);ctx.stroke();
+    ctx.strokeStyle='#f8fafc';
+    ctx.beginPath();ctx.moveTo(-9,4);ctx.lineTo(-9,10);ctx.moveTo(9,4);ctx.lineTo(9,10);ctx.stroke();
+    ctx.strokeStyle='#450a0a';ctx.lineWidth=1.4;
+    ctx.beginPath();ctx.arc(0,-2,12.2,Math.PI,0,false);ctx.stroke();
+  }else if(tipo==='escudo'){ // Escudo azul-turquesa brilhante (Invencivel)
+    ctx.fillStyle='#0ea5e9';ctx.strokeStyle='#e0f2fe';ctx.lineWidth=2.2;
+    ctx.beginPath();ctx.moveTo(0,-14);ctx.quadraticCurveTo(10,-11,13,-9);
+    ctx.quadraticCurveTo(12,5,0,14);ctx.quadraticCurveTo(-12,5,-13,-9);
+    ctx.quadraticCurveTo(-10,-11,0,-14);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#0284c7';ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(7,-7);ctx.quadraticCurveTo(6,3,0,9);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(-3.5,-4,2.4,0,7);ctx.fill();
+  }else{ // Escudo com raio dourado (Furia + Escudo)
+    ctx.fillStyle='#0e7490';ctx.strokeStyle='#fde047';ctx.lineWidth=2.2;
+    ctx.beginPath();ctx.moveTo(0,-14);ctx.quadraticCurveTo(10,-11,13,-9);
+    ctx.quadraticCurveTo(12,5,0,14);ctx.quadraticCurveTo(-12,5,-13,-9);
+    ctx.quadraticCurveTo(-10,-11,0,-14);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#fde047';ctx.beginPath();
+    ctx.moveTo(2.5,-9);ctx.lineTo(-4.2,0.5);ctx.lineTo(0.2,0.5);ctx.lineTo(-2.5,9);ctx.lineTo(4.8,-1);ctx.lineTo(0.4,-1);ctx.closePath();ctx.fill();
   }
   ctx.restore();
 }
@@ -156,28 +150,28 @@ function desenharItens(camX,camY){
     if(item.vida<3&&Math.floor(tempo*8)%2===0)continue;
     const info=ITENS[item.tipo];
     const ix=item.x-camX,iy=item.y-camY+Math.sin(tempo*4+item.fase)*3;
-    if(ix<-70||ix>wz+70||iy<-80||iy>hz+70)continue;
+    if(ix<-80||ix>wz+80||iy<-90||iy>hz+80)continue;
     const pulso=0.6+0.4*Math.sin(tempo*5+item.fase);
-    ctx.fillStyle='rgba(0,0,0,.42)';
-    ctx.beginPath();ctx.ellipse(ix,iy+22,19,6,0,0,7);ctx.fill();
-    if(item.doMundo){ // feixe de luz: da pra ver de longe que e especial
-      ctx.fillStyle='rgba(253,224,71,'+(0.10+0.05*pulso)+')';
-      ctx.beginPath();ctx.moveTo(ix-7,iy-4);ctx.lineTo(ix+7,iy-4);
-      ctx.lineTo(ix+16,iy-86);ctx.lineTo(ix-16,iy-86);ctx.closePath();ctx.fill();}
-    ctx.strokeStyle=info.cor;ctx.globalAlpha=0.35+0.3*pulso;ctx.lineWidth=2;
+    ctx.fillStyle='rgba(0,0,0,.46)';
+    ctx.beginPath();ctx.ellipse(ix,iy+22,20,6.5,0,0,7);ctx.fill();
+    if(item.doMundo){
+      ctx.fillStyle='rgba(253,224,71,'+(0.11+0.05*pulso)+')';
+      ctx.beginPath();ctx.moveTo(ix-8,iy-4);ctx.lineTo(ix+8,iy-4);
+      ctx.lineTo(ix+18,iy-92);ctx.lineTo(ix-18,iy-92);ctx.closePath();ctx.fill();}
+    ctx.strokeStyle=info.cor;ctx.globalAlpha=0.45+0.3*pulso;ctx.lineWidth=2.2;
     ctx.beginPath();ctx.ellipse(ix,iy+21,24,8,0,0,7);ctx.stroke();ctx.globalAlpha=1;
-    for(let i=0;i<6;i++){const a=tempo*1.8+item.fase+i*Math.PI/3; // runas girando no chao
-      ctx.fillStyle=info.cor;ctx.beginPath();
-      ctx.arc(ix+Math.cos(a)*24,iy+21+Math.sin(a)*8,1.9,0,7);ctx.fill();}
-    ctx.fillStyle=info.cor;ctx.globalAlpha=0.16+0.10*pulso; // halo
-    ctx.beginPath();ctx.arc(ix,iy,21,0,7);ctx.fill();ctx.globalAlpha=1;
+    ctx.fillStyle=info.cor;ctx.globalAlpha=0.18+0.12*pulso;
+    ctx.beginPath();ctx.arc(ix,iy,22,0,7);ctx.fill();ctx.globalAlpha=1;
     desenharSimboloItem(item.tipo,ix,iy,info.cor);
-    ctx.font='bold 10px system-ui';const rotulo=info.nome+' · '+info.desc;
+    // Etiqueta curta, direta e legivel: bate o olho e sabe o que faz
+    const rotulo=info.curto||info.desc;
+    ctx.font='800 11px "Plus Jakarta Sans",system-ui,sans-serif';
+    ctx.textAlign='center';ctx.textBaseline='middle';
     const larg=ctx.measureText(rotulo).width+16;
-    ctx.fillStyle='rgba(3,16,9,.68)';ctx.beginPath();
-    if(ctx.roundRect)ctx.roundRect(ix-larg/2,iy+27,larg,16,8);else ctx.rect(ix-larg/2,iy+27,larg,16);
-    ctx.fill();ctx.strokeStyle=info.cor;ctx.globalAlpha=0.55;ctx.lineWidth=1;ctx.stroke();ctx.globalAlpha=1;
-    ctx.fillStyle=info.cor;ctx.fillText(rotulo,ix,iy+38);
+    ctx.fillStyle='rgba(6,14,10,.88)';ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(ix-larg/2,iy+26,larg,19,9);else ctx.rect(ix-larg/2,iy+26,larg,19);
+    ctx.fill();ctx.strokeStyle=info.cor;ctx.lineWidth=1.4;ctx.stroke();
+    ctx.fillStyle='#ffffff';ctx.fillText(rotulo,ix,iy+35.5);
   }
 }
 
@@ -274,11 +268,75 @@ function sombraContato(x,y,rx,forca){
   ctx.beginPath();ctx.ellipse(x,y,rx,rx*0.32,0,0,7);ctx.fill();
 }
 function ordenarProfundidade(lista){return lista.slice().sort((a,b)=>a.y-b.y);}
-function filaProfundidade(){
+function filaProfundidade(camX,camY){
   const fila=inimigos.map(e=>({y:e.y+e.raio*0.75,tipo:'inimigo',ref:e}));
-  for(const o of obstaculosPerto(jogador.x,jogador.y))
+  const wz=W/(zoom||1),hz=H/(zoom||1);
+  const cx=typeof camX==='number'?camX+wz/2:jogador.x;
+  const cy=typeof camY==='number'?camY+hz/2:jogador.y;
+  const rx=Math.ceil((wz/2+200)/340),ry=Math.ceil((hz/2+200)/340);
+  for(const o of obstaculosPerto(cx,cy,Math.max(2,rx),Math.max(2,ry)))
     fila.push({y:o.y+24,tipo:'obstaculo',ref:o});
   return ordenarProfundidade(fila);
+}
+// v25.4 Pocas de perigo ambientais em TODOS os capitulos (lava, acido, brasas)
+function pocasPerigoPerto(x,y,rx,ry){
+  const lista=[],cel=680,nx=rx||2,ny=ry||2;
+  const sem=(typeof mundo!=='undefined'&&mundo&&mundo.semente)||1;
+  for(let i=-nx;i<=nx;i++)for(let j=-ny;j<=ny;j++){
+    const gx=Math.floor(x/cel)+i,gy=Math.floor(y/cel)+j;
+    const h=Math.abs(Math.sin(gx*193.7+gy*317.3+(sem%997)*0.13)*43758.5453)%1;
+    if(h>0.52)continue;
+    const px=gx*cel+150+h*(cel-300);
+    const py=gy*cel+150+((h*13.7)%1)*(cel-300);
+    if(Math.hypot(px,py)<280)continue; // origem (0,0) sempre segura!
+    const raio=56+((h*7.3)%1)*34;
+    const tipo=capitulo===2?'acido':capitulo===3?'brasa':'lava';
+    lista.push({chave:gx+','+gy,x:px,y:py,raio,tipo,fase:h*6.28});
+  }
+  return lista;
+}
+function desenharPocasPerigo(camX,camY){
+  const wz=W/(zoom||1),hz=H/(zoom||1);
+  const rx=Math.ceil((wz/2+180)/680)+1,ry=Math.ceil((hz/2+180)/680)+1;
+  for(const p of pocasPerigoPerto(camX+wz/2,camY+hz/2,rx,ry)){
+    const px=p.x-camX,py=p.y-camY;
+    if(px<-p.raio-40||px>wz+p.raio+40||py<-p.raio-40||py>hz+p.raio+40)continue;
+    const pulso=0.72+0.28*Math.sin(tempo*3.2+p.fase);
+    const ryE=p.raio*0.62;
+    const cBorda=p.tipo==='acido'?'#14532d':p.tipo==='brasa'?'#44403c':'#292524';
+    const cFundo=p.tipo==='acido'?'#16a34a':p.tipo==='brasa'?'#b45309':'#ea580c';
+    const cBrilho=p.tipo==='acido'?'#86efac':p.tipo==='brasa'?'#fde047':'#fde047';
+    // Borda de rocha escura irregular
+    ctx.fillStyle=cBorda;
+    ctx.beginPath();ctx.ellipse(px,py,p.raio+10,ryE+7,0,0,7);ctx.fill();
+    // Liquido pulsante
+    ctx.fillStyle=cFundo;
+    ctx.beginPath();ctx.ellipse(px,py,p.raio,ryE,0,0,7);ctx.fill();
+    // Nucleo quente interno
+    ctx.globalAlpha=0.55*pulso;ctx.fillStyle=cBrilho;
+    ctx.beginPath();ctx.ellipse(px-p.raio*0.08,py-ryE*0.06,p.raio*0.58,ryE*0.54,0,0,7);ctx.fill();
+    // Bolhas subindo
+    ctx.globalAlpha=0.8;ctx.strokeStyle=cBrilho;ctx.lineWidth=1.6;
+    for(let i=0;i<3;i++){
+      const bf=(tempo*1.2+p.fase+i*2.1)%1;
+      const bx=px+Math.cos(p.fase+i*2.3)*p.raio*0.42;
+      const by=py+Math.sin(p.fase+i*1.9)*ryE*0.36;
+      ctx.beginPath();ctx.arc(bx,by,2+bf*6,0,7);ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+    // Borda tracejada sutil de aviso
+    ctx.strokeStyle=p.tipo==='acido'?'rgba(134,239,172,.55)':'rgba(253,186,116,.55)';
+    ctx.lineWidth=1.6;ctx.setLineDash([6,5]);
+    ctx.beginPath();ctx.ellipse(px,py,p.raio+4,ryE+3,0,0,7);ctx.stroke();
+    ctx.setLineDash([]);
+    // Etiqueta discreta quando o heroi esta perto
+    if(jogador&&Math.hypot(jogador.x-p.x,jogador.y-p.y)<p.raio+190){
+      ctx.font='800 10px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.strokeStyle='rgba(0,0,0,.78)';ctx.lineWidth=3;
+      const txt=p.tipo==='acido'?'ÁCIDO -VIDA':p.tipo==='brasa'?'BRASA -VIDA':'LAVA -VIDA';
+      ctx.strokeText(txt,px,py+ryE+14);ctx.fillStyle=cBrilho;ctx.fillText(txt,px,py+ryE+14);
+    }
+  }
 }
 function desenharObstaculoCampo(o,camX,camY){
   const x=o.x-camX,y=o.y-camY;

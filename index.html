@@ -11,15 +11,16 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <title>Flechas do Amanhecer</title>
-<link rel="stylesheet" href="assets/fontes.css?v=253">
-<link rel="stylesheet" href="estilo.css?v=253">
-<link rel="stylesheet" href="ui.css?v=253">
+<link rel="stylesheet" href="assets/fontes.css?v=254">
+<link rel="stylesheet" href="estilo.css?v=254">
+<link rel="stylesheet" href="ui.css?v=254">
 </head>
 <body>
 <canvas id="tela"></canvas>
 <div id="zonaTopo"><div id="hud">
   <div id="barrasLinha"><span class="rotuloBarra corVida"><svg class="ico icoHud"><use href="icones-ui.svg#heart"/></svg></span><div id="barraVida"><div id="vidaFantasma"></div><div id="vida"></div></div><span class="rotuloBarra corXp"><svg class="ico icoHud"><use href="icones-ui.svg#spark"/></svg></span><div id="barraXp"><div id="xp"></div></div><span class="infoFina"><svg class="ico icoHud"><use href="icones-ui.svg#bow"/></svg><b id="nivel">1</b></span><span class="infoFina"><svg class="ico icoHud"><use href="icones-ui.svg#moon"/></svg><b id="tempo">00:00</b></span><span class="infoFina someEstreito"><svg class="ico icoHud"><use href="icones-ui.svg#skull"/></svg><b id="abates">0</b></span><span id="noiteHud" class="someEstreito"></span><span id="comboHud"></span><span id="missaoHud"></span><span class="soPausa"><svg class="ico icoHud"><use href="icones-ui.svg#trophy"/></svg><b id="recorde">00:00</b></span></div>
   <div id="chefeHud" class="oculto"><span id="chefeNome"></span><div id="chefeBarra"><div id="chefeFantasma"></div><div id="chefeVida"></div></div><span id="chefePct"></span></div>
+  <div id="buffsHud" aria-label="Efeitos ativos"></div>
 </div>
 <div id="topoBotoes">
   <button class="sec" id="rotacionarBtn" aria-label="Rotacionar tela"><svg class="ico"><use href="icones-ui.svg#rotate"/></svg></button><button class="sec" id="pausaBtn" aria-label="Pausar"><svg class="ico"><use href="icones-ui.svg#pause"/></svg></button>
@@ -27,7 +28,19 @@
   <button class="sec" id="telaCheiaBtn" aria-label="Tela cheia"><svg class="ico"><use href="icones-ui.svg#expand"/></svg></button>
 </div></div>
 <div id="pausaPainel" class="oculto" role="dialog" aria-label="Jogo pausado"><div class="pausaCaixa"><h2><svg class="ico"><use href="icones-ui.svg#pause"/></svg> Pausado</h2><p id="pausaResumo"></p><button class="principal" id="pausaContinuar"><svg class="ico"><use href="icones-ui.svg#play"/></svg> Continuar</button><button class="sec" id="pausaReiniciar"><svg class="ico"><use href="icones-ui.svg#rotate"/></svg> Reiniciar a noite</button><button class="sec" id="pausaSalvar"><svg class="ico"><use href="icones-ui.svg#save"/></svg> Salvar jogo</button><button class="sec" id="pausaMenu"><svg class="ico"><use href="icones-ui.svg#home"/></svg> Menu inicial</button></div></div>
-<div id="zonaBaixo"><div id="colunaEsquerda"><button id="armaBtn" aria-label="Trocar arma (tecla T)"><svg class="ico icoGrande"><use href="icones-ui.svg#bow"/></svg><small>Arco</small></button><button id="frascoBtn" aria-label="Frasco de vida"><svg class="ico icoGrande"><use href="icones-ui.svg#flask"/></svg><b>2</b></button><button id="rolar" aria-label="Rolar"><svg class="ico icoGrande"><use href="icones-ui.svg#sprint"/></svg></button></div><div id="botoes"><div id="especiais"></div></div></div>
+<aside id="linhaNoite" aria-label="Linha do tempo da noite">
+  <span class="lnTopo" title="Início · Crepúsculo (00:00)"><svg class="ico lnIcoSol"><use href="icones-ui.svg#sunrise"/></svg></span>
+  <div class="lnTrilha">
+    <div id="lnProgresso"></div>
+    <span class="lnMarco" style="--p:12.5%" title="Noite fechada (01:30)"><svg class="ico"><use href="icones-ui.svg#moon"/></svg></span>
+    <span class="lnMarco" style="--p:50%" title="Madrugada (06:00)"><svg class="ico"><use href="icones-ui.svg#skull"/></svg></span>
+    <span class="lnMarco lnSangue" style="--p:79.2%" title="Lua de Sangue (09:30)"><svg class="ico"><use href="icones-ui.svg#fire"/></svg></span>
+    <div id="lnMarcador"><span id="lnTempo">00:00</span></div>
+  </div>
+  <span class="lnFim" title="Amanhecer · Sol (12:00)"><svg class="ico lnIcoSol"><use href="icones-ui.svg#esp-solar"/></svg></span>
+  <span id="lnFalta">-12:00</span>
+</aside>
+<div id="zonaBaixo"><div id="botoes"><div id="especiais"></div></div></div>
 <div class="painel" id="menu" aria-label="Flechas do Amanhecer" style="background:linear-gradient(180deg,rgba(4,12,8,.18) 0%,rgba(4,12,8,.42) 38%,rgba(4,12,8,.92) 84%),url(capa.webp) center top/cover no-repeat">
   <div class="caixa menuCaixa">
     <button class="principal" id="comecar"><svg class="ico"><use href="icones-ui.svg#play"/></svg> Começar a noite</button>
@@ -68,7 +81,7 @@
       <p id="statsMenu" style="font-size:13px"></p>
     </div>
     <div id="progressoMenu"></div>
-    <p id="versaoMenu">v25.3 · Dock estilo Mac (12 atalhos), skills aleatórias e evolução por noite</p>
+    <p id="versaoMenu">v25.4 · Itens claros, campo vivo, poças de lava e linha do tempo da noite</p>
   </div>
 </div>
 <div class="painel oculto" id="colecao" role="dialog" aria-modal="true" aria-label="Coleção de Combinações">
@@ -120,18 +133,18 @@
     <p id="rankingDiario" style="font-size:13px"></p>
   </div>
 </div>
-<script src="sons.js?v=253"></script>
-<script src="mundo.js?v=253"></script>
-<script src="skills-catalogo.js?v=253"></script>
-<script src="skills.js?v=253"></script>
-<script src="atributos.js?v=253"></script>
-<script src="combinacoes.js?v=253"></script>
-<script src="campo.js?v=253"></script>
-<script src="entrada.js?v=253"></script>
-<script src="builds.js?v=253"></script>
-<script src="falas.js?v=253"></script>
-<script src="mutadores.js?v=253"></script>
-<script src="efeitos.js?v=253"></script>
+<script src="sons.js?v=254"></script>
+<script src="mundo.js?v=254"></script>
+<script src="skills-catalogo.js?v=254"></script>
+<script src="skills.js?v=254"></script>
+<script src="atributos.js?v=254"></script>
+<script src="combinacoes.js?v=254"></script>
+<script src="campo.js?v=254"></script>
+<script src="entrada.js?v=254"></script>
+<script src="builds.js?v=254"></script>
+<script src="falas.js?v=254"></script>
+<script src="mutadores.js?v=254"></script>
+<script src="efeitos.js?v=254"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -314,7 +327,7 @@ function novoJogo(semBonus,sementeForcada){
   jogador={x:0,y:0,raio:18,tamanho:1,vida:100,vidaMax:100,velocidade:225,dano:12,cadencia:0.45,tiroTimer:0,ima:150,rolando:0,rolarRecarga:0,tempoRecargaRolar:2.2,invencivel:0,caido:false,nivel:1,xp:0,xpProximo:9,dirX:1,dirY:0,flechasExtra:0,armas:{certeira:1},timers:{}};
   fang={x:-52,y:24,dirX:1,mordidaTimer:0};bau=null;eliteTimer=110;magias=[];eventosFeitos={};armadilhasDisparadas={};chefeAtual=null;$('chefeHud').classList.add('oculto');habilidadeRecarga=0;clima=null;climaTimer=0;proximoClima=100;ouroExtra=0;carregando=0;proximoChefeInfinito=840;cicloInfinito=0;novaMissao();
   ultimoModo={diario:modoDiario,infinito:modoInfinito,coop:modoCoop};
-  $('rolar').classList.toggle('bloqueado',maldicao===3);
+  document.body.classList.add('jogando');
   inimigos=[];flechas=[];sementes=[];particulas=[];textos=[];itens=[];itemMundoTimer=16;efeitosItem={velocidade:0,furia:0,ima:0};comboAbates=0;comboTimer=0;marcosCombo={};fimProcessado=false;comboOuroFracao=0;eventoNoite=null;eventoTimer=55;desafio=null;desafioTimer=90;reliquias=[];critBonus=0;maiorCombo=0;santuario=null;santuarioTimer=135;pactoXp=1;pactoCura=1;mutacoes={};chuvaPassivaTimer=6;orbitalAngulo=0;combinacoesAtivas=[];formaLendaria=null;formaTimer=0;auroraTimer=9;zonas=[];zonaTimer=0;aneis=[];danoDirecao=null;cartaoChefe=null;cameraLenta=0;clarao=0;hitstop=0;tremida=0;teclas={};joystick=null;mouse.pressionado=false;alvoMouseAtual=null;correndoAtivo=false;if(typeof efeitosDuracao!=='undefined')efeitosDuracao=[];if(typeof reiniciarE4==='function')reiniciarE4();if(typeof reiniciarMundoNoite==='function')reiniciarMundoNoite();if(typeof reiniciarFalasNoite==='function')reiniciarFalasNoite();filaAnuncios=[];anuncioTimer=0;atributos={forca:0,vitalidade:0,agilidade:0,precisao:0,arcano:0,sorte:0};anelTimer=4;orbeAngulo=0;orbeTimer=0.8;orbeDano=1;invisivel=0;invisivelRecarga=0;escudo=0;escudoRecarga=0;armadura=0;if(typeof armaMao!=='undefined'){armaMao=0;atualizarBotaoArma();}
   tempo=0;abates=0;chefesMortosNoite=0;spawnTimer=0;jogando=true;camSuaveX=null;camSuaveY=null;try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{});}catch(e){}recargasEspeciais={};especiaisAtivos=[];if(typeof reiniciarEspeciaisLigados==='function')reiniciarEspeciaisLigados();
   if(!perfil.jaJogou){perfil.jaJogou=true;salvarPerfil();
@@ -397,7 +410,7 @@ function ajustarZoom(fator){
   textos.push({x:jogador?jogador.x:0,y:jogador?jogador.y-80:0,
     texto:'🔍 Zoom '+Math.round(zoomAlvo*100)+'%',cor:'#bae6fd',vida:0.9,grande:true});
 }
-$('frascoBtn').onclick=()=>usarFrasco();
+$('frascoBtn')?.addEventListener('click',()=>usarFrasco());
 canvas.addEventListener('wheel',e=>{
   e.preventDefault();
   ajustarZoom(Math.exp(-e.deltaY*0.0012));
@@ -434,7 +447,7 @@ $('compartilharBtn').onclick=async()=>{
 };
 $('voltarMenu').onclick=()=>{tentarEntradaVertical();$('fim').classList.add('oculto');$('menu').classList.remove('oculto');atualizarMenu();};
 $('vilaFimBtn').onclick=()=>{tentarEntradaVertical();$('fim').classList.add('oculto');$('menu').classList.remove('oculto');atualizarMenu();mostrarVila();$('vila').classList.remove('oculto');};
-$('casaBtn').onclick=()=>{salvarPartida();limparTimersNoite();jogando=false;modoCoop=false;jogador2=null;if(typeof sincronizarTrilhaCC0==='function')sincronizarTrilhaCC0();tentarEntradaVertical();definirPausa(false);escolhendo=false;$('menu').classList.remove('oculto');$('fim').classList.add('oculto');atualizarMenu();};
+$('casaBtn').onclick=()=>{salvarPartida();limparTimersNoite();jogando=false;document.body.classList.remove('jogando');modoCoop=false;jogador2=null;if(typeof sincronizarTrilhaCC0==='function')sincronizarTrilhaCC0();tentarEntradaVertical();definirPausa(false);escolhendo=false;$('menu').classList.remove('oculto');$('fim').classList.add('oculto');atualizarMenu();};
 function definirPausa(v){pausado=v;if(typeof sincronizarTrilhaCC0==='function')sincronizarTrilhaCC0();document.body.classList.toggle('pausado',v);$('pausaBtn').innerHTML=iconeUI(v?'play':'pause');$('pausaPainel').classList.toggle('oculto',!v);if(v){const mutTxt=typeof resumoMutadoresTexto==='function'&&resumoMutadoresTexto()?' · '+resumoMutadoresTexto():'';const resTxt=typeof ressonanciasDaNoite==='function'?' · Ressonância: '+ressonanciasDaNoite().map(r=>r.nome).join(', '):'';$('pausaResumo').textContent='Nível '+jogador.nivel+' · '+formatarTempo(tempo)+' · '+abates+' abates'+mutTxt+resTxt;}} // v23.0 sincroniza trilha na pausa
 $('pausaBtn').onclick=()=>{if(jogando&&!escolhendo)definirPausa(!pausado);};
 $('pausaContinuar').onclick=()=>definirPausa(false);$('pausaReiniciar').onclick=()=>{definirPausa(false);novoJogo();};$('pausaMenu').onclick=()=>$('casaBtn').click();
@@ -457,14 +470,13 @@ addEventListener('keydown',e=>{
   if(e.key==='Enter'&&jogando&&!pausado&&maldicao!==3&&jogador2&&!jogador2.caido&&jogador2.rolarRecarga<=0){jogador2.rolando=0.18;jogador2.rolarRecarga=2.2;jogador2.invencivel=Math.max(jogador2.invencivel,0.28);}
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();
   if((e.key==='f'||e.key==='F')&&jogando&&!pausado)usarFrasco();
-  if(e.key.toLowerCase()==='t'&&jogando&&!pausado)trocarArma();
   if(e.key==='+'||e.key==='=')ajustarZoom(1.18);
   if(e.key==='-'||e.key==='_')ajustarZoom(1/1.18);
   if(escolhendo&&['1','2','3'].includes(e.key))document.querySelectorAll('.carta')[Number(e.key)-1]?.click();
 });
 addEventListener('keyup',e=>{teclas[e.key.toLowerCase()]=false;if(!e.shiftKey)teclas['shift']=false;});
-$('rolar').addEventListener('touchstart',e=>{e.preventDefault();rolar();},{passive:false});
-$('rolar').onclick=rolar;
+$('rolar')?.addEventListener('touchstart',e=>{e.preventDefault();rolar();},{passive:false});
+if($('rolar'))$('rolar').onclick=rolar;
 const ARMADURAS=[
   {nome:'Couro Verde',capa:['#14532d','#22c55e'],capuz:['#14532d','#4ade80'],cor:['#365314','#65a30d','#a3e635'],metal:'#a16207'},
   {nome:'Couro Reforçado',capa:['#451a03','#b45309'],capuz:['#451a03','#f59e0b'],cor:['#451a03','#92400e','#f59e0b'],metal:'#d6d3d1'},
@@ -879,13 +891,13 @@ const PASSIVAS=[
   {icone:'🔮',nome:'Orbes Furiosos',desc:'Orbes arcanos causam 60% mais dano',aplicar:()=>orbeDano*=1.6}
 ];
 const ITENS={
-  vida:{icone:'❤️',nome:'Coração da Floresta',desc:'+24 de vida',cor:'#4ade80'},
-  ouro:{icone:'🪙',nome:'Moeda da Aurora',desc:'+14 de ouro',cor:'#fde047'},
-  velocidade:{icone:'👢',nome:'Botas do Vendaval',desc:'+35% velocidade 9s',cor:'#7dd3fc'},
-  furia:{icone:'⭐',nome:'Chama da Fúria',desc:'+50% dano 9s',cor:'#f0abfc'},
-  ima:{icone:'🧲',nome:'Pedra-Ímã Ancestral',desc:'puxa orbes e itens 9s',cor:'#fca5a5'},
-  escudo:{icone:'🛡️',nome:'Escudo da Árvore-Mãe',desc:'invencível 5s',cor:'#a7f3d0'},
-  energia:{icone:'🔋',nome:'Cristal de Energia',desc:'fúria e escudo',cor:'#67e8f9'}
+  vida:{icone:'❤️',nome:'Cura',desc:'+24 vida',curto:'+24 VIDA',cor:'#ef4444'},
+  ouro:{icone:'🪙',nome:'Ouro',desc:'+14 ouro',curto:'+14 OURO',cor:'#facc15'},
+  velocidade:{icone:'👢',nome:'Velocidade',desc:'+35% vel 9s',curto:'+35% VEL 9s',cor:'#38bdf8'},
+  furia:{icone:'⚔️',nome:'Força',desc:'+50% dano 9s',curto:'+50% DANO 9s',cor:'#fb923c'},
+  ima:{icone:'🧲',nome:'Ímã XP',desc:'puxa XP 9s',curto:'ÍMÃ XP 9s',cor:'#f87171'},
+  escudo:{icone:'🛡️',nome:'Invencível',desc:'imune 5s',curto:'IMUNE 5s',cor:'#22d3ee'},
+  energia:{icone:'🔋',nome:'Força + Escudo',desc:'+50% dano e escudo',curto:'DANO+ESCUDO',cor:'#fde047'}
 };
 function danoAtual(){const adrenalina=jogador.vida>0&&jogador.vida<jogador.vidaMax*0.25?1.2:1;return jogador.dano*(efeitosItem.furia>0?1.5:1)*adrenalina;}
 function soltarItem(x,y,tipo,doMundo){
@@ -928,7 +940,7 @@ function nascerItemDoMundo(){
   if(tipo==='vida'&&jogador.vida>=jogador.vidaMax)tipo='velocidade';
   const angulo=Math.random()*Math.PI*2,distancia=300+Math.random()*260;
   soltarItem(jogador.x+Math.cos(angulo)*distancia,jogador.y+Math.sin(angulo)*distancia,tipo,true);
-  const infoItem=ITENS[tipo];textos.push({x:jogador.x,y:jogador.y-76,texto:infoItem.icone+' '+infoItem.nome+' por perto: '+infoItem.desc,cor:infoItem.cor,vida:2.4}); // v13.5 item identificado
+  const infoItem=ITENS[tipo];textos.push({x:jogador.x,y:jogador.y-76,texto:infoItem.nome+': '+infoItem.curto+' por perto',cor:infoItem.cor,vida:2.4}); // v25.4 item identificado claro
 }
 function podeColetarItem(item){
   if(item.tipo==='vida')return jogador.vida<jogador.vidaMax-1;
@@ -950,8 +962,10 @@ function coletarItem(item){
   else if(item.tipo==='escudo'){jogador.invencivel=Math.max(jogador.invencivel,5);detalhe='invencível por 5s';}
   else if(item.tipo==='energia'){     efeitosItem.furia=9;escudo=Math.max(escudo,30);detalhe='fúria e escudo!';
   }
-  if(item.tipo==='ouro')textos.push({x:jogador.x,y:jogador.y-44,texto:'+14 🪙',cor:info.cor,vida:1.1});
-  else textos.push({x:jogador.x,y:jogador.y-54,texto:info.icone+' '+info.nome+' · '+detalhe,cor:info.cor,vida:1.9,grande:true});
+  const qtdGrandes=textos.filter(t=>t.grande&&t.vida>0.2).length;
+  const offY=Math.min(3,qtdGrandes)*34;
+  if(item.tipo==='ouro')textos.push({x:jogador.x,y:jogador.y-44-offY,texto:'+14 OURO',cor:info.cor,vida:1.1});
+  else textos.push({x:jogador.x,y:jogador.y-54-offY,texto:info.curto+(detalhe?' · '+detalhe:''),cor:info.cor,vida:1.6,grande:true});
   aneis.push({x:jogador.x,y:jogador.y,raio:8,max:56,cor:'rgba(167,243,208,',vida:0.4});
   for(let i=0;i<7;i++){
     const angulo=Math.random()*Math.PI*2,velocidade=70+Math.random()*170;
@@ -1697,12 +1711,17 @@ function atualizarClima(dt){
              '🍃 Vento Favorável! Flechas mais rápidas','#bae6fd');
   }
 }
-function obstaculosPerto(x,y){ // mapa exploravel: obstaculos em toda regiao
+function obstaculosPerto(x,y,rx,ry){ // v25.4 raio dinamico para cobrir toda a tela desktop sem pop-in
   const lista=[];const celula=340;
-  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+  const nx=rx||1,ny=ry||1;
+  for(let i=-nx;i<=nx;i++)for(let j=-ny;j<=ny;j++){
     const gx=Math.floor(x/celula)+i,gy=Math.floor(y/celula)+j;
     const h=Math.abs(Math.sin(gx*127.1+gy*311.7)*43758.5453)%1;
-    if(h<(capitulo<2?0.42:0.72))lista.push({x:gx*celula+80+h*180,y:gy*celula+80+((h*7)%1)*180,raio:30});
+    if(h<(capitulo<2?0.58:0.78)){
+      const ox=gx*celula+70+h*200,oy=gy*celula+70+((h*7)%1)*200;
+      if(Math.hypot(ox,oy)<145)continue; // mantem a clareira da Arvore-Mae livre
+      lista.push({x:ox,y:oy,raio:30});
+    }
   }
   return lista;
 }
@@ -1752,23 +1771,43 @@ function atualizarArmadilhas(dt){
   }
 }
 function atualizarLava(dt){
-  if(capitulo!==4)return;
+  // v25.4 Pocas de perigo ambientais em TODOS os capitulos (lava/acido/brasas) + faixas do Cap 4
   const faixa=520,largura=110;
+  const pocas=(typeof pocasPerigoPerto==='function')?pocasPerigoPerto(jogador.x,jogador.y,1,1):[];
   for(const alvo of (jogador2?[jogador,jogador2]:[jogador])){
     if(alvo.vida<=0||alvo.caido)continue;
-    const resto=((alvo.y%faixa)+faixa)%faixa;
-    alvo.naLava=resto<largura;
+    let tipoPerigo='';
+    if(capitulo===4){
+      const resto=((alvo.y%faixa)+faixa)%faixa;
+      if(resto<largura)tipoPerigo='lava';
+    }
+    if(!tipoPerigo){
+      for(const p of pocas){
+        const dx=alvo.x-p.x,dy=(alvo.y-p.y)/0.62;
+        if(Math.hypot(dx,dy)<p.raio){tipoPerigo=p.tipo;break;}
+      }
+    }
+    alvo.naLava=!!tipoPerigo;
     if(alvo.naLava&&alvo.rolando<=0){
-      alvo.vida-=alvo===jogador?absorverDano(14*dt):14*dt;
-      if(Math.random()<dt*8)particulas.push({x:alvo.x,y:alvo.y,vx:(Math.random()-0.5)*120,vy:-160,vida:0.5,cor:'#f97316'});
+      const danoSeg=tipoPerigo==='acido'?11:tipoPerigo==='brasa'?13:15;
+      const perda=alvo===jogador?absorverDano(danoSeg*dt):danoSeg*dt;
+      alvo.vida-=perda;
+      alvo.avisoLava=(alvo.avisoLava||0)-dt;
+      if(alvo.avisoLava<=0){
+        alvo.avisoLava=0.9;
+        const rot=tipoPerigo==='acido'?'Ácido':tipoPerigo==='brasa'?'Brasa':'Lava';
+        textos.push({x:alvo.x,y:alvo.y-34,texto:rot+' -'+danoSeg+'/s',cor:tipoPerigo==='acido'?'#4ade80':'#fb923c',vida:0.75});
+      }
+      if(Math.random()<dt*10)particulas.push({x:alvo.x+(Math.random()-0.5)*16,y:alvo.y+12,vx:(Math.random()-0.5)*110,vy:-130,vida:0.45,cor:tipoPerigo==='acido'?'#4ade80':'#f97316',tamanho:2.8});
       if(alvo.vida<=0){alvo.vida=0;alvo.caido=true;
         if(!jogador2||(jogador.vida<=0&&jogador2.caido))fimDeJogo(false);
         else anunciar('🆘 Um arqueiro caiu! Fique perto para reviver!','#f87171');}
     }
   }
   for(const e of inimigos){
-    const r=((e.y%faixa)+faixa)%faixa;
-    if(r<largura&&!e.chefe)e.vida-=26*dt;
+    if(e.chefe)continue;
+    if(capitulo===4){const r=((e.y%faixa)+faixa)%faixa;if(r<largura)e.vida-=26*dt;}
+    for(const p of pocas){const dx=e.x-p.x,dy=(e.y-p.y)/0.62;if(Math.hypot(dx,dy)<p.raio){e.vida-=22*dt;break;}}
   }
 }
 const ZONAS={fogo:{cor:'rgba(249,115,22,',icone:'🔥'},gelo:{cor:'rgba(125,211,252,',icone:'❄️'},
@@ -2094,14 +2133,32 @@ function atualizarHud(){
   barraVida.style.width=Math.max(0,jogador.vida/jogador.vidaMax*100)+'%';
   barraVida.style.background=jogador.vida/jogador.vidaMax<0.3?'#ef4444':'#22c55e';
   if(chefeAtual&&typeof atualizarBarraChefeP6==='function')atualizarBarraChefeP6(); // P6 em mundo.js
-  const efeitosAtivos=[];
-  if(efeitosItem.velocidade>0)efeitosAtivos.push('👢 '+Math.ceil(efeitosItem.velocidade)+'s');
-  if(efeitosItem.furia>0)efeitosAtivos.push('⭐ '+Math.ceil(efeitosItem.furia)+'s');
-  if(efeitosItem.ima>0)efeitosAtivos.push('🧲 '+Math.ceil(efeitosItem.ima)+'s');
+  const buffsEl=$('buffsHud');
+  if(buffsEl){
+    const chips=[];
+    if(efeitosItem.furia>0)chips.push('<span class="buffChip" style="--bc:#fb923c">'+iconeUI('fire','icoHud')+' +50% DANO '+Math.ceil(efeitosItem.furia)+'s</span>');
+    if(efeitosItem.velocidade>0)chips.push('<span class="buffChip" style="--bc:#38bdf8">'+iconeUI('sprint','icoHud')+' +35% VEL '+Math.ceil(efeitosItem.velocidade)+'s</span>');
+    if(efeitosItem.ima>0)chips.push('<span class="buffChip" style="--bc:#f87171">'+iconeUI('crystal','icoHud')+' ÍMÃ XP '+Math.ceil(efeitosItem.ima)+'s</span>');
+    if(jogador.invencivel>0.6)chips.push('<span class="buffChip" style="--bc:#22d3ee">'+iconeUI('shield','icoHud')+' IMUNE '+Math.ceil(jogador.invencivel)+'s</span>');
+    if(escudo>1)chips.push('<span class="buffChip" style="--bc:#7dd3fc">'+iconeUI('shield','icoHud')+' ESCUDO '+Math.ceil(escudo)+'</span>');
+    if(jogador.naLava)chips.push('<span class="buffChip" style="--bc:#ef4444">'+iconeUI('fire','icoHud')+' PERIGO -VIDA</span>');
+    const htmlBuffs=chips.join('');
+    if(buffsEl.dataset.sig!==htmlBuffs){buffsEl.dataset.sig=htmlBuffs;buffsEl.innerHTML=htmlBuffs;}
+  }
+  // v25.4 Linha do tempo grafica da noite (Sol -> Noite -> Sol)
+  const durNoiteLn=(typeof DURACAO_NOITE==='number'?DURACAO_NOITE:720);
+  const pctNoite=Math.min(100,Math.max(0,(tempo%durNoiteLn)/durNoiteLn*100));
+  const lnProg=$('lnProgresso'),lnMarc=$('lnMarcador'),lnT=$('lnTempo'),lnF=$('lnFalta');
+  if(lnProg&&lnProg.style&&typeof lnProg.style.setProperty==='function')lnProg.style.setProperty('--pct',pctNoite.toFixed(1)+'%');
+  if(lnMarc&&lnMarc.style&&typeof lnMarc.style.setProperty==='function')lnMarc.style.setProperty('--pct',pctNoite.toFixed(1)+'%');
+  if(lnT)lnT.textContent=formatarTempo(tempo);
+  if(lnF){
+    const resta=Math.max(0,durNoiteLn-tempo);
+    lnF.textContent=modoInfinito?'∞':(resta>0?'-'+formatarTempo(resta):'SOL!');
+  }
   $('missaoHud').textContent=(desafio?desafio.texto+': '+Math.min(desafio.meta,Math.floor(desafio.progresso))+'/'+desafio.meta+' · '+Math.ceil(desafio.tempo)+'s':missao?missao.texto+': '+Math.min(missao.meta,Math.floor(missao.progresso))+'/'+missao.meta:'')
-    +(efeitosAtivos.length?' · '+efeitosAtivos.join(' '):'')
     +(eventoNoite?' · '+EVENTOS_NOITE[eventoNoite.tipo].icone+' '+Math.ceil(eventoNoite.tempo)+'s':'')
-    +(jogador.vida<jogador.vidaMax*0.25?' · ❤️‍🔥':'');
+    +(jogador.vida<jogador.vidaMax*0.25?' · VIDA BAIXA':'');
 }
 function tentarReviver(){
   if(jogador&&jogador.reviver){
@@ -2147,7 +2204,7 @@ function continuarPartida(){
       for(const sid of d.especiaisLigados)if(especiaisAtivos.includes(sid))ligarEspecial(sid,false);
     }
     inimigos=[];flechas=[];magias=[];chefeAtual=null;spawnTimer=0.5;novaMissao();atualizarBotaoFrasco();atualizarBotoesEspeciais();atualizarHud();
-    definirPausa(false);escolhendo=false;jogando=true;
+    definirPausa(false);escolhendo=false;jogando=true;document.body.classList.add('jogando');
     $('menu').classList.add('oculto');$('pausaBtn').innerHTML=iconeUI('pause');
     anunciar('Noite retomada em '+formatarTempo(tempo),'#7dd3fc');
   }catch(e){console.error('Erro ao retomar save:',e);localStorage.removeItem('flechasPartidaSalva');novoJogo();anunciar('Save antigo incompatível — nova noite iniciada','#fca5a5');}
@@ -2158,7 +2215,7 @@ function fimDeJogo(vitoria){
   localStorage.removeItem('flechasPartidaSalva');
   if(!vitoria&&tentarReviver())return;
   fimProcessado=true;
-  jogando=false;if(typeof sincronizarTrilhaCC0==='function')sincronizarTrilhaCC0();beep(140,0.4,0.07);
+  jogando=false;document.body.classList.remove('jogando');if(typeof sincronizarTrilhaCC0==='function')sincronizarTrilhaCC0();beep(140,0.4,0.07);
   sequenciaNoites=Math.min(5,sequenciaNoites+1);bonusProximaNoite=sequenciaNoites;
   rotuloBotao('deNovo','rotate','Só mais uma noite (bônus x'+sequenciaNoites+')');
   const recorde=recordeSegundos(),novo=tempo>recorde;
@@ -2277,8 +2334,8 @@ function desenharCenario(camX,camY){
     const p=pseudoAleatorio(gx,gy),p2=pseudoAleatorio(gy,gx+7);
     const wx=gx*cel+p*130,wy=gy*cel+p2*130;
     const biomaCel=(capitulo<3&&typeof biomaNoPonto==='function')?biomaNoPonto(wx,wy):null;
-    // v13.6 ambiente limpo: sem matos, tufos nem pontinhos atrapalhando a visao
-    if(p>0.9)decoracoes.push({x:wx+40,y:wy+30,p,bioma:biomaCel});
+    // v25.4 floresta mais viva e estavel: mais decoracoes e arvores ricas no entorno
+    if(p>0.68)decoracoes.push({x:wx+40,y:wy+30,p,bioma:biomaCel});
   }
   decoracoes.sort((a,b)=>a.y-b.y);
   for(let di=0;di<decoracoes.length;di++){const d=decoracoes[di];if(qualidade<0.6&&di%2)continue;
@@ -2428,8 +2485,9 @@ function desenhar(){
     ctx.fillStyle='#fffbeb';ctx.beginPath();ctx.arc(s.x-camX-r*0.3,s.y-camY-r*0.3,r*0.42,0,7);ctx.fill();if(s.grande){ctx.font='bold 11px system-ui';ctx.fillStyle='#fef3c7';ctx.fillText('XP +'+s.valor,s.x-camX,s.y-camY-r-6);}
   }
   desenharZonas(camX,camY);
+  if(typeof desenharPocasPerigo==='function')desenharPocasPerigo(camX,camY);
   if(typeof desenharEfeitosFundoV21==='function')desenharEfeitosFundoV21(camX,camY);
-  for(const itemProf of filaProfundidade()){ // v18.4 profundidade unica
+  for(const itemProf of filaProfundidade(camX,camY)){ // v25.4 cobre toda a camera sem pop-in de arvores
     if(itemProf.tipo==='obstaculo'){desenharObstaculoCampo(itemProf.ref,camX,camY);continue;}
     const e=itemProf.ref;
     if(e.x-camX<-90||e.x-camX>WZ+90||e.y-camY<-90||e.y-camY>HZ+90)continue; // fora da tela: nao desenha
@@ -2569,6 +2627,17 @@ function desenhar(){
     gradP.addColorStop(0,'rgba(220,38,38,0)');gradP.addColorStop(1,'rgba(220,38,38,1)');
     cacheVidaP10={chave:chaveV,grad:gradP};}
     ctx.globalAlpha=pulso;ctx.fillStyle=cacheVidaP10.grad;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;
+  }
+  if(jogando&&!pausado&&!escolhendo&&typeof avisoEnxame!=='undefined'&&avisoEnxame&&avisoEnxame.vida>0){
+    const av=avisoEnxame,aFade=Math.min(1,av.vida/0.6,(av.vidaMax-av.vida)/0.3);
+    ctx.save();ctx.translate(W/2,H/2);ctx.rotate(av.angulo);
+    ctx.globalAlpha=0.72*aFade;
+    ctx.strokeStyle=av.cor||'#f87171';ctx.lineWidth=6;ctx.lineCap='round';
+    ctx.beginPath();ctx.arc(0,0,Math.min(W,H)*0.40,-0.48,0.48);ctx.stroke();
+    ctx.fillStyle=av.cor||'#f87171';
+    const rx=Math.min(W,H)*0.40;
+    ctx.beginPath();ctx.moveTo(rx+14,0);ctx.lineTo(rx-4,-9);ctx.lineTo(rx-4,9);ctx.closePath();ctx.fill();
+    ctx.restore();
   }
   if(danoDirecao&&danoDirecao.vida>0){
     ctx.save();ctx.translate(W/2,H/2);ctx.rotate(danoDirecao.angulo);

@@ -341,12 +341,14 @@ function desenharDecoracaoProcedural(x,y,p,bioma,chaveMundo){
   const tipo=b?b.decoracao:'pinheiro';
   const cor=b?b.cor:'#4ade80';
   if(tipo==='cristal'){
+    ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(x,y+9,18,6,0,0,7);ctx.fill();
     ctx.fillStyle=cor;ctx.globalAlpha=0.85;
     ctx.beginPath();ctx.moveTo(x,y-34);ctx.lineTo(x+13,y+8);ctx.lineTo(x-13,y+8);ctx.fill();
     ctx.globalAlpha=0.55;
     ctx.beginPath();ctx.moveTo(x+16,y-20);ctx.lineTo(x+25,y+8);ctx.lineTo(x+7,y+8);ctx.fill();
     ctx.globalAlpha=1;
   }else if(tipo==='cogumelo'){
+    ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+10,16,5.5,0,0,7);ctx.fill();
     ctx.fillStyle='#e7e5e4';ctx.fillRect(x-4,y-8,8,18);
     ctx.fillStyle=cor;ctx.beginPath();ctx.arc(x,y-8,19,Math.PI,0);ctx.fill();
     ctx.fillStyle='rgba(255,255,255,.85)';
@@ -639,8 +641,8 @@ function qualidadeTesteP10(q){if(q!==undefined){qualidade=q;framesLentos=0;frame
 // em arco de uma direcao so, cercando; tamanho cresce com a noite
 // (6 -> 16). Respeita o teto unico de 110 inimigos vivos: o que nao cabe
 // espera na fila da onda e entra conforme a horda cai.
-let enxameTimer=10,filaEnxame=[],ultimoEnxame=null;
-function reiniciarMundoNoite(){eventoGuardado=null;enxameTimer=10;filaEnxame=[];ultimoEnxame=null;}
+let enxameTimer=10,filaEnxame=[],ultimoEnxame=null,avisoEnxame=null;
+function reiniciarMundoNoite(){eventoGuardado=null;enxameTimer=10;filaEnxame=[];ultimoEnxame=null;avisoEnxame=null;}
 const TEMAS_ENXAME=[
   {nome:'Enxame de morcegos',tipo:'morcego',cor:'#c4b5fd',desde:20},
   {nome:'Horda de goblins',tipo:'goblin',cor:'#86efac',desde:0},
@@ -656,16 +658,17 @@ function soltarEnxame(){
   const centro=Math.random()*Math.PI*2,total=tamanhoEnxame();
   for(let i=0;i<total;i++){
     const fracao=total===1?0:(i/(total-1)-0.5);
-    filaEnxame.push({angulo:centro+fracao*1.5,tipo:tema.tipo,extra:(i%3)*46});
+    filaEnxame.push({angulo:centro+fracao*1.15,tipo:tema.tipo,extra:-10+(i%3)*36,doEnxame:true});
   }
-  ultimoEnxame={nome:tema.nome,tipo:tema.tipo,total:total,tempo:tempo};
+  ultimoEnxame={nome:tema.nome,tipo:tema.tipo,total:total,tempo:tempo,angulo:centro,cor:tema.cor};
+  avisoEnxame={angulo:centro,cor:tema.cor,nome:tema.nome,vida:2.8,vidaMax:2.8};
   anunciar(tema.nome+' se aproximando! ('+total+')',tema.cor);
   return ultimoEnxame;
 }
 function atualizarEnxame(dt,luaDeSangue){
-  // fila da onda entra conforme abre espaco no teto
+  if(avisoEnxame){avisoEnxame.vida-=dt;if(avisoEnxame.vida<=0)avisoEnxame=null;}
   let soltou=0;
-  while(filaEnxame.length&&inimigos.length<110&&soltou<4){nascerInimigo(filaEnxame.shift());soltou++;}
+  while(filaEnxame.length&&inimigos.length<110&&soltou<5){nascerInimigo(filaEnxame.shift());soltou++;}
   enxameTimer-=dt;
   if(enxameTimer<=0){soltarEnxame();enxameTimer=(luaDeSangue?9:16)+Math.random()*5;}
 }
