@@ -2,7 +2,7 @@
 
 Plataforma leve de jogos 100% em HTML5/JS, jogável direto no navegador (PC ou celular) e **offline** após a primeira visita (PWA com Service Worker).
 
-**Versão atual: v22.0** — Fontes abertas próprias (`Cinzel` + `Plus Jakarta Sans`, OFL), 105 bandeiras oficiais SVG (`lipis/flag-icons`, MIT), 9 sprites 2D de cenário + 10 SFX reais (`Kenney`, CC0), 2 trilhas sonoras de fundo (`OpenGameArt`, CC0), perspectiva 2.5D, 100 skills de ataque, aleatoriedade viva e Party Games turbinado.
+**Versão atual: v23.0** — Árvores e pedras 100% estáveis (zero tremor de câmera), Guardião Rowan redesenhado com capuz/aljava desde o nível 1, Árvore-Mãe em camadas, combate com knockback tátil, fontes abertas próprias (`Cinzel` + `Plus Jakarta Sans`), 105 bandeiras oficiais SVG, sprites/SFX CC0 (Kenney), trilha CC0 (OpenGameArt), 100 skills de ataque e Party Games turbinado.
 
 ## Jogos incluídos
 

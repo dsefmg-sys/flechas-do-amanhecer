@@ -108,9 +108,7 @@ function gerarMundo(semente){
 function anunciarMundo(){
   if(!mundo)return;
   anunciar(mundo.bioma.icone+' '+mundo.bioma.nome.toUpperCase()+' · '+mundo.assinatura.nome+' · '+(mundo.espetaculo?mundo.espetaculo.nome:''),mundo.bioma.cor);
-  textos.push({x:jogador.x,y:jogador.y-92,
-    texto:'Inimigos '+mundo.modificadores.map(m=>m.icone+' '+m.nome).join(' · '),
-    cor:'#e7f5ec',vida:2.2,grande:true});
+  anunciar('Inimigos da noite: '+mundo.modificadores.map(m=>m.nome).join(' · '),'#e7f5ec');
 }
 function aplicarModificadorProcedural(e){
   const chance=(!modoDiario&&!modoInfinito&&typeof multiplicadoresCampanha==='function')?multiplicadoresCampanha().chanceMod:0.2;
@@ -329,7 +327,7 @@ function coletarPoiTeste(){ // marca um POI vizinho como coletado p/ provar que 
     if(poi){poisColetados.add(poi.chave);return poi.chave;}}
   return null;
 }
-function desenharDecoracaoProcedural(x,y,p,bioma){
+function desenharDecoracaoProcedural(x,y,p,bioma,chaveMundo){
   const b=bioma||(mundo?mundo.bioma:null);
   const tipo=b?b.decoracao:'pinheiro';
   const cor=b?b.cor:'#4ade80';
@@ -355,11 +353,11 @@ function desenharDecoracaoProcedural(x,y,p,bioma){
     ctx.beginPath();ctx.moveTo(x-13,y-28);ctx.quadraticCurveTo(x-7,y-12,x-14,y+6);ctx.stroke();
     ctx.beginPath();ctx.moveTo(x+12,y-16);ctx.quadraticCurveTo(x+16,y-4,x+11,y+8);ctx.stroke();
   }else if(tipo==='pedra'){
-    desenharPedra(x,y,1.05);
+    desenharPedra(x,y,1.05,chaveMundo);
     ctx.fillStyle=cor;ctx.globalAlpha=0.8;
     ctx.beginPath();ctx.arc(x+8,y-12,3.2,0,7);ctx.fill();ctx.globalAlpha=1;
   }else{
-    desenharPinheiro(x,y,0.85,'#166534','#14532d');
+    desenharPinheiro(x,y,0.85,'#166534','#14532d',chaveMundo);
   }
 }
 
@@ -480,24 +478,9 @@ function gradientesP5(){
   cacheP5={chave:chave,vinheta:vinheta,luz:luz,chao:chao};
   return cacheP5;
 }
-function desenharProfundidadeP5(camX,camY){
-  if(typeof qualidade==='number'&&qualidade<0.45)return 0; // economia: sem camada extra
-  const cel=360,px=camX*0.45,py=camY*0.45;let desenhadas=0;
-  const tipo=capitulo===4?'pedra':capitulo===3?'ruina':(mundo?mundo.bioma.decoracao:'pinheiro');
-  ctx.fillStyle=capitulo===4?'rgba(0,0,0,.30)':'rgba(2,12,8,.22)';
-  for(let i=-1;i<W/cel+2&&desenhadas<12;i++)for(let j=-1;j<H/cel+2&&desenhadas<12;j++){
-    const gx=Math.floor(px/cel)+i,gy=Math.floor(py/cel)+j,p=hashP5(gx,gy);
-    if(p<0.62)continue; // v13.6 fundo limpo, silhuetas raras
-    const x=gx*cel+p*220-px,y=gy*cel+hashP5(gy,gx+3)*220-py,s=0.8+p*0.9;
-    ctx.beginPath();
-    if(tipo==='cristal'){ctx.moveTo(x-16*s,y);ctx.lineTo(x,y-74*s);ctx.lineTo(x+16*s,y);}
-    else if(tipo==='ruina'){ctx.rect(x-30*s,y-58*s,14*s,58*s);ctx.rect(x+16*s,y-58*s,14*s,58*s);ctx.rect(x-34*s,y-70*s,68*s,13*s);}
-    else if(tipo==='cogumelo'){ctx.rect(x-6*s,y-34*s,12*s,34*s);ctx.moveTo(x-36*s,y-32*s);ctx.quadraticCurveTo(x,y-72*s,x+36*s,y-32*s);}
-    else{ctx.moveTo(x-30*s,y);ctx.lineTo(x,y-86*s);ctx.lineTo(x+30*s,y);
-      ctx.moveTo(x-22*s,y-34*s);ctx.lineTo(x,y-104*s);ctx.lineTo(x+22*s,y-34*s);}
-    ctx.fill();desenhadas++;
-  }
-  return desenhadas;
+function desenharProfundidadeP5(){
+  // v23.0 piso limpo: removidas silhuetas gigantes que flutuavam sobre o chao em camera top-down
+  return 0;
 }
 function desenharLuzAmbienteP5(){
   const g=gradientesP5();

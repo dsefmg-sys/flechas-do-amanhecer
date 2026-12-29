@@ -9,9 +9,9 @@
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <title>Flechas do Amanhecer</title>
-<link rel="stylesheet" href="assets/fontes.css?v=220">
-<link rel="stylesheet" href="estilo.css?v=220">
-<link rel="stylesheet" href="ui.css?v=220">
+<link rel="stylesheet" href="assets/fontes.css?v=230">
+<link rel="stylesheet" href="estilo.css?v=230">
+<link rel="stylesheet" href="ui.css?v=230">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -65,7 +65,7 @@
       <p id="recordeMenu"></p>
       <p id="statsMenu" style="font-size:13px"></p>
     </div>
-    <p id="versaoMenu">v22.0 · Sprites e trilha CC0, fontes próprias e 105 bandeiras oficiais</p>
+    <p id="versaoMenu">v23.0 · Árvores estáveis, guardião renovado, combate tátil e piso limpo</p>
   </div>
 </div>
 <div class="painel oculto" id="colecao">
@@ -117,18 +117,18 @@
     <p id="rankingDiario" style="font-size:13px"></p>
   </div>
 </div>
-<script src="sons.js?v=220"></script>
-<script src="mundo.js?v=220"></script>
-<script src="skills-catalogo.js?v=220"></script>
-<script src="skills.js?v=220"></script>
-<script src="atributos.js?v=220"></script>
-<script src="combinacoes.js?v=220"></script>
-<script src="campo.js?v=220"></script>
-<script src="entrada.js?v=220"></script>
-<script src="builds.js?v=220"></script>
-<script src="falas.js?v=220"></script>
-<script src="mutadores.js?v=220"></script>
-<script src="efeitos.js?v=220"></script>
+<script src="sons.js?v=230"></script>
+<script src="mundo.js?v=230"></script>
+<script src="skills-catalogo.js?v=230"></script>
+<script src="skills.js?v=230"></script>
+<script src="atributos.js?v=230"></script>
+<script src="combinacoes.js?v=230"></script>
+<script src="campo.js?v=230"></script>
+<script src="entrada.js?v=230"></script>
+<script src="builds.js?v=230"></script>
+<script src="falas.js?v=230"></script>
+<script src="mutadores.js?v=230"></script>
+<script src="efeitos.js?v=230"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -410,8 +410,8 @@ $('compartilharBtn').onclick=async()=>{
   else{await navigator.clipboard.writeText(texto);rotuloBotao('compartilharBtn','share','Copiado! Cole onde quiser');}}catch(e){}
 };
 $('voltarMenu').onclick=()=>{tentarEntradaVertical();$('fim').classList.add('oculto');$('menu').classList.remove('oculto');atualizarMenu();};
-$('casaBtn').onclick=()=>{salvarPartida();jogando=false;tentarEntradaVertical();definirPausa(false);escolhendo=false;$('menu').classList.remove('oculto');$('fim').classList.add('oculto');atualizarMenu();};
-function definirPausa(v){pausado=v;document.body.classList.toggle('pausado',v);$('pausaBtn').innerHTML=iconeUI(v?'play':'pause');$('pausaPainel').classList.toggle('oculto',!v);if(v){const mutTxt=typeof resumoMutadoresTexto==='function'&&resumoMutadoresTexto()?' · '+resumoMutadoresTexto():'';const resTxt=typeof ressonanciasDaNoite==='function'?' · Ressonância: '+ressonanciasDaNoite().map(r=>r.nome).join(', '):'';$('pausaResumo').textContent='Nível '+jogador.nivel+' · '+formatarTempo(tempo)+' · '+abates+' abates'+mutTxt+resTxt;}} // v20.0 pausa com mutadores e ressonancias
+$('casaBtn').onclick=()=>{salvarPartida();jogando=false;if(typeof sincronizarTrilhaCC0==='function')sincronizarTrilhaCC0();tentarEntradaVertical();definirPausa(false);escolhendo=false;$('menu').classList.remove('oculto');$('fim').classList.add('oculto');atualizarMenu();};
+function definirPausa(v){pausado=v;if(typeof sincronizarTrilhaCC0==='function')sincronizarTrilhaCC0();document.body.classList.toggle('pausado',v);$('pausaBtn').innerHTML=iconeUI(v?'play':'pause');$('pausaPainel').classList.toggle('oculto',!v);if(v){const mutTxt=typeof resumoMutadoresTexto==='function'&&resumoMutadoresTexto()?' · '+resumoMutadoresTexto():'';const resTxt=typeof ressonanciasDaNoite==='function'?' · Ressonância: '+ressonanciasDaNoite().map(r=>r.nome).join(', '):'';$('pausaResumo').textContent='Nível '+jogador.nivel+' · '+formatarTempo(tempo)+' · '+abates+' abates'+mutTxt+resTxt;}} // v23.0 sincroniza trilha na pausa
 $('pausaBtn').onclick=()=>{if(jogando&&!escolhendo)definirPausa(!pausado);};
 $('pausaContinuar').onclick=()=>definirPausa(false);$('pausaReiniciar').onclick=()=>{definirPausa(false);novoJogo();};$('pausaMenu').onclick=()=>$('casaBtn').click();
 addEventListener('keydown',e=>{
@@ -693,6 +693,7 @@ function aplicarEfeito(f,e){
   const danoFinal=(e.tipo==='cavaleiro'&&!f.perfurante?f.dano*0.35:f.dano)*(critico?multCritico:1)*multElemento;
   if(f.splash&&ataqueExtraPermitido())explodir(e.x,e.y,f.splash,f.dano*0.55,e); // v18.3
   e.vida-=danoFinal;e.pisca=0.1;somImpacto(f.tipo,critico,e.x);if(typeof aplicarGeadaSkill==='function')aplicarGeadaSkill(e); // v18.5 geada
+  {const vm=Math.hypot(f.vx||0,f.vy||0)||1,emp=e.chefe?1.5:e.tipo==='golem'?3.5:(critico?13:8);e.x+=(f.vx||0)/vm*emp;e.y+=(f.vy||0)/vm*emp;} // v23.0 knockback tatil
   if(typeof impactoP4==='function')impactoP4(e.x,e.y,f.tipo,critico); // P4 anel+faiscas com teto
   if(typeof registrarImpactoVisual==='function')registrarImpactoVisual(e.x,e.y,Math.atan2(f.vy||0,f.vx||1),(ARMAS[f.tipo]&&ARMAS[f.tipo].cor)||'#e0f2fe',critico);
   if(ataqueExtraPermitido()&&temCombinacao('vorticePlasma')&&nivelMutacao('espiral')&&(f.tipo==='fogo'||f.tipo==='raio')&&Math.random()<0.35){
@@ -2036,7 +2037,7 @@ function fimDeJogo(vitoria){
   localStorage.removeItem('flechasPartidaSalva');
   if(!vitoria&&tentarReviver())return;
   fimProcessado=true;
-  jogando=false;beep(140,0.4,0.07);
+  jogando=false;if(typeof sincronizarTrilhaCC0==='function')sincronizarTrilhaCC0();beep(140,0.4,0.07);
   sequenciaNoites=Math.min(5,sequenciaNoites+1);bonusProximaNoite=sequenciaNoites;
   rotuloBotao('deNovo','rotate','Só mais uma noite (bônus x'+sequenciaNoites+')');
   const recorde=recordeSegundos(),novo=tempo>recorde;
@@ -2087,10 +2088,11 @@ function fimDeJogo(vitoria){
   $('fim').classList.remove('oculto');
 }
 function pseudoAleatorio(gx,gy){return Math.abs(Math.sin(gx*127.1+gy*311.7)*43758.5453)%1;}
-function desenharPinheiro(x,y,escala,cor1,cor2){
+function desenharPinheiro(x,y,escala,cor1,cor2,chaveMundo){
   ctx.fillStyle='rgba(0,0,0,.38)';ctx.beginPath();ctx.ellipse(x,y+6*escala,26*escala,9*escala,0,0,7);ctx.fill();
   if(typeof desenharSpriteCC0==='function'){
-    const varArv=['arvoreCopa','pinheiro','arvoreAlta'][Math.abs(Math.round((x+y)*0.07))%3];
+    const h=Math.abs(Math.floor(Number.isFinite(chaveMundo)?chaveMundo:0));
+    const varArv=['arvoreCopa','pinheiro','arvoreAlta'][h%3];
     if(desenharSpriteCC0(varArv,x,y+8*escala,106*escala,116*escala,0.88))return;
   }
   ctx.fillStyle='#4a2f1d';ctx.fillRect(x-4*escala,y-14*escala,8*escala,20*escala);
@@ -2148,10 +2150,10 @@ function desenharCenario(camX,camY){
   }
   decoracoes.sort((a,b)=>a.y-b.y);
   for(let di=0;di<decoracoes.length;di++){const d=decoracoes[di];if(qualidade<0.6&&di%2)continue;
-    const x=d.x-camX,y=d.y-camY;
-    if(capitulo===4){if(d.p>0.8)desenharPedra(x,y,0.9);else{ctx.fillStyle='rgba(249,115,22,.75)';ctx.beginPath();ctx.arc(x,y,3.5,0,7);ctx.fill();}}
-    else if(capitulo===3){desenharPedra(x,y,0.9);} // v13.6 sem arbusto/mato
-    else desenharDecoracaoProcedural(x,y,d.p,d.bioma); // v13.6 decoracao rara e coerente com o bioma
+    const x=d.x-camX,y=d.y-camY,ch=Math.round(d.x*0.03+d.y*0.07);
+    if(capitulo===4){if(d.p>0.8)desenharPedra(x,y,0.9,ch);else{ctx.fillStyle='rgba(249,115,22,.75)';ctx.beginPath();ctx.arc(x,y,3.5,0,7);ctx.fill();}}
+    else if(capitulo===3){desenharPedra(x,y,0.9,ch);} // v13.6 sem arbusto/mato
+    else desenharDecoracaoProcedural(x,y,d.p,d.bioma,ch); // v23.0 chave estavel de mundo (zero tremor)
   }
   if(capitulo===4)for(let k=0;k<Math.floor(8*qualidade);k++){ // v17.4 sem vagalumes poluindo: so brasas raras nas cinzas
     const fx=((k*173+tempo*14)%(W+80))-40;
@@ -2315,7 +2317,7 @@ function desenhar(){
     if(e.chefe&&typeof desenharAuraChefeP6==='function')desenharAuraChefeP6(e,camX,camY); // P6 em mundo.js
     if(e.chefe&&typeof desenharAfixosChefe==='function')desenharAfixosChefe(e,e.x-camX,e.y-camY);
     if(e.pisca>0){ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.arc(e.x-camX,e.y-camY,e.raio+4,0,7);ctx.fill();}
-    if(e.vida<e.vidaMax){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(e.x-camX-16,e.y-camY-e.raio-10,32,5);ctx.fillStyle='#ef4444';ctx.fillRect(e.x-camX-16,e.y-camY-e.raio-10,32*Math.max(0,e.vida/e.vidaMax),5);}
+    if(e.vida<e.vidaMax){const pctE=Math.max(0,e.vida/e.vidaMax),bx=e.x-camX-16,by=e.y-camY-e.raio-11;ctx.fillStyle='rgba(0,0,0,.62)';ctx.fillRect(bx-1,by-1,34,6);ctx.fillStyle=pctE>0.55?'#4ade80':pctE>0.28?'#facc15':'#ef4444';ctx.fillRect(bx,by,32*pctE,4);}
     desenharStatusInimigo(e,camX,camY);
   }
   if(capitulo===3)for(const a of armadilhasPerto(jogador.x,jogador.y)){
@@ -2376,10 +2378,17 @@ function desenhar(){
     ctx.font='bold 13px system-ui';ctx.fillStyle='#bae6fd';ctx.fillText('J2 '+Math.max(0,Math.ceil(jogador2.vida))+' de vida',jx,jy-34);
     if(jogador2.caido)ctx.fillText('revivendo '+Math.round((jogador2.revivendo||0)/2.5*100)+'%',jogador2.x-camX,jogador2.y-camY+38);}
   ctx.globalAlpha=1;
-  // Recarga do rolamento
-  ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(px-22,py+26,44,6);
-  ctx.fillStyle='#facc15';ctx.fillRect(px-22,py+26,44*(jogador.rolarRecarga<=0?1:1-jogador.rolarRecarga/(jogador.tempoRecargaRolar||2.2)),6);
-  if(carregando>0.1){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(px-30,py-42,60,8);ctx.fillStyle=carregando>0.95?'#ef4444':'#facc15';ctx.fillRect(px-30,py-42,60*Math.min(1,carregando/1.1),8);}
+  // Recarga do rolamento (so aparece enquanto recarrega — sem barra fixa feia sob os pes!)
+  if(jogador.rolarRecarga>0){
+    const pctR=Math.max(0,1-jogador.rolarRecarga/(jogador.tempoRecargaRolar||2.2));
+    ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(px-18,py+30,36,4);
+    ctx.fillStyle='#e5b94c';ctx.fillRect(px-18,py+30,36*pctR,4);
+  }
+  if(carregando>0.12){
+    const pctC=Math.min(1,carregando/1.1);
+    ctx.strokeStyle=carregando>0.95?'#f87171':'#fde047';ctx.lineWidth=3.2;ctx.lineCap='round';
+    ctx.beginPath();ctx.arc(px,py,34,-Math.PI/2,-Math.PI/2+Math.PI*2*pctC);ctx.stroke();
+  }
   ctx.font='bold 15px system-ui';
   if(typeof desenharTextosP8==='function')desenharTextosP8(camX,camY); // P8 anuncios com fade e pilula
   else for(const t of textos){ctx.fillStyle=t.cor;ctx.font='bold 12px system-ui';ctx.fillText(semEmoji(t.texto),t.x-camX,t.y-camY);}

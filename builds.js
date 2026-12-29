@@ -353,31 +353,46 @@ function atualizarConstrucoes(dt){
 }
 function desenharArvoreMae(camX,camY){
   const x=-camX,y=-camY;
-  if(x<-340||x>W+340||y<-380||y>H+300)return; // fora da vista nao desenha
+  if(x<-340||x>W+340||y<-380||y>H+300)return;
   const pulso=0.5+0.5*Math.sin(tempo*2.2);
-  ctx.fillStyle='rgba(250,204,21,'+(0.05+0.03*pulso)+')';
-  ctx.beginPath();ctx.ellipse(x,y+26,255,86,0,0,7);ctx.fill(); // clareira dourada discreta
-  ctx.strokeStyle='rgba(74,222,128,.35)';ctx.lineWidth=2;
-  ctx.beginPath();ctx.ellipse(x,y+26,255,86,0,0,7);ctx.stroke();
-  // raizes e tronco
-  ctx.strokeStyle='#4a2c17';ctx.lineCap='round';
-  for(const lado of[-1,1]){ctx.lineWidth=9;ctx.beginPath();
-    ctx.moveTo(x+lado*8,y+18);ctx.quadraticCurveTo(x+lado*52,y+30,x+lado*88,y+40);ctx.stroke();}
-  ctx.fillStyle='#5b3a1e';ctx.beginPath();
-  ctx.moveTo(x-17,y+24);ctx.quadraticCurveTo(x-10,y-58,x-5,y-104);
-  ctx.lineTo(x+7,y-104);ctx.quadraticCurveTo(x+12,y-54,x+18,y+24);ctx.closePath();ctx.fill();
-  ctx.strokeStyle='rgba(253,224,71,.5)';ctx.lineWidth=2;ctx.beginPath();
-  ctx.moveTo(x-3,y+16);ctx.quadraticCurveTo(x+2,y-40,x,y-92);ctx.stroke(); // veia de luz
-  // copa em tons chapados (sem gradiente por frame)
-  const copas=[[0,-148,74,'#14532d'],[-56,-118,52,'#166534'],[58,-120,54,'#15803d'],
-    [-28,-166,48,'#16a34a'],[34,-168,46,'#22c55e'],[0,-128,44,'#15803d']];
-  for(const c of copas){ctx.fillStyle=c[3];ctx.beginPath();ctx.arc(x+c[0],y+c[1],c[2],0,7);ctx.fill();}
-  ctx.fillStyle='rgba(253,224,71,'+(0.55+0.35*pulso)+')';
-  for(let i=0;i<9;i++){const a=i*2.4+tempo*0.25;
-    ctx.beginPath();ctx.arc(x+Math.cos(a)*(34+i*5),y-140+Math.sin(a*1.3)*34,2.6,0,7);ctx.fill();}
+  // Clareira sagrada suave em perspectiva 3/4
+  ctx.fillStyle='rgba(250,204,21,'+(0.04+0.025*pulso)+')';
+  ctx.beginPath();ctx.ellipse(x,y+24,240,86,0,0,7);ctx.fill();
+  ctx.strokeStyle='rgba(134,239,172,.28)';ctx.lineWidth=1.8;
+  ctx.beginPath();ctx.ellipse(x,y+24,240,86,0,0,7);ctx.stroke();
+  // Sombra projetada da copa no chão
+  ctx.fillStyle='rgba(0,0,0,.32)';
+  ctx.beginPath();ctx.ellipse(x+14,y+24,84,28,0,0,7);ctx.fill();
+  // Raízes orgânicas e tronco sombreado
+  ctx.strokeStyle='#3d2312';ctx.lineCap='round';
+  for(const [dx,dy,cx,cy] of [[-78,34,-44,24],[80,34,46,24],[-46,44,-22,30],[48,44,24,30]]){
+    ctx.lineWidth=7.5;ctx.beginPath();ctx.moveTo(x+cx*0.2,y+18);ctx.quadraticCurveTo(x+cx,y+cy,x+dx,y+dy);ctx.stroke();
+  }
+  ctx.fillStyle='#4a2c17';ctx.beginPath();
+  ctx.moveTo(x-20,y+26);ctx.quadraticCurveTo(x-12,y-54,x-6,y-106);
+  ctx.lineTo(x+8,y-106);ctx.quadraticCurveTo(x+13,y-52,x+21,y+26);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#6b4223';ctx.beginPath();
+  ctx.moveTo(x-13,y+22);ctx.quadraticCurveTo(x-7,y-52,x-3,y-102);
+  ctx.lineTo(x+2,y-102);ctx.quadraticCurveTo(x+1,y-52,x-2,y+22);ctx.closePath();ctx.fill();
+  // Veia rúnica dourada no tronco
+  ctx.strokeStyle='rgba(253,224,71,'+(0.4+0.35*pulso)+')';ctx.lineWidth=2.2;ctx.beginPath();
+  ctx.moveTo(x-2,y+16);ctx.quadraticCurveTo(x+3,y-36,x,y-92);ctx.stroke();
+  // Copa em camadas sombreadas com contorno suave e luz lunar
+  const copas=[
+    [0,-142,76,'#0f3d21'],[-58,-116,52,'#114a27'],[58,-118,54,'#0d361d'],
+    [-34,-162,50,'#166534'],[34,-164,48,'#15803d'],[0,-134,48,'#166534'],
+    [-16,-176,34,'#22c55e'],[20,-174,30,'#4ade80']
+  ];
+  for(const c of copas){
+    ctx.fillStyle=c[3];ctx.beginPath();ctx.arc(x+c[0],y+c[1],c[2],0,7);ctx.fill();
+  }
+  // Brilho dourado nos brotos da Árvore-Mãe
+  ctx.fillStyle='rgba(254,240,138,'+(0.5+0.4*pulso)+')';
+  for(let i=0;i<9;i++){const a=i*2.4+tempo*0.22;
+    ctx.beginPath();ctx.arc(x+Math.cos(a)*(32+i*5),y-142+Math.sin(a*1.3)*30,2.4,0,7);ctx.fill();}
   const pertoRotulo=jogador&&Math.hypot(jogador.x,jogador.y)<430;
-  if(pertoRotulo){ctx.font='bold 13px system-ui';ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=3;
-    ctx.strokeText('Árvore-Mãe',x,y-232);ctx.fillStyle='#fef3c7';ctx.fillText('Árvore-Mãe',x,y-232);}
+  if(pertoRotulo){ctx.font='700 13px "Cinzel",Georgia,serif';ctx.strokeStyle='rgba(0,0,0,.78)';ctx.lineWidth=3.5;
+    ctx.strokeText('Árvore-Mãe',x,y-228);ctx.fillStyle='#fef3c7';ctx.fillText('Árvore-Mãe',x,y-228);}
   for(const c of construcoesAtivas()){
     const cx=c.x-camX,cy=c.y-camY;
     ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(cx,cy+14,30,9,0,0,7);ctx.fill();
@@ -385,11 +400,14 @@ function desenharArvoreMae(camX,camY){
       ctx.strokeStyle='#78350f';ctx.lineWidth=6;
       ctx.beginPath();ctx.moveTo(cx-16,cy+12);ctx.lineTo(cx+16,cy+4);
       ctx.moveTo(cx+16,cy+12);ctx.lineTo(cx-16,cy+4);ctx.stroke();
-      const chama=16+Math.sin(tempo*9)*3;
-      ctx.fillStyle='#f97316';ctx.beginPath();ctx.moveTo(cx-11,cy+8);
-      ctx.quadraticCurveTo(cx,cy-chama-14,cx+11,cy+8);ctx.closePath();ctx.fill();
-      ctx.fillStyle='#fde047';ctx.beginPath();ctx.moveTo(cx-5,cy+8);
-      ctx.quadraticCurveTo(cx,cy-chama,cx+5,cy+8);ctx.closePath();ctx.fill();
+      const chEsc=0.85+Math.sin(tempo*9)*0.1;
+      if(!(typeof desenharSpriteCC0==='function'&&desenharSpriteCC0('chama',cx,cy+12,48*chEsc,56*chEsc,0.85))){
+        const chama=16+Math.sin(tempo*9)*3;
+        ctx.fillStyle='#f97316';ctx.beginPath();ctx.moveTo(cx-11,cy+8);
+        ctx.quadraticCurveTo(cx,cy-chama-14,cx+11,cy+8);ctx.closePath();ctx.fill();
+        ctx.fillStyle='#fde047';ctx.beginPath();ctx.moveTo(cx-5,cy+8);
+        ctx.quadraticCurveTo(cx,cy-chama,cx+5,cy+8);ctx.closePath();ctx.fill();
+      }
     }else if(c.id==='torre'){
       ctx.fillStyle='#57534e';ctx.fillRect(cx-13,cy-34,26,48);
       ctx.fillStyle='#78716c';ctx.fillRect(cx-17,cy-44,34,12);

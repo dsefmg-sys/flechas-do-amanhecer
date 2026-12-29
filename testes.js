@@ -1,4 +1,4 @@
-// testes.js — suíte automatizada de verificação do Flechas do Amanhecer + Party Games (v22.0)
+// testes.js — suíte automatizada de verificação do Flechas do Amanhecer + Party Games (v23.0)
 // Rode com: node testes.js
 'use strict';
 
@@ -65,7 +65,7 @@ teste('nenhum <use href=icones-ui.svg#...> sem aspas quebrando simbolos SVG', ()
   assert.deepStrictEqual(quebrados, []);
 });
 
-teste('Service Worker lista todos os scripts, estilos (?v=220), fontes, sprites e SFX CC0', () => {
+teste('Service Worker lista todos os scripts, estilos (?v=230), fontes, sprites e SFX CC0', () => {
   const sw = fs.readFileSync('sw.js', 'utf8');
   const swItems = [...sw.matchAll(/'\.\/([^']+)'/g)].map(m => m[1]);
   for (const f of ['index.html', 'party.html', 'jogos.html']) {
@@ -599,6 +599,25 @@ teste('efeitos.js v21.0: perspectiva 2.5D, novos inimigos, afixos, banner e VFX 
     return vfxV21.ghosts.length > 0 && vfxV21.slashes.length > 0 && vfxV21.telegrafos.length > 0 && !!vfxV21.banner;
   })()`, F);
   assert.strictEqual(ok, true);
+});
+
+teste('arvores e pedras nao mudam de sprite quando a camera anda (zero tremor v23.0)', () => {
+  const res = vm.runInContext(`(() => {
+    const escolhidas = [];
+    const orig = globalThis.desenharSpriteCC0;
+    globalThis.desenharSpriteCC0 = (ch) => { escolhidas.push(ch); return true; };
+    const obst = { x: 420, y: 260 };
+    desenharObstaculoCampo(obst, 0, 0);
+    desenharObstaculoCampo(obst, 37, 19);
+    desenharObstaculoCampo(obst, 143, 88);
+    desenharPedra(100, 100, 1, 77);
+    desenharPedra(142, 118, 1, 77);
+    globalThis.desenharSpriteCC0 = orig;
+    return escolhidas;
+  })()`, F);
+  assert.strictEqual(res[0], res[1], 'arvore mudou de sprite ao mover a camera');
+  assert.strictEqual(res[1], res[2], 'arvore mudou de sprite ao mover a camera');
+  assert.strictEqual(res[3], res[4], 'pedra mudou de sprite ao mover a camera');
 });
 
 console.log('\n========================================');

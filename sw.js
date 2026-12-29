@@ -1,16 +1,16 @@
 // Flechas do Amanhecer — funciona offline depois da primeira visita
-const CACHE = 'flechas-v134';
+const CACHE = 'flechas-v135';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll([
     './', './index.html', './manifest.json','./capa.webp','./party.html','./party-capa-v2.webp','./jogos.html',
-    './assets/fontes.css?v=220',
+    './assets/fontes.css?v=230',
     './assets/fontes/cinzel-700-latin.woff2','./assets/fontes/cinzel-700-latin-ext.woff2',
     './assets/fontes/jakarta-500-latin.woff2','./assets/fontes/jakarta-500-latin-ext.woff2',
     './assets/fontes/jakarta-800-latin.woff2','./assets/fontes/jakarta-800-latin-ext.woff2',
-    './sons.js?v=220','./mundo.js?v=220','./skills-catalogo.js?v=220','./skills.js?v=220','./mutadores.js?v=220','./efeitos.js?v=220',
-    './estilo.css?v=220','./ui.css?v=220','./icones-ui.svg',
-    './atributos.js?v=220','./combinacoes.js?v=220','./campo.js?v=220','./entrada.js?v=220','./builds.js?v=220','./falas.js?v=220',
-    './party-online.js?v=220','./capas-party.js?v=220','./sons-party.js?v=220','./qr-offline.js?v=220','./bandeiras-oficiais.js?v=220','./party-modulos.js?v=220',
+    './sons.js?v=230','./mundo.js?v=230','./skills-catalogo.js?v=230','./skills.js?v=230','./mutadores.js?v=230','./efeitos.js?v=230',
+    './estilo.css?v=230','./ui.css?v=230','./icones-ui.svg',
+    './atributos.js?v=230','./combinacoes.js?v=230','./campo.js?v=230','./entrada.js?v=230','./builds.js?v=230','./falas.js?v=230',
+    './party-online.js?v=230','./capas-party.js?v=230','./sons-party.js?v=230','./qr-offline.js?v=230','./bandeiras-oficiais.js?v=230','./party-modulos.js?v=230',
     './assets/sons/click.wav','./assets/sons/switch.wav','./assets/sons/carta.ogg','./assets/sons/rolar.ogg','./assets/sons/corte.ogg',
     './assets/sons/acerto.ogg','./assets/sons/critico.ogg','./assets/sons/cristal.ogg','./assets/sons/escudo.ogg','./assets/sons/sino.ogg',
     './assets/sprites/pinheiro.png','./assets/sprites/arvore-alta.png','./assets/sprites/arvore-copa.png',

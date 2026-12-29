@@ -231,10 +231,11 @@ ctx.fillStyle='rgba(0,0,0,.42)';ctx.beginPath();ctx.ellipse(x,y+9,22,6,0,0,7);ct
 }
 
 // pedra do cenario (movida do index na v17.4, anti-monolito)
-function desenharPedra(x,y,escala){
+function desenharPedra(x,y,escala,chaveMundo){
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,y+8*escala,24*escala,8*escala,0,0,7);ctx.fill();
   if(typeof desenharSpriteCC0==='function'){
-    const chave=typeof capitulo==='number'&&capitulo===4?'rochaCinzas':((Math.abs(Math.floor(x+y))%4===0)?'pedraOuro':(Math.abs(Math.floor(x))%2===0?'pedra2':'pedra1'));
+    const h=Math.abs(Math.floor(Number.isFinite(chaveMundo)?chaveMundo:1));
+    const chave=typeof capitulo==='number'&&capitulo===4?'rochaCinzas':(h%5===0?'pedraOuro':(h%2===0?'pedra2':'pedra1'));
     if(desenharSpriteCC0(chave,x,y+6*escala,68*escala,68*escala,0.72))return;
   }
   ctx.fillStyle='#6b7280'; // P10 pedra em tom chapado + brilho
@@ -291,7 +292,7 @@ function desenharObstaculoCampo(o,camX,camY){
     ctx.fillStyle='#a8a29e';ctx.fillRect(x-22,y+18,48,11);
     ctx.strokeStyle='rgba(68,64,60,.6)';ctx.lineWidth=2;
     for(const dx of [-8,0,8]){ctx.beginPath();ctx.moveTo(x+dx,y-48);ctx.lineTo(x+dx,y+16);ctx.stroke();}
-  }else desenharPinheiro(x,y+18,1.45,'#15803d','#166534');
+  }else desenharPinheiro(x,y+18,1.45,'#15803d','#166534',Math.round(o.x*0.03+o.y*0.07));
 }
 function desenharObstaculosFrente(camX,camY){ // oclusao translucida sobre o arqueiro
   for(const o of obstaculosPerto(jogador.x,jogador.y)){

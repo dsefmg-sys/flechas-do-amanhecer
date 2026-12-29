@@ -384,57 +384,43 @@ function desenharEfeitosFrenteV21(camX, camY) {
   }
 }
 
-// Perspectiva 2.5D no solo: pedras achatadas (escorço 0.58), anel de raízes da Árvore-Mãe,
-// trilhas orgânicas e silhueta distante de floresta em paralaxe no horizonte superior.
+// Chão 2.5D limpo e orgânico: tufos discretos de relva/pedrinhas estáveis no mundo (sem manchas estranhas)
 function desenharProfundidadeTerrenoV21(camX, camY) {
   if (typeof W !== 'number' || typeof H !== 'number' || W <= 0 || H <= 0) return;
   const cap = typeof capitulo === 'number' ? capitulo : 1;
-  // 1. Lajes e relevo sutil de terreno em perspectiva 3/4 (escorço vertical ~0.58)
-  const passo = 220;
+  const passo = 240;
+  const z = zoom || 1;
   const x0 = Math.floor(camX / passo) - 1, y0 = Math.floor(camY / passo) - 1;
-  const x1 = Math.ceil((camX + W / (zoom || 1)) / passo) + 1;
-  const y1 = Math.ceil((camY + H / (zoom || 1)) / passo) + 1;
-  const corMancha = cap === 4 ? 'rgba(255,140,66,.055)' : cap === 3 ? 'rgba(226,232,240,.06)' : cap === 2 ? 'rgba(56,189,248,.05)' : 'rgba(134,239,172,.055)';
-  const corPedra = cap === 4 ? 'rgba(41,22,18,.38)' : cap === 3 ? 'rgba(168,162,158,.18)' : 'rgba(0,0,0,.18)';
+  const x1 = Math.ceil((camX + W / z) / passo) + 1;
+  const y1 = Math.ceil((camY + H / z) / passo) + 1;
+  const corRelva = cap === 4 ? 'rgba(251,146,60,.16)' : cap === 3 ? 'rgba(214,211,209,.14)' : cap === 2 ? 'rgba(125,211,252,.14)' : 'rgba(74,222,128,.16)';
+  ctx.save();
+  ctx.strokeStyle = corRelva;
+  ctx.lineWidth = 1.6;
+  ctx.lineCap = 'round';
   for (let gx = x0; gx <= x1; gx++) {
     for (let gy = y0; gy <= y1; gy++) {
       const h = Math.abs(Math.sin(gx * 127.1 + gy * 311.7) * 43758.5453) % 1;
+      if (h < 0.45) continue;
       const h2 = Math.abs(Math.sin(gx * 269.5 + gy * 183.3) * 19283.23) % 1;
-      const wx = gx * passo + h * 150 - camX;
-      const wy = gy * passo + h2 * 150 - camY;
-      // Mancha orgânica elíptica achatada (perspectiva 3/4)
-      ctx.fillStyle = corMancha;
-      ctx.beginPath();
-      ctx.ellipse(wx, wy, 48 + h * 46, (48 + h * 46) * 0.48, (h2 - 0.5) * 0.4, 0, Math.PI * 2);
-      ctx.fill();
-      if (h > 0.58) {
-        // Pedrinha/laje baixa com sombra lateral para dar leitura de chão inclinado
-        ctx.fillStyle = corPedra;
+      const wx = gx * passo + h * 180 - camX;
+      const wy = gy * passo + h2 * 180 - camY;
+      if (cap === 3 || cap === 4) {
+        // Pequena rachadura fina no piso de pedra/cinzas
         ctx.beginPath();
-        ctx.ellipse(wx + 18, wy + 12, 13 + h2 * 10, (13 + h2 * 10) * 0.52, 0, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(wx - 9, wy + 2); ctx.lineTo(wx, wy - 2); ctx.lineTo(wx + 8, wy + 3);
+        ctx.stroke();
+      } else {
+        // Pequeno tufo de relva em V suave (3 hastes curtas, leitura limpa)
+        ctx.beginPath();
+        ctx.moveTo(wx, wy); ctx.lineTo(wx - 4, wy - 7);
+        ctx.moveTo(wx, wy); ctx.lineTo(wx + 1, wy - 9);
+        ctx.moveTo(wx, wy); ctx.lineTo(wx + 5, wy - 6);
+        ctx.stroke();
       }
     }
   }
-  // 2. Anel de clareira e raízes em relevo 2.5D ao redor da Árvore-Mãe (origem 0,0)
-  const ox = -camX, oy = -camY;
-  if (ox > -420 && ox < W / (zoom || 1) + 420 && oy > -320 && oy < H / (zoom || 1) + 320) {
-    ctx.save();
-    ctx.strokeStyle = 'rgba(253,224,71,.12)';
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(ox, oy + 14, 215, 118, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = 'rgba(120,53,15,.42)';
-    ctx.lineWidth = 5;
-    ctx.lineCap = 'round';
-    for (let i = 0; i < 6; i++) {
-      const a = i * (Math.PI / 3) + 0.35;
-      ctx.beginPath();
-      ctx.moveTo(ox + Math.cos(a) * 14, oy + 8 + Math.sin(a) * 8);
-      ctx.quadraticCurveTo(ox + Math.cos(a + 0.15) * 68, oy + 12 + Math.sin(a + 0.15) * 34, ox + Math.cos(a) * 118, oy + 14 + Math.sin(a) * 58);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
+  ctx.restore();
 }
 
 // Clima atmosférico leve por capítulo + profundidade de horizonte 2.5D + banner limpo no topo
