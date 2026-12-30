@@ -185,6 +185,7 @@ function carregarParty() {
   sandbox.window = sandbox;
   vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync('capas-party.js', 'utf8'), sandbox);
+  vm.runInContext(fs.readFileSync('party-online-jogos.js', 'utf8'), sandbox);
   vm.runInContext(fs.readFileSync('sons-party.js', 'utf8'), sandbox);
   vm.runInContext(fs.readFileSync('qr-offline.js', 'utf8'), sandbox);
   vm.runInContext(fs.readFileSync('bandeiras-oficiais.js', 'utf8'), sandbox);
@@ -193,7 +194,7 @@ function carregarParty() {
   vm.runInContext(fs.readFileSync('party-online.js', 'utf8'), sandbox);
   const partyHtml = fs.readFileSync('party.html', 'utf8');
   const script = partyHtml.match(/<script>([\s\S]*?)<\/script>/)[1];
-  vm.runInContext(script + `;globalThis.__P={CARTAS,TEMAS,TEMAS_ITO,MANUAIS,FICHAS_PARTY,TEMPOS_PARTY,CATALOGO,GENERICOS,CATEGORIAS,CAPAS_PARTY,BANCO_MUSICA,MELODIAS_ADIVINHE,SONS_ADIVINHE,sequenciaMusica,dicaMusica,BANDEIRAS_DB,BANDEIRAS_OFICIAIS_SVG,desenharBandeiraSvg,montarBandeira,montarPistaFilme,montarNumero,sortearNumeroDaCarta,analisarContagem,montarVerdade,montarRitmo,montarTelefone,montarContagem,montarQuem,montarDesenhaOculto,montarEuNunca,montarSegredo,montarForca,registrar,encerrarPartidaParty,comecarIto,PartyOnline:window.PartyOnline,getEl:(id)=>$(id),setJogo:(id)=>{jogoEscolhido=id;},getRodada:()=>rodadaSala,setSala:(s)=>{sala=s;rodadaSala=1;},getGenPalavra:()=>$('genPalavra').textContent};`, sandbox);
+  vm.runInContext(script + `;globalThis.__P={CARTAS,TEMAS,TEMAS_ITO,MANUAIS,FICHAS_PARTY,TEMPOS_PARTY,CATALOGO,GENERICOS,CATEGORIAS,CAPAS_PARTY,BANCO_MUSICA,MELODIAS_ADIVINHE,SONS_ADIVINHE,sequenciaMusica,dicaMusica,BANDEIRAS_DB,BANDEIRAS_OFICIAIS_SVG,desenharBandeiraSvg,montarBandeira,montarPistaFilme,montarNumero,sortearNumeroDaCarta,analisarContagem,montarVerdade,montarRitmo,montarTelefone,montarContagem,montarQuem,montarDesenhaOculto,montarEuNunca,montarSegredo,montarForca,montarCharada,montarDilema,montarTopCinco,montarVeredicto,montarMelhorResposta,sortearSegredosOnline,opcoesVotoParaJogo,registrar,encerrarPartidaParty,comecarIto,PartyOnline:window.PartyOnline,getEl:(id)=>$(id),setJogo:(id)=>{jogoEscolhido=id;},getRodada:()=>rodadaSala,setSala:(s)=>{sala=s;rodadaSala=1;},getGenPalavra:()=>$('genPalavra').textContent};`, sandbox);
   return sandbox.__P;
 }
 
@@ -245,12 +246,60 @@ teste('Party: todas as 105 bandeiras existem em BANDEIRAS_DB e BANDEIRAS_OFICIAI
   assert.deepStrictEqual(faltando, [], 'paises sem bandeira oficial: ' + faltando.join(', '));
 });
 
-teste('Party: Pose pra Foto tem 105 poses autenticas sem sufixos repetitivos', () => {
-  const poses = P.GENERICOS.pose.itens;
-  assert.strictEqual(poses.length, 105);
-  assert.strictEqual(new Set(poses).size, 105);
-  const repetitivos = Array.from(poses).filter(p => /em câmera lenta|com cara de espanto|congelados no meio do movimento|celebrando a vitória/.test(p));
-  assert.deepStrictEqual(repetitivos, []);
+teste('Party v27.0: 5 novos jogos online substituem formatos locais e segredos/votacao funcionam', () => {
+  for (const antigo of ['desenha', 'telefone', 'olhares', 'espelho', 'pose']) {
+    assert.ok(!P.CATALOGO[antigo], 'jogo local antigo ainda no catalogo: ' + antigo);
+  }
+  for (const novo of ['charadas', 'dilema', 'topcinco', 'veredicto', 'melhorresposta']) {
+    assert.ok(P.CATALOGO[novo], 'novo jogo online ausente: ' + novo);
+    assert.strictEqual(P.GENERICOS[novo].itens.length, 105, novo + ' nao tem 105 itens');
+    assert.strictEqual(new Set(P.GENERICOS[novo].itens).size, 105, novo + ' tem duplicatas');
+    assert.ok(P.CAPAS_PARTY[novo], 'capa ausente para ' + novo);
+  }
+  // PartyOnline expoe API completa do Worker ao vivo
+  for (const fn of ['definirEstado', 'definirSegredos', 'revelarSegredos', 'definirTime', 'iniciarRelogio', 'pausarRelogio', 'pararRelogio', 'encerrarJogo', 'voltarLobby', 'restanteRelogioSeg']) {
+    assert.strictEqual(typeof P.PartyOnline[fn], 'function', 'PartyOnline.' + fn + ' ausente');
+  }
+  const jogs = [
+    { id: 'j1', nome: 'Ana', conectado: true },
+    { id: 'j2', nome: 'Beto', conectado: true },
+    { id: 'j3', nome: 'Caio', conectado: true },
+    { id: 'j4', nome: 'Dani', conectado: true }
+  ];
+  // Ito online: numeros garantidamente distintos
+  const segIto = P.sortearSegredosOnline('ito', 'Coisas frias', jogs, { desafio: false });
+  const nums = Object.values(segIto).map(s => s.numero);
+  assert.strictEqual(new Set(nums).size, 4, 'Ito online repetiu numero secreto!');
+  // Impostor online: exatamente 1 impostor com palavra diferente
+  const segImp = P.sortearSegredosOnline('impostor', 'Praia / Piscina', jogs, { especialIdx: 2 });
+  assert.strictEqual(segImp.j3.palavra, 'Piscina');
+  assert.strictEqual(segImp.j1.palavra, 'Praia');
+  // Artista Falso (Pista Falsa): exatamente 1 blefador sem palavra
+  const segArt = P.sortearSegredosOnline('artista', 'Castelo', jogs, { especialIdx: 1 });
+  assert.strictEqual(segArt.j2.papel, 'falso');
+  assert.strictEqual(segArt.j2.palavra, '');
+  assert.strictEqual(segArt.j1.palavra, 'Castelo');
+  // Quem Sou Eu online: adivinhador NAO ve, todos os outros veem!
+  const segQuem = P.sortearSegredosOnline('quem', 'Shrek', jogs, { turnoId: 'j1' });
+  assert.strictEqual(segQuem.j1.papel, 'adivinhador');
+  assert.ok(!segQuem.j1.texto.includes('Shrek'), 'Quem Sou Eu vazou personagem pro adivinhador!');
+  assert.strictEqual(segQuem.j2.palavra, 'Shrek');
+  // Nao Pode online: so o jogador da vez ve a carta
+  const segNp = P.sortearSegredosOnline('naopode', 'PIZZA', jogs, { turnoId: 'j4' });
+  assert.strictEqual(segNp.j4.palavra, 'PIZZA');
+  assert.strictEqual(segNp.j1.papel, 'plateia');
+  // Votacoes contextuais reais
+  assert.strictEqual(P.opcoesVotoParaJogo('dilema', 'A | B', jogs).opcoes.length, 2);
+  assert.strictEqual(P.opcoesVotoParaJogo('veredicto', 'Caso', jogs).opcoes[0].id, 'culpado');
+  assert.strictEqual(P.opcoesVotoParaJogo('verdades', 'Tema', jogs).opcoes.length, 3);
+  assert.strictEqual(P.opcoesVotoParaJogo('impostor', 'Praia / Piscina', jogs).opcoes.length, 4);
+  assert.strictEqual(P.opcoesVotoParaJogo('melhorresposta', 'Frase', jogs).opcoes.length, 4);
+  // Modulos novos executam sem erro
+  P.montarCharada('O que é? — Resposta');
+  P.montarDilema('Pizza | Chocolate');
+  P.montarTopCinco('Quantos dias? — 365');
+  P.montarVeredicto('Comeu a última fatia');
+  P.montarMelhorResposta('O pior lugar é ____');
 });
 
 teste('Party: todos os novos modulos interativos executam sem erro', () => {

@@ -2,7 +2,7 @@
 
 Plataforma leve de jogos 100% em HTML5/JS, jogável direto no navegador (PC ou celular) e **offline** após a primeira visita (PWA com Service Worker).
 
-**Versão atual: v26.5** — **Nova identidade visual Noite de Obsidiana, Ouro Antigo & Luar de Safira** em todas as interfaces (`index.html`, `estilo.css`, `ui.css`, `jogos.html`, `party.html` e `manifest.json`), eliminando as telas verdes antigas, com barra de vida rubi, barra de XP safira-ouro e iluminação noturna mais rica no cenário. Mantém ambiente sem lava com trilhas de pedra, labirinto destrutível, equipamentos com evolução visual viva, mira manual no PC, 3 especiais estilo PoE, Party completo e sons reais de arco CC0.
+**Versão atual: v27.0** — **Party Games 100% online multi-celular** (`wss://party-salas.dsefmg.workers.dev`): segredos isolados por jogador no servidor (`definir_segredos` / `revelar_segredos`), votação secreta real em todos os celulares, relógio sincronizado sem atraso entre aparelhos, acompanhamento automático do anfitrião (todos entram no jogo/carta/placar juntos), barra ao vivo em jogo e **5 novos jogos online nativos** (`Charadas & Enigmas`, `Você Prefere?`, `Chute Certo!`, `Tribunal do Caos`, `Frase Perfeita`) substituindo os formatos que dependiam de papel/tela única/contato físico presencial. Mantém Flechas do Amanhecer com estética obsidiana e ouro antigo, trilhas sem lava, labirinto destrutível e sons reais CC0.
 
 ## Jogos incluídos
 

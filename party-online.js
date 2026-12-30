@@ -1,19 +1,22 @@
-// party-online.js — cliente da sala Party ao vivo (v15.5).
-// Fica adormecido enquanto SERVIDOR_PARTY estiver vazio: o Party segue no
-// modo semente (cartas iguais pelo código, sem servidor). Quando o Worker
-// de servidor-salas/ for publicado, basta colar a URL aqui (ou abrir o
-// Party com ?servidor=https://... uma vez — fica salva no aparelho).
-// Presença, pronto, anfitrião e início de jogo passam a ser ao vivo;
-// se a conexão cair, reconecta sozinho com a mesma cadeira (id+token).
+// party-online.js — cliente completo da sala Party ao vivo (v27.0).
+// Conecta ao Worker https://party-salas.dsefmg.workers.dev (Cloudflare Durable Objects).
+// Recursos ativos ao vivo:
+// - presença, pronto, anfitrião, reconexão com cadeira fixa (playerId+token)
+// - times (azul/vermelho) e placar individual/de times
+// - estadoPublico sincronizado em tempo real (definir_estado patch)
+// - segredos isolados por jogador no servidor (definir_segredos / revelar_segredos)
+// - votação secreta real com apuração (abrir_votacao / votar / fechar_votacao)
+// - relógio sincronizado com offset do servidor (relogio iniciar/pausar/parar)
+// - turnos (definir_turno / avancar_turno) e ciclo (iniciar_jogo / encerrar_jogo / voltar_lobby)
 (function () {
   'use strict';
-  var SERVIDOR_PARTY = 'https://party-salas.dsefmg.workers.dev'; // v26.3 mescla: sala ao vivo ligada (Worker no ar)
+  var SERVIDOR_PARTY = 'https://party-salas.dsefmg.workers.dev';
 
   function urlValidaServidor(raw) {
     if (!raw) return '';
     try {
       var u = new URL(raw);
-      if (u.protocol === 'https:' && /(^|\.)workers\.dev$/.test(u.hostname)) return u.origin; // trava v26.3: token so para o nosso Worker
+      if (u.protocol === 'https:' && /(^|\.)workers\.dev$/.test(u.hostname)) return u.origin;
       if (u.protocol === 'http:' && (u.hostname === 'localhost' || u.hostname === '127.0.0.1')) return u.origin + u.pathname.replace(/\/+$/, '');
     } catch (e) {}
     return '';
@@ -58,8 +61,8 @@
 
   var ws = null, codigoAtual = '', opcoes = {}, tentativa = 0;
   var timerReconectar = null, timerPing = null, fechamentoPedido = false;
-  var estado = 'desligado'; // desligado|conectando|online|reconectando
-  var ultimoSnapshot = null;
+  var estado = 'desligado'; // desligado|conectando|online|reconectando|offline
+  var ultimoSnapshot = null, offsetServidorMs = 0, meuId = '';
 
   function avisarStatus() { if (opcoes.onStatus) opcoes.onStatus(estado, ultimoSnapshot); }
   function pararTimers() {
@@ -76,7 +79,7 @@
     var destino = urlWs(urlServidor(), codigo);
     if (!destino || typeof WebSocket === 'undefined') {
       estado = 'desligado'; ultimoSnapshot = null; avisarStatus();
-      return false; // sem servidor: modo semente continua valendo
+      return false;
     }
     if (codigoAtual === codigo && ws && ws.readyState <= 1) return true;
     desconectar(false);
@@ -84,9 +87,14 @@
     abrir(destino);
     return true;
   }
+  function atualizarOffset(servidorAgora) {
+    if (typeof servidorAgora === 'number' && Number.isFinite(servidorAgora)) {
+      offsetServidorMs = servidorAgora - Date.now();
+    }
+  }
   function abrir(destino) {
     estado = tentativa ? 'reconectando' : 'conectando'; avisarStatus();
-    var eu = identidade();
+    var eu = identidade(); meuId = eu.playerId;
     try { ws = new WebSocket(destino); } catch (e) { agendarReconectar(destino); return; }
     ws.onopen = function () {
       enviar({ tipo: 'entrar', playerId: eu.playerId, token: eu.token,
@@ -97,7 +105,9 @@
     ws.onmessage = function (ev) {
       if (ev.data === 'pong') return;
       var msg; try { msg = JSON.parse(ev.data); } catch (e) { return; }
+      if (msg.servidorAgora) atualizarOffset(msg.servidorAgora);
       if (msg.tipo === 'bem_vindo') {
+        meuId = msg.meuId || meuId;
         estado = 'online'; tentativa = 0; avisarStatus();
         enviar({ tipo: 'sincronizar' });
         if (opcoes.pronto) enviar({ tipo: 'pronto', pronto: true });
@@ -106,7 +116,7 @@
         if (opcoes.onSnapshot) opcoes.onSnapshot(msg);
       } else if (msg.tipo === 'evento') {
         if (opcoes.onEvento) opcoes.onEvento(msg);
-        enviar({ tipo: 'sincronizar' }); // snapshot traz o estado completo
+        enviar({ tipo: 'sincronizar' });
       } else if (msg.tipo === 'erro' && opcoes.onErro) opcoes.onErro(msg);
     };
     ws.onclose = function () {
@@ -135,23 +145,49 @@
     }
     codigoAtual = ''; ultimoSnapshot = null; estado = 'desligado';
   }
+  function restanteRelogioSeg(rel) {
+    if (!rel) return null;
+    if (rel.pausado) return Math.max(0, Math.ceil((rel.restanteMs || 0) / 1000));
+    if (typeof rel.terminaEm === 'number') {
+      return Math.max(0, Math.ceil((rel.terminaEm - (Date.now() + offsetServidorMs)) / 1000));
+    }
+    return null;
+  }
 
   window.PartyOnline = {
     conectar: conectar,
     desconectar: desconectar,
     enviar: enviar,
+    sincronizar: function () { return enviar({ tipo: 'sincronizar' }); },
     definirPronto: function (pronto) { return enviar({ tipo: 'pronto', pronto: !!pronto }); },
+    definirTime: function (time) { return enviar({ tipo: 'definir_time', time: time === 'vermelho' ? 'vermelho' : 'azul' }); },
     iniciarJogo: function (jogoId) { return enviar({ tipo: 'iniciar_jogo', jogoId: jogoId }); },
-    abrirVotacao: function (pergunta, opcoes, prazoSeg) { return enviar({ tipo: 'abrir_votacao', pergunta: pergunta, opcoes: opcoes, prazoSeg: prazoSeg || 60 }); },
+    encerrarJogo: function () { return enviar({ tipo: 'encerrar_jogo' }); },
+    voltarLobby: function () { return enviar({ tipo: 'voltar_lobby' }); },
+    definirEstado: function (patch) { return enviar({ tipo: 'definir_estado', patch: patch || {} }); },
+    definirSegredos: function (segredos) { return enviar({ tipo: 'definir_segredos', segredos: segredos || {} }); },
+    revelarSegredos: function () { return enviar({ tipo: 'revelar_segredos' }); },
+    iniciarRelogio: function (segundos, rotulo) {
+      var s = Math.max(1, Math.min(3600, Math.round(Number(segundos) || 30)));
+      return enviar({ tipo: 'relogio', acao: 'iniciar', segundos: s, rotulo: String(rotulo || '') });
+    },
+    pausarRelogio: function () { return enviar({ tipo: 'relogio', acao: 'pausar' }); },
+    pararRelogio: function () { return enviar({ tipo: 'relogio', acao: 'parar' }); },
+    abrirVotacao: function (pergunta, opcoesVoto, prazoSeg) {
+      return enviar({ tipo: 'abrir_votacao', pergunta: String(pergunta || ''), opcoes: opcoesVoto || [], prazoSeg: prazoSeg || 60 });
+    },
     votar: function (votacaoId, opcaoId) { return enviar({ tipo: 'votar', votacaoId: votacaoId, opcaoId: opcaoId }); },
     fecharVotacao: function () { return enviar({ tipo: 'fechar_votacao' }); },
-    revelarSegredos: function () { return enviar({ tipo: 'revelar_segredos' }); },
-    pontuar: function (jogadorId, delta, motivo) { return enviar({ tipo: 'pontuar', jogadorId: jogadorId, delta: delta, motivo: motivo || '' }); },
-    pontuarTime: function (time, delta, motivo) { return enviar({ tipo: 'pontuar', time: time, delta: delta, motivo: motivo || '' }); },
+    pontuar: function (jogadorId, delta, motivo) { return enviar({ tipo: 'pontuar', jogadorId: jogadorId, delta: Number(delta) || 0, motivo: motivo || '' }); },
+    pontuarTime: function (time, delta, motivo) { return enviar({ tipo: 'pontuar', time: time, delta: Number(delta) || 0, motivo: motivo || '' }); },
     definirTurno: function (jogadorId) { return enviar({ tipo: 'definir_turno', jogadorId: jogadorId }); },
     avancarTurno: function () { return enviar({ tipo: 'avancar_turno' }); },
+    agoraServidor: function () { return Date.now() + offsetServidorMs; },
+    restanteRelogioSeg: restanteRelogioSeg,
+    meuId: function () { return meuId || identidade().playerId; },
     estado: function () { return estado; },
     snapshot: function () { return ultimoSnapshot; },
+    onlineAtivo: function () { return estado === 'online' && !!ultimoSnapshot; },
     temServidor: function () { return !!urlWs(urlServidor(), 'ABCDE'); },
     limparServidor: function () { try { localStorage.removeItem('partyServidorUrl'); } catch (e) {} desconectar(false); }
   };
