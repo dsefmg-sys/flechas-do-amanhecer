@@ -186,6 +186,7 @@ function carregarParty() {
   vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync('capas-party.js', 'utf8'), sandbox);
   vm.runInContext(fs.readFileSync('party-online-jogos.js', 'utf8'), sandbox);
+  vm.runInContext(fs.readFileSync('party-guia.js', 'utf8'), sandbox);
   vm.runInContext(fs.readFileSync('sons-party.js', 'utf8'), sandbox);
   vm.runInContext(fs.readFileSync('qr-offline.js', 'utf8'), sandbox);
   vm.runInContext(fs.readFileSync('bandeiras-oficiais.js', 'utf8'), sandbox);
@@ -194,7 +195,7 @@ function carregarParty() {
   vm.runInContext(fs.readFileSync('party-online.js', 'utf8'), sandbox);
   const partyHtml = fs.readFileSync('party.html', 'utf8');
   const script = partyHtml.match(/<script>([\s\S]*?)<\/script>/)[1];
-  vm.runInContext(script + `;globalThis.__P={CARTAS,TEMAS,TEMAS_ITO,MANUAIS,FICHAS_PARTY,TEMPOS_PARTY,CATALOGO,GENERICOS,CATEGORIAS,CAPAS_PARTY,BANCO_MUSICA,MELODIAS_ADIVINHE,SONS_ADIVINHE,sequenciaMusica,dicaMusica,BANDEIRAS_DB,BANDEIRAS_OFICIAIS_SVG,desenharBandeiraSvg,montarBandeira,montarPistaFilme,montarNumero,sortearNumeroDaCarta,analisarContagem,montarVerdade,montarRitmo,montarTelefone,montarContagem,montarQuem,montarDesenhaOculto,montarEuNunca,montarSegredo,montarForca,montarCharada,montarDilema,montarTopCinco,montarVeredicto,montarMelhorResposta,sortearSegredosOnline,opcoesVotoParaJogo,registrar,encerrarPartidaParty,comecarIto,PartyOnline:window.PartyOnline,getEl:(id)=>$(id),setJogo:(id)=>{jogoEscolhido=id;},getRodada:()=>rodadaSala,setSala:(s)=>{sala=s;rodadaSala=1;},getGenPalavra:()=>$('genPalavra').textContent};`, sandbox);
+  vm.runInContext(script + `;globalThis.__P={CARTAS,TEMAS,TEMAS_ITO,MANUAIS,FICHAS_PARTY,TEMPOS_PARTY,CATALOGO,GENERICOS,CATEGORIAS,CAPAS_PARTY,BANCO_MUSICA,MELODIAS_ADIVINHE,SONS_ADIVINHE,sequenciaMusica,dicaMusica,BANDEIRAS_DB,BANDEIRAS_OFICIAIS_SVG,desenharBandeiraSvg,montarBandeira,montarPistaFilme,montarNumero,sortearNumeroDaCarta,analisarContagem,montarVerdade,montarRitmo,montarTelefone,montarContagem,montarQuem,montarDesenhaOculto,montarEuNunca,montarSegredo,montarForca,montarCharada,montarDilema,montarTopCinco,montarVeredicto,montarMelhorResposta,sortearSegredosOnline,opcoesVotoParaJogo,GUIA_PARTY,renderizarGuiaHtml,inverterPalavraSoletrando,montarRelampago,montarRimas,montarSinAnt,montarTrava,montarSimNao,montarUmaPalavra,montarMimiDupla,montarConvidadoInterativo,registrar,encerrarPartidaParty,comecarIto,PartyOnline:window.PartyOnline,getEl:(id)=>$(id),setJogo:(id)=>{jogoEscolhido=id;},getRodada:()=>rodadaSala,setSala:(s)=>{sala=s;rodadaSala=1;},getGenPalavra:()=>$('genPalavra').textContent};`, sandbox);
   return sandbox.__P;
 }
 
@@ -300,6 +301,50 @@ teste('Party v27.0: 5 novos jogos online substituem formatos locais e segredos/v
   P.montarTopCinco('Quantos dias? — 365');
   P.montarVeredicto('Comeu a última fatia');
   P.montarMelhorResposta('O pior lugar é ____');
+});
+
+teste('Party v27.1: todos os 48 jogos tem guia 3 passos, ajudantes e zero vazamentos', () => {
+  const ids = Object.keys(P.CATALOGO);
+  assert.strictEqual(ids.length, 48);
+  for (const id of ids) {
+    const g = P.GUIA_PARTY[id];
+    assert.ok(g, 'sem GUIA_PARTY para ' + id);
+    assert.strictEqual(g.passos.length, 3, id + ' deve ter exatamente 3 passos');
+    assert.ok(g.dicaHost && g.dicaGuest && g.exemplo, id + ' sem dicaHost/dicaGuest/exemplo');
+    const html = P.renderizarGuiaHtml(id, true, false);
+    assert.ok(html.includes('guiaPassosStrip') && html.includes('guiaDicaLinha'), 'HTML do guia invalido: ' + id);
+  }
+  // Soletrando invertido automatico
+  assert.strictEqual(P.inverterPalavraSoletrando('Casa'), 'A - S - A - C');
+  // Filme em Pistas sem vazamento de titulo
+  for (const item of P.GENERICOS.emoji.itens) {
+    const [p, r] = item.split(' — ');
+    assert.ok(p && r && !p.toLowerCase().includes(r.toLowerCase()), 'emoji vazando titulo: ' + item);
+  }
+  // TopCinco (Chute Certo!) sempre numerico
+  for (const item of P.GENERICOS.topcinco.itens) {
+    const [, r] = item.split(' — ');
+    assert.ok(r && /\d/.test(r), 'topcinco sem resposta numerica: ' + item);
+  }
+  // Ajudantes executam sem erro
+  P.montarRelampago('Comece com: CASA');
+  P.montarRimas('Coração');
+  P.montarSinAnt('sinomimo', 'Feliz');
+  P.montarSinAnt('antonimo', 'Alto');
+  P.montarTrava();
+  P.montarSimNao();
+  P.montarUmaPalavra('Um dragão com fome');
+  P.montarMimiDupla('Empurrando um carro');
+  P.montarConvidadoInterativo('adedanha', 'Letra: B · Clássico', P.CATALOGO.adedanha);
+  P.montarConvidadoInterativo('quiz', 'Quantos lados tem um hexágono? (6)', P.CATALOGO.quiz);
+  P.montarConvidadoInterativo('quemdise', 'Penso, logo existo (René Descartes)', P.CATALOGO.quemdise);
+  P.montarConvidadoInterativo('bandeira', 'Brasil', P.CATALOGO.bandeira);
+  P.montarConvidadoInterativo('eununca', 'Eu nunca dormi numa festa', P.CATALOGO.eununca);
+  // Botao Regras e containers de guia presentes no HTML
+  const html = fs.readFileSync('party.html', 'utf8');
+  for (const id of ['btnRegrasTopo', 'modalRegrasParty', 'guiaJogo', 'guiaFluxo', 'guiaGenerico', 'guiaIto']) {
+    assert.ok(html.includes('id="' + id + '"'), 'elemento ausente em party.html: ' + id);
+  }
 });
 
 teste('Party: todos os novos modulos interativos executam sem erro', () => {

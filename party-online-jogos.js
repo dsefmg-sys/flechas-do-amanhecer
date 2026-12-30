@@ -312,7 +312,7 @@ const ITENS_TOPCINCO = [
   'Quantos jogadores tem no banco mais campo no futsal (limite máximo)? — 14',
   'Quantos centímetros tem um palmo adulto médio? — 20 a 22 cm',
   'Quantos números tem numa roleta europeia (incluindo o zero)? — 37',
-  'Qual o maior osso do corpo humano? — Fêmur',
+  'Quantos metros tem o Cristo Redentor (com pedestal)? — 38 metros',
   'Quantos anos tem uma década? — 10',
   'Quantos estados compõem a região Nordeste do Brasil? — 9',
   'Quantos minutos dura um episódio de sitcom clássica? — 22 minutos',

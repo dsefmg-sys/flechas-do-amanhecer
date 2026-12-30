@@ -262,7 +262,7 @@ function carregarBandeirasOficiaisSobDemanda(){
   if(bandeirasOficiaisPromessa)return bandeirasOficiaisPromessa;
   bandeirasOficiaisPromessa=new Promise(resolve=>{
     const s=document.createElement('script');
-    s.src='bandeiras-oficiais.js?v=270';
+    s.src='bandeiras-oficiais.js?v=271';
     s.async=true;
     s.onload=()=>resolve(typeof BANDEIRAS_OFICIAIS_SVG!=='undefined');
     s.onerror=()=>{bandeirasOficiaisPromessa=null;resolve(false);};
@@ -288,7 +288,7 @@ function montarBandeira(item){
   const dica=document.createElement('button');dica.className='sec';dica.innerHTML=icoParty('lampada')+'Pedir dica';
   dica.onclick=()=>{info.textContent='Dica: fica na região '+b.continente+'.';dica.disabled=true;bip(660);};
   const rev=document.createElement('button');rev.className='principal';rev.innerHTML=icoParty('eye')+'Revelar país';
-  rev.onclick=()=>{$('genPalavra').textContent=item;info.textContent='País: '+item+' ('+b.continente+')';rev.disabled=true;bip(880);};
+  rev.onclick=()=>{$('genPalavra').textContent=item;info.textContent='País: '+item+' ('+b.continente+')';rev.disabled=true;if(typeof publicarEstadoOnline==='function')publicarEstadoOnline({revelado:item+' ('+b.continente+')'});bip(880);};
   botoes.append(dica,rev);caixa.append(img,info,botoes);$('genModulo').appendChild(caixa);
   modEstado={tipo:'bandeira',pais:item};
 }
@@ -301,7 +301,7 @@ function montarPistaFilme(item){
   $('genPalavra').textContent=pistas;
   if(!resposta)return;
   const b=document.createElement('button');b.className='sec';b.innerHTML=icoParty('eye')+'Revelar filme';
-  b.onclick=()=>{b.innerHTML=icoParty('check')+escapar(resposta);b.disabled=true;bip(880);};
+  b.onclick=()=>{b.innerHTML=icoParty('check')+escapar(resposta);b.disabled=true;if(typeof publicarEstadoOnline==='function')publicarEstadoOnline({revelado:resposta});bip(880);};
   $('genModulo').appendChild(b);
   modEstado={tipo:'filme',pistas,resposta};
 }

@@ -18,7 +18,7 @@ const RITMOS_ESTATUA=[
  {nome:'Axé de trio elétrico',bpm:144,raiz:415,timbre:'square',padrao:[0,null,7,0, null,9,7,null, 0,null,7,0, 12,null,9,7]},
  {nome:'Pagode de mesa',bpm:104,raiz:349,timbre:'triangle',padrao:[0,4,null,4, 7,null,4,null, 5,9,null,9, 7,null,4,2]},
  {nome:'Ciranda da praia',bpm:92,raiz:440,timbre:'sine',padrao:[0,2,4,5, 4,2,0,null, 0,2,4,7, 5,4,2,null]},
- {nome:'Disco espelhada',bpm:118,raiz:330,timbre:'square',padrao:[-12,null,12,null, -12,null,10,null, -12,null,12,null, 15,null,12,10]}
+ {nome:'Disco espelhado',bpm:118,raiz:330,timbre:'square',padrao:[-12,null,12,null, -12,null,10,null, -12,null,12,null, 15,null,12,10]}
 ];
 const POSES_ESTATUA=[
  'uma garça num pé só','um robô sem bateria','uma estátua de museu',

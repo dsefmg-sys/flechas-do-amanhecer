@@ -1,17 +1,17 @@
 // Flechas do Amanhecer & Party Games — funciona 100% offline depois da primeira visita
-const CACHE = 'flechas-v166'; // v27.0: Party Games 100% online multi-celular (5 novos jogos + segredos isolados + votacao ao vivo)
+const CACHE = 'flechas-v167'; // v27.1: 48 Party Games auto-explicativos com guia 3 passos e ajudantes no celular
 const PRECACHE = [
   './', './index.html', './manifest.json', './favicon.svg',
   './assets/icones/icon-192.png', './assets/icones/icon-512.png',
   './capa.webp', './party.html', './party-capa-v2.webp', './jogos.html',
-  './assets/fontes.css?v=270',
+  './assets/fontes.css?v=271',
   './assets/fontes/cinzel-700-latin.woff2', './assets/fontes/cinzel-700-latin-ext.woff2',
   './assets/fontes/jakarta-500-latin.woff2', './assets/fontes/jakarta-500-latin-ext.woff2',
   './assets/fontes/jakarta-800-latin.woff2', './assets/fontes/jakarta-800-latin-ext.woff2',
   './balanceamento.js?v=265', './labirinto.js?v=265', './equipamentos.js?v=265', './sons.js?v=265', './mundo.js?v=265', './skills-catalogo.js?v=265', './skills.js?v=265', './mutadores.js?v=265', './efeitos.js?v=265',
   './estilo.css?v=265', './ui.css?v=265', './icones-ui.svg',
   './atributos.js?v=265', './combinacoes.js?v=265', './campo.js?v=265', './entrada.js?v=265', './builds.js?v=265', './falas.js?v=265',
-  './party-online.js?v=270', './party-online-jogos.js?v=270', './segredos-party.js?v=270', './sons-reais.js?v=265', './capas-party.js?v=270', './sons-party.js?v=270', './qr-offline.js?v=270', './party-modulos.js?v=270',
+  './party-online.js?v=271', './party-online-jogos.js?v=271', './party-guia.js?v=271', './segredos-party.js?v=271', './sons-reais.js?v=265', './capas-party.js?v=271', './sons-party.js?v=271', './qr-offline.js?v=271', './party-modulos.js?v=271',
   './assets/sons/click.wav', './assets/sons/switch.wav', './assets/sons/carta.ogg', './assets/sons/rolar.ogg', './assets/sons/corte.ogg',
   './assets/sons/acerto.ogg', './assets/sons/critico.ogg', './assets/sons/cristal.ogg', './assets/sons/escudo.ogg', './assets/sons/sino.ogg',
   './assets/sprites/pinheiro.png', './assets/sprites/arvore-alta.png', './assets/sprites/arvore-copa.png',
