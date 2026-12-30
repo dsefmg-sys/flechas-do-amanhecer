@@ -13,7 +13,7 @@
 <title>Flechas do Amanhecer</title>
 <link rel="stylesheet" href="assets/fontes.css?v=272">
 <link rel="stylesheet" href="estilo.css?v=265">
-<link rel="stylesheet" href="ui.css?v=265">
+<link rel="stylesheet" href="ui.css?v=273">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -95,7 +95,7 @@
       <p id="statsMenu" style="font-size:13px"></p>
     </div>
     <div id="progressoMenu"></div>
-    <p id="versaoMenu">v26.5 · Nova estética obsidiana e ouro antigo em todas as telas</p>
+    <p id="versaoMenu">v27.3 · Obsidiana e ouro antigo · Party isolado e cache sem travar</p>
   </div>
 </div>
 <div class="painel oculto" id="colecao" role="dialog" aria-modal="true" aria-label="Coleção de Combinações">
@@ -2817,7 +2817,7 @@ if(perfil.volEfeitos!==undefined)$('volEfeitos').value=perfil.volEfeitos;
 recompensaDiaria();atualizarMenu();
 try{const c=$('comecar'),ct=$('continuarBtn'),h=document.querySelector('#menu h1');if(h&&h.after){h.after(ct);h.after(c);}}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&jogando&&!escolhendo){definirPausa(true);joystick=null;teclas={};mouse.pressionado=false;correndoAtivo=false;}});
-if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&typeof location!=='undefined'&&location.protocol.startsWith('http')){const tinhaControle=!!navigator.serviceWorker.controller;let recarregou=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(tinhaControle&&!recarregou&&!jogando){recarregou=true;location.reload();}});navigator.serviceWorker.register('sw.js').then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{});});}).catch(()=>{});}
+if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&typeof location!=='undefined'&&location.protocol.startsWith('http')){const tinhaControle=!!navigator.serviceWorker.controller;let recarregou=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(tinhaControle&&!recarregou&&!jogando){recarregou=true;location.reload();}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{});});}).catch(()=>{});}
 requestAnimationFrame(laco);
 </script>
 </body>

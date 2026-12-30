@@ -16,9 +16,6 @@ button.sec{background:linear-gradient(180deg,rgba(32,38,56,.94),rgba(19,23,35,.9
 button.sec .ico{color:var(--ouro)}
 button.sec:hover{border-color:rgba(244,200,90,.62);background:linear-gradient(180deg,rgba(42,50,74,.96),rgba(25,30,46,.98))}
 #topoBotoes button .ico{width:19px;height:19px}
-#armaBtn,#frascoBtn,#rolar{flex-direction:column;gap:1px}
-#armaBtn .ico{color:var(--ouro)}#frascoBtn .ico{color:#fca5a5}#rolar .ico{color:var(--ouro-claro)}
-#frascoBtn b{font-size:15px;line-height:1}
 .subtituloMenu{margin:2px 0 10px;color:var(--texto-suave)}
 #versaoMenu{font-size:11px;opacity:.85}
 #natalMenu{color:#fde68a;font-weight:bold}

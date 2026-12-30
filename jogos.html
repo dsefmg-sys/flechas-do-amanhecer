@@ -137,7 +137,7 @@ aplicarVisibilidadeHub();
 function hubRetrato(){try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(e){}
  try{if(screen.orientation&&screen.orientation.lock){var p=screen.orientation.lock('portrait');if(p&&p.catch)p.catch(function(){});}}catch(e){}}
 hubRetrato();addEventListener('pageshow',hubRetrato);
-if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(function(){});}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){const tinhaControle=!!navigator.serviceWorker.controller;let recarregou=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(tinhaControle&&!recarregou){recarregou=true;location.reload();}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{});});}).catch(function(){});}
 </script>
 </body>
 </html>
