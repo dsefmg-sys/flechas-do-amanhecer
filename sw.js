@@ -1,5 +1,5 @@
 // Flechas do Amanhecer & Party Games — funciona 100% offline depois da primeira visita
-const CACHE = 'flechas-v163'; // v26.3 mescla: acima dos dois lados (Git v149, nosso v162)
+const CACHE = 'flechas-v164'; // v26.4: mescla origin/main v26.3 + ambiente agradavel sem lava
 const PRECACHE = [
   './', './index.html', './manifest.json', './favicon.svg',
   './assets/icones/icon-192.png', './assets/icones/icon-512.png',

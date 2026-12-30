@@ -65,7 +65,7 @@ teste('nenhum <use href=icones-ui.svg#...> sem aspas quebrando simbolos SVG', ()
   assert.deepStrictEqual(quebrados, []);
 });
 
-teste('Service Worker lista todos os scripts, estilos (?v=262), fontes, sprites, icones PWA e SFX CC0', () => {
+teste('Service Worker lista todos os scripts, estilos (?v=263), fontes, sprites, icones PWA e SFX CC0', () => {
   const sw = fs.readFileSync('sw.js', 'utf8');
   const swItems = [...sw.matchAll(/'\.\/([^']+)'/g)].map(m => m[1]);
   for (const f of ['index.html', 'party.html', 'jogos.html']) {
@@ -189,6 +189,7 @@ function carregarParty() {
   vm.runInContext(fs.readFileSync('qr-offline.js', 'utf8'), sandbox);
   vm.runInContext(fs.readFileSync('bandeiras-oficiais.js', 'utf8'), sandbox);
   vm.runInContext(fs.readFileSync('party-modulos.js', 'utf8'), sandbox);
+  if (fs.existsSync('segredos-party.js')) vm.runInContext(fs.readFileSync('segredos-party.js', 'utf8'), sandbox);
   vm.runInContext(fs.readFileSync('party-online.js', 'utf8'), sandbox);
   const partyHtml = fs.readFileSync('party.html', 'utf8');
   const script = partyHtml.match(/<script>([\s\S]*?)<\/script>/)[1];
@@ -329,7 +330,7 @@ function carregarFlechas() {
   sandbox.globalThis = sandbox;
   sandbox.window = sandbox;
   vm.createContext(sandbox);
-  for (const mod of ['balanceamento.js', 'labirinto.js', 'equipamentos.js', 'sons.js', 'mundo.js', 'skills-catalogo.js', 'skills.js', 'atributos.js', 'combinacoes.js', 'mutadores.js', 'efeitos.js', 'campo.js', 'entrada.js', 'builds.js', 'falas.js']) {
+  for (const mod of ['balanceamento.js', 'labirinto.js', 'equipamentos.js', 'sons-reais.js', 'sons.js', 'mundo.js', 'skills-catalogo.js', 'skills.js', 'atributos.js', 'combinacoes.js', 'mutadores.js', 'efeitos.js', 'campo.js', 'entrada.js', 'builds.js', 'falas.js']) {
     vm.runInContext(fs.readFileSync(mod, 'utf8'), sandbox);
   }
   const indexHtml = fs.readFileSync('index.html', 'utf8');
@@ -949,23 +950,18 @@ teste('Flechas v25.4: itens claros, sem botao de arma/rolar, pocas de lava, enxa
     // 2. Arvores cobrem raio maior e mantem origem (0,0) livre
     const arvs = obstaculosPerto(0, 0, 3, 3);
     const origemLivre = arvs.every(o => Math.hypot(o.x, o.y) >= 145);
-    // 3. Pocas de perigo drenam vida em Cap 1 (fora da origem)
+    // 3. v26.3: ambiente sem lava nem pocas de perigo
     const pocas = pocasPerigoPerto(0, 0, 3, 3);
-    let drenouLava = false;
-    if (pocas.length) {
-      jogador.x = pocas[0].x; jogador.y = pocas[0].y;
-      jogador.rolando = 0; jogador.invencivel = 0;
-      const v0 = jogador.vida;
-      atualizarLava(0.5);
-      drenouLava = jogador.vida < v0 && jogador.naLava === true;
-    }
+    jogador.vida = jogador.vidaMax;
+    atualizarLava(0.5);
+    const semLava = jogador.vida === jogador.vidaMax && !jogador.naLava;
     // 4. Enxame gera aviso direcional
     const ex = soltarEnxame();
     // 5. trocarArma desabilitado (sempre Arco)
     const semTroca = trocarArma() === false && armaAtualInfo().id === 'arco';
     return {
       itensOk, arvsQtd: arvs.length, origemLivre,
-      pocasQtd: pocas.length, drenouLava,
+      pocasQtd: pocas.length, semLava,
       avisoEnxameOk: !!(avisoEnxame && Number.isFinite(avisoEnxame.angulo) && ex.total >= 6),
       semTroca
     };
@@ -973,8 +969,8 @@ teste('Flechas v25.4: itens claros, sem botao de arma/rolar, pocas de lava, enxa
   assert.strictEqual(res.itensOk, true, 'algum item sem rotulo curto claro');
   assert.ok(res.arvsQtd >= 8, 'poucas arvores no raio estendido: ' + res.arvsQtd);
   assert.strictEqual(res.origemLivre, true, 'arvore nasceu dentro da clareira da Arvore-Mae!');
-  assert.ok(res.pocasQtd >= 1, 'nenhuma poca de lava/perigo gerada!');
-  assert.strictEqual(res.drenouLava, true, 'poca de lava no Cap 1 nao drenou vida!');
+  assert.strictEqual(res.pocasQtd, 0, 'ainda restou poca de lava/perigo!');
+  assert.strictEqual(res.semLava, true, 'atualizarLava ainda drenou vida!');
   assert.strictEqual(res.avisoEnxameOk, true, 'aviso direcional do enxame nao foi gerado!');
   assert.strictEqual(res.semTroca, true, 'trocarArma nao foi desativado!');
 });
@@ -1104,7 +1100,7 @@ teste('Flechas v25.8: labirinto destrutivel (ferro inquebravel), sem sol noturno
 
 teste('Flechas v25.9: equipamentos uteis (6 slots, delta sem dobrar, repetido->ouro, save) e evolucao visual', () => {
   const html = fs.readFileSync('index.html', 'utf8');
-  assert.ok(html.includes('id="equipHud"') && html.includes('equipamentos.js?v=262'), 'equipHud ou script ausente no HTML');
+  assert.ok(html.includes('id="equipHud"') && html.includes('equipamentos.js?v=263'), 'equipHud ou script ausente no HTML');
   const res = vm.runInContext(`(() => {
     novoJogo(true, 991122);
     const dano0 = jogador.dano, vida0 = jogador.vidaMax;
@@ -1149,15 +1145,12 @@ teste('Flechas v26.0: presente flutua acima do heroi sem caixa solida e skills e
   assert.ok(atr.includes("nv>=3?'#facc15':nv===2?'#e2e8f0':esp.cor"), 'skills nao mudam cor para prata (Nv2) e ouro (Nv3)!');
 });
 
-teste('Flechas v26.1: canais de lava, muros/caixas destrutiveis e mira direcionada ao mouse no PC (auto-aim no mobile)', () => {
+teste('Flechas v26.1: labirinto de muros/caixas destrutiveis sem lava e mira direcionada ao mouse no PC', () => {
   const res = vm.runInContext(`(() => {
     novoJogo(true, 333777);
     const canais = canaisLavaPerto(0, 0, 2, 2);
     const segs = murosPerto(0, 0, 2, 2);
     const caixas = segs.filter(m => m.tipo === 'caixa');
-    const c0 = canais[0];
-    const emLava = c0 ? estaEmCanalLava(c0.cx, c0.cy) : false;
-    const origemSegura = !estaEmCanalLava(0, 0);
     // Mira direcionada no PC: aponta exatamente para o cursor mesmo sem inimigo!
     inimigos = [{ x: -200, y: 0, raio: 16, vida: 100, vidaMax: 100 }];
     jogador.x = 0; jogador.y = 0; camSuaveX = 0; camSuaveY = 0; zoom = 1;
@@ -1168,44 +1161,37 @@ teste('Flechas v26.1: canais de lava, muros/caixas destrutiveis e mira direciona
     mouse.ativo = false;
     const miraMob = alvoMiraAtual();
     return {
-      nCanais: canais.length, nCaixas: caixas.length, emLava, origemSegura,
+      nCanais: canais.length, nCaixas: caixas.length,
       pcManual: miraPC.manualMouse && Math.abs(miraPC.angulo) < 0.05,
       mobAuto: !miraMob.manualMouse && !!miraMob.alvo && Math.abs(Math.abs(miraMob.angulo) - Math.PI) < 0.05
     };
   })()`, F);
-  assert.ok(res.nCanais >= 10, 'esperado canais de lava ao redor do mapa: ' + res.nCanais);
+  assert.strictEqual(res.nCanais, 0, 'lava ainda foi gerada na v26.3!');
   assert.ok(res.nCaixas >= 8, 'esperado caixas quebraveis no labirinto: ' + res.nCaixas);
-  assert.strictEqual(res.emLava && res.origemSegura, true, 'estaEmCanalLava falhou ou invadiu (0,0)!');
   assert.strictEqual(res.pcManual, true, 'PC nao mirou exatamente para o ponteiro do mouse!');
   assert.strictEqual(res.mobAuto, true, 'mobile nao manteve auto-aim!');
 });
 
-teste('Flechas v26.2: lava organica em cache, zero arvore/drop na lava, item incompativel oculto e banner compacto', () => {
+teste('Flechas v26.3: ambiente agradavel sem lava, trilhas de pedra, drops fora de muro e item vida->ouro', () => {
   const lab = fs.readFileSync('labirinto.js', 'utf8');
-  assert.ok(!lab.includes('roundRect('), 'labirinto.js ainda usa roundRect lento na lava!');
-  assert.ok(lab.includes('polyBorda') && lab.includes('pontoSeguroLoot'), 'lava organica ou pontoSeguroLoot ausente!');
+  assert.ok(lab.includes('desenharTrilhasAmbiente') && lab.includes('pontoSeguroLoot'), 'trilhas ou pontoSeguroLoot ausente!');
   const html = fs.readFileSync('index.html', 'utf8');
   assert.ok(html.includes('icones-ui.svg#capacete') && html.includes('icones-ui.svg#armadura'), 'icones proprios de capacete/armadura ausentes!');
   const res = vm.runInContext(`(() => {
     novoJogo(true, 888444);
-    const canais = canaisLavaPerto(0, 0, 2, 2);
-    const c0 = canais[0];
-    // 1. Nenhuma arvore nascida dentro de canal de lava
-    const obs = obstaculosPerto(c0.cx, c0.cy, 2, 2);
-    const arvNaLava = obs.some(o => estaEmCanalLava(o.x, o.y));
-    // 2. Drop solto na lava e realocado para fora!
+    const segs = murosPerto(0, 0, 2, 2);
+    const m0 = segs[0];
     itensEquip.length = 0;
-    const eq = soltarEquipamento(c0.cx, c0.cy, 'chefe', 'amuleto', 3);
-    const dropForaLava = eq ? !estaEmCanalLava(eq.x, eq.y) : true;
-    // 3. Vida com HP cheio vira ouro (nunca fica item morto sem poder pegar!)
+    const eq = m0 ? soltarEquipamento(m0.cx, m0.cy, 'chefe', 'amuleto', 3) : null;
+    const dropForaMuro = eq ? !estaEmMuro(eq.x, eq.y, 4) : true;
     jogador.vida = jogador.vidaMax;
     itens.length = 0;
     soltarItem(jogador.x + 80, jogador.y, 'vida');
     const converteuOuro = itens.length === 1 && itens[0].tipo === 'ouro';
-    return { arvNaLava, dropForaLava, converteuOuro };
+    return { semLava: canaisLavaPerto(0, 0, 2, 2).length === 0 && !estaEmCanalLava(500, 500), dropForaMuro, converteuOuro };
   })()`, F);
-  assert.strictEqual(res.arvNaLava, false, 'arvore nasceu dentro do canal de lava!');
-  assert.strictEqual(res.dropForaLava, true, 'drop de equipamento ficou preso na lava!');
+  assert.strictEqual(res.semLava, true, 'canais de lava ainda retornam ativo!');
+  assert.strictEqual(res.dropForaMuro, true, 'drop de equipamento ficou preso em muro!');
   assert.strictEqual(res.converteuOuro, true, 'item de vida com HP cheio nao converteu em ouro!');
 });
 

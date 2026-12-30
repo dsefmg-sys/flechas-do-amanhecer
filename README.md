@@ -2,7 +2,7 @@
 
 Plataforma leve de jogos 100% em HTML5/JS, jogável direto no navegador (PC ou celular) e **offline** após a primeira visita (PWA com Service Worker).
 
-**Versão atual: v26.3 (mescla)** — base **v26.2** do Git (lava orgânica, labirinto destrutível, 100 skills com Nv2/Nv3, Grimório, mutadores, equipamentos, bandeiras oficiais, fontes/sprites/SFX CC0) mesclada com o trabalho local paralelo v18.9–v18.40: **Party completo jogo a jogo** (respostas escondidas, voto/dedos/turno/eliminação/buzzer/blefe, quarteto esconde-e-passa, Sombra, Ito com vidas, Não Pode com 5 proibidas), **sala ao vivo ligada** no servidor de salas (com trava de servidor), **sons reais de arco CC0**, **P0 save/boot sanitizado**, **pseudo-isométrico pacote 2** (POIs com volume na fila de profundidade), precache tolerante e cache de lava/muros por célula. Pool de skills duplicado dos lotes locais foi descartado em favor do catálogo do Git.
+**Versão atual: v26.4** — **Lava removida em todos os capítulos** para um ambiente muito mais agradável de explorar: trilhas suaves de pedra/musgo, flores noturnas discretas e lanternas acolhedoras (`desenharTrilhasAmbiente` em [`labirinto.js`](labirinto.js)), mantendo o labirinto destrutível (muros quebráveis, caixas de suprimento e muros de ferro), equipamentos com evolução visual viva, mira manual no PC, 3 especiais estilo PoE, **Party completo jogo a jogo** com sala ao vivo, **sons reais de arco CC0** (`sons-reais.js`) e proteção de save (`builds.js`).
 
 ## Jogos incluídos
 

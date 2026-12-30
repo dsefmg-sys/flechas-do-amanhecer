@@ -95,7 +95,7 @@
       <p id="statsMenu" style="font-size:13px"></p>
     </div>
     <div id="progressoMenu"></div>
-    <p id="versaoMenu">v26.3 · Mescla: base v26.2 + Party completo, sala ao vivo e sons reais</p>
+    <p id="versaoMenu">v26.4 · Ambiente agradável sem lava, trilhas de pedra, Party completo e sons reais</p>
   </div>
 </div>
 <div class="painel oculto" id="colecao" role="dialog" aria-modal="true" aria-label="Coleção de Combinações">
@@ -407,7 +407,7 @@ function novoJogo(semBonus,sementeForcada){
   if(modoCoop)agendarNoite(()=>anunciar('COOP: J1 WASD+Espaço · J2 Setas+Enter','#bae6fd'),400);
   if(capitulo===2)agendarNoite(()=>anunciar('Capítulo 2: a Floresta Sussurrante… Morwen observa.','#d8b4fe'),600);
   if(capitulo===3)agendarNoite(()=>anunciar('Capítulo 3: Ruínas do Reino. Cuidado com os espinhos!','#fcd34d'),600);
-  if(capitulo===4)agendarNoite(()=>anunciar('Capítulo 4: Pico das Cinzas. Não fique na lava!','#fdba74'),600);
+  if(capitulo===4)agendarNoite(()=>anunciar('Capítulo 4: Pico das Cinzas — segure as ruínas!','#fdba74'),600);
   if(!semBonus&&bonusProximaNoite>0){
     const bonus=bonusProximaNoite;bonusProximaNoite=0;
     ouroExtra+=15*bonus;
@@ -1921,47 +1921,9 @@ function atualizarArmadilhas(dt){
   }
 }
 function atualizarLava(dt){
-  // v25.4 Pocas de perigo ambientais em TODOS os capitulos (lava/acido/brasas) + faixas do Cap 4
-  const faixa=520,largura=110;
-  const pocas=(typeof pocasPerigoPerto==='function')?pocasPerigoPerto(jogador.x,jogador.y,1,1):[];
-  for(const alvo of (jogador2?[jogador,jogador2]:[jogador])){
-    if(alvo.vida<=0||alvo.caido)continue;
-    let tipoPerigo='';
-    if(capitulo===4){
-      const resto=((alvo.y%faixa)+faixa)%faixa;
-      if(resto<largura)tipoPerigo='lava';
-    }
-    if(!tipoPerigo&&typeof estaEmCanalLava==='function'&&estaEmCanalLava(alvo.x,alvo.y))tipoPerigo='lava';
-    if(!tipoPerigo){
-      for(const p of pocas){
-        const dx=alvo.x-p.x,dy=(alvo.y-p.y)/0.62;
-        if(Math.hypot(dx,dy)<p.raio){tipoPerigo=p.tipo;break;}
-      }
-    }
-    alvo.naLava=!!tipoPerigo;
-    if(alvo.naLava&&alvo.rolando<=0){
-      const tp=(typeof BALANCEAMENTO!=='undefined'&&BALANCEAMENTO.perigos)?BALANCEAMENTO.perigos:{acido:11,brasa:13,lava:15};
-      const danoSeg=tipoPerigo==='acido'?tp.acido:tipoPerigo==='brasa'?tp.brasa:tp.lava;
-      const perda=alvo===jogador?absorverDano(danoSeg*dt):danoSeg*dt;
-      alvo.vida-=perda;
-      alvo.avisoLava=(alvo.avisoLava||0)-dt;
-      if(alvo.avisoLava<=0){
-        alvo.avisoLava=0.9;
-        const rot=tipoPerigo==='acido'?'Ácido':tipoPerigo==='brasa'?'Brasa':'Lava';
-        textos.push({x:alvo.x,y:alvo.y-34,texto:rot+' -'+danoSeg+'/s',cor:tipoPerigo==='acido'?'#4ade80':'#fb923c',vida:0.75});
-      }
-      if(Math.random()<dt*10)particulas.push({x:alvo.x+(Math.random()-0.5)*16,y:alvo.y+12,vx:(Math.random()-0.5)*110,vy:-130,vida:0.45,cor:tipoPerigo==='acido'?'#4ade80':'#f97316',tamanho:2.8});
-      if(alvo.vida<=0){alvo.vida=0;alvo.caido=true;
-        if(!jogador2||(jogador.vida<=0&&jogador2.caido))fimDeJogo(false);
-        else anunciar('🆘 Um arqueiro caiu! Fique perto para reviver!','#f87171');}
-    }
-  }
-  for(const e of inimigos){
-    if(e.chefe)continue;
-    if(capitulo===4){const r=((e.y%faixa)+faixa)%faixa;if(r<largura)e.vida-=26*dt;}
-    if(typeof estaEmCanalLava==='function'&&estaEmCanalLava(e.x,e.y)){e.vida-=26*dt;continue;}
-    for(const p of pocas){const dx=e.x-p.x,dy=(e.y-p.y)/0.62;if(Math.hypot(dx,dy)<p.raio){e.vida-=22*dt;break;}}
-  }
+  // v26.3 lava e pocas de perigo removidas — ambiente agradavel e seguro para explorar
+  if(jogador)jogador.naLava=false;
+  if(jogador2)jogador2.naLava=false;
 }
 const ZONAS={fogo:{cor:'rgba(249,115,22,',icone:'🔥'},gelo:{cor:'rgba(125,211,252,',icone:'❄️'},
   veneno:{cor:'rgba(74,222,128,',icone:'☠️'},raio:{cor:'rgba(253,224,71,',icone:'⚡'}};
@@ -2615,16 +2577,7 @@ function desenhar(){
   ctx.save();ctx.translate(W/2,H/2);ctx.scale(zoom,zoom);ctx.translate(-W/(2*zoom),-H/(2*zoom));
   desenharCenario(camX,camY);if(typeof desenharProfundidadeTerrenoV21==='function')desenharProfundidadeTerrenoV21(camX,camY);if(typeof desenharMapaExploravel==='function')desenharMapaExploravel(camX,camY);
   const WZ=W/(zoom||1),HZ=H/(zoom||1);
-  if(capitulo===4){
-    const faixa=520,largura=110;
-    const primeira=Math.floor(camY/faixa)*faixa;
-    for(let y=primeira;y<camY+HZ+faixa;y+=faixa){
-      ctx.fillStyle='rgba(234,88,12,0.55)';ctx.fillRect(0,y-camY,WZ,largura);
-      ctx.fillStyle='rgba(250,204,21,0.35)';
-      for(let x=0;x<WZ;x+=90)ctx.fillRect(x+((y*7)%50),y-camY+18+((x*13+y)%70),42,7);
-      ctx.fillStyle='rgba(69,10,10,.8)';for(let x=40;x<WZ;x+=210){ctx.beginPath();ctx.moveTo(x-16,y-camY+largura/2+12);ctx.lineTo(x,y-camY+largura/2-14);ctx.lineTo(x+16,y-camY+largura/2+12);ctx.closePath();ctx.fill();} // U8 vulcoes desenhados
-    }
-  }
+  // v26.3 faixas de lava do Cap 4 removidas para um ambiente agradavel em todos os capitulos
   for(const s of sementes){
     if(s.x-camX<-40||s.x-camX>W/zoom+40||s.y-camY<-40||s.y-camY>H/zoom+40)continue; // P10 fora da vista nao desenha
     const r=Math.min(15,4.5+Math.sqrt(s.valor)*2.2)*(1+Math.sin(tempo*6+s.x)*0.12);
@@ -2633,8 +2586,7 @@ function desenhar(){
     ctx.fillStyle='#fffbeb';ctx.beginPath();ctx.arc(s.x-camX-r*0.3,s.y-camY-r*0.3,r*0.42,0,7);ctx.fill();if(s.grande){ctx.font='bold 11px system-ui';ctx.fillStyle='#fef3c7';ctx.fillText('XP +'+s.valor,s.x-camX,s.y-camY-r-6);}
   }
   desenharZonas(camX,camY);
-  if(typeof desenharPocasPerigo==='function')desenharPocasPerigo(camX,camY);
-  if(typeof desenharCanaisLava==='function')desenharCanaisLava(camX,camY);
+  if(typeof desenharTrilhasAmbiente==='function')desenharTrilhasAmbiente(camX,camY);
   if(typeof desenharMurosLabirinto==='function')desenharMurosLabirinto(camX,camY);
   if(typeof desenharEfeitosFundoV21==='function')desenharEfeitosFundoV21(camX,camY);
   for(const itemProf of filaProfundidade(camX,camY)){ // v25.4 cobre toda a camera sem pop-in de arvores

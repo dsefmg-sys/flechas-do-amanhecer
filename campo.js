@@ -286,53 +286,9 @@ function filaProfundidade(camX,camY){
   for(const p of poisNaTela)fila.push({y:p.poi.y+18,tipo:'poi',ref:p}); /* v26.3 POI na profundidade */
   return ordenarProfundidade(fila);
 }
-// v25.4 Pocas de perigo ambientais em TODOS os capitulos (lava, acido, brasas)
-function pocasPerigoPerto(x,y,rx,ry){
-  const lista=[],cel=680,nx=rx||2,ny=ry||2;
-  const sem=(typeof mundo!=='undefined'&&mundo&&mundo.semente)||1;
-  for(let i=-nx;i<=nx;i++)for(let j=-ny;j<=ny;j++){
-    const gx=Math.floor(x/cel)+i,gy=Math.floor(y/cel)+j;
-    const h=Math.abs(Math.sin(gx*193.7+gy*317.3+(sem%997)*0.13)*43758.5453)%1;
-    if(h>0.52)continue;
-    const px=gx*cel+150+h*(cel-300);
-    const py=gy*cel+150+((h*13.7)%1)*(cel-300);
-    if(Math.hypot(px,py)<280)continue; // origem (0,0) sempre segura!
-    const raio=56+((h*7.3)%1)*34;
-    const tipo=capitulo===2?'acido':capitulo===3?'brasa':'lava';
-    lista.push({chave:gx+','+gy,x:px,y:py,raio,tipo,fase:h*6.28});
-  }
-  return lista;
-}
-function desenharPocasPerigo(camX,camY){
-  const wz=W/(zoom||1),hz=H/(zoom||1);
-  const rx=Math.ceil((wz/2+180)/680)+1,ry=Math.ceil((hz/2+180)/680)+1;
-  for(const p of pocasPerigoPerto(camX+wz/2,camY+hz/2,rx,ry)){
-    const px=p.x-camX,py=p.y-camY;
-    if(px<-p.raio-40||px>wz+p.raio+40||py<-p.raio-40||py>hz+p.raio+40)continue;
-    const pulso=0.72+0.28*Math.sin(tempo*2.8+p.fase);
-    const ryE=p.raio*0.64;
-    const cBorda=p.tipo==='acido'?'#14532d':'#1c0d09';
-    const cMeio=p.tipo==='acido'?'#15803d':'#7f1d1d';
-    const cFundo=p.tipo==='acido'?'#22c55e':'#ea580c';
-    const cBrilho=p.tipo==='acido'?'#86efac':'#fde047';
-    // v26.2 cratera organica irregular (sem oval tracejado artificial!)
-    const drawCrater=(esc)=>{ctx.beginPath();for(let i=0;i<=12;i++){const a=(i/12)*Math.PI*2;const j=0.84+0.24*Math.sin(a*3+p.fase)+0.1*Math.cos(a*5-p.fase);const vx=px+Math.cos(a)*p.raio*esc*j,vy=py+Math.sin(a)*ryE*esc*j;if(i===0)ctx.moveTo(vx,vy);else ctx.lineTo(vx,vy);}ctx.closePath();ctx.fill();};
-    ctx.fillStyle=cBorda;drawCrater(1.16);
-    ctx.fillStyle=cMeio;drawCrater(1.0);
-    ctx.fillStyle=cFundo;drawCrater(0.84);
-    ctx.globalAlpha=0.58*pulso;ctx.fillStyle=cBrilho;drawCrater(0.46);
-    ctx.globalAlpha=0.7;ctx.fillStyle='rgba(28,10,6,.72)';
-    ctx.beginPath();ctx.ellipse(px+p.raio*0.18,py-ryE*0.1,11,6,0.3,0,7);ctx.fill();
-    ctx.globalAlpha=1;
-    // Etiqueta discreta apenas quando bem perto
-    if(jogador&&Math.hypot(jogador.x-p.x,jogador.y-p.y)<p.raio+120){
-      ctx.font='800 10px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
-      ctx.strokeStyle='rgba(0,0,0,.78)';ctx.lineWidth=3;
-      const txt=p.tipo==='acido'?'ÁCIDO -VIDA':p.tipo==='brasa'?'BRASA -VIDA':'LAVA -VIDA';
-      ctx.strokeText(txt,px,py+ryE+15);ctx.fillStyle=cBrilho;ctx.fillText(txt,px,py+ryE+15);
-    }
-  }
-}
+// v26.3 Lava e pocas de perigo removidas para um ambiente agradavel e limpo de explorar.
+function pocasPerigoPerto(){ return []; }
+function desenharPocasPerigo(){ return 0; }
 function desenharObstaculoCampo(o,camX,camY){
   const x=o.x-camX,y=o.y-camY;
   if(capitulo===3){ // pilar com volume: face frontal, lateral escura e topo em losango
