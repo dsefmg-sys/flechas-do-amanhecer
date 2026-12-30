@@ -4,14 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0e17">
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest-party.json">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icones/icon-192.png">
-<title>Plataforma de Jogos</title>
-<link rel="stylesheet" href="assets/fontes.css?v=271">
+<title>Party Games</title>
+<link rel="stylesheet" href="assets/fontes.css?v=272">
 <style>
-/* v26.5 Hub editorial — Noite de Obsidiana, Ouro Antigo & Luar de Safira */
-*{box-sizing:border-box}
+/* v27.2 Hub editorial — acesso ao Flechas visivel somente para dsefmg@gmail.com */
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:rgba(214,174,96,.38) rgba(9,11,18,.5)}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:rgba(9,11,18,.5);border-radius:999px}
+::-webkit-scrollbar-thumb{background:rgba(214,174,96,.38);border-radius:999px;border:2px solid transparent;background-clip:content-box}
 body{margin:0;min-height:100dvh;font-family:'Plus Jakarta Sans',system-ui,-apple-system,"Segoe UI",sans-serif;color:#eef2f8;
  background:radial-gradient(88% 50% at 50% 0%,#1f2740 0%,#0d111c 56%,#07090f 100%);
  padding:max(20px,env(safe-area-inset-top)) 16px max(26px,env(safe-area-inset-bottom))}
@@ -24,6 +27,7 @@ h1 span{background:linear-gradient(180deg,#fff6d1,#f4c85a 55%,#b87314);-webkit-b
 h1 .ico{color:#f4c85a;fill:#f4c85a;flex:0 0 auto}
 .sub{margin:0;color:#9aa6bc;font-size:14px;line-height:1.45}
 .ico{width:1.1em;height:1.1em;vertical-align:-.18em;fill:currentColor}
+.oculto{display:none!important}
 .cartao{display:block;text-decoration:none;color:inherit;border-radius:20px;overflow:hidden;margin:18px 0;
  background:linear-gradient(180deg,#171c2c 0%,#0e121e 100%);
  border:1px solid rgba(214,174,96,.30);
@@ -40,7 +44,6 @@ h1 .ico{color:#f4c85a;fill:#f4c85a;flex:0 0 auto}
  background:rgba(11,14,23,.88);border:1px solid rgba(244,200,90,.42);backdrop-filter:blur(6px);
  color:#fef3c7;font-size:11.5px;font-weight:700;letter-spacing:.03em;box-shadow:0 4px 12px rgba(0,0,0,.4)}
 .corpo{display:block;padding:8px 18px 18px}
-.linhaTopo{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .nome{font-family:'Cinzel',Georgia,"Times New Roman",serif;font-size:21px;font-weight:700;display:flex;align-items:center;gap:8px;color:#f8fafc}
 .nome .ico{width:22px;height:22px;color:#f4c85a}
 .desc{display:block;margin:7px 0 14px;font-size:14px;line-height:1.5;color:#9aa6bc}
@@ -54,22 +57,29 @@ h1 .ico{color:#f4c85a;fill:#f4c85a;flex:0 0 auto}
 .cartaoParty .nome .ico{color:#d8b4fe}
 footer{text-align:center;margin-top:26px;padding-top:14px;border-top:1px solid rgba(214,174,96,.16);
  font-size:12px;line-height:1.6;color:#7886a0}
+footer a, .donoLink{color:#9aa6bc;background:none;border:0;font-family:inherit;font-size:11.5px;cursor:pointer;text-decoration:underline;padding:4px}
 footer a{color:#f4c85a;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){.cartao{transition:none}}
-*{scrollbar-width:thin;scrollbar-color:rgba(214,174,96,.38) rgba(9,11,18,.5)}
-::-webkit-scrollbar{width:8px;height:8px}
-::-webkit-scrollbar-track{background:rgba(9,11,18,.5);border-radius:999px}
-::-webkit-scrollbar-thumb{background:rgba(214,174,96,.38);border-radius:999px;border:2px solid transparent;background-clip:content-box}
-::-webkit-scrollbar-thumb:hover{background:rgba(244,200,90,.6);border:2px solid transparent;background-clip:content-box}
 </style>
 </head>
 <body>
 <main>
 <header>
-<h1><svg class="ico" aria-hidden="true"><use href="icones-ui.svg#gamepad"/></svg><span>Plataforma de Jogos</span></h1>
-<p class="sub">Escolha seu jogo. Leve, rápido e 100% offline após a primeira visita.</p>
+<h1><svg class="ico" aria-hidden="true"><use href="icones-ui.svg#party"/></svg><span id="hubTitulo">Party Games</span></h1>
+<p class="sub" id="hubSub">48 jogos sociais online para jogar cada um no seu celular.</p>
 </header>
-<a class="cartao" href="index.html">
+<a class="cartao cartaoParty" href="party.html">
+<span class="capaWrap">
+<span class="selo">48 Jogos · Online e Offline</span>
+<img class="capa" src="party-capa-v2.webp" alt="" loading="lazy">
+</span>
+<span class="corpo">
+<span class="nome"><svg class="ico" aria-hidden="true"><use href="icones-ui.svg#party"/></svg> Party Games</span>
+<span class="desc">Crie uma sala, mande o QR code pra turma e jogue 48 jogos com 105 cartas cada, votação secreta ao vivo e guias rápidos no celular.</span>
+<span class="jogar"><svg class="ico" aria-hidden="true"><use href="icones-ui.svg#play"/></svg> Jogar</span>
+</span>
+</a>
+<a class="cartao oculto" id="cardFlechas" href="index.html">
 <span class="capaWrap">
 <span class="selo">100 Skills · Noites de 12 min</span>
 <img class="capa" src="capa.webp" alt="" loading="lazy">
@@ -80,23 +90,50 @@ footer a{color:#f4c85a;overflow-wrap:anywhere}
 <span class="jogar"><svg class="ico" aria-hidden="true"><use href="icones-ui.svg#play"/></svg> Jogar</span>
 </span>
 </a>
-<a class="cartao cartaoParty" href="party.html">
-<span class="capaWrap">
-<span class="selo">48 Jogos · Sala com QR Offline</span>
-<img class="capa" src="party-capa-v2.webp" alt="" loading="lazy">
-</span>
-<span class="corpo">
-<span class="nome"><svg class="ico" aria-hidden="true"><use href="icones-ui.svg#party"/></svg> Party Games</span>
-<span class="desc">48 jogos sociais de mesa e roda com 105 cartas cada, 105 bandeiras SVG sob demanda, quadro de desenho, sons WebAudio e sala offline por código/QR.</span>
-<span class="jogar"><svg class="ico" aria-hidden="true"><use href="icones-ui.svg#play"/></svg> Jogar</span>
-</span>
-</a>
 <footer>
-<p>v27.1 · Party Games auto-explicativos (48 guias + ajudantes ao vivo)</p>
-<p>Ícones <a href="https://game-icons.net" rel="noopener">game-icons.net</a> (CC BY 3.0), SFX/Sprites <a href="https://kenney.nl" rel="noopener">Kenney</a> (CC0), Trilha OpenGameArt (CC0), Bandeiras <a href="https://github.com/lipis/flag-icons" rel="noopener">flag-icons</a> (MIT) e Fontes OFL — <a href="CREDITOS-ICONES.md">CREDITOS-ICONES.md</a> · Sons reais do arco CC0 — <a href="CREDITOS-SONS.md">CREDITOS-SONS.md</a>.</p>
+<p id="hubVersao">v27.2 · Party Games online multi-celular</p>
+<p>Ícones <a href="https://game-icons.net" rel="noopener">game-icons.net</a> (CC BY 3.0), Bandeiras <a href="https://github.com/lipis/flag-icons" rel="noopener">flag-icons</a> (MIT) e Fontes OFL — <a href="CREDITOS-ICONES.md">CREDITOS-ICONES.md</a><span id="creditosDono" class="oculto"> · SFX/Sprites Kenney (CC0) · Sons reais do arco CC0 — <a href="CREDITOS-SONS.md">CREDITOS-SONS.md</a></span>.</p>
+<p><button type="button" class="donoLink" id="btnDonoHub">Acesso privado</button></p>
 </footer>
 </main>
 <script>
+const EMAIL_DONO='dsefmg@gmail.com';
+function hubEhDono(){
+ try{
+  const q=new URLSearchParams(location.search);
+  const salaQ=q.get('sala');
+  if(salaQ){location.replace('party.html?sala='+encodeURIComponent(salaQ));return false;}
+  const dQ=(q.get('dono')||'').trim().toLowerCase();
+  if(dQ===EMAIL_DONO){localStorage.setItem('partyEmail',EMAIL_DONO);history.replaceState(null,'',location.pathname);}
+  return (localStorage.getItem('partyEmail')||'').trim().toLowerCase()===EMAIL_DONO;
+ }catch(e){return false;}
+}
+function aplicarVisibilidadeHub(){
+ const dono=hubEhDono();
+ document.getElementById('cardFlechas').classList.toggle('oculto',!dono);
+ document.getElementById('creditosDono').classList.toggle('oculto',!dono);
+ if(dono){
+  document.title='Plataforma de Jogos';
+  document.getElementById('hubTitulo').textContent='Plataforma de Jogos';
+  document.getElementById('hubSub').textContent='Escolha seu jogo. Leve, rápido e 100% offline após a primeira visita.';
+  document.getElementById('btnDonoHub').textContent='Sair do modo dono';
+ }else{
+  document.title='Party Games';
+  document.getElementById('hubTitulo').textContent='Party Games';
+  document.getElementById('hubSub').textContent='48 jogos sociais online para jogar cada um no seu celular.';
+  document.getElementById('btnDonoHub').textContent='Acesso privado';
+ }
+}
+document.getElementById('btnDonoHub').onclick=function(){
+ if(hubEhDono()){
+  try{localStorage.removeItem('partyEmail');}catch(e){}
+  aplicarVisibilidadeHub();
+  return;
+ }
+ const em=(prompt('Digite seu e-mail:')||'').trim().toLowerCase();
+ if(em===EMAIL_DONO){try{localStorage.setItem('partyEmail',EMAIL_DONO);}catch(e){}aplicarVisibilidadeHub();}
+};
+aplicarVisibilidadeHub();
 function hubRetrato(){try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(e){}
  try{if(screen.orientation&&screen.orientation.lock){var p=screen.orientation.lock('portrait');if(p&&p.catch)p.catch(function(){});}}catch(e){}}
 hubRetrato();addEventListener('pageshow',hubRetrato);

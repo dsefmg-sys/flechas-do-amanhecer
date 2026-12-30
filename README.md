@@ -2,7 +2,7 @@
 
 Plataforma leve de jogos 100% em HTML5/JS, jogável direto no navegador (PC ou celular) e **offline** após a primeira visita (PWA com Service Worker).
 
-**Versão atual: v27.1** — **Todos os 48 Party Games agora são auto-explicativos e guiados no celular** (`party-guia.js`): faixa visual de **3 passos** em toda tela de jogo (adaptada para anfitrião/convidado), botão **`Regras`** sempre acessível em 1 toque com exemplo real, **ajudantes interativos no próprio celular** (`Palavra Relâmpago` com cadeia e próxima letra, `Batalha de Rimas` com terminação e anti-repetição, `Soletrando Maluco` com gabarito **já invertido**, `Trava-Língua` com modo 1×/2×/3× Turbo, `História em 1 Palavra` com texto crescente e copiar, `Sim ou Não` com contador de quedas, `Sinônimo`/`Antônimo` com selos visuais e `Adedanha`/`Quem Disse?`/`Eu Nunca`/`Quiz`/`Forca`/`Número` ativos diretamente nos celulares dos convidados!). Corrigidos também os 2 vazamentos de pista em `Filme em Pistas`, a resposta numérica de `Chute Certo!` e o texto `Disco espelhado`.
+**Versão atual: v27.2** — **Isolamento total do Party para convidados/QR code** (`manifest-party.json`, `Hub` oculto no `party.html`, card do arqueiro oculto em `jogos.html` e `entrada.js` — **Flechas do Amanhecer só aparece para `dsefmg@gmail.com`**), **caça a bugs corrigidos** (`Não Pode!` atualiza `visaoDicas` ao trocar de vez, `Adedanha` não mostra `Próxima letra` em convidado, `#fimParty` aguarda o anfitrião, `#bannerEsperaHost` na sala ao vivo), modo convite QR limpo e moldura dourada para o QR code.
 
 ## Jogos incluídos
 

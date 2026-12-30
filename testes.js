@@ -347,6 +347,24 @@ teste('Party v27.1: todos os 48 jogos tem guia 3 passos, ajudantes e zero vazame
   }
 });
 
+teste('Party v27.2: QR/Party isolado (arqueiro so para dsefmg@gmail.com) + bugs corrigidos', () => {
+  const mp = JSON.parse(fs.readFileSync('manifest-party.json', 'utf8'));
+  assert.strictEqual(mp.name, 'Party Games');
+  assert.strictEqual(mp.start_url, './party.html');
+  const partyHtml = fs.readFileSync('party.html', 'utf8');
+  assert.ok(partyHtml.includes('manifest-party.json'), 'party.html nao usa manifest-party.json');
+  assert.ok(partyHtml.includes('class="hubLink oculto" id="hubLinkTopo"'), 'hubLinkTopo nao comeca oculto!');
+  assert.ok(partyHtml.includes('modoConviteQR') && partyHtml.includes('bannerEsperaHost'), 'modo convite QR ou bannerEsperaHost ausente!');
+  assert.ok(partyHtml.includes('dsefmg@gmail.com'), 'trava de email do dono ausente em party.html');
+  const jogosHtml = fs.readFileSync('jogos.html', 'utf8');
+  assert.ok(jogosHtml.includes('id="cardFlechas"') && jogosHtml.includes('cartao oculto'), 'cardFlechas nao comeca oculto em jogos.html!');
+  assert.ok(jogosHtml.includes("location.replace('party.html?sala="), 'jogos.html nao redireciona ?sala= direto pro Party!');
+  const entradaJs = fs.readFileSync('entrada.js', 'utf8');
+  assert.ok(entradaJs.includes('EMAIL_DONO_ARQUEIRO') && entradaJs.includes('ehDonoArqueiro'), 'entrada.js nao filtra slide do arqueiro para o dono!');
+  const swJs = fs.readFileSync('sw.js', 'utf8');
+  assert.ok(swJs.includes("'./manifest-party.json'"), 'sw.js nao precacheia manifest-party.json!');
+});
+
 teste('Party: todos os novos modulos interativos executam sem erro', () => {
   P.montarBandeira('Brasil');
   P.montarPistaFilme('Leão + coroa — Rei Leão');

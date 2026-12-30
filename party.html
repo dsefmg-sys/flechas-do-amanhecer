@@ -2,11 +2,11 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0e17">
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest-party.json">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icones/icon-192.png">
 <title>Party Games — 48 Jogos</title>
-<link rel="stylesheet" href="assets/fontes.css?v=271">
+<link rel="stylesheet" href="assets/fontes.css?v=272">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:'Plus Jakarta Sans',system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(180deg,rgba(14,10,28,.76),rgba(10,7,20,.94)),url(party-capa-v2.webp) center top/cover no-repeat #0b0716;color:#f5f3ff;min-height:100dvh;padding:max(12px,env(safe-area-inset-top)) 14px max(22px,env(safe-area-inset-bottom));text-align:center}
 button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #f5d57a;outline-offset:2px}
@@ -203,8 +203,19 @@ body.emJogoParty #dedos:empty{display:none}
 .barraDesenho{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 .segredoCaixa .linhaCodigo input{text-transform:none;letter-spacing:0;font-weight:700;font-size:15.5px;width:auto;min-width:0;flex:1;text-align:left;padding:10px 12px}
 .segredoCaixa .linhaCodigo button{flex:0 0 auto;margin:0;min-height:44px;padding:8px 14px}
+/* v27.2 Polimento estetico + modo convite QR (sem nada do arqueiro) */
+body.modoConviteQR #criarTopo,body.modoConviteQR .divisor,body.modoConviteQR .atalhos{display:none!important}
+body.modoConviteQR #entrarTopo{background:linear-gradient(180deg,#f9df8b,#d99a26 52%,#a86512)!important;color:#201204!important;border-color:rgba(255,244,204,.55)!important;border-bottom:3px solid #6e3c08!important}
+.bannerEsperaHost{margin:0 0 10px;padding:9px 12px;border-radius:12px;background:linear-gradient(180deg,rgba(124,58,237,.22),rgba(76,29,149,.26));border:1px solid rgba(192,132,252,.45);color:#f3e8ff;font-size:13.5px;font-weight:700}
+.mesaPill{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:999px;font-size:13px;font-weight:800;border:1px solid rgba(255,255,255,.16);box-shadow:0 4px 12px rgba(0,0,0,.32)}
+.mesaPill.online{background:linear-gradient(180deg,rgba(37,99,235,.88),rgba(29,78,216,.92));border-color:rgba(147,197,253,.45)}
+.mesaPill.offline{background:rgba(255,255,255,.10);opacity:.6}
+.mesaPill.host{border-color:rgba(244,200,90,.75);box-shadow:0 0 12px rgba(244,200,90,.24)}
+.qrMoldura{display:inline-block;padding:10px;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.52),0 0 0 2px rgba(214,174,96,.42)}
+.qrMoldura #qr{display:block;padding:0;border-radius:8px;width:220px;height:220px}
+.barraJogar.modoConvidado .principal{opacity:.72}
 </style></head><body>
-<header class="topo"><h1><svg class="icoParty icoTituloParty" aria-hidden="true"><use href="icones-ui.svg#party"/></svg>Party Games</h1><a class="hubLink" href="jogos.html"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#gamepad"/></svg>Hub</a></header>
+<header class="topo"><h1><svg class="icoParty icoTituloParty" aria-hidden="true"><use href="icones-ui.svg#party"/></svg>Party Games</h1><a class="hubLink oculto" id="hubLinkTopo" href="jogos.html"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#gamepad"/></svg>Hub</a></header>
 <p class="slogan">1 SALA · 48 JOGOS · MUITA RISADA</p>
 <nav id="navJogo" class="oculto"><button class="sec oculto" id="girarParty" type="button" aria-label="Girar a tela"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#rotate"/></svg>Girar</button><button class="sec" id="navSala" type="button"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#back"/></svg>Sala</button><button class="sec" id="btnRegrasTopo" type="button" aria-label="Como jogar este jogo"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#book"/></svg>Regras</button></nav>
 <div id="barraOnlineJogo" class="barraOnlineJogo oculto"></div>
@@ -235,9 +246,10 @@ body.emJogoParty #dedos:empty{display:none}
 
 <div id="escolher" class="cartao oculto">
  <div class="cabSala"><button class="linkBtn" id="voltarInicio"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#home"/></svg>Início</button><h2 id="tituloEscolher">Escolha o jogo</h2></div>
+ <p id="bannerEsperaHost" class="bannerEsperaHost oculto"></p>
  <details id="convite" class="oculto">
   <summary><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#share"/></svg>Convidar a turma · sala <b id="codigoSala"></b></summary>
-  <img id="qr" alt="QR code da sala">
+  <span class="qrMoldura"><img id="qr" alt="QR code da sala"></span>
   <p id="linkSala" class="linkSala"></p>
   <p><button class="sec" id="compartilharSala"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#share"/></svg>Compartilhar</button> <button class="sec" id="copiarCodigo"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#copy"/></svg>Copiar código</button></p>
   <p id="estadoLobby" class="aviso"></p>
@@ -337,15 +349,15 @@ body.emJogoParty #dedos:empty{display:none}
  <button class="principal" id="revancheParty"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#rotate"/></svg>Revanche: jogar de novo</button>
  <button class="sec" id="trocarJogoParty"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#troca"/></svg>Trocar de jogo</button>
 </div>
-<p class="rodapeParty" id="versaoParty">v27.1 · 48 jogos auto-explicativos · guia 3 passos · ajudantes ao vivo</p>
-<script src="capas-party.js?v=271"></script>
-<script src="party-online-jogos.js?v=271"></script>
-<script src="party-guia.js?v=271"></script>
-<script src="sons-party.js?v=271"></script>
-<script src="qr-offline.js?v=271"></script>
-<script src="party-modulos.js?v=271"></script>
-<script src="segredos-party.js?v=271"></script>
-<script src="party-online.js?v=271"></script>
+<p class="rodapeParty" id="versaoParty">v27.2 · 48 jogos online · cada um no seu celular</p>
+<script src="capas-party.js?v=272"></script>
+<script src="party-online-jogos.js?v=272"></script>
+<script src="party-guia.js?v=272"></script>
+<script src="sons-party.js?v=272"></script>
+<script src="qr-offline.js?v=272"></script>
+<script src="party-modulos.js?v=272"></script>
+<script src="segredos-party.js?v=272"></script>
+<script src="party-online.js?v=272"></script>
 <script>
 const CARTAS=[
 ['MONTANHA-RUSSA',['parque','looping','medo','carrinho','fila']],
@@ -459,10 +471,14 @@ window.addEventListener('load',()=>{
   $('codigoTopo').addEventListener('keydown',e=>{if(e.key==='Enter')$('entrarTopo').click();});
   $('nomeTopo').addEventListener('keydown',e=>{if(e.key==='Enter')($('codigoTopo').value?$('entrarTopo'):$('criarTopo')).click();});
   const convite=normalizarCodigo(new URLSearchParams(location.search).get('sala'));
+  // v27.2: Hub/Arqueiro ficam totalmente ocultos para convidados e QR code (so dsefmg@gmail.com ve)
+  const ehDonoParty=(()=>{try{return (localStorage.getItem('partyEmail')||'').trim().toLowerCase()==='dsefmg@gmail.com';}catch(_){return false;}})();
+  if($('hubLinkTopo'))$('hubLinkTopo').classList.toggle('oculto',!ehDonoParty||!!convite);
   const est=lerEstadoSala();
   if(convite&&codigoValido(convite)&&(!est||est.codigo!==convite)){
+    document.body.classList.add('modoConviteQR');
     $('codigoTopo').value=convite;
-    $('avisoSala').textContent='Você foi convidado pra sala '+convite+'! Digite seu nome e toque em Entrar.';
+    $('avisoSala').innerHTML='Convite para a sala <b>'+escapar(convite)+'</b>! Digite seu nome e toque em <b>Entrar</b>.';
     if(!$('nomeTopo').value)$('nomeTopo').focus();
   }else if(est&&codigoValido(est.codigo)){
     $('avisoSala').innerHTML='Você estava na sala <b>'+escapar(est.codigo)+'</b>. <button class="sec" id="reconectarBtn" type="button"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#rotate"/></svg>Reconectar</button>';
@@ -677,9 +693,15 @@ function aplicarSnapshotOnline(snap){
       }
       mostrar(telaEsperada);
     }
+    if(!souHost&&telaEsperada==='jogo'){
+      const ehDicas=!!(snap.meuSegredo&&snap.meuSegredo.papel==='ator');
+      $('visaoDicas').classList.toggle('oculto',!ehDicas);
+      $('visaoTime').classList.toggle('oculto',ehDicas);
+      if(ehDicas&&snap.meuSegredo.palavra)$('palavra').textContent=snap.meuSegredo.palavra;
+    }
     if(!souHost&&snap.estadoPublico){
       const ep=snap.estadoPublico;
-      const key=JSON.stringify([ep.jogoId,ep.cartaIdx,ep.genPos,ep.revelado,ep.tema,ep.vidas,ep.nivelIto]);
+      const key=JSON.stringify([ep.jogoId,ep.cartaIdx,ep.genPos,ep.revelado,ep.tema,ep.vidas,ep.nivelIto,snap.turnoId,snap.meuSegredo&&snap.meuSegredo.papel]);
       if(key!==ultimoCardKeyOnline){
         ultimoCardKeyOnline=key;
         if(telaEsperada==='generico'&&GENERICOS[snap.jogoId]){
@@ -699,11 +721,6 @@ function aplicarSnapshotOnline(snap){
           $('estadoIto').innerHTML='Nível <b>'+(ep.nivelIto||1)+' de 3</b> · Vidas: '+icoParty('heart').repeat(Math.max(0,ep.vidasIto??3));
           $('numeroIto').textContent='1–100';
           $('revelarIto').classList.add('oculto');$('novoIto').classList.add('oculto');$('certoIto').classList.add('oculto');$('inversaoIto').classList.add('oculto');$('desafioIto').classList.add('oculto');$('encerrarIto').classList.add('oculto');
-        }else if(telaEsperada==='jogo'){
-          const ehDicas=snap.meuSegredo&&snap.meuSegredo.papel==='ator';
-          $('visaoDicas').classList.toggle('oculto',!ehDicas);
-          $('visaoTime').classList.toggle('oculto',ehDicas);
-          if(ehDicas&&snap.meuSegredo.palavra)$('palavra').textContent=snap.meuSegredo.palavra;
         }
       }
     }
@@ -715,11 +732,20 @@ function aplicarSnapshotOnline(snap){
     const g=CATALOGO[snap.jogoId||jogoEscolhido]||{nome:'Party Games'};
     const ord=[...snap.jogadores].sort((a,b)=>(b.pontos||0)-(a.pontos||0));
     $('fimPartyTitulo').textContent='Fim de '+g.nome;
-    $('fimPartyResumo').textContent='Placar final ao vivo da sala '+sala;
+    $('fimPartyResumo').textContent='Placar final ao vivo — aguardando o anfitrião iniciar a próxima rodada.';
     $('rankingNoite').innerHTML=icoParty('trophy')+'<b>Placar da sala</b><br>'+ord.map((j,i)=>(i+1)+'. '+escapar(j.nome)+' — '+(j.pontos||0)+' pts').join('<br>');
+    $('revancheParty').classList.add('oculto');
     confete();mostrar('fimParty');
   }
+  if(souHost&&$('revancheParty'))$('revancheParty').classList.remove('oculto');
   ultimaFaseOnline=fase_mudou;
+  const bh=$('bannerEsperaHost');
+  if(bh){
+    const ehConvidadoLive=modoSalaOnlineAtivo()&&!souHost;
+    bh.classList.toggle('oculto',!ehConvidadoLive);
+    if(ehConvidadoLive)bh.innerHTML=icoParty('clock')+'Conectado à sala <b>'+escapar(sala)+'</b> — aguardando o anfitrião iniciar o jogo!';
+    const barra=document.querySelector('.barraJogar');if(barra)barra.classList.toggle('modoConvidado',ehConvidadoLive);
+  }
   desenharMesa();
   desenharOnlineJogo();
 }
@@ -838,7 +864,7 @@ function desenharMesa(){
   const nome=meuNomeSala()||'Você';
   desenharAoVivo();
   if(snapshotOnline&&snapshotOnline.jogadores&&snapshotOnline.jogadores.length){
-    $('mesa').innerHTML=snapshotOnline.jogadores.map(j=>'<span style="background:'+(j.conectado?'#2563eb':'rgba(255,255,255,.14)')+';padding:8px 14px;border-radius:999px;font-weight:800;opacity:'+(j.conectado?1:.55)+'">'+icoParty(AVATARES_PARTY.includes(j.avatar)?j.avatar:'party')+escapar(j.nome)+(j.ehHost?' · '+icoParty('trophy')+'anfitrião':'')+(j.pronto?' · '+icoParty('check')+'pronto':' · '+icoParty('clock')+(j.conectado?'aguardando':'offline'))+(j.pontos?' · '+j.pontos+' pts':'')+'</span>').join('');
+    $('mesa').innerHTML=snapshotOnline.jogadores.map(j=>'<span class="mesaPill '+(j.conectado?'online':'offline')+(j.ehHost?' host':'')+'">'+icoParty(AVATARES_PARTY.includes(j.avatar)?j.avatar:'party')+escapar(j.nome)+(j.ehHost?' · '+icoParty('coroa'):'')+(j.pronto?' · '+icoParty('check'):'')+(j.pontos?' · '+j.pontos+' pts':'')+'</span>').join('');
     const prontos=snapshotOnline.jogadores.filter(j=>j.conectado&&j.pronto).length,total=snapshotOnline.jogadores.filter(j=>j.conectado).length;
     $('estadoLobby').innerHTML=icoParty('coop')+'Sala ao vivo: '+total+' na sala, '+prontos+' pronto(s). '+(estouPronto?'Você está pronto!':'Toque em “Estou pronto”.');
     $('prontoBtn').innerHTML=estouPronto?icoParty('back')+'Não estou pronto':icoParty('mao')+'Estou pronto';
@@ -1367,7 +1393,7 @@ function montarAdedanha(item){
       if(vale)pontos+=10;detalhes.push(categorias[i]+': '+(vale?'+10':'0'));inp.disabled=true;});
     resultado.innerHTML=detalhes.join(' · ')+'<br>'+icoParty('trophy')+'Total: '+pontos+' pontos (resposta repetida com amigo vale 5 — confiram juntos!)';
     modEstado={tipo:'adedanha',pontos};stop.disabled=true;
-    $('genAcao').innerHTML=icoParty('play')+'Próxima letra';$('genAcao').classList.remove('oculto');
+    if(typeof souHost==='undefined'||souHost||!modoSalaOnlineAtivo()){$('genAcao').innerHTML=icoParty('play')+'Próxima letra';$('genAcao').classList.remove('oculto');}
     if(pontos>=40)confete();bip(990);
   };
   $('genModulo').append(stop,resultado);

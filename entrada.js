@@ -7,6 +7,20 @@
 // ID do cliente OAuth em GOOGLE_CLIENT_ID e trocar MOSTRAR_GOOGLE p/ true.
 var GOOGLE_CLIENT_ID = '';
 var MOSTRAR_GOOGLE = false;
+var EMAIL_DONO_ARQUEIRO = 'dsefmg@gmail.com';
+function ehDonoArqueiro() {
+  try {
+    if (typeof location !== 'undefined' && location.search) {
+      var q = new URLSearchParams(location.search);
+      var dQ = (q.get('dono') || '').trim().toLowerCase();
+      if (dQ === EMAIL_DONO_ARQUEIRO) {
+        localStorage.setItem('partyEmail', EMAIL_DONO_ARQUEIRO);
+        if (typeof history !== 'undefined' && history.replaceState) history.replaceState(null, '', location.pathname);
+      }
+    }
+    return (localStorage.getItem('partyEmail') || '').trim().toLowerCase() === EMAIL_DONO_ARQUEIRO;
+  } catch (e) { return false; }
+}
 var entradaEl = null;
 var entradaTrilha = null;
 var entradaInput = null;
@@ -38,8 +52,9 @@ function emailJogadorEntrada() {
 }
 function estadoEntrada() {
   return { montada: !!entradaEl, nome: nomeJogadorEntrada(), email: emailJogadorEntrada(),
+           dono: ehDonoArqueiro(),
            liberada: entradaLiberada(), convidado: entradaConvidado,
-           slide: entradaSlide === 1 ? 'party' : 'flechas',
+           slide: ehDonoArqueiro() ? (entradaSlide === 1 ? 'party' : 'flechas') : 'party',
            googlePronto: !!GOOGLE_CLIENT_ID, googleVisivel: MOSTRAR_GOOGLE,
            folhaNomeVisivel: !nomeJogadorEntrada(),
            ajustesAberto: !!entradaAjustesEl && entradaAjustesEl.style.display !== 'none',
@@ -99,7 +114,7 @@ function salvarNomeEntrada(nome) {
 function entrarNoJogoAtual() {
   if (!entradaLiberada()) return pedirNomeEntrada();
   if (entradaInput && entradaInput.blur) entradaInput.blur(); // fecha teclado e a folha some
-  if (entradaSlide === 1) {
+  if (entradaSlide === 1 || !ehDonoArqueiro()) {
     if (typeof location !== 'undefined') location.href = 'party.html';
     return true;
   }
@@ -379,6 +394,22 @@ function montarAjustesEntrada() {
   var sair = botaoIconeEntrada('sec entradaAjustesSair', 'back', 'Sair / trocar de nome');
   sair.onclick = function () { sairDaConta(); };
   caixa.appendChild(sair);
+  var donoBtn = botaoIconeEntrada('sec entradaAjustesSair', 'lock', ehDonoArqueiro() ? 'Sair do modo dono' : 'Acesso privado');
+  donoBtn.onclick = function () {
+    if (ehDonoArqueiro()) {
+      try { localStorage.removeItem('partyEmail'); } catch (e) {}
+      if (typeof location !== 'undefined') location.reload();
+      return;
+    }
+    var em = (typeof prompt === 'function' ? prompt('Digite seu e-mail:') || '' : '').trim().toLowerCase();
+    if (em === EMAIL_DONO_ARQUEIRO) {
+      try { localStorage.setItem('partyEmail', EMAIL_DONO_ARQUEIRO); } catch (e) {}
+      if (typeof location !== 'undefined') location.reload();
+    } else if (entradaAjustesAviso) {
+      entradaAjustesAviso.textContent = 'Acesso exclusivo do proprietário.';
+    }
+  };
+  caixa.appendChild(donoBtn);
   var fechar = botaoIconeEntrada('principal entradaEntrar', 'check', 'Pronto');
   fechar.onclick = function () { fecharAjustesEntrada(); };
   caixa.appendChild(fechar);
@@ -405,52 +436,61 @@ function montarEntrada() {
     return slideEntrada('entradaParty', 'Party Games',
       'Jogos sociais com a turma: crie a sala e chame por QR', 'Criar sala', irParty, 'Party Games', 'plus');
   };
-  entradaTrilha = elementoEntrada('div', 'entradaTrilha');
-  entradaTrilha.appendChild(fazerParty());   // clone p/ loop
-  entradaTrilha.appendChild(fazerFlechas());
-  entradaTrilha.appendChild(fazerParty());
-  entradaTrilha.appendChild(fazerFlechas()); // clone p/ loop
-  entradaEl.appendChild(entradaTrilha);
+  var ehDono = ehDonoArqueiro();
+  entradaSlide = ehDono ? 0 : 1;
+  if (!ehDono) {
+    entradaTrilha = elementoEntrada('div', 'entradaTrilha');
+    entradaTrilha.appendChild(fazerParty());
+    entradaEl.appendChild(entradaTrilha);
+    entradaPontos = [];
+  } else {
+    entradaTrilha = elementoEntrada('div', 'entradaTrilha');
+    entradaTrilha.appendChild(fazerParty());   // clone p/ loop
+    entradaTrilha.appendChild(fazerFlechas());
+    entradaTrilha.appendChild(fazerParty());
+    entradaTrilha.appendChild(fazerFlechas()); // clone p/ loop
+    entradaEl.appendChild(entradaTrilha);
 
-  var setaEsq = elementoEntrada('button', 'entradaSeta entradaSetaEsq');
-  setaEsq.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  setaEsq.setAttribute('type', 'button');
-  setaEsq.setAttribute('aria-label', 'Jogo anterior');
-  setaEsq.title = 'Jogo anterior';
-  setaEsq.onclick = function () { avancarEntrada(-1); };
-  entradaEl.appendChild(setaEsq);
-  var setaDir = elementoEntrada('button', 'entradaSeta entradaSetaDir');
-  setaDir.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  setaDir.setAttribute('type', 'button');
-  setaDir.setAttribute('aria-label', 'Próximo jogo');
-  setaDir.title = 'Próximo jogo';
-  setaDir.onclick = function () { avancarEntrada(1); };
-  entradaEl.appendChild(setaDir);
+    var setaEsq = elementoEntrada('button', 'entradaSeta entradaSetaEsq');
+    setaEsq.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    setaEsq.setAttribute('type', 'button');
+    setaEsq.setAttribute('aria-label', 'Jogo anterior');
+    setaEsq.title = 'Jogo anterior';
+    setaEsq.onclick = function () { avancarEntrada(-1); };
+    entradaEl.appendChild(setaEsq);
+    var setaDir = elementoEntrada('button', 'entradaSeta entradaSetaDir');
+    setaDir.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    setaDir.setAttribute('type', 'button');
+    setaDir.setAttribute('aria-label', 'Próximo jogo');
+    setaDir.title = 'Próximo jogo';
+    setaDir.onclick = function () { avancarEntrada(1); };
+    entradaEl.appendChild(setaDir);
 
-  var pontos = elementoEntrada('div', 'entradaPontos');
-  entradaPontos = [0, 1].map(function (i) {
-    var ponto = elementoEntrada('button', 'entradaPonto');
-    ponto.setAttribute('type', 'button');
-    ponto.setAttribute('aria-label', i === 0 ? 'Flechas do Amanhecer' : 'Party Games');
-    ponto.onclick = function () { irParaSlideEntrada(i); };
-    pontos.appendChild(ponto);
-    return ponto;
-  });
-  entradaEl.appendChild(pontos);
+    var pontos = elementoEntrada('div', 'entradaPontos');
+    entradaPontos = [0, 1].map(function (i) {
+      var ponto = elementoEntrada('button', 'entradaPonto');
+      ponto.setAttribute('type', 'button');
+      ponto.setAttribute('aria-label', i === 0 ? 'Flechas do Amanhecer' : 'Party Games');
+      ponto.onclick = function () { irParaSlideEntrada(i); };
+      pontos.appendChild(ponto);
+      return ponto;
+    });
+    entradaEl.appendChild(pontos);
 
-  // arrastar pro lado troca de jogo (sem brigar com o toque nos botoes)
-  var toqueX = null;
-  entradaEl.addEventListener('touchstart', function (e) {
-    var alvo = e && e.target;
-    if (alvo && alvo.closest && alvo.closest('.entradaLogin,button,input')) { toqueX = null; return; }
-    toqueX = e && e.touches && e.touches[0] ? e.touches[0].clientX : null;
-  }, { passive: true });
-  entradaEl.addEventListener('touchend', function (e) {
-    if (toqueX === null || !e || !e.changedTouches || !e.changedTouches[0]) return;
-    var dx = e.changedTouches[0].clientX - toqueX;
-    toqueX = null;
-    if (Math.abs(dx) > 48) avancarEntrada(dx < 0 ? 1 : -1);
-  }, { passive: true });
+    // arrastar pro lado troca de jogo (sem brigar com o toque nos botoes)
+    var toqueX = null;
+    entradaEl.addEventListener('touchstart', function (e) {
+      var alvo = e && e.target;
+      if (alvo && alvo.closest && alvo.closest('.entradaLogin,button,input')) { toqueX = null; return; }
+      toqueX = e && e.touches && e.touches[0] ? e.touches[0].clientX : null;
+    }, { passive: true });
+    entradaEl.addEventListener('touchend', function (e) {
+      if (toqueX === null || !e || !e.changedTouches || !e.changedTouches[0]) return;
+      var dx = e.changedTouches[0].clientX - toqueX;
+      toqueX = null;
+      if (Math.abs(dx) > 48) avancarEntrada(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  }
 
   var login = elementoEntrada('div', 'entradaLogin');
   entradaLoginEl = login;
@@ -512,7 +552,7 @@ function montarEntrada() {
 
   document.body.appendChild(entradaEl);
   tentarEntradaVertical();
-  mostrarSlideEntrada(1, false);
+  mostrarSlideEntrada(ehDono ? 1 : 0, false);
   atualizarEntrada();
 }
 try { montarEntrada(); } catch (e) {}
