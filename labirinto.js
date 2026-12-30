@@ -121,9 +121,9 @@ function desenharTrilhasAmbiente(camX, camY) {
   const rx = Math.max(1, Math.ceil((wz / 2 + 120) / LAB_CEL));
   const ry = Math.max(1, Math.ceil((hz / 2 + 120) / LAB_CEL));
   const cap = (typeof capitulo === 'number' && capitulo >= 1) ? capitulo : 1;
-  const corPedra = cap === 4 ? 'rgba(90,74,66,0.34)' : cap === 3 ? 'rgba(168,162,158,0.28)' : cap === 2 ? 'rgba(100,116,139,0.26)' : 'rgba(120,130,118,0.26)';
-  const corBorda = cap === 4 ? 'rgba(41,32,28,0.35)' : 'rgba(20,40,30,0.32)';
-  const corTufo = cap === 4 ? 'rgba(168,162,158,0.26)' : cap === 2 ? 'rgba(125,211,252,0.28)' : 'rgba(74,222,128,0.28)';
+  const corPedra = cap === 4 ? 'rgba(98,86,82,0.34)' : cap === 3 ? 'rgba(168,176,192,0.30)' : cap === 2 ? 'rgba(116,132,158,0.28)' : 'rgba(130,142,156,0.28)';
+  const corBorda = cap === 4 ? 'rgba(28,22,22,0.42)' : 'rgba(12,18,28,0.40)';
+  const corTufo = cap === 4 ? 'rgba(148,163,184,0.24)' : cap === 2 ? 'rgba(125,211,252,0.28)' : 'rgba(94,234,212,0.24)';
   const sets = trilhasPerto(camX + wz / 2, camY + hz / 2, rx, ry);
 
   // Passo 1: lajes de pedra suaves nos caminhos
@@ -488,7 +488,7 @@ function paletaMuroCap(cap) {
   if (cap === 4) return { topo: '#57534e', frente: '#292524', borda: '#78716c', detalhe: '#d6d3d1' };
   if (cap === 3) return { topo: '#a8a29e', frente: '#57534e', borda: '#d6d3d1', detalhe: '#e7e5e4' };
   if (cap === 2) return { topo: '#475569', frente: '#1e293b', borda: '#94a3b8', detalhe: '#7dd3fc' };
-  return { topo: '#6b7280', frente: '#374151', borda: '#9ca3af', detalhe: '#4ade80' };
+  return { topo: '#64707d', frente: '#303846', borda: '#9aa7b6', detalhe: '#5eead4' };
 }
 
 function desenharEscombrosMuro(m, sx, sy) {

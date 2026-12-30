@@ -5,15 +5,15 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icones/icon-192.png">
-<meta name="theme-color" content="#052e16">
+<meta name="theme-color" content="#0b0e17">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Flechas">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <title>Flechas do Amanhecer</title>
-<link rel="stylesheet" href="assets/fontes.css?v=263">
-<link rel="stylesheet" href="estilo.css?v=263">
-<link rel="stylesheet" href="ui.css?v=263">
+<link rel="stylesheet" href="assets/fontes.css?v=265">
+<link rel="stylesheet" href="estilo.css?v=265">
+<link rel="stylesheet" href="ui.css?v=265">
 </head>
 <body>
 <canvas id="tela"></canvas>
@@ -55,7 +55,7 @@
   <button type="button" class="frascoPoE" data-frasco="vida" aria-label="Poção de vida (botão direito do mouse)"><span class="fpKey">DIR</span><svg class="ico"><use href="icones-ui.svg#heart"/></svg><b class="fpNum">3</b><span class="fpBar"><i></i></span></button>
 </div>
 <div id="zonaBaixo"><div id="botoes"><div id="especiais"></div></div></div>
-<div class="painel" id="menu" aria-label="Flechas do Amanhecer" style="background:linear-gradient(180deg,rgba(4,12,8,.18) 0%,rgba(4,12,8,.42) 38%,rgba(4,12,8,.92) 84%),url(capa.webp) center top/cover no-repeat">
+<div class="painel" id="menu" aria-label="Flechas do Amanhecer" style="background:linear-gradient(180deg,rgba(9,11,18,.22) 0%,rgba(9,11,18,.52) 40%,rgba(9,11,18,.94) 84%),url(capa.webp) center top/cover no-repeat">
   <div class="caixa menuCaixa">
     <button class="principal" id="comecar"><svg class="ico"><use href="icones-ui.svg#play"/></svg> Começar a noite</button>
     <button class="principal oculto" id="continuarBtn"><svg class="ico"><use href="icones-ui.svg#moon"/></svg> Continuar a noite salva</button>
@@ -95,7 +95,7 @@
       <p id="statsMenu" style="font-size:13px"></p>
     </div>
     <div id="progressoMenu"></div>
-    <p id="versaoMenu">v26.4 · Ambiente agradável sem lava, trilhas de pedra, Party completo e sons reais</p>
+    <p id="versaoMenu">v26.5 · Nova estética obsidiana e ouro antigo em todas as telas</p>
   </div>
 </div>
 <div class="painel oculto" id="colecao" role="dialog" aria-modal="true" aria-label="Coleção de Combinações">
@@ -147,22 +147,22 @@
     <p id="rankingDiario" style="font-size:13px"></p>
   </div>
 </div>
-<script src="balanceamento.js?v=263"></script>
-<script src="labirinto.js?v=263"></script>
-<script src="equipamentos.js?v=263"></script>
-<script src="sons-reais.js?v=263"></script>
-<script src="sons.js?v=263"></script>
-<script src="mundo.js?v=263"></script>
-<script src="skills-catalogo.js?v=263"></script>
-<script src="skills.js?v=263"></script>
-<script src="atributos.js?v=263"></script>
-<script src="combinacoes.js?v=263"></script>
-<script src="campo.js?v=263"></script>
-<script src="entrada.js?v=263"></script>
-<script src="builds.js?v=263"></script>
-<script src="falas.js?v=263"></script>
-<script src="mutadores.js?v=263"></script>
-<script src="efeitos.js?v=263"></script>
+<script src="balanceamento.js?v=265"></script>
+<script src="labirinto.js?v=265"></script>
+<script src="equipamentos.js?v=265"></script>
+<script src="sons-reais.js?v=265"></script>
+<script src="sons.js?v=265"></script>
+<script src="mundo.js?v=265"></script>
+<script src="skills-catalogo.js?v=265"></script>
+<script src="skills.js?v=265"></script>
+<script src="atributos.js?v=265"></script>
+<script src="combinacoes.js?v=265"></script>
+<script src="campo.js?v=265"></script>
+<script src="entrada.js?v=265"></script>
+<script src="builds.js?v=265"></script>
+<script src="falas.js?v=265"></script>
+<script src="mutadores.js?v=265"></script>
+<script src="efeitos.js?v=265"></script>
 <script>
 const canvas=document.getElementById('tela'),ctx=canvas.getContext('2d');
 let W=0,H=0;function redimensionar(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
@@ -2235,7 +2235,7 @@ function atualizarHud(){
   comboHud.style.transform=comboAbates>=5&&comboTimer<0.8?'scale(1.18)':'scale(1)';
   barraXp.style.width=Math.min(100,jogador.xp/jogador.xpProximo*100)+'%';
   barraVida.style.width=Math.max(0,jogador.vida/jogador.vidaMax*100)+'%';
-  barraVida.style.background=jogador.vida/jogador.vidaMax<0.3?'#ef4444':'#22c55e';
+  barraVida.style.background=jogador.vida/jogador.vidaMax<0.3?'linear-gradient(90deg,#7f1d1d,#ef4444,#fca5a5)':'linear-gradient(90deg,#991b1b,#dc2626,#f87171)';
   if(chefeAtual&&typeof atualizarBarraChefeP6==='function')atualizarBarraChefeP6(); // P6 em mundo.js
   const buffsEl=$('buffsHud');
   if(buffsEl){
@@ -2434,7 +2434,7 @@ function desenharAuraCombo(px,py){
   }
 }
 function desenharCenario(camX,camY){
-  ctx.fillStyle=(typeof gradientesP5==='function')?gradientesP5().chao:'rgba(2,20,10,.45)'; // P5 gradiente em cache
+  ctx.fillStyle=(typeof gradientesP5==='function')?gradientesP5().chao:'rgba(10,14,24,.48)'; // P5 gradiente em cache
   ctx.fillRect(-W,-H,W*3,H*3);
   if(typeof desenharProfundidadeP5==='function')desenharProfundidadeP5(camX,camY); // P5 parallax
   const cel=190;

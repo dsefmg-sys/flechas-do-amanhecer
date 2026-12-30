@@ -2,7 +2,7 @@
 
 Plataforma leve de jogos 100% em HTML5/JS, jogável direto no navegador (PC ou celular) e **offline** após a primeira visita (PWA com Service Worker).
 
-**Versão atual: v26.4** — **Lava removida em todos os capítulos** para um ambiente muito mais agradável de explorar: trilhas suaves de pedra/musgo, flores noturnas discretas e lanternas acolhedoras (`desenharTrilhasAmbiente` em [`labirinto.js`](labirinto.js)), mantendo o labirinto destrutível (muros quebráveis, caixas de suprimento e muros de ferro), equipamentos com evolução visual viva, mira manual no PC, 3 especiais estilo PoE, **Party completo jogo a jogo** com sala ao vivo, **sons reais de arco CC0** (`sons-reais.js`) e proteção de save (`builds.js`).
+**Versão atual: v26.5** — **Nova identidade visual Noite de Obsidiana, Ouro Antigo & Luar de Safira** em todas as interfaces (`index.html`, `estilo.css`, `ui.css`, `jogos.html`, `party.html` e `manifest.json`), eliminando as telas verdes antigas, com barra de vida rubi, barra de XP safira-ouro e iluminação noturna mais rica no cenário. Mantém ambiente sem lava com trilhas de pedra, labirinto destrutível, equipamentos com evolução visual viva, mira manual no PC, 3 especiais estilo PoE, Party completo e sons reais de arco CC0.
 
 ## Jogos incluídos
 

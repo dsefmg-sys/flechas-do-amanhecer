@@ -1,17 +1,17 @@
 // Flechas do Amanhecer & Party Games — funciona 100% offline depois da primeira visita
-const CACHE = 'flechas-v164'; // v26.4: mescla origin/main v26.3 + ambiente agradavel sem lava
+const CACHE = 'flechas-v165'; // v26.5: identidade visual obsidiana e ouro antigo em todas as telas
 const PRECACHE = [
   './', './index.html', './manifest.json', './favicon.svg',
   './assets/icones/icon-192.png', './assets/icones/icon-512.png',
   './capa.webp', './party.html', './party-capa-v2.webp', './jogos.html',
-  './assets/fontes.css?v=263',
+  './assets/fontes.css?v=265',
   './assets/fontes/cinzel-700-latin.woff2', './assets/fontes/cinzel-700-latin-ext.woff2',
   './assets/fontes/jakarta-500-latin.woff2', './assets/fontes/jakarta-500-latin-ext.woff2',
   './assets/fontes/jakarta-800-latin.woff2', './assets/fontes/jakarta-800-latin-ext.woff2',
-  './balanceamento.js?v=263', './labirinto.js?v=263', './equipamentos.js?v=263', './sons.js?v=263', './mundo.js?v=263', './skills-catalogo.js?v=263', './skills.js?v=263', './mutadores.js?v=263', './efeitos.js?v=263',
-  './estilo.css?v=263', './ui.css?v=263', './icones-ui.svg',
-  './atributos.js?v=263', './combinacoes.js?v=263', './campo.js?v=263', './entrada.js?v=263', './builds.js?v=263', './falas.js?v=263',
-  './party-online.js?v=263', './segredos-party.js?v=263', './sons-reais.js?v=263', './capas-party.js?v=263', './sons-party.js?v=263', './qr-offline.js?v=263', './party-modulos.js?v=263',
+  './balanceamento.js?v=265', './labirinto.js?v=265', './equipamentos.js?v=265', './sons.js?v=265', './mundo.js?v=265', './skills-catalogo.js?v=265', './skills.js?v=265', './mutadores.js?v=265', './efeitos.js?v=265',
+  './estilo.css?v=265', './ui.css?v=265', './icones-ui.svg',
+  './atributos.js?v=265', './combinacoes.js?v=265', './campo.js?v=265', './entrada.js?v=265', './builds.js?v=265', './falas.js?v=265',
+  './party-online.js?v=265', './segredos-party.js?v=265', './sons-reais.js?v=265', './capas-party.js?v=265', './sons-party.js?v=265', './qr-offline.js?v=265', './party-modulos.js?v=265',
   './assets/sons/click.wav', './assets/sons/switch.wav', './assets/sons/carta.ogg', './assets/sons/rolar.ogg', './assets/sons/corte.ogg',
   './assets/sons/acerto.ogg', './assets/sons/critico.ogg', './assets/sons/cristal.ogg', './assets/sons/escudo.ogg', './assets/sons/sino.ogg',
   './assets/sprites/pinheiro.png', './assets/sprites/arvore-alta.png', './assets/sprites/arvore-copa.png',

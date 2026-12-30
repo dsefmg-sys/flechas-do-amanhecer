@@ -28,8 +28,8 @@ function iconePainel(icone,classe){
 // Mundo procedural: cada noite gera bioma, cores, formas, limite,
 // modificadores de inimigos e assinatura de ataque a partir de uma semente.
 const BIOMAS=[
-  {nome:'Clareira Esmeralda',icone:'🌲',ceu:['rgba(20,83,45,.5)','rgba(2,20,10,.45)'],
-   chao:['rgba(34,197,94,.14)','rgba(4,47,26,.5)'],decoracao:'pinheiro',cor:'#4ade80'},
+  {nome:'Clareira Esmeralda',icone:'🌲',ceu:['rgba(16,38,44,.48)','rgba(7,12,20,.58)'],
+   chao:['rgba(20,83,60,.16)','rgba(8,22,24,.50)'],decoracao:'pinheiro',cor:'#5eead4'},
   {nome:'Bosque Violeta',icone:'💜',ceu:['rgba(76,29,149,.5)','rgba(20,5,40,.5)'],
    chao:['rgba(168,85,247,.16)','rgba(46,16,101,.5)'],decoracao:'cristal',cor:'#c084fc'},
   {nome:'Pântano de Âmbar',icone:'🍄',ceu:['rgba(120,53,15,.5)','rgba(30,15,2,.5)'],
@@ -472,17 +472,17 @@ function gradientesP5(){
   const fase=Math.floor(Math.min(1,(typeof tempo==='number'?tempo:0)/durNoite)*8);
   const chave=W+'x'+H+'c'+capitulo+'f'+fase;
   if(cacheP5.chave===chave)return cacheP5;
-  const vinheta=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.42,W/2,H/2,Math.max(W,H)*0.78);
-  vinheta.addColorStop(0,'rgba(0,0,0,0)');vinheta.addColorStop(1,'rgba(0,0,0,.42)');
-  const luz=ctx.createRadialGradient(W/2,H/2,10,W/2,H/2,Math.max(W,H)*0.58);
-  // v25.8 lua fria sutil para leitura noturna (sem luz solar artificial no meio da noite)
-  luz.addColorStop(0,'rgba(186,230,253,0.045)');
+  const vinheta=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.40,W/2,H/2,Math.max(W,H)*0.78);
+  vinheta.addColorStop(0,'rgba(0,0,0,0)');vinheta.addColorStop(1,'rgba(4,6,12,.48)');
+  const luz=ctx.createRadialGradient(W/2,H/2,10,W/2,H/2,Math.max(W,H)*0.56);
+  // v26.5 luar prateado sutil para leitura noturna com foco central no heroi
+  luz.addColorStop(0,'rgba(196,218,255,0.06)');
   luz.addColorStop(0.55,'rgba(148,163,184,0.02)');
-  luz.addColorStop(1,'rgba(15,23,42,0)');
+  luz.addColorStop(1,'rgba(9,11,18,0)');
   const chao=ctx.createLinearGradient(0,0,0,H);
-  if(capitulo===4){chao.addColorStop(0,'rgba(69,26,3,.55)');chao.addColorStop(1,'rgba(0,0,0,.25)');}
-  else if(capitulo===3){chao.addColorStop(0,'rgba(68,64,60,.5)');chao.addColorStop(1,'rgba(0,0,0,.3)');}
-  else{const ceu=mundo?mundo.bioma.ceu:['rgba(20,83,45,.5)','rgba(2,20,10,.45)'];
+  if(capitulo===4){chao.addColorStop(0,'rgba(48,24,22,.56)');chao.addColorStop(1,'rgba(9,10,16,.32)');}
+  else if(capitulo===3){chao.addColorStop(0,'rgba(52,56,70,.50)');chao.addColorStop(1,'rgba(9,11,18,.34)');}
+  else{const ceu=mundo?mundo.bioma.ceu:['rgba(16,38,44,.48)','rgba(7,12,20,.58)'];
     chao.addColorStop(0,ceu[0]);chao.addColorStop(1,ceu[1]);}
   cacheP5={chave:chave,vinheta:vinheta,luz:luz,chao:chao};
   return cacheP5;

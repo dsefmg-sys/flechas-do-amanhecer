@@ -1100,7 +1100,7 @@ teste('Flechas v25.8: labirinto destrutivel (ferro inquebravel), sem sol noturno
 
 teste('Flechas v25.9: equipamentos uteis (6 slots, delta sem dobrar, repetido->ouro, save) e evolucao visual', () => {
   const html = fs.readFileSync('index.html', 'utf8');
-  assert.ok(html.includes('id="equipHud"') && html.includes('equipamentos.js?v=263'), 'equipHud ou script ausente no HTML');
+  assert.ok(html.includes('id="equipHud"') && html.includes('equipamentos.js?v=265'), 'equipHud ou script ausente no HTML');
   const res = vm.runInContext(`(() => {
     novoJogo(true, 991122);
     const dano0 = jogador.dano, vida0 = jogador.vidaMax;
@@ -1193,6 +1193,19 @@ teste('Flechas v26.3: ambiente agradavel sem lava, trilhas de pedra, drops fora 
   assert.strictEqual(res.semLava, true, 'canais de lava ainda retornam ativo!');
   assert.strictEqual(res.dropForaMuro, true, 'drop de equipamento ficou preso em muro!');
   assert.strictEqual(res.converteuOuro, true, 'item de vida com HP cheio nao converteu em ouro!');
+});
+
+teste('Flechas v26.5: identidade visual obsidiana e ouro antigo sem paineis verdes legados', () => {
+  const proibidos = ['#05140c', '#07130c', '#08120d', '#0a120f', '#052e16', '#04120a', '#102218', '#0e1c15', '#14532d', 'rgba(8,30,18', 'rgba(10,38,22', 'rgba(16,34,24', 'rgba(4,18,10', 'rgba(6,40,24', 'rgba(24,44,33', 'rgba(14,28,21', 'rgba(12,24,18', 'rgba(4,12,8'];
+  for (const arq of ['estilo.css', 'ui.css', 'jogos.html', 'manifest.json']) {
+    const txt = fs.readFileSync(arq, 'utf8');
+    for (const cor of proibidos) {
+      assert.ok(!txt.includes(cor), arq + ' ainda contem cor verde legada: ' + cor);
+    }
+  }
+  const html = fs.readFileSync('index.html', 'utf8');
+  assert.ok(html.includes('theme-color" content="#0b0e17"'), 'index.html theme-color nao atualizado!');
+  assert.ok(!html.includes('rgba(4,12,8'), 'index.html #menu ainda usa overlay verde!');
 });
 
 console.log('\n========================================');

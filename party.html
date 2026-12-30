@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#120d24">
+<meta name="theme-color" content="#0b0e17">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icones/icon-192.png">
 <title>Party Games — 48 Jogos</title>
-<link rel="stylesheet" href="assets/fontes.css?v=263">
+<link rel="stylesheet" href="assets/fontes.css?v=265">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:'Plus Jakarta Sans',system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(180deg,rgba(14,10,28,.76),rgba(10,7,20,.94)),url(party-capa-v2.webp) center top/cover no-repeat #0b0716;color:#f5f3ff;min-height:100dvh;padding:max(12px,env(safe-area-inset-top)) 14px max(22px,env(safe-area-inset-bottom));text-align:center}
 button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #f5d57a;outline-offset:2px}
@@ -15,7 +15,7 @@ h1{font-family:'Cinzel',Georgia,"Times New Roman",serif;letter-spacing:.5px;colo
 .palavra{font-size:38px;font-weight:900;margin:8px 0;line-height:1.15}
 .proibidas{color:#fca5a5;font-size:19px;line-height:1.65}
 button{min-height:48px;touch-action:manipulation;cursor:pointer;border:0;border-radius:13px;padding:12px 18px;font-size:16px;font-weight:800;margin:5px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
-.principal{background:linear-gradient(180deg,#f6d97a,#d99a26 55%,#b87414);color:#231404;border:1px solid rgba(255,243,199,.45);border-bottom:3px solid #784208;box-shadow:0 8px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.45)}
+.principal{background:linear-gradient(180deg,#f9df8b,#d99a26 52%,#a86512);color:#201204;border:1px solid rgba(255,244,204,.48);border-bottom:3px solid #6e3c08;box-shadow:0 8px 20px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.45)}
 .sec{background:linear-gradient(180deg,rgba(46,35,76,.9),rgba(28,21,49,.95));color:#f3effe;border:1px solid rgba(229,185,76,.24);border-bottom:2px solid rgba(0,0,0,.55)}
 .tempo{font-size:52px;font-weight:900;font-variant-numeric:tabular-nums;transition:transform .15s ease,color .15s ease}
 .tempo.urgente{color:#f87171;animation:pulsoUrgente .65s ease-in-out infinite}
@@ -35,7 +35,7 @@ input{font-size:18px;padding:12px 14px;border-radius:12px;border:1px solid rgba(
 @keyframes entra{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
 button{min-height:52px;touch-action:manipulation;transition:transform .1s ease}button:active{transform:scale(.95)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-h1{background:linear-gradient(180deg,#fef3c7,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px rgba(245,158,11,.45))}/*tituloBrilho*/
+h1{background:linear-gradient(180deg,#fff6d1,#f4c85a 55%,#b87314);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px rgba(244,200,90,.36))}/*tituloBrilho*/
 .caixa,.cartao{box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14)}/*bordaViva*/
 .topo{display:flex;align-items:center;justify-content:center;gap:12px}.topo h1{margin:6px 0}
 .hubLink{color:#fde68a;font-weight:800;text-decoration:none}
@@ -270,13 +270,13 @@ body.emJogoParty #dedos:empty{display:none}
  <button class="principal" id="revancheParty"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#rotate"/></svg>Revanche: jogar de novo</button>
  <button class="sec" id="trocarJogoParty"><svg class="icoParty" aria-hidden="true"><use href="icones-ui.svg#troca"/></svg>Trocar de jogo</button>
 </div>
-<p class="rodapeParty" id="versaoParty">v26.4 · 48 jogos · 105 cartas · sala ao vivo · offline</p>
-<script src="capas-party.js?v=263"></script>
-<script src="sons-party.js?v=263"></script>
-<script src="qr-offline.js?v=263"></script>
-<script src="party-modulos.js?v=263"></script>
-<script src="segredos-party.js?v=263"></script>
-<script src="party-online.js?v=263"></script>
+<p class="rodapeParty" id="versaoParty">v26.5 · 48 jogos · 105 cartas · sala ao vivo · offline</p>
+<script src="capas-party.js?v=265"></script>
+<script src="sons-party.js?v=265"></script>
+<script src="qr-offline.js?v=265"></script>
+<script src="party-modulos.js?v=265"></script>
+<script src="segredos-party.js?v=265"></script>
+<script src="party-online.js?v=265"></script>
 <script>
 const CARTAS=[
 ['MONTANHA-RUSSA',['parque','looping','medo','carrinho','fila']],
