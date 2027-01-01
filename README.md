@@ -2,7 +2,7 @@
 
 Plataforma leve de jogos 100% em HTML5/JS, jogável direto no navegador (PC ou celular) e **offline** após a primeira visita (PWA com Service Worker).
 
-**Versão atual: v27.2** — **Isolamento total do Party para convidados/QR code** (`manifest-party.json`, `Hub` oculto no `party.html`, card do arqueiro oculto em `jogos.html` e `entrada.js` — **Flechas do Amanhecer só aparece para `dsefmg@gmail.com`**), **caça a bugs corrigidos** (`Não Pode!` atualiza `visaoDicas` ao trocar de vez, `Adedanha` não mostra `Próxima letra` em convidado, `#fimParty` aguarda o anfitrião, `#bannerEsperaHost` na sala ao vivo), modo convite QR limpo e moldura dourada para o QR code.
+**Versão atual: v27.2** — **Isolamento total do Party para convidados/QR code** (`manifest-party.json`, `Hub` oculto no `party.html`, card do arqueiro oculto em `jogos.html` e `entrada.js` — **Flechas do Amanhecer só aparece para o dono**), **caça a bugs corrigidos** (`Não Pode!` atualiza `visaoDicas` ao trocar de vez, `Adedanha` não mostra `Próxima letra` em convidado, `#fimParty` aguarda o anfitrião, `#bannerEsperaHost` na sala ao vivo), modo convite QR limpo e moldura dourada para o QR code.
 
 ## Jogos incluídos
 
